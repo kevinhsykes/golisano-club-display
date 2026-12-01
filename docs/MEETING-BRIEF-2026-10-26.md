@@ -1,5 +1,10 @@
 # Investment Club portfolio on the cafe TVs — brief for Golisano media, Oct 26, 2026
 
+> **Historical record (Oct 26, 2026). Do not follow it as current instructions.** The addresses
+> below use Kevin's personal `kevinhsykes.github.io` site, which stops working when the repository
+> moves to the club. GitHub's schedule alone does not refresh prices every 15 minutes: see
+> `docs/HANDOFF.md`, "How fresh are the prices". For current steps, read `docs/HANDOFF.md`.
+
 ## Live now (public, no account needed)
 
 - TV view: https://kevinhsykes.github.io/golisano-club-display/tv.html (open full screen in kiosk mode; add `?amounts=hide` for percentages only)
