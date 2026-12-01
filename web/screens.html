@@ -61,14 +61,26 @@
     <tr><th>Device</th><th>How</th></tr>
     <tr><td><strong>Yodeck</strong> (the school's signage players)</td><td>In Yodeck: <strong>Media &rarr; Web Pages &rarr; Add</strong>, name it, paste one of the addresses above, save. Then show it on a screen directly, or add it to a playlist or layout. Under <em>Advanced settings</em>, leave <em>Refresh Web Page</em> off or set it to a few hours: the page already refreshes its own prices every minute and reloads itself every 6 hours. No login, no account, no key is needed; the page is public. Use the rotating TV view as a single-item show so it stays on screen, or pin one panel per screen.</td></tr>
     <tr><td>Existing signage player</td><td>Add the address as a web-page item. Any system that shows a URL works.</td></tr>
-    <tr><td>Chrome or Edge on a PC or mini PC</td><td>Run the browser with <code>--kiosk https://kevinhsykes.github.io/golisano-club-display/tv.html</code>, or press F11 for full screen.</td></tr>
+    <tr><td>Chrome or Edge on a PC or mini PC</td><td>Run the browser with <code>--kiosk <span id="tv-address">tv.html</span></code>, or press F11 for full screen.</td></tr>
     <tr><td>Chromecast with Google TV, Fire TV, Raspberry Pi</td><td>Install a kiosk browser app and set the address as its home page.</td></tr>
   </table>
 
-  <footer>Student-managed portfolio. Educational display, not investment advice. Shares and cost basis from the Sept 22, 2026 statement plus recorded trades. Source: <a href="https://github.com/kevinhsykes/golisano-club-display">github.com/kevinhsykes/golisano-club-display</a>.</footer>
+  <footer>Student-managed portfolio. Educational display, not investment advice. Shares and cost basis from the Sept 22, 2026 statement plus recorded trades. Source: <a id="source-link" href="https://github.com/kevinhsykes/golisano-club-display">github.com/kevinhsykes/golisano-club-display</a>.</footer>
 </div>
 <script>
 const base = location.href.replace(/[^/]*$/, '');
+// Addresses come from where this page is served, so they stay right after the repository moves.
+document.getElementById('tv-address').textContent = base + 'tv.html';
+// On GitHub Pages (<owner>.github.io/<repo>/) the source is github.com/<owner>/<repo>. Elsewhere the
+// link above stays; GitHub forwards an old repository address after a transfer.
+const pages = location.hostname.match(/^([^.]+)\.github\.io$/i);
+const repo = location.pathname.split('/')[1];
+if (pages && repo) {
+  const src = `github.com/${pages[1]}/${repo}`;
+  const link = document.getElementById('source-link');
+  link.href = 'https://' + src;
+  link.textContent = src;
+}
 const screens = [
   { img: 'screens/tv-largest.png', title: 'Rotating TV view (default)', url: 'tv.html',
     text: 'The main cafe screen. Portfolio value, today, gain vs cost and holdings up/down on the left; the right side rotates every 20 seconds through the panels below. Price tape along the bottom.' },
