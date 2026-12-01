@@ -30,6 +30,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      # "true" when build.py finds the SPY daily closes more than 5 market days old.
+      history_stale: ${{ steps.payloads.outputs.history_stale }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,6 +49,7 @@ jobs:
           # Yahoo may end its RSS feeds at any time: a failure here never blocks prices or the deploy.
           timeout 300 python3 tools/snapshot_news.py || echo "headlines refresh failed or timed out; previous file kept"
       - name: Build payloads
+        id: payloads
         run: |
           # A push that adds a holding may carry quotes without it; fetch a fresh snapshot then.
           python3 build.py || { python3 tools/snapshot_quotes.py && python3 build.py; }
@@ -74,3 +78,42 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # Tells people through issues, so someone other than the TV notices:
+  # - Any failed run (scheduled, manual or push) opens "Site update failing". Later failures
+  #   comment on that issue while it is open. Close it when a run passes again.
+  # - Old price history (charts and risk figures) on a refresh run opens "Price history stale".
+  #   The run itself stays green, so the prices still deploy. Close it when the history is current.
+  report-failure:
+    needs: [build, deploy]
+    if: ${{ !cancelled() && (failure() || (github.event_name != 'push' && needs.build.outputs.history_stale == 'true')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+          FAILED: ${{ contains(needs.*.result, 'failure') }}
+        run: |
+          if [ "$FAILED" = "true" ]; then
+            title="Site update failing"
+            body="A pages run ($EVENT) failed: $RUN_URL"
+            more="Open that run, read the red step, and see docs/HANDOFF.md. Close this issue when a pages run passes again."
+          else
+            title="Price history stale"
+            body="The SPY daily closes in web/data/history are more than 5 market days old: $RUN_URL"
+            more="The prices still update, but the charts and risk figures do not. Open that run and read the warning. Close this issue when the history is current again."
+          fi
+          # Match the exact title among open issues (no search index, so no delay).
+          num=$(gh issue list --state open --limit 200 --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -z "$num" ]; then
+            gh issue create --title "$title" --body "$body. $more"
+          elif [ "$FAILED" = "true" ]; then
+            gh issue comment "$num" --body "$body"
+          fi
+          # A stale-history issue that is already open gets no comment, so it does not fill up
+          # with a comment from every refresh run.
