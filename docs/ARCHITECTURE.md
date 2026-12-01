@@ -176,7 +176,7 @@ The installer requires Git, Python 3, `flock`, `timeout`, systemd user services,
 
 The uninstall action disables the timer, stops an active service, removes the new unit files and installed binary, and reloads systemd. It leaves the dedicated clone for manual deletion.
 
-The older timer `golisano-refresh.timer` on KPC (script `~/.local/bin/golisano-refresh`, units in `~/.config/systemd/user/golisano-refresh.{service,timer}`) asked GitHub to run the workflow through the API, with a local fallback. It was disabled on 2026-11-11 when the new backup was installed. Its files are still on KPC. The new uninstall action does not remove them.
+The older timer `golisano-refresh.timer` on KPC (script `~/.local/bin/golisano-refresh`, units in `~/.config/systemd/user/golisano-refresh.{service,timer}`) asked GitHub to run the workflow through the API, with a local fallback. It was disabled on 2026-11-11 when the new backup was installed. On 2026-12-01 its files were not found on KPC or fnxl (`ls` of the three paths: "No such file or directory"; `systemctl --user is-enabled golisano-refresh.timer`: not-found). The new uninstall action would not remove them, so confirm they are still gone before the transfer.
 
 The backup pushes over HTTPS with the GitHub CLI's git credential helper (`gh auth git-credential`) on each computer, logged in as Kevin's GitHub account. No API token is used by the script itself, and the GitHub API rate limit does not apply to git pushes.
 
@@ -308,7 +308,7 @@ The README and handoff checklist require regeneration before January 2028. The r
 | Git, Bash, `flock`, `timeout`, and systemd user services | Kevin's computers for the backup | The backup timer cannot install or run | Remove the backup dependency or use an Institute-managed Linux host |
 | kpc and fnxl hardware, power, and network | Kevin personal | Market-hours refreshes mostly stop when both computers or their networks are unavailable (measured 2026-12-01: GitHub's schedule started no market-hours run since 2026-11-24) | A refresh trigger the club owns, or end-of-day prices (`docs/HANDOFF.md`, "How fresh are the prices") |
 | `golisano-fleet-refresh` timers | Kevin personal | Backup refreshes stop, or an old timer can keep pushing after transfer | Uninstall before transfer. Reinstall only on an authorized managed host |
-| Older `~/.local/bin/golisano-refresh` timer | Kevin personal | The old timer can duplicate refreshes or retain unwanted repository access | Inspect and remove the old service, timer, binary, and state after recording their exact names |
+| Older `~/.local/bin/golisano-refresh` timer | Kevin personal | The old timer can duplicate refreshes or retain unwanted repository access | Not found on KPC or fnxl on 2026-12-01. Confirm it is still gone before the transfer; if it is back, record the exact names, then remove the service, timer and binary |
 | Backup Git push credentials | UNKNOWN, on Kevin's computers | Backup pushes fail, or retained credentials can write after handoff | Remove old credentials after transfer. Use a scoped club credential only if a managed backup remains |
 | Yahoo Finance chart endpoint | Yahoo, a third party | Current quotes and per-symbol history stop refreshing | Use a licensed provider adapter through the Worker or stop showing portfolio prices |
 | Yahoo display rights | Yahoo terms and the club's usage | Public TV and Canvas display can violate the source terms | Get written display permission or replace the public pages with an allowed display such as the reviewed TradingView board |

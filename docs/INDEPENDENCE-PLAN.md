@@ -130,7 +130,7 @@ The reported commit must match the source commit selected for the backup. Both b
    systemctl --user list-timers --all
    ```
 
-6. Record the old `golisano-refresh` timer state (disabled 2026-11-11; files still in `~/.local/bin` and `~/.config/systemd/user` on KPC).
+6. Record the old `golisano-refresh` timer state. It was disabled 2026-11-11. On 2026-12-01 its files (`~/.local/bin/golisano-refresh`, `~/.config/systemd/user/golisano-refresh.{service,timer}`) were not found on KPC or fnxl. Confirm with `ls` on the three paths and `systemctl --user list-unit-files | grep golisano-refresh`.
 7. Record the Git push credential location (GitHub CLI login on each backup computer) without copying its value.
 
 **Check:** The baseline names every working page, every physical screen, every timer, and every credential location. Any unreadable item stays UNKNOWN.
@@ -171,7 +171,7 @@ Target: complete before January 2027.
 **Organization policy checks.** Before the transfer, an organization owner opens the organization's Settings and confirms each of these. Record each answer with its date. If one fails, the deploy can break after the transfer.
 
 1. **Actions allowed:** Settings > Actions > General. The policy allows actions created by GitHub (`actions/*`). `pages.yml` and `checks.yml` use `actions/checkout`, `actions/setup-python`, `actions/setup-node`, `actions/upload-pages-artifact` and `actions/deploy-pages`.
-2. **Write permissions:** Settings > Actions > General > Workflow permissions. The organization lets a workflow request write permissions. `pages.yml` asks for `contents: write` (to commit prices), `pages: write` and `id-token: write` (to deploy).
+2. **Workflow permissions:** Settings > Actions > General > Workflow permissions. This setting is only the default for workflows that do not declare permissions. The default may stay "Read repository contents". `pages.yml` declares its own `contents: write` (to commit prices), `pages: write` and `id-token: write` (to deploy). Evidence: on 2026-12-01 this repository's default was `read` (`gh api repos/kevinhsykes/golisano-club-display/actions/permissions/workflow`), and `price-refresh[bot]` commits from the workflow still landed on `main`. Do not widen the organization default. Change it only if a test run of `pages` fails at the commit or deploy step with a permissions error.
 3. **Public Pages allowed:** Settings > Member privileges > Pages creation. Public sites are allowed.
 
 **Actions:**
@@ -310,7 +310,7 @@ Target: complete in January 2027, with at least four weeks before graduation (Fe
    tools/fleet_refresh_install.sh uninstall
    ```
 
-3. Stop and disable the older `golisano-refresh` timer using the exact units recorded in Phase 0.
+3. If Phase 0 found the older `golisano-refresh` timer again, stop and disable it using the exact units recorded there. (On 2026-12-01 its files were not found on KPC or fnxl.)
 4. Confirm that no old or new refresh service is active.
 5. Check `~/.config/systemd/user` and `~/.local/bin` for the recorded old and new paths.
 6. Leave `~/.local/share/golisano-refresh` untouched until the transfer checks pass.
@@ -363,7 +363,7 @@ The organization repository shows the expected `main` commit. Both non-Kevin own
 1. Open Settings, then Pages.
 2. Select GitHub Actions as the source if the transfer did not preserve it.
 3. Open the Actions settings and allow the required workflows.
-4. Under Workflow permissions, select read and write permissions when organization policy permits them.
+4. Leave Workflow permissions at the default (see Step 1.1, check 2). Change it only if action 6 fails at the commit or deploy step with a permissions error.
 5. Confirm that the `pages` workflow keeps its declared contents, Pages, and identity-token permissions.
 6. Run the `pages` workflow manually.
 7. Read any failed step and fix its cause before retrying.
@@ -372,10 +372,14 @@ The organization repository shows the expected `main` commit. Both non-Kevin own
    - "Restrict deletions" and "Block force pushes".
    - "Require a pull request before merging", with 1 required approval.
    - "Require status checks to pass", with the check `checks`.
-   - In the bypass list, add GitHub Actions, so that the `pages` workflow can still push its "Price snapshot" commit.
-10. Run the `pages` workflow by hand again. Make sure that its "Commit refreshed prices" step still pushes. If the ruleset refuses the push, correct the bypass list.
+   - In the bypass list, add GitHub Actions if the form offers it, so that the `pages` workflow can still push its "Price snapshot" commit. This label is not verified against the live form. GitHub's page "Creating rulesets for a repository" lists these bypass actors: admins and owners, the maintain or write roles, teams, GitHub Apps and Dependabot. It does not name GitHub Actions or `GITHUB_TOKEN`.
+10. Run the `pages` workflow by hand again. Make sure that its "Commit refreshed prices" step still pushes. The commit step runs before the upload and deploy, so a refused push also stops the deploy.
+11. If GitHub Actions is not offered, or the push in action 10 still fails, use one of these fallbacks. The faculty sponsor and club officer choose; the organization owner applies it.
+    - **Fallback A (simplest):** Turn off "Require a pull request before merging" in the ruleset. Keep the deletion, force-push and status-check rules only if action 10 then passes; otherwise turn them off one at a time until it passes. Enforce review by convention, and optionally add a `CODEOWNERS` file so that GitHub requests a review.
+    - **Fallback B:** Create a club-owned GitHub App, add it to the bypass list, and change `pages.yml` to push with that App's token. This changes the workflow, so it needs its own reviewed change and a stored App secret.
+    - Run action 10 again after the change and record which fallback was used.
 
-**Check:** The build and deploy jobs pass. The new organization address serves all five HTML pages. A test pull request cannot merge without one approval and a green `checks` job.
+**Check:** The build and deploy jobs pass, including a pushed "Price snapshot" commit. The new organization address serves all five HTML pages. Without a fallback, a test pull request cannot merge without one approval and a green `checks` job. With Fallback A, record that review is by convention.
 
 Then measure the refresh for one market week. Do not expect GitHub's schedule alone to give a `Price snapshot` commit every 15 or 30 minutes. Measured 2026-12-01: GitHub started 85 scheduled runs since 2026-10-26, none between 13:00 and 17:59 UTC, and all 18 since 2026-11-24 started between 22:16 and 09:48 UTC, after the close. Count the scheduled runs by UTC start hour with:
 

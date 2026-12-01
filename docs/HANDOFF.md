@@ -334,7 +334,7 @@ club owns.
 | Computer | What runs there | Commit author | Remove with |
 |---|---|---|---|
 | kpc | `golisano-fleet-refresh` timer, offset 0, with the live-site check | `price-refresh[kpc]` | `tools/fleet_refresh_install.sh uninstall`, then delete `~/.local/share/golisano-refresh` |
-| kpc | Older `golisano-refresh.timer` (disabled 2026-11-11, files still there: `~/.local/bin/golisano-refresh`, `~/.config/systemd/user/golisano-refresh.{service,timer}`) | none of its own | Remove the files by hand. The uninstall action does not remove them. |
+| kpc | Older `golisano-refresh.timer` (disabled 2026-11-11). On 2026-12-01 its files (`~/.local/bin/golisano-refresh`, `~/.config/systemd/user/golisano-refresh.{service,timer}`) were not found on kpc or fnxl. | none of its own | Nothing to remove. Confirm it is still gone: `ls` the three paths (expect "No such file or directory"), then `systemctl --user list-unit-files \| grep golisano-refresh` (expect no `golisano-refresh.service` or `.timer` line). |
 | fnxl | `golisano-fleet-refresh` timer, offset 7 | `price-refresh[fnxl]` | `tools/fleet_refresh_install.sh uninstall`, then delete `~/.local/share/golisano-refresh` |
 | (older commits) | Commits with author `price-refresh[fractal-north-xl]` | `price-refresh[fractal-north-xl]` | Kevin confirms which computer this was and that it runs no backup. |
 
@@ -371,7 +371,7 @@ account or the right authority.
 | Name the next club officer and the faculty sponsor. Add both as collaborators now, so they can practice. | Faculty sponsor and Kevin | Now. The plan's Phase 0 target (November 2026) was missed. |
 | Create or get the club or Institute GitHub organization and transfer the repository, early enough to change Yodeck and Canvas while Kevin is here. | Faculty sponsor, Institute staff, Kevin | Plan target January 2027, before Feb 19, 2027 |
 | Measure GitHub's schedule alone (stop kpc and fnxl for one market week), then choose the refresh: a club-owned trigger or end-of-day prices. | Kevin (measure); faculty sponsor and officer (choose) | Before Feb 19, 2027 |
-| Uninstall the backup on kpc and fnxl and remove the old `golisano-refresh` files. | Kevin | Before the transfer |
+| Uninstall the backup on kpc and fnxl, and confirm the old `golisano-refresh` files are still gone (not found on 2026-12-01). | Kevin | Before the transfer |
 | Confirm the organization's Actions and Pages policy (INDEPENDENCE-PLAN, Step 1.1). | An organization owner | Before the transfer |
 | Add the branch ruleset on `main` (INDEPENDENCE-PLAN, Step 2.3). | An organization owner | After the transfer, before Feb 19, 2027 |
 | Set an owner and a decision date for the licensed price feed (Yahoo is personal-use data). | Faculty sponsor and officer | Owner and date before Feb 19, 2027 |
