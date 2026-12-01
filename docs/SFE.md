@@ -86,7 +86,8 @@ this calendar: a failing build would also stop the price updates.
    classes in session needs no entry (you can write it in `notes`).
 5. If the club cancels or moves a talk, add the date to `remove`, and add a new date to `add`:
    `{"date": "2027-10-13", "reason": "moved for the career fair (decided by <who>, <date>)"}`.
-6. Click "Propose changes" and open a pull request. The `checks` job builds and tests it. A second
+6. Click "Commit changes...", choose "Create a new branch for this commit and start a pull request",
+   then open the pull request. The `checks` job builds and tests it. A second
    member reviews it, then merge it.
    The tests pin their dates to a frozen copy (`test/fixtures/sfe-calendar-2026-27.json`), so a new
    quarter or an override does not break them. Do not edit that copy. The live file is checked only

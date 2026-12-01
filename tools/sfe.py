@@ -416,7 +416,8 @@ def recap(cal, now, history, nyse, positions, *, series_for, holdings_at, transa
     if len(future) < WARN_MIN_FUTURE:
         warnings.append(f"only {len(future)} future SFE date(s) left")
     if days_left <= WARN_DAYS:
-        warnings.append(f"the last quarter ends {ends.isoformat()} ({days_left} days)")
+        warnings.append(f"the last quarter ended {ends.isoformat()}" if days_left < 0
+                        else f"the last quarter ends {ends.isoformat()} ({days_left} days)")
     return {
         "built_at_et": now_et.isoformat(timespec="minutes"),
         "today": today.isoformat(),

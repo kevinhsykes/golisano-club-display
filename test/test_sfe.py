@@ -227,6 +227,8 @@ class Window(unittest.TestCase):
         self.assertTrue(self.w(b)["end"]["so_far"])
         self.assertTrue(b["show_calendar_note"])
         self.assertIn("0 future SFE", b["calendar_warning"])
+        self.assertIn("last quarter ended 2027-08-10", b["calendar_warning"])   # no negative day count
+        self.assertNotIn("days)", b["calendar_warning"])
 
     def test_calendar_warning_window(self):
         self.assertIsNone(run(et("2027-01-12 22:00"))["calendar_warning"])

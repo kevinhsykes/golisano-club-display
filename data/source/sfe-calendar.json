@@ -6,7 +6,7 @@
   "Add the next quarter at the end of 'quarters': name, classes_start, classes_end (first and last day of classes, YYYY-MM-DD).",
   "Copy each break into 'breaks' (start, end, label) and each day the school is closed into 'closed_days' (date, label). A day with classes in session needs no entry.",
   "If the club moves or cancels one SFE, put its date in 'remove'; if it adds one, put it in 'add'. Each entry is {\"date\": \"YYYY-MM-DD\", \"reason\": \"who decided, and why\"}.",
-  "Run python3 build.py and python3 -m unittest discover -s test -p 'test_*.py', then open a pull request."
+  "Edit on GitHub, choose 'Commit changes...' > 'Create a new branch' and open a pull request; the checks job builds and tests it (see docs/SFE.md)."
  ],
  "rule": "Every Wednesday during classes is an SFE, except: a Wednesday in the first 7 days of classes, the last Wednesday on or before the last day of classes (finals week), and a Wednesday in a break or on a closed day. Then 'remove' takes dates out and 'add' puts dates in.",
  "source": "https://golisanoinstitute.org/academic-calendar (read 2026-12-01)",

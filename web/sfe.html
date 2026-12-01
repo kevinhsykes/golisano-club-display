@@ -198,7 +198,7 @@ const fmt = (d, o) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }
 const md = d => fmt(d, { month: 'short', day: 'numeric' });
 const wmd = d => fmt(d, { weekday: 'short', month: 'short', day: 'numeric' });
 const pct = x => (x === null || x === undefined ? '—' : fmtPct(x, 1));
-const pts = x => `${Math.abs(x * 100).toFixed(1)} point${Math.abs(x * 100).toFixed(1) === '1.0' ? '' : 's'}`;   // percentage points
+const pts = x => `${Math.abs(x * 100).toFixed(1)} percentage point${Math.abs(x * 100).toFixed(1) === '1.0' ? '' : 's'}`;   // not index points
 const clock = iso => { const [h, m] = iso.slice(11, 16).split(':').map(Number); return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'} ET`; };
 const todayEt = () => new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
@@ -211,7 +211,10 @@ async function boot() {
   bootVersion = await fetchVersion();
   render();
   // A new deploy (new prices or a fix) reloads the page within a minute; a long-open slide reloads every 6 hours.
-  setInterval(async () => { if (buildChanged(bootVersion, await fetchVersion())) location.reload(); }, 60000);
+  // On the SFE day itself the window already closed at Tuesday's close, so a new price build adds nothing:
+  // do not reload in the middle of the talk.
+  const settled = () => { const s = payload?.sfe; return !!(s?.target?.is_today && s.target.date === todayEt() && s.windows?.since_last_sfe?.end && !s.windows.since_last_sfe.end.so_far); };
+  setInterval(async () => { if (!settled() && buildChanged(bootVersion, await fetchVersion())) location.reload(); }, 60000);
   setTimeout(() => location.reload(), 6 * 3600000);
 }
 
