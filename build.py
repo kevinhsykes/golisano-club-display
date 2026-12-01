@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 from holdings import holdings_at, transactions, trade_amount, flows_between, realized_gains  # noqa: E402
 import risk  # noqa: E402
+import sfe  # noqa: E402
 SRC = ROOT / "data" / "source"
 HISTORY = ROOT / "web" / "data" / "history"
 OUT = ROOT / "web" / "data" / "portfolio.json"
@@ -111,6 +112,22 @@ def betas_and_risk(shares, quotes, calendar):
     return {s: fmt(b) for s, b in betas.items()}, block
 
 
+def sfe_block(now, history, positions, nyse, names, risk_block, public):
+    """The "sfe" block for web/sfe.html (tools/sfe.py). A calendar problem prints a warning and
+    gives an error block; it never fails the build, because a failing build stops price deploys."""
+    try:
+        cal = sfe.load_calendar(SRC / "sfe-calendar.json")
+        block = sfe.recap(cal, now, history, nyse, positions, names=names, risk_block=risk_block, public=public,
+                          series_for=lambda s: sfe.load_series(HISTORY, s),
+                          holdings_at=holdings_at, transactions=transactions)
+    except Exception as e:
+        print(f"WARNING sfe: {type(e).__name__}: {e}; web/sfe.html shows no recap until this is fixed", file=sys.stderr)
+        return {"error": f"{type(e).__name__}: {e}"}
+    if block["calendar_warning"]:
+        print(f"WARNING {block['calendar_warning']}", file=sys.stderr)
+    return block
+
+
 def disclosure(trades):
     base = "Holdings: the Sept 22, 2026 statement"
     if trades:
@@ -127,7 +144,7 @@ def disclosure(trades):
             "Educational display, not investment advice.")
 
 
-def main(public, out):
+def main(public, out, now=None):
     positions = load("positions.json")
     profiles = {p["symbol"]: p for p in load("instrument-profiles.json")["instruments"]}
     names = {i["symbol"]: i["name"] for i in positions["instruments"]}
@@ -215,6 +232,8 @@ def main(public, out):
             st = t.get("stop_loss")
             stops[t["symbol"]] = st if st and st.get("status", "adopted") == "adopted" else None
     betas, risk_block = betas_and_risk(shares, current["quotes"], load("xnys-calendar.json"))
+    sfe_now = now or datetime.datetime.now(datetime.timezone.utc)
+    sfe_payload = sfe_block(sfe_now, history, positions, load("xnys-calendar.json"), names, risk_block, public)
     holdings = []
     for sym in shares:
         prof = profiles.get(sym, {})
@@ -315,6 +334,9 @@ def main(public, out):
         # Portfolio beta vs SPY: market-value weighted, from the same quotes as the holdings.
         "risk": risk_block,
         "calendar": load("xnys-calendar.json"),
+        # Speaking from Experience recap (web/sfe.html, docs/SFE.md): percent returns, recorded
+        # trades (no share counts in the public build), movers and beta for the coming SFE.
+        "sfe": sfe_payload,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=1, default=str), encoding="utf-8")
@@ -326,4 +348,6 @@ def main(public, out):
 if __name__ == "__main__":
     args = sys.argv[1:]
     out = Path(args[args.index("--out") + 1]).resolve() if "--out" in args else OUT
-    main(public="--public" in args, out=out)
+    # --now 2026-12-15T23:00:00Z shows the SFE recap as it would be built then (for checking the page).
+    now = sfe.utc(args[args.index("--now") + 1]) if "--now" in args else None
+    main(public="--public" in args, out=out, now=now)

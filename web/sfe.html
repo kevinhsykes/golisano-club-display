@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SFE Recap · Investment Club</title>
+<meta name="description" content="The Investment Club's recap for the Wednesday Speaking from Experience talk: club vs S&P 500 since the last SFE, trades, movers and beta.">
+<style>
+/* One 1920x1080 slide, scaled to fit any 16:9 viewport (PowerPoint renders a web add-in at the
+   slide's size). Every size below is in slide pixels; the scale() in fit() does the rest.
+   Palette and fonts: the same as tv.html. */
+:root {
+  --bg: #061a28;
+  --panel: #0c2537;
+  --panel-2: #112f45;
+  --line: #1f4560;
+  --text: #f3eee3;
+  --muted: #a9b8c4;
+  --gold: #d5ba7e;
+  --gold-soft: #eed7a4;
+  --up: #3ccf86;
+  --down: #ff6b5e;
+  --flat: #a9b8c4;
+  --spy: #7fb0ec;
+  --warn-bg: #4a3500;
+  --warn: #ffd27a;
+  --serif: Georgia, "DejaVu Serif", "Liberation Serif", serif;
+  --sans: "Segoe UI", Roboto, "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
+body { font: 400 28px/1.25 var(--sans); font-variant-numeric: tabular-nums; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+  display: grid; grid-template-rows: auto auto 1fr auto; gap: 18px; padding: 30px 48px 22px; }
+
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 40px; padding-bottom: 14px; border-bottom: 2px solid var(--line); }
+.org { font: 600 22px var(--sans); letter-spacing: .3em; color: var(--gold); text-transform: uppercase; }
+h1 { margin: 4px 0 0; font: 500 60px/1.05 var(--serif); }
+.window { margin-top: 10px; font: 600 34px/1.2 var(--sans); color: var(--gold-soft); }
+.when { text-align: right; }
+.when .s { font: 600 24px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.when .d { font: 700 64px/1.05 var(--sans); white-space: nowrap; }
+.when .q { font: 500 24px var(--sans); color: var(--muted); }
+.sub { display: flex; justify-content: space-between; gap: 30px; font-size: 25px; color: var(--muted); }
+.sub .delay { color: var(--gold-soft); white-space: nowrap; }
+.sub .next { text-align: right; min-width: 0; }
+.sub .next.warn { color: var(--warn); font-weight: 600; }
+.banner { display: none; padding: 10px 18px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); border: 2px solid var(--warn); font-size: 25px; }
+.banner.show { display: block; }
+
+main { display: grid; grid-template-columns: 600px minmax(0, 1fr) 520px; gap: 26px; min-height: 0; }
+.col { display: grid; gap: 22px; min-height: 0; min-width: 0; }
+.colA { grid-template-rows: minmax(0, 1fr) auto auto; }
+.colB { grid-template-rows: 1fr auto; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 26px; min-height: 0; min-width: 0; overflow: hidden; }
+.label { font: 600 24px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--flat); }
+
+/* Club vs S&P 500 since last SFE: the slide's headline. */
+.hero { display: flex; flex-direction: column; justify-content: space-between; }
+.duo { display: grid; gap: 12px; margin-top: 4px; }
+.duo .row { display: grid; grid-template-columns: 1fr auto; align-items: center; border-left: 12px solid var(--gold); padding-left: 18px; }
+.duo .row.spy { border-left-color: var(--spy); }
+.duo .who { font: 600 34px var(--sans); }
+.duo .big { font: 700 84px/1 var(--sans); letter-spacing: -.02em; white-space: nowrap; }
+.duo .big i { font-style: normal; font-size: 48px; vertical-align: 12px; margin-right: 10px; }
+.verdict { font: 700 30px/1.2 var(--sans); margin-top: 8px; }
+.foot { font-size: 22px; color: var(--muted); }
+
+.table { display: grid; grid-template-columns: minmax(0, 1fr) 128px 128px; column-gap: 12px; row-gap: 6px; align-items: baseline; }
+.table .h { font: 600 22px var(--sans); color: var(--muted); text-align: right; letter-spacing: .06em; text-transform: uppercase; }
+.table .n { font: 600 28px var(--sans); white-space: nowrap; }
+.table .n small { display: block; font: 400 21px var(--sans); color: var(--muted); }
+.table .v { font: 700 38px var(--sans); text-align: right; white-space: nowrap; }
+.table .na { grid-column: 2 / 4; font-size: 23px; color: var(--muted); text-align: right; }
+
+.beta { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: center; }
+.beta .label { grid-column: 1 / -1; }
+.beta .v { font: 700 64px/1.05 var(--sans); }
+.beta .line { font-size: 25px; line-height: 1.25; }
+
+/* Mini chart: compareChart() from core.js. */
+.chart { display: grid; grid-template-rows: auto 1fr; }
+.chart .box { position: relative; min-height: 0; }
+.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart .grid { stroke: var(--line); stroke-width: 1.5; }
+.chart .zero { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.chart .axis { fill: var(--muted); font: 500 22px var(--sans); }
+.chart .line { fill: none; stroke: var(--gold); stroke-width: 5; stroke-linejoin: round; }
+.chart .line.spy { stroke: var(--spy); stroke-dasharray: 12 7; }
+.chart .dot { fill: var(--bg); stroke: var(--gold-soft); stroke-width: 4; }
+.chart .dot.spy { stroke: var(--spy); }
+.chart .endlabel { font: 700 28px var(--sans); fill: var(--gold-soft); }
+.chart .endlabel.spy { fill: var(--spy); }
+
+.trades .rows { display: grid; gap: 10px; margin-top: 12px; }
+.trow { display: grid; grid-template-columns: 110px 96px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+.trow .d { font: 600 26px var(--sans); color: var(--muted); }
+.side { font: 700 21px/1 var(--sans); letter-spacing: .1em; padding: 9px 0; border-radius: 7px; text-align: center; color: var(--bg); }
+.side.buy { background: var(--up); } .side.sell { background: var(--down); }
+.trow .sym { font: 700 34px/1.05 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trow .sym span { font: 500 22px var(--serif); color: var(--muted); margin-left: 10px; }
+.trow .fill { font: 600 28px var(--sans); white-space: nowrap; text-align: right; }
+.trow .fill small { display: block; font: 500 20px var(--sans); color: var(--muted); }
+.none { font-size: 28px; color: var(--muted); margin-top: 14px; }
+
+.movers { display: grid; grid-template-rows: auto auto 1fr auto 1fr auto; gap: 6px; }
+.movers h3 { margin: 8px 0 0; font: 600 23px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.mlist { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.mrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; border-bottom: 1px solid var(--line); min-height: 0; }
+.mrow:last-child { border-bottom: 0; }
+.mrow .sym { font: 700 38px/1.05 var(--sans); }
+.mrow .nm { display: block; font: 500 21px var(--serif); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow .mv { font: 700 40px var(--sans); white-space: nowrap; text-align: right; }
+.badge { font: 700 17px/1 var(--sans); letter-spacing: .08em; padding: 5px 8px; border-radius: 6px; background: var(--gold); color: var(--bg); vertical-align: 6px; margin-left: 8px; white-space: nowrap; }
+
+footer { display: flex; justify-content: space-between; align-items: end; gap: 30px; font-size: 21px; color: var(--muted); }
+footer .left { min-width: 0; }
+footer .right { text-align: right; white-space: nowrap; }
+.calnote { color: var(--warn); }
+.error { display: grid; place-items: center; height: 100%; font-size: 36px; color: var(--muted); text-align: center; padding: 60px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div>
+      <div class="org">Golisano Institute · Investment Club</div>
+      <h1>Speaking from Experience · Club update</h1>
+      <div class="window" id="window">…</div>
+    </div>
+    <div class="when"><div class="s" id="when-label">Next SFE</div><div class="d" id="when">—</div><div class="q" id="quarter"></div></div>
+  </header>
+  <div>
+    <div class="sub"><span class="delay" id="delay"></span><span class="next" id="next"></span></div>
+    <div class="banner" id="banner" role="status"></div>
+  </div>
+  <main>
+    <section class="col colA">
+      <div class="card hero">
+        <div class="label">Since last SFE</div>
+        <div class="duo" id="duo"></div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+      <div class="card">
+        <div class="table" id="longer"></div>
+      </div>
+      <div class="card beta" id="beta"></div>
+    </section>
+    <section class="col colB">
+      <div class="card chart"><div class="label">Club vs S&amp;P 500 since last SFE</div><div class="box" id="chart"></div></div>
+      <div class="card trades"><div class="label">Trades since last SFE</div><div class="rows" id="trades"></div></div>
+    </section>
+    <section class="col">
+      <div class="card movers" id="movers"></div>
+    </section>
+  </main>
+  <footer>
+    <div class="left"><div id="disclosure"></div><div class="calnote" id="calnote"></div></div>
+    <div class="right" id="built"></div>
+  </footer>
+</div>
+<script type="module">
+import { fetchJson, fetchVersion, buildChanged, delayNotice, compareChart, el, fmtPct, fmtPrice, arrow, dir, ET } from './core.js';
+
+const params = new URLSearchParams(location.search);
+// Only relative, same-origin paths may be loaded from the address bar.
+const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
+const DATA = samePath(params.get('data')) || 'data/portfolio.json';
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+let payload = null, bootVersion = null;
+
+// Scale the 1920x1080 slide to the window, keeping 16:9 and centring it (letterbox if not 16:9).
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit);
+fit();
+
+// Dates in the block are ET calendar dates (YYYY-MM-DD): format them at noon UTC so no zone shifts the day.
+const ymd = d => new Date(`${d}T12:00:00Z`);
+const fmt = (d, o) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(ymd(d)).replace(/^Sep\b/, 'Sept').replace(/ Sep /, ' Sept ');
+const md = d => fmt(d, { month: 'short', day: 'numeric' });
+const wmd = d => fmt(d, { weekday: 'short', month: 'short', day: 'numeric' });
+const pct = x => (x === null || x === undefined ? '—' : fmtPct(x, 1));
+const pts = x => `${Math.abs(x * 100).toFixed(1)} point${Math.abs(x * 100).toFixed(1) === '1.0' ? '' : 's'}`;   // percentage points
+const clock = iso => { const [h, m] = iso.slice(11, 16).split(':').map(Number); return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'} ET`; };
+const todayEt = () => new Intl.DateTimeFormat('en-CA', { timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+async function boot() {
+  try { payload = await fetchJson(DATA); } catch {
+    stage.replaceChildren(el('div', { class: 'error', style: 'grid-row: 1 / -1' }, 'Portfolio data is unavailable. Retrying in one minute.'));
+    setTimeout(() => location.reload(), 60000);
+    return;
+  }
+  bootVersion = await fetchVersion();
+  render();
+  // A new deploy (new prices or a fix) reloads the page within a minute; a long-open slide reloads every 6 hours.
+  setInterval(async () => { if (buildChanged(bootVersion, await fetchVersion())) location.reload(); }, 60000);
+  setTimeout(() => location.reload(), 6 * 3600000);
+}
+
+function windowWords(w) {
+  if (!w.start || !w.end) return w.note || 'No saved prices yet.';
+  const end = w.end.so_far ? `${w.end.label} (so far)` : w.end.label;
+  const near = [w.start, w.end].some(e => !e.exact && !e.so_far) ? ' · nearest saved prices' : '';
+  return `${w.start.label} to ${end}${near}`;
+}
+
+function render() {
+  const s = payload.sfe;
+  $('delay').textContent = delayNotice(payload);
+  $('disclosure').textContent = 'Educational display, not investment advice. Club: time-weighted, so money moved by a trade is not gain or loss. '
+    + 'S&P 500: SPY price; dividends are not counted.';
+  if (!s || s.error) {
+    $('window').textContent = 'The SFE recap is unavailable.';
+    $('banner').className = 'banner show';
+    $('banner').textContent = `SFE recap not built${s?.error ? `: ${s.error}` : ''}. Check data/source/sfe-calendar.json.`;
+    return;
+  }
+  const w = s.windows.since_last_sfe;
+  const today = todayEt();
+  // Header: the SFE this recap is for, and why there is a gap when a week has no SFE.
+  if (s.target) {
+    $('when-label').textContent = s.target.date === today ? "Today's SFE" : 'Next SFE';
+    $('when').textContent = wmd(s.target.date);
+    $('quarter').textContent = s.target.quarter || '';
+    $('next').textContent = s.next_note ? `Next SFE: ${wmd(s.target.date)} (${s.next_note})` : '';
+  } else {
+    $('when-label').textContent = 'Next SFE';
+    $('when').textContent = 'Not in calendar';
+    $('next').textContent = 'No SFE date after the calendar ends: update data/source/sfe-calendar.json';
+  }
+  $('window').textContent = s.previous || !w.clamped
+    ? `${s.previous ? 'Since last SFE' : 'Since the club started'}: ${windowWords(w)}`
+    : `Since the club started: ${windowWords(w)}`;
+  // The payload is built when prices are saved; say so if it is older than the SFE it describes.
+  const stale = s.target && today > s.target.date;
+  // Shown in the notice line (not a row of its own) so the slide layout never moves.
+  if (stale) {
+    $('next').className = 'next warn';
+    $('next').textContent = `Built ${md(s.built_at_et.slice(0, 10))} for the ${md(s.target.date)} SFE; updates when new prices are saved.`;
+  }
+
+  // Headline: club vs S&P 500 since last SFE.
+  const row = (cls, who, x) => el('div', { class: `row ${cls}` }, el('span', { class: 'who' }, who), el('span', { class: `big ${x === null ? '' : dir(x)}` }, x === null ? '—' : [el('i', {}, arrow(x)), pct(x)]));
+  $('duo').replaceChildren(row('club', 'Club', w.club), row('spy', 'S&P 500', w.spy));
+  const gap = w.club !== null && w.spy !== null ? w.club - w.spy : null;
+  $('verdict').className = `verdict ${gap === null ? '' : dir(Math.round(gap * 1000))}`;
+  $('verdict').textContent = gap === null ? (w.note || '')
+    : Math.abs(gap) < 0.0005 ? 'Level with the S&P 500'
+    : `${gap > 0 ? 'Ahead of' : 'Behind'} the S&P 500 by ${pts(gap)}`;
+
+  // Longer view: since Sept 22 and quarter to date.
+  const since = s.windows.since_club_start, qtd = s.windows.quarter_to_date;
+  const line = (name, sub, x) => [el('div', { class: 'n' }, name, el('small', {}, sub)),
+    ...(x.club === null ? [el('div', { class: 'na' }, x.note || '—')]
+      : [el('div', { class: `v ${dir(x.club)}` }, pct(x.club)), el('div', { class: `v ${x.spy === null ? '' : dir(x.spy)}` }, pct(x.spy))])];
+  $('longer').replaceChildren(el('div', {}), el('div', { class: 'h' }, 'Club'), el('div', { class: 'h' }, 'S&P 500'),
+    ...line('Since Sept 22', 'club start', since),
+    ...line('Quarter to date', qtd.quarter + (qtd.start && qtd.club !== null ? `, from ${qtd.start.label}` : ''), qtd));
+
+  // Portfolio beta (past year, from the risk block).
+  const b = s.beta && s.beta.portfolio_beta !== null ? Number(s.beta.portfolio_beta) : null;
+  $('beta').replaceChildren(el('div', { class: 'label' }, 'Portfolio beta'),
+    el('div', { class: 'v' }, b === null ? '—' : b.toFixed(2)),
+    el('div', { class: 'line' }, b === null ? 'Not enough price history to measure.'
+      : `When the S&P 500 moves 1%, the club has tended to move about ${b.toFixed(2)}% (past year of daily prices).`));
+
+  renderTrades(s.trades);
+  renderMovers(s.movers, w);
+  renderChart();
+  $('calnote').textContent = s.show_calendar_note ? `SFE calendar ends ${md(s.calendar_ends)} — update data/source/sfe-calendar.json` : '';
+  $('built').textContent = `${location.host}${location.pathname.replace(/\/index\.html$/, '/')} · built ${md(s.built_at_et.slice(0, 10))}, ${clock(s.built_at_et)}`;
+}
+
+const TRADE_ROWS = 4;
+function renderTrades(list) {
+  if (!list.length) { $('trades').replaceChildren(el('div', { class: 'none' }, 'No trades since the last SFE.')); return; }
+  const shown = list.slice(-TRADE_ROWS).reverse();   // newest first
+  $('trades').replaceChildren(...shown.map(t => el('div', { class: 'trow' },
+    el('span', { class: 'd' }, md(t.date)),
+    el('span', { class: `side ${t.side}` }, t.side === 'buy' ? 'BUY' : 'SELL'),
+    el('span', { class: 'sym' }, t.symbol.replace('/', '.'), el('span', {}, t.name)),
+    el('span', { class: 'fill' }, t.shares ? `${t.shares} @ $${fmtPrice(Number(t.price))}` : `at $${fmtPrice(Number(t.price))}`,
+      t.estimated ? el('small', {}, 'estimated price') : null))),
+    ...(list.length > shown.length ? [el('div', { class: 'foot' }, `${list.length - shown.length} more on the trades page.`)] : []));
+}
+
+function renderMovers(m, w) {
+  const row = r => el('div', { class: 'mrow' },
+    el('div', {}, el('span', { class: 'sym' }, r.symbol.replace('/', '.')), r.bought_in_window ? el('span', { class: 'badge' }, `BOUGHT ${md(r.bought_date).toUpperCase()}`) : null,
+      el('span', { class: 'nm' }, r.name)),
+    el('span', { class: `mv ${dir(r.change)}` }, `${arrow(r.change)} ${pct(r.change)}`));
+  const list = rows => el('div', { class: 'mlist' }, rows.length ? rows.map(row) : el('div', { class: 'none' }, '—'));
+  const bought = [...m.top, ...m.bottom].some(r => r.bought_in_window);
+  $('movers').replaceChildren(...[el('div', { class: 'label' }, 'Stock moves since last SFE'),
+    el('h3', {}, 'Top 3'), list(m.top), el('h3', {}, 'Bottom 3'), list(m.bottom),
+    m.count ? el('div', { class: 'foot' }, `Share price, ${w.start.label} to ${w.end.label}; SPY left out.${bought ? ' Bought since: from the buy price.' : ''}`) : null].filter(Boolean));
+}
+
+function renderChart() {
+  const box = $('chart'), s = payload.sfe;
+  if (!box.clientHeight || !s.series.length) { box.replaceChildren(s.series.length ? '' : el('div', { class: 'none' }, s.windows.since_last_sfe.note || 'No saved prices yet.')); return; }
+  const last = s.series.length - 1, soFar = s.windows.since_last_sfe.end?.so_far;
+  const line = k => s.series.filter(p => p[k] !== null).map((p, i) => ({ t: Date.parse(p.as_of_utc), y: p[k], live: soFar && i === last }));
+  // clientWidth/Height are in slide pixels (the transform does not change layout size).
+  box.replaceChildren(compareChart([{ name: 'Club', cls: 'port', points: line('club') }, { name: 'S&P 500', cls: 'spy', points: line('spy') }],
+    { width: box.clientWidth, height: box.clientHeight, pad: 24, left: 86, right: 210, unit: 1.6, charPx: 13, labelGap: 34,
+      ariaNote: 'return since the last SFE' }));
+}
+
+boot();
+</script>
+</body>
+</html>

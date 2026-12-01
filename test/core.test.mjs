@@ -520,3 +520,17 @@ test('selectNews preserves full teaser and renderer appends it as text', async (
     assert.equal(current.children[1].attrs.href, item.link);
   } finally { globalThis.document = oldDocument; }
 });
+
+test('SFE slide: both payloads carry the recap, the public one without share counts, and the page keeps the notices', () => {
+  for (const f of ['portfolio.json', 'portfolio.public.json']) {
+    const s = load(f).sfe;
+    assert.ok(s && !s.error, `${f}: sfe block missing or failed: ${s?.error}`);
+    assert.ok(s.windows.since_last_sfe && s.windows.since_club_start && s.windows.quarter_to_date);
+    assert.match(s.calendar_ends, /^\d{4}-\d{2}-\d{2}$/);
+    if (f.includes('public')) for (const t of s.trades) assert.equal(t.shares, undefined);
+  }
+  const src = readFileSync(new URL('../web/sfe.html', import.meta.url), 'utf8');
+  assert.match(src, /delayNotice\(payload\)/);                      // "Saved prices, not a live feed" / delay notice
+  assert.doesNotMatch(src, /github\.io/);                           // the address comes from location, not the code
+  assert.match(src, /Math\.min\(innerWidth \/ 1920, innerHeight \/ 1080\)/);   // scales to any 16:9 viewport
+});
