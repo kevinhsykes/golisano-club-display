@@ -170,7 +170,7 @@ Each run fetches `origin/main` and reads `collected_at_utc` from the saved quote
 
 The refresh resets the dedicated clone to `origin/main`. It then runs both quote scripts, both builds, and all tests. A successful change is committed with the host name and pushed to `main`. A rejected push causes one rebuild on the newer remote state. The script never force-pushes.
 
-`tools/fleet_refresh_install.sh` installs a user service and timer named `golisano-fleet-refresh`. The timer runs on New York market-hour schedules. Different offsets stagger the computers. `docs/HANDOFF.md` records offset 0 on KPC and offset 7 on fn.
+`tools/fleet_refresh_install.sh` installs a user service and timer named `golisano-fleet-refresh`. The timer runs on New York market-hour schedules. Different offsets stagger the computers. `docs/HANDOFF.md` records offset 0 on kpc and offset 7 on fnxl.
 
 The installer requires Git, Python 3, `flock`, `timeout`, systemd user services, and Node 22 or newer. `GOLISANO_NODE` can select a newer Node binary. `docs/HANDOFF.md` specifies Python 3.12 for these computers.
 
@@ -306,7 +306,7 @@ The README and handoff checklist require regeneration before January 2028. The r
 | Python 3.12 | GitHub runner and Kevin's computers | Builds and Python quote scripts fail without a compatible interpreter | Install Python 3.12 on a club-controlled build host or update the tested workflow version |
 | Node 22 or newer | GitHub runner and Kevin's computers | Node tests fail or cannot import the Worker's JSON module | Install Node 22 or newer and set `GOLISANO_NODE` for the backup script |
 | Git, Bash, `flock`, `timeout`, and systemd user services | Kevin's computers for the backup | The backup timer cannot install or run | Remove the backup dependency or use an Institute-managed Linux host |
-| KPC and fn hardware, power, and network | Kevin personal | Backup refreshes stop when both computers or their networks are unavailable | GitHub remains primary. An optional Institute-managed host can replace the backup |
+| kpc and fnxl hardware, power, and network | Kevin personal | Market-hours refreshes mostly stop when both computers or their networks are unavailable (measured 2026-12-01: GitHub's schedule started no market-hours run since 2026-11-24) | A refresh trigger the club owns, or end-of-day prices (`docs/HANDOFF.md`, "How fresh are the prices") |
 | `golisano-fleet-refresh` timers | Kevin personal | Backup refreshes stop, or an old timer can keep pushing after transfer | Uninstall before transfer. Reinstall only on an authorized managed host |
 | Older `~/.local/bin/golisano-refresh` timer | Kevin personal | The old timer can duplicate refreshes or retain unwanted repository access | Inspect and remove the old service, timer, binary, and state after recording their exact names |
 | Backup Git push credentials | UNKNOWN, on Kevin's computers | Backup pushes fail, or retained credentials can write after handoff | Remove old credentials after transfer. Use a scoped club credential only if a managed backup remains |
