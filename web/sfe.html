@@ -94,13 +94,12 @@ main { display: grid; grid-template-columns: 600px minmax(0, 1fr) 520px; gap: 26
 .chart .endlabel.spy { fill: var(--spy); }
 
 .trades .rows { display: grid; gap: 10px; margin-top: 12px; }
-.trow { display: grid; grid-template-columns: 110px 96px minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+.trow { display: grid; grid-template-columns: 110px 96px auto minmax(0, 1fr); align-items: center; column-gap: 16px; }
 .trow .d { font: 600 26px var(--sans); color: var(--muted); }
 .side { font: 700 21px/1 var(--sans); letter-spacing: .1em; padding: 9px 0; border-radius: 7px; text-align: center; color: var(--bg); }
 .side.buy { background: var(--up); } .side.sell { background: var(--down); }
-.trow .sym { font: 700 34px/1.05 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.trow .sym span { font: 500 22px var(--serif); color: var(--muted); margin-left: 10px; }
-.trow .fill { font: 600 28px var(--sans); white-space: nowrap; text-align: right; }
+.trow .sym { font: 700 34px/1.05 var(--sans); white-space: nowrap; }   /* the ticker is never cut: GOOG… would read as another ticker */
+.trow .fill { font: 600 28px var(--sans); white-space: nowrap; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .trow .fill small { display: block; font: 500 20px var(--sans); color: var(--muted); }
 .none { font-size: 28px; color: var(--muted); margin-top: 14px; }
 
@@ -178,6 +177,20 @@ function fit() {
 }
 addEventListener('resize', fit);
 fit();
+
+// The chart needs the box's real size. A PowerPoint add-in frame can load hidden or at zero size and
+// get its size only when the slide is shown, so draw again whenever the box size changes.
+let chartSize = '';
+function redrawChart() {
+  if (!payload || !payload.sfe || payload.sfe.error) return;
+  const box = $('chart'), size = `${box.clientWidth}x${box.clientHeight}`;
+  if (size === chartSize) return;
+  chartSize = size;
+  renderChart();
+}
+if ('ResizeObserver' in window) new ResizeObserver(redrawChart).observe($('chart'));
+addEventListener('resize', redrawChart);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) redrawChart(); });
 
 // Dates in the block are ET calendar dates (YYYY-MM-DD): format them at noon UTC so no zone shifts the day.
 const ymd = d => new Date(`${d}T12:00:00Z`);
@@ -283,7 +296,7 @@ function renderTrades(list) {
   $('trades').replaceChildren(...shown.map(t => el('div', { class: 'trow' },
     el('span', { class: 'd' }, md(t.date)),
     el('span', { class: `side ${t.side}` }, t.side === 'buy' ? 'BUY' : 'SELL'),
-    el('span', { class: 'sym' }, t.symbol.replace('/', '.'), el('span', {}, t.name)),
+    el('span', { class: 'sym', title: t.name || '' }, t.symbol.replace('/', '.')),   // names are on the movers card; too small to read here
     el('span', { class: 'fill' }, t.shares ? `${t.shares} @ $${fmtPrice(Number(t.price))}` : `at $${fmtPrice(Number(t.price))}`,
       t.estimated ? el('small', {}, 'estimated price') : null))),
     ...(list.length > shown.length ? [el('div', { class: 'foot' }, `${list.length - shown.length} more on the trades page.`)] : []));
@@ -303,6 +316,7 @@ function renderMovers(m, w) {
 
 function renderChart() {
   const box = $('chart'), s = payload.sfe;
+  chartSize = `${box.clientWidth}x${box.clientHeight}`;
   if (!box.clientHeight || !s.series.length) { box.replaceChildren(s.series.length ? '' : el('div', { class: 'none' }, s.windows.since_last_sfe.note || 'No saved prices yet.')); return; }
   const last = s.series.length - 1, soFar = s.windows.since_last_sfe.end?.so_far;
   const line = k => s.series.filter(p => p[k] !== null).map((p, i) => ({ t: Date.parse(p.as_of_utc), y: p[k], live: soFar && i === last }));

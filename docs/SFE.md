@@ -88,6 +88,10 @@ this calendar: a failing build would also stop the price updates.
    `{"date": "2027-10-13", "reason": "moved for the career fair (decided by <who>, <date>)"}`.
 6. Click "Propose changes" and open a pull request. The `checks` job builds and tests it. A second
    member reviews it, then merge it.
+   The tests pin their dates to a frozen copy (`test/fixtures/sfe-calendar-2026-27.json`), so a new
+   quarter or an override does not break them. Do not edit that copy. The live file is checked only
+   for a JSON mistake and for a quarter with no SFE date: that check fails the pull request, but it
+   never stops the scheduled price updates.
 7. After the merge, open `sfe.html` and check the date in the top right corner.
 
 To check dates on your own computer: `python3 tools/sfe.py` prints the SFE dates of every quarter.
@@ -163,4 +167,4 @@ a plan that does not depend on it:
 | `tools/sfe.py` | The SFE rule and the recap numbers. `python3 tools/sfe.py` prints the dates. |
 | `build.py` | Puts the `sfe` block in `web/data/portfolio.json` (and the public payload, without share counts). |
 | `web/sfe.html` | The 16:9 slide. `?data=data/portfolio.public.json` shows the public payload. |
-| `test/test_sfe.py` | The rule, the window on different days, gaps, trades and movers. |
+| `test/test_sfe.py` | The rule, the window on different days, gaps, trades and movers (against the frozen fixture). |

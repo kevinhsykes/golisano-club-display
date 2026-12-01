@@ -2,6 +2,7 @@
 import copy
 import datetime
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,13 @@ from holdings import holdings_at, transactions  # noqa: E402
 SRC = ROOT / "data" / "source"
 ET = ZoneInfo("America/New_York")
 D = datetime.date.fromisoformat
-CAL_DOC = json.loads((SRC / "sfe-calendar.json").read_text())
+# The rule, window and run-out tests use a frozen copy of the 2026-27 calendar, never the live file,
+# so the quarterly calendar edit (a new quarter, an add/remove override) can never turn CI red and
+# stop the price deploys. The live file gets only the light LiveCalendar check below.
+FIXTURE = ROOT / "test" / "fixtures" / "sfe-calendar-2026-27.json"
+LIVE_CAL = SRC / "sfe-calendar.json"
+CAL_DOC = json.loads(FIXTURE.read_text())
+CAL_DOC["add"], CAL_DOC["remove"] = [], []
 NYSE = json.loads((SRC / "xnys-calendar.json").read_text())
 
 
@@ -293,6 +300,7 @@ class Build(unittest.TestCase):
         shutil.copy(ROOT / "build.py", self.tmp)
         shutil.copytree(ROOT / "tools", self.tmp / "tools", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(ROOT / "data", self.tmp / "data")
+        shutil.copy(FIXTURE, self.tmp / "data" / "source" / "sfe-calendar.json")   # pinned, not the live file
         shutil.copytree(ROOT / "web" / "data" / "history", self.tmp / "web" / "data" / "history")
 
     def tearDown(self):
@@ -331,6 +339,27 @@ class Build(unittest.TestCase):
         text = json.dumps(s)
         for k in ('"shares"', '"value"', '"cost"', '"amount"'):
             self.assertNotIn(k, text)
+
+
+class LiveCalendar(unittest.TestCase):
+    """The file the club manager edits: it must parse and give every quarter at least one SFE.
+
+    Adding a quarter or an override never changes this result. A broken file fails a pull request
+    (the checks job), but on the price-deploy workflow (pages.yml: schedule/push/manual) it is only
+    skipped with the reason, because build.py already survives a broken calendar and a red test there
+    would stop the price refresh."""
+
+    def test_live_calendar_parses_and_every_quarter_has_an_sfe(self):
+        try:
+            c = sfe.parse_calendar(json.loads(LIVE_CAL.read_text()))
+            empty = [name for name, ds in sfe.quarter_dates(c).items() if not ds]
+            if empty:
+                raise ValueError(f"no SFE date in {', '.join(empty)}")
+        except (OSError, ValueError) as e:   # json.JSONDecodeError is a ValueError
+            event = os.environ.get("GITHUB_EVENT_NAME", "")
+            if event and event != "pull_request":
+                self.skipTest(f"WARNING data/source/sfe-calendar.json: {e} (not failing the price deploy)")
+            self.fail(f"data/source/sfe-calendar.json: {e}")
 
 
 if __name__ == "__main__":
