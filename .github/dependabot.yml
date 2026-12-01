@@ -1,0 +1,8 @@
+# Opens a pull request once a month when an action used in .github/workflows has a newer version.
+# The "checks" job tests each one; merge it like any other pull request.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

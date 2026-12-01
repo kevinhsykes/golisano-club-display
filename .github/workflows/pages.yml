@@ -74,3 +74,28 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # A failed scheduled refresh opens one issue, so someone other than the TV notices. Later
+  # failures comment on that issue while it is open; close it when the refresh works again.
+  report-failure:
+    needs: [build, deploy]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the "Price refresh failing" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Price refresh failing"
+          body="The scheduled price refresh failed: $RUN_URL"
+          # Match the exact title among open issues (no search index, so no delay).
+          num=$(gh issue list --state open --limit 200 --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body. Open that run, read the red step, and see docs/HANDOFF.md. Close this issue when a scheduled run passes again."
+          fi
