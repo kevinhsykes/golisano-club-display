@@ -71,20 +71,29 @@ def write_version(out_dir):
 def betas_and_risk(shares, quotes, calendar):
     """Per-holding beta (string, 4 places, or None) and the payload's "risk" block. See tools/risk.py."""
     price = {q["symbol"]: dec(q["price"]) for q in quotes}
-    market = risk.load_closes(HISTORY, risk.MARKET, calendar)
-    market = risk.one_year(market) if market else []
+    try:
+        market = risk.load_closes(HISTORY, risk.MARKET, calendar)
+        market = risk.one_year(market) if market else []
+    except Exception as e:  # no market series: every beta is a dash, the build still succeeds
+        print(f"beta {risk.MARKET}: history unreadable ({type(e).__name__}: {e}); no betas", file=sys.stderr)
+        market = []
     betas = {}
     for sym in shares:
-        pts = risk.load_closes(HISTORY, sym, calendar)
-        if not pts:
-            print(f"beta {sym}: no history file in {HISTORY}", file=sys.stderr)
+        try:
+            pts = risk.load_closes(HISTORY, sym, calendar)
+            if not pts:
+                print(f"beta {sym}: no history file in {HISTORY}", file=sys.stderr)
+                betas[sym] = None
+                continue
+            pts = risk.one_year(pts)
+            for day, r in risk.big_moves(pts):
+                if (sym, day.isoformat()) not in risk.REVIEWED_MOVES:
+                    print(f"beta {sym}: {r:+.1%} close-to-close on {day} (check for a split; kept)", file=sys.stderr)
+            betas[sym], n = risk.beta(pts, market) if market else (None, 0)
+        except Exception as e:  # one bad history file must not stop the build or the deploy
+            print(f"beta {sym}: history unreadable ({type(e).__name__}: {e}); shown as a dash", file=sys.stderr)
             betas[sym] = None
             continue
-        pts = risk.one_year(pts)
-        for day, r in risk.big_moves(pts):
-            if (sym, day.isoformat()) not in risk.REVIEWED_MOVES:
-                print(f"beta {sym}: {r:+.1%} close-to-close on {day} (check for a split; kept)", file=sys.stderr)
-        betas[sym], n = risk.beta(pts, market) if market else (None, 0)
         if betas[sym] is None:
             print(f"beta {sym}: {n} overlapping returns with {risk.MARKET}, need {risk.MIN_OBS}; shown as a dash",
                   file=sys.stderr)

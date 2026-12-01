@@ -125,16 +125,32 @@ class History(unittest.TestCase):
         self.assertEqual([d for d, _ in risk.big_moves(pts)], [pts[2][0], pts[4][0]])
 
 
-class SavedHistory(unittest.TestCase):
-    """The committed history files: no unexplained move beyond 40%, and SPY's beta is 1."""
+class ReviewedMoves(unittest.TestCase):
+    """The big-move warning on a fixed file, so a live price refresh cannot fail an unrelated PR."""
 
-    def test_no_unreviewed_big_moves(self):
-        found = []
-        for f in sorted((ROOT / "web" / "data" / "history").glob("*.json")):
-            sym = json.loads(f.read_text())["symbol"]
-            pts = risk.load_closes(f.parent, sym)
-            found += [(sym, d.isoformat()) for d, _ in risk.big_moves(pts) if (sym, d.isoformat()) not in risk.REVIEWED_MOVES]
-        self.assertEqual(found, [], "check these for a split before trusting the beta")
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="club-moves-"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_reviewed_move_is_not_reported(self):
+        # DOCN 2026-05-05: +40.4% (108.81 -> ~152.8), checked by hand, see risk.REVIEWED_MOVES.
+        closes = [{"date": "2026-05-01", "close": 108.0}, {"date": "2026-05-04", "close": 108.81},
+                  {"date": "2026-05-05", "close": 152.8}, {"date": "2026-05-06", "close": 151.0},
+                  {"date": "2026-05-07", "close": 230.0}]
+        (self.tmp / "DOCN.json").write_text(json.dumps({"symbol": "DOCN", "closes": closes}))
+        pts = risk.load_closes(self.tmp, "DOCN")
+        flagged = [d.isoformat() for d, _ in risk.big_moves(pts)]
+        self.assertEqual(flagged, ["2026-05-05", "2026-05-07"])
+        unreviewed = [d for d in flagged if ("DOCN", d) not in risk.REVIEWED_MOVES]
+        self.assertEqual(unreviewed, ["2026-05-07"])
+
+    def test_bad_closes_are_dropped(self):
+        closes = [{"date": "2026-05-01", "close": 10.0}, {"date": "2026-05-04", "close": 0},
+                  {"date": "2026-05-05", "close": -3}, {"date": "2026-05-06", "close": 11.0}]
+        (self.tmp / "X.json").write_text(json.dumps({"symbol": "X", "closes": closes}))
+        self.assertEqual([c for _, c in risk.load_closes(self.tmp, "X")], [10.0, 11.0])
 
 
 class BuildPayload(unittest.TestCase):
@@ -161,7 +177,21 @@ class BuildPayload(unittest.TestCase):
             self.assertEqual(spy["beta"], "1.0000")
             self.assertEqual(d["risk"]["market"], "SPY")
             self.assertIsNotNone(d["risk"]["portfolio_beta"])
-            self.assertTrue(all(isinstance(h["beta"], str) for h in d["holdings"]))
+            # A new listing with under MIN_OBS returns is a legitimate null, so only the shape is checked.
+            self.assertTrue(all(h["beta"] is None or isinstance(h["beta"], str) for h in d["holdings"]))
+
+    def test_corrupt_history_does_not_break_the_build(self):
+        (self.tmp / "web" / "data" / "history" / "MU.json").write_text("{not json")
+        d = self.build()
+        mu = next(h for h in d["holdings"] if h["symbol"] == "MU")
+        self.assertIsNone(mu["beta"])
+        self.assertIsNotNone(d["risk"]["portfolio_beta"])
+
+    def test_corrupt_market_history_gives_dashes(self):
+        (self.tmp / "web" / "data" / "history" / "SPY.json").write_text("{not json")
+        d = self.build()
+        self.assertIsNone(d["risk"]["portfolio_beta"])
+        self.assertTrue(all(h["beta"] is None for h in d["holdings"]))
 
     def test_missing_history_gives_null_and_excluded_weight(self):
         (self.tmp / "web" / "data" / "history" / "MU.json").unlink()

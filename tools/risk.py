@@ -41,13 +41,14 @@ def load_closes(history_dir, symbol, calendar=None):
 
     The snapshot runs during market hours, so the newest point can be an intraday price.
     It is dropped while the file's as_of time is before that day's close (16:00 ET, or the
-    early close in the exchange calendar). Missing file: None."""
+    early close in the exchange calendar). Closes of zero or below are dropped (a bad
+    bar would divide by zero). Missing file: None."""
     p = Path(history_dir) / f"{symbol.replace('/', '-')}.json"
     if not p.exists():
         return None
     doc = json.loads(p.read_text(encoding="utf-8"))
     pts = sorted((datetime.date.fromisoformat(c["date"]), float(c["close"]))
-                 for c in doc.get("closes", []) if c.get("close") is not None)
+                 for c in doc.get("closes", []) if c.get("close") is not None and float(c["close"]) > 0)
     if pts and doc.get("as_of_utc"):
         asof = datetime.datetime.fromisoformat(doc["as_of_utc"].replace("Z", "+00:00")).astimezone(ET)
         last = pts[-1][0]
