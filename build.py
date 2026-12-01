@@ -18,6 +18,7 @@ for a page anyone can open.
 """
 import csv, subprocess, datetime
 import json
+import os
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -102,6 +103,18 @@ def price_history_status(calendar, today=None):
         warning = (f"SPY price history ends {last}, {behind} NYSE sessions ago (limit {HISTORY_MAX_SESSIONS}); "
                    "charts and risk figures are out of date. Run python3 tools/snapshot_history.py")
     return {"spy_last_close_date": last}, warning
+
+
+def report_stale_history(warning):
+    """Print the warning. In GitHub Actions, also add a run annotation and set the step output
+    history_stale=true; the pages workflow then opens a "Price history stale" issue."""
+    print(f"WARNING: {warning}", file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning title=Price history stale::{warning}")
+        out = os.environ.get("GITHUB_OUTPUT")
+        if out:
+            with open(out, "a", encoding="utf-8") as f:
+                f.write("history_stale=true\n")
 
 
 def disclosure(trades):
@@ -279,7 +292,7 @@ def main(public, out):
     calendar = load("xnys-calendar.json")
     price_history, history_warning = price_history_status(calendar)
     if history_warning:
-        print(f"WARNING: {history_warning}", file=sys.stderr)
+        report_stale_history(history_warning)
 
     quotes = [{k: q[k] for k in ("symbol", "price", "previous_close", "provider_update_at_utc",
                                  "retrieved_at_utc", "session", "provider", "source_url")}

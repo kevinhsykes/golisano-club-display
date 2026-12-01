@@ -1,6 +1,7 @@
 """build.py guards, run against a scratch copy of the inputs: python3 -m unittest discover -s test -p 'test_*.py'"""
 import datetime
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -102,6 +103,29 @@ class BuildGuards(unittest.TestCase):
         self.assertIn("WARNING: SPY price history ends 2026-01-05", r.stderr)
         out = json.loads((self.tmp / "out.json").read_text())
         self.assertEqual(out["price_history"], {"spy_last_close_date": "2026-01-05"})
+
+    def build_in_actions(self):
+        gh_out = self.tmp / "gh_output"
+        gh_out.write_text("")
+        env = {**os.environ, "GITHUB_ACTIONS": "true", "GITHUB_OUTPUT": str(gh_out)}
+        r = subprocess.run([sys.executable, "build.py", "--out", str(self.tmp / "out.json")], cwd=self.tmp,
+                           capture_output=True, text=True, env=env)
+        return r, gh_out.read_text()
+
+    def test_stale_price_history_sets_the_workflow_output(self):
+        # pages.yml opens the "Price history stale" issue from this output.
+        self.write_spy_history("2026-01-05")
+        r, gh_out = self.build_in_actions()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("history_stale=true", gh_out.splitlines())
+        self.assertIn("::warning title=Price history stale::SPY price history ends 2026-01-05", r.stdout)
+
+    def test_fresh_price_history_leaves_the_workflow_output_empty(self):
+        self.write_spy_history(datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat())
+        r, gh_out = self.build_in_actions()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(gh_out, "")
+        self.assertNotIn("::warning", r.stdout)
 
 
 class PriceHistoryAge(unittest.TestCase):

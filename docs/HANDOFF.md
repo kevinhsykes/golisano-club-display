@@ -313,6 +313,8 @@ syntax in the workflow file" (Events that trigger workflows, above). Today that 
 |---|---|
 | Yellow banner "Prices are not updating" on a market day | Read "How fresh are the prices" first: after Kevin's backup stops, this can be normal until the club decides the refresh. Then open the Actions tab and read the last red `pages` run. Click "Run workflow" to try again. |
 | Grey banner | The market is closed. Nothing is wrong. |
+| An open issue "Site update failing" | A `pages` run failed. Open the run linked in the issue and read the red step. Click "Run workflow" to try again. Close the issue when a run passes. |
+| An open issue "Price history stale" | The prices still update, but the charts and risk figures use old daily closes. Open the run linked in the issue and read the warning. Click "Run workflow" to try again. Close the issue when the history is current. |
 | A wrong share count or fill price for a trade | Compare it with the brokerage confirmation. If the trade row is wrong, fix it in `positions.json` through a pull request. Do not edit `opening_positions` or the statement CSV. |
 | A wrong current market price | Do not edit any trade row. The price comes from the saved quote snapshot. Wait for the next refresh, or run the `pages` workflow by hand. If it stays wrong, open a "Display or site problem" issue. |
 | A TV shows an old page | The page reloads itself every 6 hours and when the site changes. Restart the screen in Yodeck. |
