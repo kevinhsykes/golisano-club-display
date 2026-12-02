@@ -81,7 +81,7 @@ main { display: grid; grid-template-columns: 31fr 69fr; gap: 1.4vw; min-height: 
 .race .when { grid-column: 1 / -1; text-align: right; font-size: 2.4vh; color: var(--muted); white-space: nowrap; margin-top: .4vh; }
 .race .plotbox { position: relative; min-height: 0; }
 .race .plotbox svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; font-family: var(--sans); font-variant-numeric: tabular-nums; }
-.race .note { font-size: 2.1vh; line-height: 1.3; color: var(--muted); }
+.race .note { font-size: 1.9vh; line-height: 1.3; color: var(--muted); }
 .race .empty { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 2.6vh; }
 .rc-grid { stroke: rgba(255,255,255,.08); stroke-width: 1; }
 .rc-zero { stroke: rgba(255,255,255,.35); stroke-width: 1.5; }
@@ -202,7 +202,7 @@ main { display: grid; grid-template-columns: 31fr 69fr; gap: 1.4vw; min-height: 
 @keyframes scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .tape .track { animation: none; } .pill.open::before { animation: none; } }
 
-footer { display: flex; justify-content: space-between; gap: 2vw; font-size: 2.2vh; color: var(--muted); }
+footer { display: flex; justify-content: space-between; align-items: baseline; gap: 2vw; font-size: 1.8vh; color: var(--muted); }
 footer #disclosure { white-space: nowrap; flex: none; }
 footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a long attribution wraps here; it is never cut off */
 .error { display: grid; place-items: center; height: 100vh; font-size: 3vh; color: var(--muted); }
@@ -248,7 +248,7 @@ footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a
           </div>
         </div>
         <div class="plotbox" id="chart"></div>
-        <div class="note">Gap = Club return minus S&amp;P 500 return, in percentage points (pts). Dotted: no saved prices, drawn shorter.<br>Club: our return since Sept 22; buying or selling is not counted as gain or loss. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs. S&amp;P 500: SPY price, dividends not counted.</div>
+        <div class="note">pts = percentage points &middot; Club: time-weighted return &middot; S&amp;P 500: SPY price, no dividends &middot; Dotted: no saved prices, drawn short</div>
       </div>
     </section>
   </main>
@@ -355,7 +355,11 @@ function render() {
   $('disclosure').textContent = 'Educational display, not investment advice. Cash, dividends and unrecorded fees are not counted'
     + ((payload.trades || []).some(t => t.estimated) ? '; some trade prices are estimates.' : '.');
   const src = payload.quotes.meta?.attribution || [...new Set(payload.quotes.items.map(q => q.provider))].join(', ');
-  $('source').textContent = `${src} · quotes ${fmtTime(oldestQuote(payload.quotes.items))}–${fmtTime(newestQuote(payload.quotes.items))}, ${fmtDay(newestQuote(payload.quotes.items))}`;
+  // "3:59–4:00 PM ET" instead of "3:59 PM ET–4:00 PM ET", so the footer stays on one line.
+  const qa = fmtTime(oldestQuote(payload.quotes.items)), qb = fmtTime(newestQuote(payload.quotes.items));
+  const sfx = qb.slice(qb.lastIndexOf(' ', qb.length - 4));   // " PM ET"
+  const span = qa === qb ? qb : qa.endsWith(sfx) ? qa.slice(0, -sfx.length) + '–' + qb : qa + '–' + qb;
+  $('source').textContent = `${src} · quotes ${span}, ${fmtDay(newestQuote(payload.quotes.items))}`;
   if (!document.querySelector('.panel.on')) rotate();
 }
 
