@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
-  raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey } from '../web/core.js';
+  raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey,
+  monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths } from '../web/core.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../web/data/${f}`, import.meta.url), 'utf8'));
 const full = () => load('portfolio.json');
@@ -712,4 +713,259 @@ test('race: a saved row with no SPY price or no twr is left out, never plotted a
   assert.deepEqual(D.pts.map(x => x.ymd), ['2026-09-22', '2026-11-03']);
   assert.deepEqual(D.partial, ['2026-11-02']);
   assert.deepEqual(good.partial, []);
+});
+
+// ---------- Club vs S&P 500 by calendar month (monthData) ----------
+const monthsOf = (rows, now) => monthData(raceData(racePayload(rows), null, ms(now)), { nowMs: ms(now), maxMonths: 12 });
+// Statement Sept 22, an after-hours point Sept 29 (no Sept 30 price), the Oct 30 close, the Nov 30 close, Dec 1 close.
+const MONTH_ROWS = [['2026-09-22T13:45:00Z', 0, 100], ['2026-09-29T23:59:51Z', -0.02075, 98.689], ['2026-10-15T20:02:00Z', -0.05, 97],
+  ['2026-10-30T20:03:23Z', -0.0603, 97.6], ['2026-11-13T21:02:26Z', -0.07, 95], ['2026-11-30T21:00:02Z', -0.0991547, 94.49],
+  ['2026-12-01T21:00:02Z', -0.0817862, 95.43]];
+
+test('months: chained month returns equal the all-saved-history return exactly, in the real payload and in synthetic data', () => {
+  const p = full(), s = compute(p), now = ms(p.history.at(-1).as_of_utc) + 3600e3;
+  for (const D of [raceData(p, s, now), raceData(racePayload(MONTH_ROWS), null, ms('2026-12-02T04:00:00Z'))]) {
+    const M = monthData(D, { nowMs: now, maxMonths: 2 }), W = raceWindow(D, 0);
+    assert.ok(M.all.length >= 3);
+    assert.ok(M.rows.length <= 2, 'the display cap does not change the total');
+    const chain = k => M.all.reduce((a, r) => a * (1 + r[k]), 1) - 1;
+    assert.ok(Math.abs(chain('c') - W.end.c) < 1e-12, `club ${chain('c')} vs ${W.end.c}`);
+    assert.ok(Math.abs(chain('s') - W.end.s) < 1e-12, `spy ${chain('s')} vs ${W.end.s}`);
+    assert.ok(Math.abs(M.total.c - W.end.c) < 1e-12 && Math.abs(M.total.s - W.end.s) < 1e-12);
+    assert.ok(Math.abs(M.total.g - W.end.g) < 1e-9);
+    // Each month starts at the very point the one before it ends on; the first starts at the statement.
+    assert.equal(M.all[0].base, D.pts[0]);
+    M.all.slice(1).forEach((r, k) => assert.equal(r.base, M.all[k].end));
+    assert.equal(M.all.at(-1).end, D.pts.at(-1));
+  }
+  // Against the raw history too, so a bug in the per-date dedupe cannot hide in both sides.
+  for (const [hist, M] of [[p.history, monthData(raceData(p, s, now), { nowMs: now })],
+    [racePayload(MONTH_ROWS).history, monthsOf(MONTH_ROWS, '2026-12-02T04:00:00Z')]]) {
+    const h0 = hist[0], h1 = hist.at(-1);
+    assert.ok(Math.abs(M.total.c - ((1 + Number(h1.twr)) / (1 + Number(h0.twr)) - 1)) < 1e-12);
+    assert.ok(Math.abs(M.total.s - (Number(h1.spy) / Number(h0.spy) - 1)) < 1e-12);
+  }
+});
+
+test('months: one month = (1 + twr_end) / (1 + twr_base) - 1 and SPY price ratio, from the prior month-end close', () => {
+  const M = monthsOf(MONTH_ROWS, '2026-12-02T04:00:00Z');
+  const nov = M.all.find(r => r.m === '2026-11');
+  assert.equal(nov.base.ymd, '2026-10-30'); assert.equal(nov.end.ymd, '2026-11-30');
+  assert.equal(nov.c.toFixed(12), ((1 - 0.0991547) / (1 - 0.0603) - 1).toFixed(12));
+  assert.equal(nov.s.toFixed(12), (94.49 / 97.6 - 1).toFixed(12));
+  assert.equal(nov.mark, ''); assert.equal(nov.soFar, false); assert.deepEqual(nov.notes, []);
+});
+
+test('months: the first month is partial and marked *, from the first saved statement', () => {
+  const M = monthsOf(MONTH_ROWS, '2026-12-02T04:00:00Z');
+  const sep = M.all[0];
+  assert.equal(sep.m, '2026-09');
+  assert.equal(sep.partial, true);
+  assert.ok(sep.mark.startsWith('*'));
+  assert.equal(sep.base.status, 'statement');
+  assert.ok(M.all.slice(1).every(r => !r.partial && !r.mark.includes('*')));
+  assert.match(sep.notes[0], /^Partial month: starts at the Sept 22 statement/);
+});
+
+test('months: no saved close on a month-end session uses the latest saved point on or before the month end, marked †', () => {
+  const M = monthsOf(MONTH_ROWS, '2026-12-02T04:00:00Z');
+  const [sep, oct, nov] = M.all;
+  // Sept 30 has no saved price: Sept ends, and Oct starts, at the Sept 29 after-hours point.
+  assert.equal(sep.end.ymd, '2026-09-29'); assert.equal(sep.end.status, 'after hours');
+  assert.equal(sep.mark, '*†'); assert.equal(oct.mark, '†');
+  assert.equal(oct.base.ymd, '2026-09-29');
+  assert.match(sep.notes.join(' '), /Ends at Sept 29, 7:59 PM \(after hours\): no closing price saved for Sept 30\./);
+  assert.match(oct.notes.join(' '), /Starts at Sept 29, 7:59 PM \(after hours\): no closing price saved for Sept 30\./);
+  assert.equal(nov.mark, '');
+  // A month whose last session has only a mid-session price: that price, marked; never a "so far" month once it is over.
+  const midDay = MONTH_ROWS.map(r => (r[0].startsWith('2026-11-30') ? ['2026-11-30T17:00:00Z', r[1], r[2]] : r));
+  const N = monthsOf(midDay, '2026-12-02T04:00:00Z').all.find(r => r.m === '2026-11');
+  assert.equal(N.end.status, 'during trading'); assert.equal(N.mark, '†'); assert.equal(N.soFar, false);
+  // Nothing saved on the last session at all: the latest earlier point (Nov 13 close).
+  const gone = monthsOf(MONTH_ROWS.filter(r => !r[0].startsWith('2026-11-30')), '2026-12-02T04:00:00Z');
+  const nov2 = gone.all.find(r => r.m === '2026-11'), dec2 = gone.all.find(r => r.m === '2026-12');
+  assert.equal(nov2.end.ymd, '2026-11-13'); assert.equal(nov2.mark, '†'); assert.equal(dec2.mark, '†');
+  // The last month, once over, with no month-end close: marked, not "so far".
+  const over = monthsOf(MONTH_ROWS.slice(0, 5), '2026-12-02T04:00:00Z').all.at(-1);
+  assert.equal(over.m, '2026-11'); assert.equal(over.soFar, false); assert.equal(over.mark, '†');
+});
+
+test('months: the headline is the last full month until the current month has 10 sessions with saved prices', () => {
+  assert.equal(HEADLINE_MIN_SESSIONS, 10);
+  const base = MONTH_ROWS.slice(0, 6);   // through the Nov 30 close
+  // December sessions: Dec 1-4, 7-11, 14 (ten sessions), each with a saved close at 4:00 PM ET.
+  const decDays = ['01', '02', '03', '04', '07', '08', '09', '10', '11', '14'];
+  const dec = decDays.map((d, i) => [`2026-12-${d}T21:00:02Z`, -0.09 + i * 0.001, 95 + i * 0.1]);
+  const at = n => monthsOf([...base, ...dec.slice(0, n)], `2026-12-${decDays[n - 1]}T22:00:00Z`);
+  const M9 = at(9);
+  assert.equal(M9.all.at(-1).savedSessions, 9);
+  assert.equal(M9.head.m, '2026-11');
+  assert.equal(M9.other.m, '2026-12');
+  assert.equal(monthLead(M9.other), 'December so far (9 trading days)');
+  assert.match(monthHeadline(M9.head), /^November: \d+\.\d pts (behind|ahead of) the S&P 500$|^November: even with the S&P 500$/);
+  const M10 = at(10);
+  assert.equal(M10.all.at(-1).savedSessions, 10);
+  assert.equal(M10.head.m, '2026-12');
+  assert.equal(M10.head.soFar, true);
+  assert.equal(M10.other.m, '2026-11');
+  assert.match(monthHeadline(M10.head), /^December so far: /);
+  // One trading day in: last full month leads, the month so far is the second line.
+  const M1 = at(1);
+  assert.equal(M1.head.m, '2026-11'); assert.equal(monthLead(M1.other), 'December so far (1 trading day)');
+  // Sessions missing a saved price do not count: ten sessions elapsed, only eight saved.
+  const holes = monthsOf([...base, ...dec.filter((_, i) => i !== 3 && i !== 6)], '2026-12-14T22:00:00Z');
+  assert.equal(holes.all.at(-1).savedSessions, 8); assert.equal(holes.all.at(-1).sessions, 10);
+  assert.equal(holes.head.m, '2026-11');
+});
+
+test('months: verdict words, and an ET month boundary (9 PM ET Nov 30 is November, not December)', () => {
+  assert.equal(monthVerdict(-0.947), '0.9 pts behind the S&P 500');
+  assert.equal(monthVerdict(0.932), '0.9 pts ahead of the S&P 500');
+  assert.equal(monthVerdict(0.04), 'even with the S&P 500');
+  assert.equal(monthVerdict(-0.049), 'even with the S&P 500');
+  // 2026-12-01T02:00:00Z is 9:00 PM ET on Nov 30: an after-hours November point, so November ends there (marked †)
+  // and there is no December yet.
+  const rows = [...MONTH_ROWS.slice(0, 5), ['2026-12-01T02:00:00Z', -0.09, 94.4]];
+  const M = monthsOf(rows, '2026-12-01T03:00:00Z');
+  assert.deepEqual(M.all.map(r => r.m), ['2026-09', '2026-10', '2026-11']);
+  const nov = M.all.at(-1);
+  assert.equal(nov.end.ymd, '2026-11-30'); assert.equal(nov.end.status, 'after hours');
+  // 01:00Z Dec 1 is 8:00 PM ET Nov 30, also November.
+  const M2 = monthsOf([...MONTH_ROWS.slice(0, 5), ['2026-12-01T01:00:00Z', -0.09, 94.4]], '2026-12-01T03:00:00Z');
+  assert.equal(M2.all.at(-1).m, '2026-11');
+  // 05:00Z Dec 1 is midnight ET: December.
+  const M3 = monthsOf([...MONTH_ROWS.slice(0, 6), ['2026-12-01T05:00:00Z', -0.09, 94.4]], '2026-12-01T06:00:00Z');
+  assert.equal(M3.all.at(-1).m, '2026-12');
+});
+
+test('months: too little data gives null, and the display keeps at most the last 6 months', () => {
+  assert.equal(monthsOf([['2026-09-22T13:45:00Z', 0, 100]], '2026-09-23T00:00:00Z'), null);
+  const rows = [['2026-01-02T15:00:00Z', 0, 100]];
+  for (let m = 1; m <= 11; m++) rows.push([`2026-${String(m).padStart(2, '0')}-15T20:30:00Z`, m / 100, 100 + m]);
+  const M = monthData(raceData(racePayload(rows), null, ms('2026-11-20T00:00:00Z')));
+  assert.equal(M.all.length, 11);
+  assert.equal(M.rows.length, 6);
+  assert.deepEqual(M.rows.map(r => r.m), ['2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']);
+});
+
+test('months: a saved close is used even when a later after-hours or weekend row on the same date wins the race dedupe', () => {
+  // Nov 30 has the 4:00 PM close and an 11:59 PM row; the race keeps the later one, the bars the close.
+  const late = [...MONTH_ROWS.slice(0, 6), ['2026-12-01T04:59:00Z', -0.1, 94.3], MONTH_ROWS[6]];
+  const M = monthsOf(late, '2026-12-02T04:00:00Z');
+  const nov = M.all.find(r => r.m === '2026-11'), dec = M.all.find(r => r.m === '2026-12');
+  assert.equal(nov.end.status, 'close'); assert.equal(nov.end.ymd, '2026-11-30'); assert.equal(nov.mark, '');
+  assert.equal(nov.c.toFixed(12), ((1 - 0.0991547) / (1 - 0.0603) - 1).toFixed(12));
+  assert.equal(dec.base, nov.end); assert.equal(dec.mark, '');
+  // A Saturday row after the Friday Oct 30 close: October still ends at the close.
+  const sat = [...MONTH_ROWS.slice(0, 4), ['2026-10-31T16:00:00Z', -0.0603, 97.6], ...MONTH_ROWS.slice(4)];
+  const oct = monthsOf(sat, '2026-12-02T04:00:00Z').all.find(r => r.m === '2026-10');
+  assert.equal(oct.end.status, 'close'); assert.equal(oct.end.ymd, '2026-10-30'); assert.equal(oct.mark, '†');   // † only from its Sept 29 base
+  assert.ok(!oct.notes.some(n => n.startsWith('Ends at')));
+  // Still exact against the raw rows.
+  const T = monthsOf(late, '2026-12-02T04:00:00Z').total;
+  assert.ok(Math.abs(T.c - ((1 - 0.0817862) - 1)) < 1e-12 && Math.abs(T.s - (95.43 / 100 - 1)) < 1e-12);
+});
+
+test('months: a live quote is not a session with saved prices', () => {
+  const p = full(), s = compute(p), last = p.history.at(-1).as_of_utc;
+  const now = ms(last) + 2 * 864e5;
+  const saved = monthData(raceData(p, s, now), { nowMs: now });
+  const live = { ...p, quotes: { ...p.quotes, items: p.quotes.items.map(q => ({ ...q, provider_update_at_utc: new Date(now - 3600e3).toISOString() })) } };
+  const D = raceData(live, s, now);
+  assert.ok(D.pts.at(-1).live, 'the payload got a live point');
+  const M = monthData(D, { nowMs: now });
+  assert.equal(M.all.at(-1).savedSessions, saved.all.at(-1).savedSessions);
+});
+
+test('months: the first bar never covers more than its month, and a statement on a month-end close starts a full month', () => {
+  // Statement Sept 22, next point Oct 15: Sept is a 0% partial bar, October starts at the statement (†).
+  const M = monthsOf([['2026-09-22T13:45:00Z', 0, 100], ['2026-10-15T20:02:00Z', -0.05, 97], ['2026-10-30T20:03:23Z', -0.06, 97.6]], '2026-11-02T15:00:00Z');
+  assert.deepEqual(M.all.map(r => `${r.short}${r.mark}`), ['Sept*†', 'Oct†']);
+  assert.equal(M.all[0].c, 0); assert.equal(M.all[1].partial, false);
+  assert.equal(M.all[1].base.status, 'statement');
+  // Statement on the Sept 30 close: no Sept bar, October is a full month.
+  const F = monthData(raceData(racePayload([['2026-09-30T20:01:00Z', 0, 100], ['2026-10-15T20:02:00Z', -0.05, 97], ['2026-10-30T20:03:23Z', -0.06, 97.6]],
+    { statement: { date: '2026-09-30' } }), null, ms('2026-11-02T15:00:00Z')), { nowMs: ms('2026-11-02T15:00:00Z') });
+  assert.deepEqual(F.all.map(r => `${r.short}${r.mark}`), ['Oct']);
+  assert.equal(F.all[0].partial, false); assert.equal(F.all[0].sessions, 22);
+  // The partial first month counts sessions from the statement, not from the 1st.
+  const P = monthsOf(MONTH_ROWS, '2026-12-02T04:00:00Z').all[0];
+  assert.equal(P.sessions, 5);   // Sept 23-29
+});
+
+test('months: a month with no saved prices folds into the next bar, which says so in its label', () => {
+  const rows = [...MONTH_ROWS.slice(0, 4), MONTH_ROWS[6]];   // Oct 30 close, then Dec 1: nothing in November
+  const M = monthsOf(rows, '2026-12-02T04:00:00Z');
+  const last = M.all.at(-1);
+  assert.equal(last.short, 'Nov–Dec'); assert.equal(last.full, 'November–December');
+  assert.equal(last.base.ymd, '2026-10-30'); assert.equal(last.mark, '');   // an exact Oct 30 close: the range label, not †, says what it covers
+  assert.equal(last.sessions, 21);   // Nov 2 to Dec 1, counted from the base
+  assert.match(last.notes.join(' '), /No prices saved in November: this bar covers November through December\./);
+});
+
+test('months: one "even" rule in the verdict, the headline and the gap row', () => {
+  for (const g of [0.05, -0.05, 0.049, 0.0501]) {
+    const even = gapText(g) === 'even';
+    assert.equal(monthVerdict(g) === 'even with the S&P 500', even, String(g));
+    assert.equal(gapSigned(g) === '0.0', even, String(g));
+  }
+  assert.equal(gapSigned(0.0501), '+0.1'); assert.equal(gapSigned(-1.26), '−1.3');
+});
+
+test('months: spoken month names carry words, not * or †', () => {
+  const M = monthsOf(MONTH_ROWS, '2026-12-02T04:00:00Z');
+  assert.equal(monthSpoken(M.all[0]), 'September (partial; nearest saved price)');
+  assert.equal(monthSpoken(M.all.at(-1)), 'December so far (1 trading day)');
+  assert.equal(monthSpoken(M.all[2]), 'November');
+});
+
+test('months: the redraw key changes at midnight ET on the 1st with no new data', () => {
+  const D = raceData(racePayload(MONTH_ROWS.slice(0, 5)), null, ms('2026-12-01T04:59:00Z'));
+  assert.notEqual(chartStatusKey(D, ms('2026-12-01T04:59:00Z')), chartStatusKey(D, ms('2026-12-01T05:01:00Z')));
+  assert.equal(chartStatusKey(D, ms('2026-12-01T05:01:00Z')), chartStatusKey(D, ms('2026-12-01T06:00:00Z')));
+});
+
+// A minimal svg stand-in: enough of the DOM for drawMonths, text measured from its length.
+function fakeSvg(charW) {
+  const mk = tag => {
+    const n = { tag, attrs: {}, children: [], textContent: '', parent: null,
+      setAttribute(k, v) { this.attrs[k] = String(v); }, append(c) { c.parent = this; this.children.push(c); },
+      replaceChildren() { this.children = []; }, remove() { this.parent.children = this.parent.children.filter(x => x !== this); },
+      getComputedTextLength() { return this.textContent.length * charW(this.attrs.class || ''); } };
+    return n;
+  };
+  return { svg: mk('svg'), doc: { createElementNS: (_, tag) => mk(tag) } };
+}
+const textsOf = n => [n, ...n.children.flatMap(textsOf)].filter(x => x.tag === 'text');
+
+test('months: TV value labels never overlap, at six months with Club and S&P 500 close together', () => {
+  // Six months, each with Club and S&P 500 a few tenths apart (labels as wide as "−10.1%").
+  const rows = [['2026-05-29T20:01:00Z', 0, 100]];
+  const ends = ['2026-06-30', '2026-07-31', '2026-08-31', '2026-09-30', '2026-10-30', '2026-11-30'];
+  const mv = [-0.101, 0.052, -0.04, -0.041, 0.031, -0.095], sp = [-0.095, 0.047, -0.036, -0.04, 0.028, -0.092];
+  let c = 1, q = 100;
+  ends.forEach((d, i) => { c *= 1 + mv[i]; q *= 1 + sp[i]; rows.push([`${d}T20:01:00Z`, c - 1, q]); });
+  const M = monthData(raceData(racePayload(rows, { statement: { date: '2026-05-29' } }), null, ms('2026-12-01T15:00:00Z')), { nowMs: ms('2026-12-01T15:00:00Z') });
+  assert.equal(M.rows.length, 6);
+  const old = globalThis.document;
+  const { svg, doc } = fakeSvg(cls => (cls.includes('mb-val') ? 32 * 0.56 : cls.includes('mb-sub') ? 21 * 0.5 : 30 * 0.55));
+  globalThis.document = doc;
+  try {
+    const o = { W: 1250, H: 700, L: 90, R: 1240, T: 6, valFs: 32, monFs: 30, subFs: 21, gapFs: 28, legendFs: 0, hatch: 14, barStroke: 2, maxBar: 120, id: 'tv', shortSub: true, noDagger: true };
+    const G = drawMonths(svg, M, o);
+    assert.notEqual(G.mode, 'center', 'centred labels would collide at this width');
+    const boxes = textsOf(svg).filter(t => t.attrs.class.includes('mb-val')).map(t => {
+      const w = t.textContent.length * 32 * 0.56, x = Number(t.attrs.x), y = Number(t.attrs.y);
+      const x0 = t.attrs['text-anchor'] === 'end' ? x - w : t.attrs['text-anchor'] === 'start' ? x : x - w / 2;
+      return { t: t.textContent, x0, x1: x0 + w, y0: y - 32, y1: y };
+    });
+    assert.equal(boxes.length, 12);
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      const overlap = Math.min(a.x1, b.x1) > Math.max(a.x0, b.x0) && Math.min(a.y1, b.y1) > Math.max(a.y0, b.y0);
+      assert.ok(!overlap, `${a.t} and ${b.t} overlap`);
+    }
+    assert.ok(boxes.every(b => b.x1 <= o.W && b.x0 >= 0), 'no label past the edges');
+    assert.ok(textsOf(svg).every(t => !t.textContent.includes('†')), 'no † on the TV');
+  } finally { globalThis.document = old; }
 });

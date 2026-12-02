@@ -128,7 +128,8 @@ the opening positions or the CSV for a trade. Add one row per fill instead:
   and the tests, and commit.
 
 Each saved history point is valued with the holdings held at that moment, so a trade never moves
-earlier points. "Return since Sept 22" is time-weighted: money a trade moves is not gain or loss.
+earlier points. The "All saved history" return (from our first saved statement, Sept 22, 2026) is
+time-weighted: money a trade moves is not gain or loss.
 Positions bought in the last 14 days get a NEW badge and the TV's "New positions" panel, with the
 stop-loss level and its distance (amber within 5%, red at or below).
 
@@ -152,6 +153,7 @@ reloads itself every 6 hours. The site sends no frame-blocking headers. `/screen
 template with its address and a copy button.
 
 Any other device: open `https://<host>/tv.html` full screen in kiosk mode on the cafe TV's device. Options:
-`?amounts=hide` (percent only), `?panel=new|trades|h1|h2|movers|chart` (pin one panel), `?rotate=40`
+`?amounts=hide` (percent only), `?panel=new|trades|h1|h2|h3|movers|hundred|chart` (pin one panel; h3 only when the holdings need a third page), `?chart=line`
+(the chart slide shows the all-saved-history line instead of the month-by-month bars), `?rotate=40`
 (seconds per panel). The page reloads itself every 6 hours and survives network drops by
 keeping the last prices with an age warning.

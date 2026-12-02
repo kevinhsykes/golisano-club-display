@@ -584,10 +584,11 @@ export function pct1(x) {
 }
 // The verdict for a gap in percentage points (Club minus S&P 500). Words carry the direction, not color.
 export function gapText(g) {
-  const a = Math.abs(g);
-  return a <= 0.05 ? 'even' : `${a.toFixed(1)} pts ${g > 0 ? 'ahead' : 'behind'}`;
+  return isEven(g) ? 'even' : `${Math.abs(g).toFixed(1)} pts ${g > 0 ? 'ahead' : 'behind'}`;
 }
-export const gapSigned = g => { const r = Math.abs(g).toFixed(1); return `${r === '0.0' ? '' : g < 0 ? MINUS : '+'}${r}`; };
+// One "even" rule for every gap text (verdicts, headline, GAP row, tooltips): 0.05 pts or less.
+export const isEven = g => Math.abs(g) <= 0.05;
+export const gapSigned = g => (isEven(g) ? '0.0' : `${g < 0 ? MINUS : '+'}${Math.abs(g).toFixed(1)}`);
 
 // What a saved price is, from its time alone: close, after hours, today so far (only while that
 // session is still open at `nowMs`), during trading (saved before the close of a session that has
@@ -670,6 +671,14 @@ export function raceData(payload, summary, nowMs = Date.now()) {
   const dropped = new Set(pts.filter(p => !(Number.isFinite(p.club) && Number.isFinite(p.spy))).map(p => p.ymd));
   pts = pts.filter(p => Number.isFinite(p.club) && Number.isFinite(p.spy)).sort((a, b) => a.t - b.t);
   const [first, ...rest] = pts;
+  // Each session's latest saved closing price, kept before the one-point-per-date dedupe below: a later
+  // after-hours row on the same date must not hide a saved close from the month bars (monthData).
+  const closes = new Map();
+  for (const p of rest) {
+    if (p.live || snapshotStatus(p.t, cal, nowMs) !== 'close') continue;
+    const q = closes.get(p.ymd);
+    if (!q || p.t >= q.t) closes.set(p.ymd, { ...p, status: 'close' });
+  }
   const byDay = new Map();
   for (const p of rest) { const q = byDay.get(p.ymd); if (!q || p.t >= q.t) byDay.set(p.ymd, p); }
   pts = first ? [first, ...[...byDay.values()].sort((a, b) => a.t - b.t)] : [];
@@ -684,12 +693,17 @@ export function raceData(payload, summary, nowMs = Date.now()) {
   });
   const kept = new Set(pts.map(p => p.ymd));
   const partial = [...dropped].filter(d => !kept.has(d)).sort();
-  return { pts, gaps, partial, events: tradeEvents(payload.trades), cal };
+  // The dedupe winner is the same object as its close when the close is the date's latest row.
+  for (const [d, c] of closes) { const p = pts.find(q => q.ymd === d && q.t === c.t); if (p) closes.set(d, p); }
+  return { pts, gaps, partial, closes, events: tradeEvents(payload.trades), cal };
 }
 
 // What a redraw would change as the clock moves: the status of each point ("today so far" turns into
 // "(before the close)" at the close with no new data). The pages redraw the race when this changes.
 export const raceStatusKey = D => D.pts.map(p => p.status).join('|');
+// The month bars also change with the ET month alone ("so far" turns into a finished month at midnight
+// ET with no new data), so the pages compare this key, which adds the current ET month.
+export const chartStatusKey = (D, nowMs) => `${raceStatusKey(D)}|${etParts(new Date(nowMs)).ymd.slice(0, 7)}`;
 
 // Rebase at point b, chain-linked: Club (1 + twr) / (1 + twr_base) - 1, S&P 500 price / base price - 1.
 // g is the gap in percentage points.
@@ -847,4 +861,216 @@ export function drawRace(svg, Wn, o) {
     add('text', { x: tx, y: tg.ty, class: `rc-tag ${tg.cls}`, 'dominant-baseline': 'central' }, o.tagValues ? `${tg.name} ${pct1(end[tg.k])}` : tg.name);
   }
   return { x, y, T: o.T, B: o.B };
+}
+
+// ---------- Club vs S&P 500 by calendar month (ET) ----------
+// A month's return runs from the last saved close of the prior month to the last saved close of the
+// month (status from snapshotStatus, never from `kind`): Club (1 + twr_end) / (1 + twr_base) - 1,
+// S&P 500 SPY price_end / price_base - 1. A month ends at the saved close of its last NYSE session
+// (raceData's `closes`, so a later after-hours or weekend row cannot hide it). When that close was not
+// saved, the latest saved point on or before that session stands in (else the month's latest point),
+// and every month that starts or ends on such a point is marked "†". A month starts at the point the
+// month before ended on, so the months chain exactly to the all-history return. The first bar starts
+// at our first saved statement; it is partial ("*") unless the statement is the close of the prior
+// month's last session. The newest month ends at the newest point and is "so far" until its last
+// session's close is saved. A month with no saved point is folded into the next bar, which is then
+// labelled with the range ("Nov–Dec"). Months are never annualized.
+//
+// Headline rule (fixed): the headline is the last full month until the current month has at least
+// HEADLINE_MIN_SESSIONS NYSE sessions with a saved price (live quotes do not count); after that it is
+// the current month so far.
+export const HEADLINE_MIN_SESSIONS = 10;
+export const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const lastDayOfMonth = ym => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0, 12)).toISOString().slice(0, 10); };
+const prevMonth = ym => { const [y, m] = ym.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; };
+const nextMonth = ym => { const [y, m] = ym.split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; };
+const lastSessionOf = (ym, cal) => { let d = lastDayOfMonth(ym); for (let k = 0; k < 15 && !isSession(d, cal); k++) d = shiftDay(d, -1); return d; };
+const isCloseStatus = p => !p.live && (p.status === 'close' || p.status === 'statement');
+// Is p the closing price of the last session of the month before ym (a clean month boundary)?
+const atBoundary = (p, ym, cal) => p.ymd === lastSessionOf(prevMonth(ym), cal) && isCloseStatus(p);
+// NYSE sessions moved through from base P to end E: sessions after P's date, through E's date unless
+// E was saved before that session opened.
+const sessionsBetween = (P, E, cal) => {
+  let n = 0;
+  for (let d = shiftDay(P.ymd, 1); d <= E.ymd; d = shiftDay(d, 1)) if (isSession(d, cal) && !(d === E.ymd && E.status === 'before the open')) n++;
+  return n;
+};
+
+export function monthData(D, { maxMonths = 6, nowMs, minSessions = HEADLINE_MIN_SESSIONS } = {}) {
+  const pts = D?.pts, cal = D?.cal, closes = D?.closes || new Map();
+  if (!pts || pts.length < 2) return null;
+  const ym = p => p.ymd.slice(0, 7);
+  const first = pts[0], newest = pts[pts.length - 1];
+  const nowYm = etParts(new Date(nowMs ?? newest.t)).ymd.slice(0, 7);
+  // Months that hold a saved point, oldest first. The statement's own month is kept even with no later
+  // point (its bar is then 0%), unless the statement is that month's final close (nothing to show).
+  let months = [...new Set(pts.map(ym))];
+  if (months.length > 1 && !pts.slice(1).some(p => ym(p) === months[0]) && ym(first) === months[0]
+    && first.ymd === lastSessionOf(months[0], cal) && isCloseStatus(first)) months = months.slice(1);
+  const all = [];
+  let P = first;
+  months.forEach((m, k) => {
+    const inMonth = pts.filter(p => p !== first && ym(p) === m);
+    const ls = lastSessionOf(m, cal);
+    const isLast = k === months.length - 1;
+    // The month's end: the saved close of its last session; else, for a finished month, the latest
+    // point on or before that session; else the month's latest point (or the statement itself).
+    let E = closes.get(ls) || null;
+    const endExact = Boolean(E);
+    const soFar = isLast && !endExact && m >= nowYm;
+    if (!E && !soFar) E = [...inMonth].reverse().find(p => p.ymd <= ls) || null;
+    if (!E) E = inMonth[inMonth.length - 1] || P;
+    const from = k === 0 ? (ym(P) === m ? m : nextMonth(ym(P))) : nextMonth(months[k - 1]);   // a month with no saved point folds into this bar
+    const span = from !== m && from < m;
+    const boundary = atBoundary(P, from, cal);
+    const partial = k === 0 && !boundary;
+    const baseExact = k === 0 || boundary;
+    const endFallback = !endExact && !soFar;
+    const notes = [];
+    if (partial) notes.push(`Partial month: starts at the ${pointWhen(P)}, our first saved prices.`);
+    if (!baseExact) notes.push(`Starts at ${pointWhen(P)}: no closing price saved for ${mdLabel(lastSessionOf(prevMonth(from), cal))}.`);
+    if (endFallback) notes.push(`Ends at ${pointWhen(E)}: no closing price saved for ${mdLabel(ls)}.`);
+    if (span) notes.push(`No prices saved in ${MONTH_FULL[Number(from.slice(5, 7)) - 1]}${nextMonth(from) < m ? ' and the months after' : ''}: this bar covers ${MONTH_FULL[Number(from.slice(5, 7)) - 1]} through ${MONTH_FULL[Number(m.slice(5, 7)) - 1]}.`);
+    const c = (1 + E.club) / (1 + P.club) - 1, s = (1 + E.spy) / (1 + P.spy) - 1;
+    const mi = Number(m.slice(5, 7)) - 1, fi = Number(from.slice(5, 7)) - 1;
+    const savedSessions = new Set(inMonth.filter(p => !p.live && isSession(p.ymd, cal) && p.status !== 'before the open').map(p => p.ymd)).size;
+    all.push({
+      m, from, span, base: P, end: E, c, s, g: (c - s) * 100, soFar, partial, endExact, baseExact,
+      fallback: !baseExact || endFallback, mark: `${partial ? '*' : ''}${!baseExact || endFallback ? '†' : ''}`,
+      notes, sessions: sessionsBetween(P, E, cal), savedSessions,
+      short: span ? `${MONTH_NAMES[fi]}–${MONTH_NAMES[mi]}` : MONTH_NAMES[mi],
+      full: span ? `${MONTH_FULL[fi]}–${MONTH_FULL[mi]}` : MONTH_FULL[mi],
+    });
+    P = E;
+  });
+  if (!all.length) return null;
+  const total = { c: all.reduce((a, r) => a * (1 + r.c), 1) - 1, s: all.reduce((a, r) => a * (1 + r.s), 1) - 1 };
+  total.g = (total.c - total.s) * 100;
+  const cur = all[all.length - 1], prev = all.length > 1 ? all[all.length - 2] : null;
+  let head = cur, other = null;
+  if (cur.soFar && prev) {
+    if (cur.savedSessions < minSessions) { head = prev; other = cur; } else other = prev;
+  }
+  return { rows: all.slice(-maxMonths), all, total, head, other, first, newest, minSessions };
+}
+export const monthName = r => (r.soFar ? `${r.full} so far` : r.full);
+// "November: 0.9 pts behind the S&P 500". "even with" at 0.05 pts or less (isEven, as gapText).
+export function monthVerdict(g) {
+  return isEven(g) ? 'even with the S&P 500' : `${Math.abs(g).toFixed(1)} pts ${g > 0 ? 'ahead of' : 'behind'} the S&P 500`;
+}
+export const monthHeadline = r => `${monthName(r)}: ${monthVerdict(r.g)}`;
+const days = n => `${n} trading day${n === 1 ? '' : 's'}`;
+// The secondary line's lead: "December so far (1 trading day)" or "November".
+export const monthLead = r => (r.soFar ? `${r.full} so far (${days(r.sessions)})` : r.full);
+// The one short line under a bar's month name: "partial" or "so far, 1 trading day", else none.
+export const monthSub = r => (r.partial ? 'partial' : r.soFar ? `so far, ${days(r.sessions)}` : '');
+// The month in words, for tooltips and screen readers (no "*" or "†"):
+// "September (partial; nearest saved price)", "December so far (1 trading day)".
+export function monthSpoken(r) {
+  const why = [r.soFar && days(r.sessions), r.partial && 'partial', r.fallback && 'nearest saved price'].filter(Boolean);
+  return `${r.full}${r.soFar ? ' so far' : ''}${why.length ? ` (${why.join('; ')})` : ''}`;
+}
+
+// Grouped bars: a gold Club bar beside a blue S&P 500 bar per month, a neutral zero line, the gap in
+// pts under each month. No red: a negative bar keeps its series color. The first month is hatched,
+// the month so far is lighter and dashed. Value labels never touch each other or a neighbour: centred
+// over each bar when they fit its width; else pushed apart (Club right-aligned to its bar's right
+// edge, S&P 500 left-aligned to its bar's left edge) when two fit side by side in a month; else, as
+// always with valuesBelow (narrow screens), stacked under the month name. The plot's right edge moves
+// in so the newest month's labels are never cut off.
+// o: { W, H, L, R, T, valFs, monFs, subFs, gapFs, legendFs, hatch, barStroke, maxBar, id, valuesBelow, shortSub, noDagger }.
+// Returns { centers, gw, T, B, mode } for hit testing (mode: 'center' | 'side' | 'below').
+export function drawMonths(svg, M, o) {
+  const NS = 'http://www.w3.org/2000/svg';
+  svg.replaceChildren();
+  svg.setAttribute('viewBox', `0 0 ${o.W} ${o.H}`);
+  const add = (tag, attrs, text, parent = svg) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    parent.append(n);
+    return n;
+  };
+  // Text width in viewBox units: measured when the svg is rendered, else estimated from the font size.
+  const measure = (text, cls, fs) => {
+    const t = add('text', { x: 0, y: -1000, class: cls }, text);
+    let w = 0; try { w = t.getComputedTextLength(); } catch { /* not rendered */ }
+    t.remove();
+    return w > 0 ? w : text.length * fs * 0.62;
+  };
+  const defs = add('defs', {});
+  for (const [k, cls] of [['c', 'mb-club'], ['s', 'mb-spy']]) {
+    const p = add('pattern', { id: `${o.id}-h${k}`, patternUnits: 'userSpaceOnUse', width: o.hatch, height: o.hatch, patternTransform: 'rotate(45)' }, undefined, defs);
+    add('rect', { width: o.hatch, height: o.hatch, class: `${cls} mb-hbg` }, undefined, p);
+    add('rect', { width: o.hatch / 2, height: o.hatch, class: `${cls} mb-hfg` }, undefined, p);
+  }
+  const rows = M.rows, n = rows.length;
+  const shortSub = r => (r.partial ? 'partial' : r.soFar ? 'so far' : '');
+  let subs = rows.map(r => (o.shortSub ? shortSub(r) : monthSub(r)));
+  // A sub-label wider than its month would run into the next one: use the short form ("so far").
+  if (subs.some(t => t && measure(t, 'mb-sub', o.subFs) > (o.R - o.L) / n - o.subFs)) subs = rows.map(shortSub);
+  const mons = rows.map(r => `${r.short}${o.noDagger ? r.mark.replace('†', '') : r.mark}`);
+  const hasSub = subs.some(Boolean);
+  const valW = rows.map(r => [measure(pct1(r.c), 'mb-val mb-club', o.valFs), measure(pct1(r.s), 'mb-val mb-spy', o.valFs)]);
+  const lw = Math.max(...valW.flat());
+  const pad = o.valFs * 0.25;
+  const geo = R => {
+    const gw = (R - o.L) / n, bw = Math.min(o.maxBar || 1e9, gw * 0.34), inner = bw * 0.12;
+    const mode = o.valuesBelow ? 'below' : lw + pad <= bw + inner ? 'center' : 2 * lw + inner + 2 * pad <= gw ? 'side' : 'below';
+    // How far the newest month's text reaches right of its centre.
+    const k = n - 1, cx = R - gw / 2;
+    const reach = Math.max(
+      mode === 'center' ? inner / 2 + bw / 2 + valW[k][1] / 2 : mode === 'side' ? inner / 2 + valW[k][1] : Math.max(...valW[k]) / 2,
+      measure(mons[k], 'mb-mon', o.monFs) / 2, subs[k] ? measure(subs[k], 'mb-sub', o.subFs) / 2 : 0, inner / 2 + bw);
+    return { gw, bw, inner, mode, over: cx + reach + 2 - o.W };
+  };
+  let R = o.R, G = geo(R);
+  for (let i = 0; i < 3 && G.over > 0; i++) { R -= G.over; G = geo(R); }
+  const { gw, bw, inner, mode } = G;
+  const below = o.monFs * 1.5 + (hasSub ? o.subFs * 1.5 : 0) + (mode === 'below' ? o.valFs * 3.0 : 0) + o.gapFs * 2.0;
+  const B = o.H - below;
+  const vals = rows.flatMap(r => [r.c * 100, r.s * 100]);
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  const room = mode === 'below' ? o.valFs * 0.3 : o.valFs * 1.5;
+  const top = o.T + (hi > 0 ? room : o.valFs * 0.3), bot = B - (lo < 0 ? room : o.valFs * 0.3);
+  const y = v => top + ((hi - v) / ((hi - lo) || 1)) * (bot - top);
+  if (o.legendFs) {
+    let lx = o.L;
+    for (const [cls, name] of [['mb-club', 'Club'], ['mb-spy', 'S&P 500 (SPY price)']]) {
+      add('rect', { x: lx, y: o.T - o.legendFs * 1.25, width: o.legendFs * 0.8, height: o.legendFs * 0.8, rx: 2, class: cls });
+      add('text', { x: lx + o.legendFs * 1.15, y: o.T - o.legendFs * 0.5, class: 'mb-legtext' }, name);
+      lx += o.legendFs * 1.15 + measure(name, 'mb-legtext', o.legendFs) + o.legendFs * 1.4;
+    }
+  }
+  const centers = [];
+  rows.forEach((r, k) => {
+    const cx = o.L + gw * (k + 0.5);
+    centers.push(cx);
+    const g = add('g', { class: `mb-group${r.soFar ? ' mb-sofar' : ''}${r.partial ? ' mb-partial' : ''}`, 'data-k': k });
+    add('rect', { x: cx - gw / 2 + 2, y: o.T, width: gw - 4, height: o.H - o.T, class: 'mb-hit' }, undefined, g);
+    for (const [k2, cls, x0] of [['c', 'mb-club', cx - inner / 2 - bw], ['s', 'mb-spy', cx + inner / 2]]) {
+      const v = r[k2] * 100, y0 = y(0), y1 = y(v), h = Math.max(2, Math.abs(y1 - y0));
+      const attrs = { x: x0, y: Math.min(y0, y1), width: bw, height: h, class: `mb-bar ${cls}`, 'stroke-width': o.barStroke };
+      if (r.partial) attrs.style = `fill:url(#${o.id}-h${k2})`;   // a style, since the class's fill would beat an attribute
+      add('rect', attrs, undefined, g);
+      if (mode !== 'below') {
+        const ty = v >= 0 ? Math.min(y0, y1) - o.valFs * 0.35 : Math.max(y0, y1) + o.valFs * 1.0;
+        const [tx, anchor] = mode === 'center' ? [x0 + bw / 2, 'middle'] : k2 === 'c' ? [x0 + bw, 'end'] : [x0, 'start'];
+        add('text', { x: tx, y: ty, 'text-anchor': anchor, class: `mb-val ${cls}` }, pct1(r[k2]), g);
+      }
+    }
+    let ly = B + o.monFs * 1.15;
+    add('text', { x: cx, y: ly, 'text-anchor': 'middle', class: 'mb-mon' }, mons[k], g);
+    if (subs[k]) add('text', { x: cx, y: ly + o.subFs * 1.45, 'text-anchor': 'middle', class: 'mb-sub' }, subs[k], g);
+    if (hasSub) ly += o.subFs * 1.5;
+    if (mode === 'below') {
+      add('text', { x: cx, y: ly + o.valFs * 1.4, 'text-anchor': 'middle', class: 'mb-val mb-club' }, pct1(r.c), g);
+      add('text', { x: cx, y: ly + o.valFs * 2.85, 'text-anchor': 'middle', class: 'mb-val mb-spy' }, pct1(r.s), g);
+    }
+    add('text', { x: cx, y: o.H - o.gapFs * 0.45, 'text-anchor': 'middle', class: 'mb-gap' }, `${gapSigned(r.g)} pts`, g);
+  });
+  // The zero line goes on top of the bars, so a short bar still reads as above or below it.
+  add('line', { x1: o.L, x2: R, y1: y(0), y2: y(0), class: 'mb-zero' });
+  add('text', { x: o.L - o.gapFs * 0.4, y: o.H - o.gapFs * 0.45, 'text-anchor': 'end', class: 'mb-gaplab' }, 'Gap');
+  return { centers, gw, T: o.T, B, mode };
 }
