@@ -259,7 +259,7 @@ footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a
 import {
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el,
   sinceStatement, spySinceStatement, hundredStory, isNew, totalGain,
-  raceData, raceWindow, drawRace, gapText, gapTrend, pointWhen, pct1, mdLabel,
+  raceData, raceStatusKey, raceWindow, drawRace, gapText, gapTrend, pointWhen, pct1, mdLabel,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
 } from './core.js';
@@ -323,7 +323,18 @@ async function poll() {
 
 function tick() {
   $('clock').textContent = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(now());
-  if (new Date().getSeconds() === 0) renderStatus();
+  if (new Date().getSeconds() === 0) { renderStatus(); refreshChart(); }
+}
+
+// The chart's end point says "today so far" only while that session is open: redraw it when a
+// point's status changes with the clock (at the close, with no newer prices), not only on new data.
+function refreshChart() {
+  if (!payload) return;
+  try {
+    const base = payload.amounts === 'shown-hidden' ? { ...payload, amounts: 'shown' } : payload;
+    const s = compute(base);
+    if (raceStatusKey(raceData(base, s, now().getTime())) !== chartKey) renderChart(base, s);
+  } catch { /* keep what is shown */ }
 }
 
 function render() {
@@ -458,11 +469,13 @@ function renderHundred(base, s) {
 const GAP_SCALE = 0.4;   // dotted stretches drawn at 40% of their real length (the note under the chart says so)
 // Club vs S&P 500 since the Sept 22 statement (core.js raceData): the verdict, its trend, both
 // returns and one rebased chart. The end point says "today so far" only while that session is open.
+let chartKey = null;
 function renderChart(base, s) {
   $('p-chart').dataset.title = 'Since Sept 22: Club vs S&P 500';
   if (PANELS[panelIdx] === 'p-chart') $('panel-title').textContent = $('p-chart').dataset.title;
   const box = $('chart');
   const D = raceData(base, s, now().getTime());
+  chartKey = raceStatusKey(D);
   if (D.pts.length < 2) {
     ['race-verdict', 'race-trend', 'race-club', 'race-spy', 'race-when'].forEach(id => { $(id).textContent = ''; });
     box.replaceChildren(el('div', { class: 'empty' }, 'Not enough saved prices yet to compare.'));
@@ -476,7 +489,8 @@ function renderChart(base, s) {
   $('race-club').textContent = pct1(W.end.c);
   $('race-spy').textContent = pct1(W.end.s);
   $('race-when').textContent = `since ${mdLabel(W.base.ymd)} · ${pointWhen(W.end)}`;
-  if (!box.clientHeight) return; // hidden panel; the ResizeObserver redraws it when shown
+  // Hidden panel: the text above is current; forget the drawn size so the ResizeObserver redraws the svg when shown.
+  if (!box.clientHeight) { box.dataset.size = ''; return; }
   // The verdict stays on one line: shrink it only if a long value would run into the returns.
   const v = $('race-verdict');
   v.style.fontSize = '';

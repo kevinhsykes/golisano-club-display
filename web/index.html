@@ -99,6 +99,7 @@ header .org { display: block; font: 600 11px var(--sans); letter-spacing: .28em;
 .rc-xh { stroke: var(--text); stroke-width: 1; opacity: .5; } .rc-hl { stroke: var(--panel); stroke-width: 2; }
 .tip { position: absolute; top: 0; pointer-events: none; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 13px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; }
 .tip.show { display: block; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .pin { display: none; min-height: 40px; margin-top: 4px; padding: 6px 2px; border-top: 1px solid var(--line); font-size: 13px; }
 .chart .caveat { font-size: 13px; color: var(--text); margin-top: 6px; }
 .chart details summary { cursor: pointer; }
@@ -238,12 +239,13 @@ th button[title] { text-decoration: underline dotted var(--muted); text-underlin
       <div class="chips" id="chips" role="group" aria-label="Chart start"></div>
     </div>
     <div class="sb" id="sb"></div>
-    <div class="plot" id="plot" tabindex="0"><svg id="race" role="img"></svg><div class="tip" id="tip" aria-hidden="true"></div></div>
-    <div class="pin" id="pin" aria-live="polite"></div>
+    <div class="plot" id="plot" tabindex="0" role="group"><svg id="race" role="img"></svg><div class="tip" id="tip" aria-hidden="true"></div></div>
+    <div class="pin" id="pin" aria-hidden="true"></div>
+    <div class="sr-only" id="race-live" aria-live="polite"></div>
     <div class="note">Gap = Club return minus S&amp;P 500 return, in percentage points (pts).</div>
     <div class="note">Club: our return since Sept 22; buying or selling is not counted as gain or loss. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs. S&amp;P 500: SPY price, dividends not counted.</div>
     <div class="caveat" id="caveat"></div>
-    <details class="note"><summary>How to read this chart</summary>Both lines start at 0% on the chosen start: the Sept 22 statement, or the last saved close before this week for "This week". Solid lines join saved prices on back-to-back trading days. A dotted stretch means no prices were saved on the trading days in between; nothing is filled in, and those stretches are drawn shorter than real time so the rest of the chart has room. Dots next to a dotted stretch are saved prices; a hollow dot was saved before that day's close, and a hollow end point is not a closing price. The dashed line marks recorded trades. "Gain vs cost" above compares with what we paid, which for the Sept 22 holdings was earlier and is not on record.</details>
+    <details class="note"><summary>How to read this chart</summary>Both lines start at 0% on the chosen start: the Sept 22 statement, or the last saved close before this week for "This week". Solid lines join saved prices on back-to-back trading days. A dotted stretch means no complete set of prices was saved on the trading days in between; nothing is filled in, and those stretches are drawn shorter than real time so the rest of the chart has room. Dots next to a dotted stretch are saved prices. A solid dot is a closing price, or the Sept 22 statement value at the start. A hollow dot or end point is not a closing price: it was saved during trading, before the open, after hours or on a day the market was closed. The dashed line marks recorded trades. "Gain vs cost" above compares with what we paid, which for the Sept 22 holdings was earlier and is not on record.</details>
     <details class="note"><summary>Show the numbers</summary><div class="tw"><table id="race-tbl"></table></div></details>
   </section>
   <section class="holdings">
@@ -283,7 +285,7 @@ th button[title] { text-decoration: underline dotted var(--muted); text-underlin
 <script type="module">
 import { selectNews, ago,
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el, costBasisWalk,
-  raceData, raceWindow, drawRace, weekBase, gapText, gapSigned, gapTrend, pointWhen, pct1, mdLabel,
+  raceData, raceStatusKey, raceWindow, drawRace, weekBase, gapText, gapSigned, gapTrend, pointWhen, pct1, mdLabel,
   sinceStatement, spySinceStatement, isNew, totalGain,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
@@ -333,10 +335,15 @@ async function poll() {
   finally { refreshStatus(); }   // also after a failed poll: the data aged even if nothing arrived
 }
 
-// Redraws only what depends on the clock: pill, as-of line, banner and the KPI labels.
+// Redraws only what depends on the clock: pill, as-of line, banner and the KPI labels, and the race
+// when a point's status has changed ("today so far" becomes "(before the close)" at the close).
 function refreshStatus() {
   if (!payload) return;
-  try { const s = compute(payload); renderStatus(); renderKpis(s, s.dollars && !CONFIG.hideAmounts); } catch { /* keep what is shown */ }
+  try {
+    const s = compute(payload);
+    renderStatus(); renderKpis(s, s.dollars && !CONFIG.hideAmounts);
+    if (raceStatusKey(raceData(payload, s, now().getTime())) !== raceKey) renderRace(s);
+  } catch { /* keep what is shown */ }
 }
 
 function renderStatus() {
@@ -413,14 +420,16 @@ function render() {
 // week's first session). Both lines are rebased, chain-linked, at the window's start. The crosshair
 // snaps to real saved points only; over a dotted stretch it says that no prices were saved.
 const GAP_SCALE = 0.4;   // dotted stretches drawn at 40% of their real length ("How to read this chart" says so)
-let raceChip = params.get('chart') === 'week' ? 'week' : 'since', RW = null, RG = null, raceSel = null;
+let raceChip = params.get('chart') === 'week' ? 'week' : 'since', RW = null, RG = null, raceSel = null, raceKey = null;
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 function renderRace(s) {
   const D = raceData(payload, s, now().getTime());
+  raceKey = raceStatusKey(D);
   const svg = $('race');
   if (D.pts.length < 2) {
-    $('chips').replaceChildren(); $('sb').replaceChildren(); svg.replaceChildren(); $('race-tbl').replaceChildren();
-    $('pin').textContent = 'Not enough saved prices yet to compare.';
+    $('chips').replaceChildren(); svg.replaceChildren(); $('race-tbl').replaceChildren(); $('pin').textContent = '';
+    $('sb').replaceChildren(el('div', { class: 'note' }, 'Not enough saved prices yet to compare.'));
+    RW = null; RG = null;
     return;
   }
   const wk = weekBase(D);
@@ -445,7 +454,8 @@ function renderRace(s) {
       el('div', { class: 'when' }, `since ${startLabel} · ${when}`)));
   const weeks = Math.max(1, Math.round((D.pts[D.pts.length - 1].t - D.pts[0].t) / (7 * 864e5)));
   $('caveat').textContent = `About ${weeks} week${weeks === 1 ? '' : 's'} of data: too short to judge skill.`;
-  const w = Math.max(280, $('plot').clientWidth || 700), phone = w < 600, h = phone ? 240 : 380;
+  // The same breakpoint as the CSS that sets the svg's height (240px at 640px and below, else 380px).
+  const phone = matchMedia('(max-width: 640px)').matches, w = Math.max(280, $('plot').clientWidth || 700), h = phone ? 240 : 380;
   RG = drawRace(svg, RW, phone
     ? { W: w, H: h, L: 40, R: w - 64, T: 22, B: h - 26, axisFs: 12, evFs: 11, clubW: 2.5, spyW: 2, gapW: 1.8, gapDot: 2.8, endR: 4.5, ringW: 2,
         tagDx: 9, tagSep: 15, tagValues: false, gapScale: GAP_SCALE }
@@ -467,8 +477,8 @@ function raceTip(i) {
   return `${cap(pointWhen(p, { et: true }))} · Club ${pct1(p.c)} · S&P 500 ${pct1(p.s)} · ${gapText(p.g)}`;
 }
 function raceGapTip(j) {
-  const m = RW.gaps[j];
-  return m.length === 1 ? `No saved prices ${mdLabel(m[0])}` : `No saved prices ${mdLabel(m[0])} to ${mdLabel(m[m.length - 1])}`;
+  const m = RW.gaps[j], what = m.some(d => RW.partial.includes(d)) ? 'No complete saved prices' : 'No saved prices';
+  return m.length === 1 ? `${what} ${mdLabel(m[0])}` : `${what} ${mdLabel(m[0])} to ${mdLabel(m[m.length - 1])}`;
 }
 function raceShow(i, gapIdx) {
   const svg = $('race'), tip = $('tip');
@@ -476,6 +486,7 @@ function raceShow(i, gapIdx) {
   if (i === null && gapIdx === undefined) {
     tip.classList.remove('show');
     $('pin').textContent = `Tap the chart to read a saved point. Newest: ${raceTip(RW.pts.length - 1)}`;
+    $('race-live').textContent = '';
     return;
   }
   let text, X;
@@ -494,6 +505,7 @@ function raceShow(i, gapIdx) {
     text = raceTip(i);
   }
   $('pin').textContent = text;
+  $('race-live').textContent = text;   // read out at every width; #pin and the tooltip are hidden from screen readers
   tip.textContent = text; tip.classList.add('show');
   const tw = tip.offsetWidth, pw = $('plot').clientWidth;
   tip.style.left = `${Math.max(0, Math.min(pw - tw, X + 12 + tw > pw ? X - 12 - tw : X + 12))}px`;

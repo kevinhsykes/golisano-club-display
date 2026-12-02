@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
-  raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1 } from '../web/core.js';
+  raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey } from '../web/core.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../web/data/${f}`, import.meta.url), 'utf8'));
 const full = () => load('portfolio.json');
@@ -593,12 +593,21 @@ test('race: the end point says "today so far" only while that session is open, f
   assert.equal(st('2026-11-27T17:30:00Z', '2026-11-27T18:30:00Z'), 'during trading');
   assert.equal(st('2026-09-29T23:59:51Z', '2026-09-30T15:00:00Z'), 'after hours');
   assert.equal(st('2026-11-26T18:00:00Z', '2026-11-26T18:05:00Z'), 'market closed');     // Thanksgiving
+  assert.equal(st('2026-12-02T13:00:00Z', '2026-12-02T13:10:00Z'), 'before the open');   // 8:00 AM ET, that day still running
+  assert.equal(st('2026-12-02T13:00:00Z', '2026-12-02T22:00:00Z'), 'before the open');
+  assert.equal(pointWhen(raceWindow(raceData(racePayload([['2026-09-22T13:45:00Z', 0, 100], ['2026-12-02T13:00:00Z', -0.08, 96]]), null, ms('2026-12-02T13:10:00Z')), 0).end),
+    'Dec 2, 8:00 AM (before the open)');
   const rows = [['2026-09-22T13:45:00Z', 0, 100], ['2026-12-01T18:17:12Z', -0.08, 96, 'close']];   // kind says close; it is not
   const end = now => raceWindow(raceData(racePayload(rows), null, ms(now)), 0).end;
   assert.equal(pointWhen(end('2026-12-01T18:22:00Z')), 'today so far, 1:17 PM');
   assert.equal(pointWhen(end('2026-12-01T18:22:00Z'), { et: true }), 'today so far, 1:17 PM ET');
   assert.equal(pointWhen(end('2026-12-01T21:30:00Z')), 'Dec 1, 1:17 PM (before the close)');
   assert.equal(pointWhen(raceWindow(raceData(racePayload([rows[0], ['2026-12-01T21:00:02Z', -0.08, 96, 'intraday']]), null, ms('2026-12-01T22:00:00Z')), 0).end), 'Dec 1 close');
+  // The pages redraw the race when this key changes; with the same data it changes as the clock passes the close.
+  const key = now => raceStatusKey(raceData(racePayload(rows), null, ms(now)));
+  assert.notEqual(key('2026-12-01T20:59:00Z'), key('2026-12-01T21:00:00Z'));
+  assert.equal(key('2026-12-01T18:22:00Z'), key('2026-12-01T20:59:00Z'));
+  assert.equal(key('2026-12-01T21:00:00Z'), 'statement|during trading');
 });
 
 test('race: the trade marker is built from the recorded rows, grouped by trade date, with (est.) only for estimated rows', () => {
@@ -608,6 +617,7 @@ test('race: the trade marker is built from the recorded rows, grouped by trade d
   assert.equal(ev.estimated, true);
   assert.equal(ev.t, ms('2026-11-11T17:54:00Z'));
   assert.equal(tradeEvents(nov11(load('portfolio.public.json')))[0].text, 'Nov 11 · reallocation: sold SPY (est.), bought MU + CAT');   // no share counts in public
+  assert.equal(ev.short, 'Nov 11 · reallocation: sold SPY (est.), bought MU + CAT');   // the narrow-screen form keeps the word
   const filled = nov11(full()).map(t => ({ ...t, estimated: false }));
   assert.equal(tradeEvents(filled)[0].text, 'Nov 11 · reallocation: sold 14 SPY, bought MU + CAT');
   const more = [...filled, { type: 'buy', symbol: 'AAPL', trade_date: '2026-11-20', executed_at_utc: '2026-11-20T15:00:00Z', estimated: true }];
@@ -672,6 +682,34 @@ test('race: formatting and payloads without history or twr', () => {
   assert.equal(gapText(-3.695), '3.7 pts behind'); assert.equal(gapText(0.05), 'even'); assert.equal(gapText(1.47), '1.5 pts ahead');
   const p = full(), s = compute(p);
   assert.equal(raceData({ ...p, history: undefined }, s).pts.length, 0);
-  const noTwr = raceData({ ...p, history: p.history.map(({ twr, ...h }) => h) }, s);
-  assert.ok(noTwr.pts.every(x => Number.isFinite(x.club) && Number.isFinite(x.spy)));
+  // Payloads from before twr was recorded: no saved point can be compared, so the pages show
+  // "Not enough saved prices yet to compare." (the old chart drew only the live point for them too).
+  const noTwr = { ...p, history: p.history.map(({ twr, ...h }) => h) };
+  assert.equal(raceData(noTwr, null).pts.length, 0);
+  assert.ok(raceData(noTwr, s).pts.length < 2);
+});
+
+test('race: a saved row with no SPY price or no twr is left out, never plotted as -100% or 0%', () => {
+  const p = full(), s = compute(p), when = ms(p.history.at(-1).as_of_utc) + 3600e3;
+  const good = raceData(p, s, when);
+  const k = p.history.findIndex(h => h.as_of_utc.startsWith('2026-11-11'));
+  assert.ok(k > 0);
+  for (const field of ['spy', 'twr']) {
+    const bad = { ...p, history: p.history.map((h, i) => (i === k ? { ...h, [field]: null } : h)) };
+    const D = raceData(bad, s, when);
+    assert.ok(D.pts.every(x => x.spy > -0.5 && Number.isFinite(x.club)), field);
+    const sameDay = p.history.filter(h => etDate(h.as_of_utc) === etDate(p.history[k].as_of_utc)).length;
+    if (sameDay === 1) {
+      assert.equal(D.pts.length, good.pts.length - 1, field);
+      assert.deepEqual(D.partial, [etDate(p.history[k].as_of_utc)], field);   // its dotted stretch says "incomplete"
+    }
+    assert.equal(gapTrend(raceWindow(D, 0)).text, gapTrend(raceWindow(good, 0)).text, field);
+  }
+  // Synthetic: the base itself has no SPY price, so nothing can be compared.
+  const rows = [['2026-09-22T13:45:00Z', 0, 100], ['2026-11-02T21:00:00Z', 0.1, 101], ['2026-11-03T21:00:00Z', 0.2, 102]];
+  const nulled = racePayload(rows); nulled.history[1].spy = null;
+  const D = raceData(nulled, null, ms('2026-11-04T15:00:00Z'));
+  assert.deepEqual(D.pts.map(x => x.ymd), ['2026-09-22', '2026-11-03']);
+  assert.deepEqual(D.partial, ['2026-11-02']);
+  assert.deepEqual(good.partial, []);
 });

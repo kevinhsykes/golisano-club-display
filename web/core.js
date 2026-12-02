@@ -639,7 +639,7 @@ export function tradeEvents(trades) {
       ymd, t: Math.min(...rows.map(r => Date.parse(r.executed_at_utc))),
       estimated: rows.some(r => r.estimated === true),
       text: `${md} · ${both ? 'reallocation: ' : ''}${body(sold)}`,
-      short: `${md} · ${body(soldBare)}`,
+      short: `${md} · ${both ? 'reallocation: ' : ''}${body(soldBare)}`,
     };
   }).sort((a, b) => a.t - b.t);
 }
@@ -651,8 +651,13 @@ export function tradeEvents(trades) {
 export function raceData(payload, summary, nowMs = Date.now()) {
   const cal = payload.calendar;
   const hist = (payload.history || []).filter(h => Number.isFinite(Date.parse(h.as_of_utc)));
-  const spy0 = Number(hist[0]?.spy);
-  let pts = hist.map(h => ({ t: Date.parse(h.as_of_utc), club: Number(h.twr), spy: spy0 > 0 ? Number(h.spy) / spy0 - 1 : NaN }));
+  // A missing value is missing, not zero: Number(null) is 0, which would plot a -100% S&P 500 or a 0% club.
+  const num = v => (v === null || v === undefined || v === '' ? NaN : Number(v));
+  const spy0 = num(hist[0]?.spy);
+  let pts = hist.map(h => {
+    const spy = num(h.spy);
+    return { t: Date.parse(h.as_of_utc), club: num(h.twr), spy: spy0 > 0 && spy > 0 ? spy / spy0 - 1 : NaN };
+  });
   if (pts.length && summary && payload.quotes?.items?.length) {
     const newest = newestQuote(payload.quotes.items);
     if (newest > pts[pts.length - 1].t + 60000) {
@@ -660,8 +665,10 @@ export function raceData(payload, summary, nowMs = Date.now()) {
       pts.push({ t: newest, live: true, club: sinceStatement(payload, summary), spy: ss === null ? NaN : ss });
     }
   }
-  pts = pts.filter(p => Number.isFinite(p.club) && Number.isFinite(p.spy)).sort((a, b) => a.t - b.t);
   pts.forEach(p => { p.ymd = etParts(new Date(p.t)).ymd; });
+  // Days with a saved row that lacks a value: their dotted stretch says "incomplete", not "no prices".
+  const dropped = new Set(pts.filter(p => !(Number.isFinite(p.club) && Number.isFinite(p.spy))).map(p => p.ymd));
+  pts = pts.filter(p => Number.isFinite(p.club) && Number.isFinite(p.spy)).sort((a, b) => a.t - b.t);
   const [first, ...rest] = pts;
   const byDay = new Map();
   for (const p of rest) { const q = byDay.get(p.ymd); if (!q || p.t >= q.t) byDay.set(p.ymd, p); }
@@ -675,8 +682,14 @@ export function raceData(payload, summary, nowMs = Date.now()) {
     for (let d = shiftDay(p.ymd, 1); d < pts[i + 1].ymd; d = shiftDay(d, 1)) if (isSession(d, cal)) missing.push(d);
     return missing.length ? missing : null;
   });
-  return { pts, gaps, events: tradeEvents(payload.trades), cal };
+  const kept = new Set(pts.map(p => p.ymd));
+  const partial = [...dropped].filter(d => !kept.has(d)).sort();
+  return { pts, gaps, partial, events: tradeEvents(payload.trades), cal };
 }
+
+// What a redraw would change as the clock moves: the status of each point ("today so far" turns into
+// "(before the close)" at the close with no new data). The pages redraw the race when this changes.
+export const raceStatusKey = D => D.pts.map(p => p.status).join('|');
 
 // Rebase at point b, chain-linked: Club (1 + twr) / (1 + twr_base) - 1, S&P 500 price / base price - 1.
 // g is the gap in percentage points.
@@ -687,7 +700,7 @@ export function raceWindow(D, b = 0) {
     return { ...p, c, s, g: (c - s) * 100 };
   });
   const end = pts[pts.length - 1];
-  return { base, pts, gaps: D.gaps.slice(b), end, events: D.events.filter(e => e.t > base.t && e.t <= end.t) };
+  return { base, pts, gaps: D.gaps.slice(b), partial: D.partial || [], end, events: D.events.filter(e => e.t > base.t && e.t <= end.t) };
 }
 
 // One line under the verdict: the widest gap since the window's start and its date.
