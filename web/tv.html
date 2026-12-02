@@ -66,19 +66,39 @@ main { display: grid; grid-template-columns: 31fr 69fr; gap: 1.4vw; min-height: 
 .split .legend i { display: inline-block; width: 1.6vh; height: 1.6vh; border-radius: 50%; margin-right: .6vw; }
 .split .legend b { font: 700 3.2vh var(--sans); color: var(--text); }
 .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--flat); }
-.panel.chart.on { grid-template-rows: 1fr auto; background: var(--panel); border: 1px solid var(--line); border-radius: 1.4vh; padding: 2vh 1.4vw; }
-.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.chart .grid { stroke: var(--line); stroke-width: .14vh; }
-.chart .axis { fill: var(--muted); font: 500 2.5vh var(--sans); }
-.chart .line { fill: none; stroke: var(--gold); stroke-width: .37vh; stroke-linejoin: round; }
-.chart .dot { fill: var(--bg); stroke: var(--gold-soft); stroke-width: .37vh; }
-.chart .dot.live { fill: var(--gold); }
-.chart .zero { stroke: var(--muted); stroke-width: .14vh; stroke-dasharray: .5vh .5vh; }
-.chart .line.spy { stroke: #7fb0ec; stroke-dasharray: 1vh .6vh; } .chart .dot.spy { stroke: #7fb0ec; }
-.chart .line.picks { stroke: #b9a0f0; } .chart .dot.picks { stroke: #b9a0f0; }
-.chart .endlabel { font: 600 2.9vh var(--sans); fill: var(--gold-soft); }
-.chart .endlabel.spy { fill: #7fb0ec; } .chart .endlabel.picks { fill: #b9a0f0; }
-.chart .note { font-size: 2.4vh; color: var(--muted); }
+/* Club vs S&P 500 race: the verdict is the largest text, the two returns in their line colors, then
+   one rebased chart. No red or green here: words carry the verdict. The svg is drawn in 1080p units. */
+.panel.race.on { grid-template-rows: auto minmax(0, 1fr) auto; gap: 1.2vh; background: var(--panel); border: 1px solid var(--line); border-radius: 1.4vh; padding: 2.2vh 1.6vw 1.6vh; }
+.race .sb { display: flex; justify-content: space-between; align-items: flex-start; gap: 2.4vw; min-width: 0; }
+.race .verdict { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.race .verdict b { display: block; font: 700 8vh/1.04 var(--sans); color: var(--text); white-space: nowrap; letter-spacing: -.01em; }
+.race .verdict span { display: block; margin-top: .6vh; font: 500 2.9vh/1.25 var(--sans); color: var(--muted); white-space: nowrap; }
+.race .rets { flex: none; display: grid; grid-template-columns: auto auto; column-gap: 2.6vw; }
+.race .ret .s { font: 600 2.2vh var(--sans); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.race .ret .s small { font: 400 1.9vh var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.race .ret b { display: block; font: 700 5.6vh/1.1 var(--sans); white-space: nowrap; }
+.race .ret.club { color: var(--gold); } .race .ret.spy { color: #7fb0ec; }
+.race .when { grid-column: 1 / -1; text-align: right; font-size: 2.4vh; color: var(--muted); white-space: nowrap; margin-top: .4vh; }
+.race .plotbox { position: relative; min-height: 0; }
+.race .plotbox svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.race .note { font-size: 2.1vh; line-height: 1.3; color: var(--muted); }
+.race .empty { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 2.6vh; }
+.rc-grid { stroke: rgba(255,255,255,.08); stroke-width: 1; }
+.rc-zero { stroke: rgba(255,255,255,.35); stroke-width: 1.5; }
+.rc-tick { stroke: rgba(255,255,255,.25); stroke-width: 1.5; }
+.rc-axis { fill: var(--muted); font-size: 25px; }
+.rc-series .rc-run, .rc-series .rc-gap { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.rc-series.rc-club { stroke: var(--gold); fill: var(--gold); } .rc-series.rc-spy { stroke: #7fb0ec; fill: #7fb0ec; }
+.rc-series.rc-spy .rc-run { opacity: .7; }
+.rc-series .rc-gap { stroke-dasharray: 1 10; opacity: .6; }
+.rc-series .rc-dot, .rc-series .rc-end { stroke: none; }
+.rc-series .rc-open { fill: var(--panel); stroke: inherit; }
+.rc-series.rc-club .rc-open { stroke: var(--gold); } .rc-series.rc-spy .rc-open { stroke: #7fb0ec; }
+.rc-tag { font-size: 30px; font-weight: 600; } .rc-tag.rc-club { fill: var(--gold); } .rc-tag.rc-spy { fill: #7fb0ec; }
+.rc-leader { fill: none; stroke-width: 2; } .rc-leader.rc-club { stroke: var(--gold); } .rc-leader.rc-spy { stroke: #7fb0ec; }
+.rc-event { stroke: rgba(255,255,255,.3); stroke-width: 2; stroke-dasharray: 8 8; }
+.rc-evlabel { fill: var(--muted); font-size: 22px; }
+.kpi .v.club { color: var(--gold); }   /* "Since Sept 22" in the club's line color, as on the chart slide */
 
 /* If $100 had followed us: two values, one number line, one verdict. */
 .panel.hundred.on { grid-template-rows: 1fr auto; gap: 1.2vh; background: var(--panel); border: 1px solid var(--line); border-radius: 1.4vh; padding: 2.4vh 1.6vw; }
@@ -218,9 +238,17 @@ footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a
       <div class="panel trades" id="p-trades" data-title="Recent trades"></div>
       <div class="panel movers" id="p-movers" data-title="Stock moves today"></div>
       <div class="panel hundred" id="p-hundred" data-title="If $100 had followed us"></div>
-      <div class="panel chart" id="p-chart" data-title="Since Sept 22: Club vs S&P 500">
-        <div id="chart" style="position:relative; min-height:0"></div>
-        <div class="note">Club: our return since Sept 22; buying or selling is not counted as gain or loss. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs. S&amp;P 500: SPY price, dividends not counted.</div>
+      <div class="panel race" id="p-chart" data-title="Since Sept 22: Club vs S&P 500">
+        <div class="sb">
+          <div class="verdict"><b id="race-verdict"></b><span id="race-trend"></span></div>
+          <div class="rets">
+            <div class="ret club"><div class="s">Club</div><b id="race-club"></b></div>
+            <div class="ret spy"><div class="s">S&amp;P 500 <small>price only</small></div><b id="race-spy"></b></div>
+            <div class="when" id="race-when"></div>
+          </div>
+        </div>
+        <div class="plotbox" id="chart"></div>
+        <div class="note">Gap = Club return minus S&amp;P 500 return, in percentage points (pts). Dotted: no saved prices, drawn shorter.<br>Club: our return since Sept 22; buying or selling is not counted as gain or loss. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs. S&amp;P 500: SPY price, dividends not counted.</div>
       </div>
     </section>
   </main>
@@ -229,8 +257,9 @@ footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a
 </div>
 <script type="module">
 import {
-  fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, sinceSeries, compareChart, el,
+  fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el,
   sinceStatement, spySinceStatement, hundredStory, isNew, totalGain,
+  raceData, raceWindow, drawRace, gapText, gapTrend, pointWhen, pct1, mdLabel,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
 } from './core.js';
@@ -379,7 +408,8 @@ function renderHero(s, showDollars) {
     set('gain', fmtPct(tg.pct), tg.pct);
     set('gain2', '', 0, 'v2');
   }
-  set('since', fmtPct(since), since);
+  // The club's line color, not red or green: the chart slide shows this same return in gold.
+  set('since', fmtPct(since), 0, 'v club');
   set('spy', s.spyDayPct === null ? '—' : `${arrow(s.spyDayPct)} ${fmtPct(s.spyDayPct)}`, s.spyDayPct);
   // Where the money is, always on screen: the index fund against everything the club picked.
   const spyW = s.rows.filter(r => r.symbol === 'SPY').reduce((a, r) => a + r.weight, 0);
@@ -425,17 +455,41 @@ function renderHundred(base, s) {
   if (hundredOk !== PANELS.includes('p-hundred')) setPanels();
 }
 
+const GAP_SCALE = 0.4;   // dotted stretches drawn at 40% of their real length (the note under the chart says so)
+// Club vs S&P 500 since the Sept 22 statement (core.js raceData): the verdict, its trend, both
+// returns and one rebased chart. The end point says "today so far" only while that session is open.
 function renderChart(base, s) {
   $('p-chart').dataset.title = 'Since Sept 22: Club vs S&P 500';
   if (PANELS[panelIdx] === 'p-chart') $('panel-title').textContent = $('p-chart').dataset.title;
   const box = $('chart');
+  const D = raceData(base, s, now().getTime());
+  if (D.pts.length < 2) {
+    ['race-verdict', 'race-trend', 'race-club', 'race-spy', 'race-when'].forEach(id => { $(id).textContent = ''; });
+    box.replaceChildren(el('div', { class: 'empty' }, 'Not enough saved prices yet to compare.'));
+    box.dataset.size = '';
+    return;
+  }
+  const W = raceWindow(D, 0);
+  const trend = gapTrend(W);
+  $('race-verdict').textContent = gapText(W.end.g);
+  $('race-trend').textContent = trend ? trend.text : '';
+  $('race-club').textContent = pct1(W.end.c);
+  $('race-spy').textContent = pct1(W.end.s);
+  $('race-when').textContent = `since ${mdLabel(W.base.ymd)} · ${pointWhen(W.end)}`;
   if (!box.clientHeight) return; // hidden panel; the ResizeObserver redraws it when shown
-  // The svg is absolutely positioned, so the box size comes from the layout alone.
-  const w = Math.max(200, box.clientWidth), h = Math.max(120, box.clientHeight);
+  // The verdict stays on one line: shrink it only if a long value would run into the returns.
+  const v = $('race-verdict');
+  v.style.fontSize = '';
+  for (let vh = 8; v.scrollWidth > v.clientWidth + 1 && vh > 5; vh -= 0.25) v.style.fontSize = `${vh - 0.25}vh`;
+  // Drawn in 1080p units, so the sizes below match the design at any screen size.
   const unit = innerHeight / 1080;
-  box.replaceChildren(compareChart(sinceSeries(base, s), { width: w, height: h, pad: 30 * unit, left: 150 * unit, right: 340 * unit, unit, charPx: 18 * unit,
-    labelGap: 40 * unit, ariaNote: 'return since the Sept 22 statement' }));
-  box.dataset.size = `${w}x${h}`;
+  const w = Math.max(400, box.clientWidth / unit), h = Math.max(200, box.clientHeight / unit);
+  let svg = box.querySelector('svg');
+  if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('role', 'img'); box.replaceChildren(svg); }
+  drawRace(svg, W, { W: w, H: h, L: 84, R: w - 165, T: 34, B: h - 40, axisFs: 25, evFs: 22, clubW: 8, spyW: 5, gapW: 3.5,
+    gapDot: 6.5, endR: 11, ringW: 4, tagDx: 29, tagSep: 38, tagValues: false, gapScale: GAP_SCALE });
+  svg.setAttribute('aria-label', `Since ${mdLabel(W.base.ymd)}: Club ${pct1(W.end.c)}, S&P 500 ${pct1(W.end.s)}, ${gapText(W.end.g)}, ${pointWhen(W.end)}`);
+  box.dataset.size = `${box.clientWidth}x${box.clientHeight}`;
 }
 
 // Redraw when the chart box changes size (banner appearing, delay line, window resize).

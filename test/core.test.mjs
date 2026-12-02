@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago } from '../web/core.js';
+import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
+  raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1 } from '../web/core.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../web/data/${f}`, import.meta.url), 'utf8'));
 const full = () => load('portfolio.json');
@@ -519,4 +520,158 @@ test('selectNews preserves full teaser and renderer appends it as text', async (
     assert.equal(legacy.children.some(n => n.className === 'teaser'), false);
     assert.equal(current.children[1].attrs.href, item.link);
   } finally { globalThis.document = oldDocument; }
+});
+
+// ---------- Club vs S&P 500 race (raceData and friends) ----------
+// Synthetic history: [as_of_utc, twr, spy price]. No summary, so no live point is added.
+const racePayload = (rows, extra = {}) => ({
+  statement: { date: '2026-09-22' }, calendar: full().calendar, trades: [],
+  history: rows.map(([as_of_utc, twr, spy, kind = 'close']) => ({ date: as_of_utc.slice(0, 10), as_of_utc, twr: String(twr), spy: String(spy), kind })),
+  quotes: { items: [{ symbol: 'SPY', price: String(rows.at(-1)[2]), previous_close: '1', provider_update_at_utc: rows.at(-1)[0] }] },
+  ...extra,
+});
+const ms = iso => Date.parse(iso);
+
+test('race: one point per ET date, the latest snapshot of that date, and the Sept 22 statement always kept as the base', () => {
+  const D = raceData(racePayload([
+    ['2026-09-22T13:45:00Z', 0, 100],
+    ['2026-09-22T20:05:00Z', 0.01, 101],      // same ET date as the statement: kept beside it, never in its place
+    ['2026-11-02T21:00:00Z', 0.02, 102],
+    ['2026-11-03T01:30:00Z', 0.03, 103],      // 8:30 PM ET on Nov 2: the same ET date, later, so it wins
+    ['2026-11-03T20:00:00Z', 0.04, 104],
+    ['2026-11-03T21:03:00Z', 0.05, 105],
+    ['2026-11-03T21:03:00Z', 0.05, 105],      // exact duplicate
+  ]), null, ms('2026-11-04T15:00:00Z'));
+  assert.deepEqual(D.pts.map(p => p.ymd), ['2026-09-22', '2026-09-22', '2026-11-02', '2026-11-03']);
+  assert.equal(D.pts[0].t, ms('2026-09-22T13:45:00Z'));
+  assert.equal(D.pts[0].status, 'statement');
+  assert.equal(D.pts[2].club, 0.03);
+  assert.equal(D.pts[3].t, ms('2026-11-03T21:03:00Z'));
+  // The real payload: after the base, every ET date appears once and the first point is the statement.
+  const p = full(), R = raceData(p, compute(p), ms(p.history.at(-1).as_of_utc) + 3600e3);
+  assert.equal(R.pts[0].t, ms(p.history[0].as_of_utc));
+  assert.equal(R.pts[0].status, 'statement');
+  const days = R.pts.slice(1).map(x => x.ymd);
+  assert.equal(new Set(days).size, days.length);
+  assert.ok(R.pts.length < p.history.length, 'the saved history has duplicate dates to collapse');
+});
+
+test('race: every gap is Club minus S&P 500 from cumulative values, never a sum of daily differences', () => {
+  // Club +10% twice (cumulative +21%), S&P flat: the gap is 21 pts, not 10 + 10.
+  const D = raceData(racePayload([['2026-09-22T13:45:00Z', 0, 100], ['2026-11-02T21:00:00Z', 0.10, 100], ['2026-11-03T21:00:00Z', 0.21, 100]]), null, ms('2026-11-04T15:00:00Z'));
+  const W = raceWindow(D, 0);
+  assert.equal(W.end.g.toFixed(6), '21.000000');
+  // The real payload: the end gap is the twr and SPY price return of the newest point, and it matches
+  // the headline figures (sinceStatement, spySinceStatement) to 0.05 pts.
+  const p = full(), s = compute(p), R = raceWindow(raceData(p, s, ms(p.history.at(-1).as_of_utc) + 3600e3), 0);
+  const last = p.history.at(-1), spy0 = Number(p.history[0].spy);
+  if (!R.end.live) assert.equal(R.end.g.toFixed(9), ((Number(last.twr) - (Number(last.spy) / spy0 - 1)) * 100).toFixed(9));
+  assert.ok(Math.abs(R.end.g - (sinceStatement(p, s) - spySinceStatement(p)) * 100) < 0.05);
+  assert.equal(gapText(R.end.g), gapText((sinceStatement(p, s) - spySinceStatement(p)) * 100));
+});
+
+test('race: the trend line names the widest gap since the start and its date', () => {
+  // twr 0, S&P +1%, +5.4% (Nov 25), +3.7%: gaps -1, -5.4, -3.7.
+  const rows = [['2026-09-22T13:45:00Z', 0, 100], ['2026-11-24T21:00:00Z', 0, 101], ['2026-11-25T21:00:00Z', 0, 105.4], ['2026-11-27T18:05:00Z', 0, 103.7]];
+  const trend = r => gapTrend(raceWindow(raceData(racePayload(r), null, ms('2026-11-28T15:00:00Z')), 0));
+  assert.deepEqual(trend(rows), { index: 2, text: 'narrowed from 5.4 on Nov 25' });
+  assert.equal(trend(rows.slice(0, 3)).text, 'widest so far');
+  // The club pulls ahead: the old extreme was on the other side.
+  assert.equal(trend([...rows.slice(0, 3), ['2026-11-27T18:05:00Z', 0.03, 100]]).text, 'was 5.4 behind on Nov 25');
+  assert.equal(trend([rows[0], ['2026-11-24T21:00:00Z', 0, 100.03]]), null);   // never more than 0.05 apart
+});
+
+test('race: the end point says "today so far" only while that session is open, from as_of_utc and the calendar, never kind', () => {
+  const cal = full().calendar;
+  const st = (t, now) => snapshotStatus(ms(t), cal, ms(now));
+  assert.equal(st('2026-12-01T18:17:12Z', '2026-12-01T18:22:00Z'), 'today so far');
+  assert.equal(st('2026-12-01T18:17:12Z', '2026-12-01T21:30:00Z'), 'during trading');    // after the close
+  assert.equal(st('2026-12-01T18:17:12Z', '2026-12-02T14:00:00Z'), 'during trading');    // next morning
+  assert.equal(st('2026-12-01T21:00:02Z', '2026-12-01T18:00:00Z'), 'close');
+  assert.equal(st('2026-11-27T18:02:44Z', '2026-11-27T18:05:00Z'), 'close');             // after the 1:00 PM early close
+  assert.equal(st('2026-11-27T17:30:00Z', '2026-11-27T17:45:00Z'), 'today so far');
+  assert.equal(st('2026-11-27T17:30:00Z', '2026-11-27T18:30:00Z'), 'during trading');
+  assert.equal(st('2026-09-29T23:59:51Z', '2026-09-30T15:00:00Z'), 'after hours');
+  assert.equal(st('2026-11-26T18:00:00Z', '2026-11-26T18:05:00Z'), 'market closed');     // Thanksgiving
+  const rows = [['2026-09-22T13:45:00Z', 0, 100], ['2026-12-01T18:17:12Z', -0.08, 96, 'close']];   // kind says close; it is not
+  const end = now => raceWindow(raceData(racePayload(rows), null, ms(now)), 0).end;
+  assert.equal(pointWhen(end('2026-12-01T18:22:00Z')), 'today so far, 1:17 PM');
+  assert.equal(pointWhen(end('2026-12-01T18:22:00Z'), { et: true }), 'today so far, 1:17 PM ET');
+  assert.equal(pointWhen(end('2026-12-01T21:30:00Z')), 'Dec 1, 1:17 PM (before the close)');
+  assert.equal(pointWhen(raceWindow(raceData(racePayload([rows[0], ['2026-12-01T21:00:02Z', -0.08, 96, 'intraday']]), null, ms('2026-12-01T22:00:00Z')), 0).end), 'Dec 1 close');
+});
+
+test('race: the trade marker is built from the recorded rows, grouped by trade date, with (est.) only for estimated rows', () => {
+  const nov11 = p => (p.trades || []).filter(t => t.trade_date === '2026-11-11');
+  const [ev] = tradeEvents(nov11(full()));
+  assert.equal(ev.text, 'Nov 11 · reallocation: sold 14 SPY (est.), bought MU + CAT');
+  assert.equal(ev.estimated, true);
+  assert.equal(ev.t, ms('2026-11-11T17:54:00Z'));
+  assert.equal(tradeEvents(nov11(load('portfolio.public.json')))[0].text, 'Nov 11 · reallocation: sold SPY (est.), bought MU + CAT');   // no share counts in public
+  const filled = nov11(full()).map(t => ({ ...t, estimated: false }));
+  assert.equal(tradeEvents(filled)[0].text, 'Nov 11 · reallocation: sold 14 SPY, bought MU + CAT');
+  const more = [...filled, { type: 'buy', symbol: 'AAPL', trade_date: '2026-11-20', executed_at_utc: '2026-11-20T15:00:00Z', estimated: true }];
+  assert.deepEqual(tradeEvents(more).map(e => e.text), ['Nov 11 · reallocation: sold 14 SPY, bought MU + CAT', 'Nov 20 · bought AAPL (est.)']);
+  assert.deepEqual(tradeEvents([]), []);
+  // A window starting after the trade does not show its marker.
+  const D = raceData(racePayload([['2026-09-22T13:45:00Z', 0, 100], ['2026-11-10T21:00:00Z', 0, 100], ['2026-11-12T21:00:00Z', 0, 100], ['2026-11-13T21:00:00Z', 0, 100]], { trades: nov11(full()) }), null, ms('2026-11-14T15:00:00Z'));
+  assert.equal(raceWindow(D, 0).events.length, 1);
+  assert.equal(raceWindow(D, 2).events.length, 0);
+});
+
+test('race: "This week" starts at the last saved close before the week, and rebasing is chain-linked', () => {
+  const rows = [['2026-09-22T13:45:00Z', 0, 100], ['2026-11-20T21:04:09Z', -0.16, 89], ['2026-11-25T21:02:38Z', -0.13, 92.5],
+    ['2026-11-27T18:02:44Z', -0.10, 94], ['2026-11-30T21:00:02Z', -0.09, 94.5], ['2026-12-01T21:00:02Z', -0.08, 95.4]];
+  const D = raceData(racePayload(rows), null, ms('2026-12-01T22:00:00Z'));
+  const wk = weekBase(D);
+  assert.deepEqual(wk, { index: 3, nominal: '2026-11-27' });
+  const W = raceWindow(D, wk.index);
+  assert.equal(W.base.ymd, '2026-11-27');
+  assert.equal(W.pts[0].c, 0); assert.equal(W.pts[0].s, 0);
+  assert.equal(W.end.c.toFixed(9), ((1 - 0.08) / (1 - 0.10) - 1).toFixed(9));     // not -0.08 - -0.10
+  assert.equal(W.end.s.toFixed(9), (95.4 / 94 - 1).toFixed(9));
+  assert.equal(W.end.g.toFixed(9), (((1 - 0.08) / (1 - 0.10) - 1 - (95.4 / 94 - 1)) * 100).toFixed(9));
+  // No close saved on Nov 27 (only a mid-session point): the nearest earlier close, within 3 trading days.
+  const noClose = rows.map(r => (r[0].startsWith('2026-11-27') ? ['2026-11-27T16:30:00Z', r[1], r[2]] : r));
+  const D2 = raceData(racePayload(noClose), null, ms('2026-12-01T22:00:00Z'));
+  assert.equal(D2.pts[weekBase(D2).index].ymd, '2026-11-25');
+  // Nearest earlier close more than 3 trading days back: no chip.
+  assert.equal(weekBase(raceData(racePayload([rows[0], ['2026-11-18T21:00:00Z', -0.1, 90], ...rows.slice(4)]), null, ms('2026-12-01T22:00:00Z'))), null);
+});
+
+test('race: a live point uses the headline figures and replaces the saved point of the same ET date', () => {
+  const p = full(), last = p.history.at(-1);
+  const t = new Date(ms(last.as_of_utc) + 5 * 60000).toISOString();
+  p.quotes.items = p.quotes.items.map(q => ({ ...q, provider_update_at_utc: t }));
+  const s = compute(p), D = raceData(p, s, ms(t));
+  const before = raceData(full(), compute(full()), ms(t));
+  const end = D.pts.at(-1);
+  assert.equal(end.live, true);
+  assert.equal(end.club.toFixed(9), sinceStatement(p, s).toFixed(9));
+  assert.equal(end.spy.toFixed(9), spySinceStatement(p).toFixed(9));
+  if (etDate(t) === before.pts.at(-1).ymd) assert.equal(D.pts.length, before.pts.length);
+});
+const etDate = iso => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(iso));
+
+test('race: dotted stretches are drawn shorter, everything else in calendar time', () => {
+  const D = raceData(racePayload([['2026-09-22T13:45:00Z', 0, 100], ['2026-10-26T20:00:00Z', 0, 100], ['2026-10-27T20:00:00Z', 0, 100], ['2026-11-26T20:00:00Z', 0, 100]]), null, ms('2026-12-01T15:00:00Z'));
+  assert.deepEqual(D.gaps.map(g => !!g), [true, false, true]);
+  const cal = raceXScale(D.pts, D.gaps, 0, 1000, 1), squeezed = raceXScale(D.pts, D.gaps, 0, 1000, 0.4);
+  const span = (f, i) => f(D.pts[i + 1].t) - f(D.pts[i].t);
+  const day = 864e5;
+  assert.ok(Math.abs(span(cal, 0) / span(cal, 1) - (D.pts[1].t - D.pts[0].t) / day) < 1e-6);   // plain calendar time
+  const r = span(squeezed, 0) / span(squeezed, 1);
+  assert.ok(Math.abs(r - 0.4 * (D.pts[1].t - D.pts[0].t) / day) < 1e-6);                    // the gap at 40% of its length
+  assert.equal(squeezed(D.pts[0].t), 0); assert.equal(squeezed(D.pts.at(-1).t), 1000);
+  let prev = -1;
+  for (let t = D.pts[0].t; t <= D.pts.at(-1).t; t += 6 * 3600e3) { const v = squeezed(t); assert.ok(v >= prev); prev = v; }
+});
+
+test('race: formatting and payloads without history or twr', () => {
+  assert.equal(pct1(-0.08334), '−8.3%'); assert.equal(pct1(0.0004), '0.0%'); assert.equal(pct1(0.029), '+2.9%');
+  assert.equal(gapText(-3.695), '3.7 pts behind'); assert.equal(gapText(0.05), 'even'); assert.equal(gapText(1.47), '1.5 pts ahead');
+  const p = full(), s = compute(p);
+  assert.equal(raceData({ ...p, history: undefined }, s).pts.length, 0);
+  const noTwr = raceData({ ...p, history: p.history.map(({ twr, ...h }) => h) }, s);
+  assert.ok(noTwr.pts.every(x => Number.isFinite(x.club) && Number.isFinite(x.spy)));
 });
