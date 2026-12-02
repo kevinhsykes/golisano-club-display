@@ -1,0 +1,108 @@
+{
+ "schema": "sfe-calendar.v1",
+ "about": "FROZEN TEST FIXTURE: a copy of data/source/sfe-calendar.json as of 2026-12-01 (Fall 2026 to Summer 2027, no overrides). test/test_sfe.py pins its results. Do not update it when the live calendar changes; edit data/source/sfe-calendar.json instead.",
+ "how_to_update": [
+  "Once a quarter, open https://golisanoinstitute.org/academic-calendar.",
+  "Add the next quarter at the end of 'quarters': name, classes_start, classes_end (first and last day of classes, YYYY-MM-DD).",
+  "Copy each break into 'breaks' (start, end, label) and each day the school is closed into 'closed_days' (date, label). A day with classes in session needs no entry.",
+  "If the club moves or cancels one SFE, put its date in 'remove'; if it adds one, put it in 'add'. Each entry is {\"date\": \"YYYY-MM-DD\", \"reason\": \"who decided, and why\"}.",
+  "Run python3 build.py and python3 -m unittest discover -s test -p 'test_*.py', then open a pull request."
+ ],
+ "rule": "Every Wednesday during classes is an SFE, except: a Wednesday in the first 7 days of classes, the last Wednesday on or before the last day of classes (finals week), and a Wednesday in a break or on a closed day. Then 'remove' takes dates out and 'add' puts dates in.",
+ "source": "https://golisanoinstitute.org/academic-calendar (read 2026-12-01)",
+ "first_sfe_list_check": "Winter 2026-27 dates from the club manager: 2026-12-16, 2027-01-06, 01-13, 01-20, 01-27, 02-03, 02-10",
+ "quarters": [
+  {
+   "name": "Fall 2026",
+   "classes_start": "2026-09-09",
+   "classes_end": "2026-11-17",
+   "breaks": [
+    {
+     "start": "2026-11-18",
+     "end": "2026-12-02",
+     "label": "quarter break"
+    }
+   ],
+   "closed_days": [],
+   "notes": []
+  },
+  {
+   "name": "Winter 2026-27",
+   "classes_start": "2026-12-03",
+   "classes_end": "2027-02-19",
+   "breaks": [
+    {
+     "start": "2026-12-22",
+     "end": "2027-01-01",
+     "label": "holiday break"
+    },
+    {
+     "start": "2027-02-22",
+     "end": "2027-03-05",
+     "label": "quarter break"
+    }
+   ],
+   "closed_days": [
+    {
+     "date": "2027-02-15",
+     "label": "Presidents Day"
+    }
+   ],
+   "notes": [
+    "Classes resume Mon 2027-01-04 after the holiday break.",
+    "MLK Day Mon 2027-01-18: classes in session.",
+    "MLK celebration Wed 2027-01-20: not a closure."
+   ]
+  },
+  {
+   "name": "Spring 2027",
+   "classes_start": "2027-03-08",
+   "classes_end": "2027-05-14",
+   "breaks": [
+    {
+     "start": "2027-05-17",
+     "end": "2027-06-01",
+     "label": "quarter break"
+    }
+   ],
+   "closed_days": [
+    {
+     "date": "2027-03-26",
+     "label": "Good Friday"
+    },
+    {
+     "date": "2027-03-29",
+     "label": "Easter observance"
+    },
+    {
+     "date": "2027-05-31",
+     "label": "Memorial Day"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Summer 2027",
+   "classes_start": "2027-06-02",
+   "classes_end": "2027-08-10",
+   "breaks": [
+    {
+     "start": "2027-07-02",
+     "end": "2027-07-02",
+     "label": "mid-quarter break"
+    }
+   ],
+   "closed_days": [
+    {
+     "date": "2027-07-05",
+     "label": "school closed"
+    }
+   ],
+   "notes": [
+    "Juneteenth Fri 2027-06-18: classes in session."
+   ]
+  }
+ ],
+ "add": [],
+ "remove": []
+}

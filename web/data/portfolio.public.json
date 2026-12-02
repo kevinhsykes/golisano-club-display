@@ -1158,5 +1158,355 @@
    "2026-12-24": "13:00",
    "2027-11-26": "13:00"
   }
+ },
+ "sfe": {
+  "built_at_et": "2026-12-01T17:25-05:00",
+  "today": "2026-12-01",
+  "target": {
+   "date": "2026-12-16",
+   "quarter": "Winter 2026-27",
+   "is_today": false
+  },
+  "previous": {
+   "date": "2026-11-04",
+   "quarter": "Fall 2026"
+  },
+  "next_note": "no SFE Dec 2: quarter break; Dec 9: first week of classes",
+  "skipped": [
+   {
+    "date": "2026-12-02",
+    "reason": "quarter break"
+   },
+   {
+    "date": "2026-12-09",
+    "reason": "first week of classes"
+   }
+  ],
+  "upcoming": [
+   "2026-12-16",
+   "2027-01-06",
+   "2027-01-13",
+   "2027-01-20"
+  ],
+  "windows": {
+   "since_last_sfe": {
+    "name": "since_last_sfe",
+    "start": {
+     "date": "2026-11-03",
+     "as_of_utc": "2026-11-03T21:00:03Z",
+     "kind": "intraday",
+     "label": "Nov 3 close",
+     "at_close": true,
+     "nominal_date": "2026-11-03",
+     "exact": true,
+     "so_far": false
+    },
+    "end": {
+     "date": "2026-12-01",
+     "as_of_utc": "2026-12-01T18:17:12Z",
+     "kind": "intraday",
+     "label": "Dec 1, 1:17 PM ET",
+     "at_close": false,
+     "nominal_date": "2026-12-15",
+     "exact": false,
+     "so_far": true
+    },
+    "club": -0.023645,
+    "spy": -0.021104,
+    "clamped": false,
+    "note": null
+   },
+   "since_club_start": {
+    "name": "since_club_start",
+    "start": {
+     "date": "2026-09-22",
+     "as_of_utc": "2026-09-22T13:45:00Z",
+     "kind": "statement",
+     "label": "Sept 22 statement",
+     "at_close": false,
+     "nominal_date": null,
+     "exact": true,
+     "so_far": false
+    },
+    "end": {
+     "date": "2026-12-01",
+     "as_of_utc": "2026-12-01T18:17:12Z",
+     "kind": "intraday",
+     "label": "Dec 1, 1:17 PM ET",
+     "at_close": false,
+     "nominal_date": "2026-12-15",
+     "exact": false,
+     "so_far": true
+    },
+    "club": -0.083339,
+    "spy": -0.046387,
+    "clamped": false,
+    "note": null
+   },
+   "quarter_to_date": {
+    "name": "quarter_to_date",
+    "start": null,
+    "end": {
+     "date": "2026-12-01",
+     "as_of_utc": "2026-12-01T18:17:12Z",
+     "kind": "intraday",
+     "label": "Dec 1, 1:17 PM ET",
+     "at_close": false,
+     "nominal_date": "2026-12-15",
+     "exact": false,
+     "so_far": true
+    },
+    "club": null,
+    "spy": null,
+    "clamped": false,
+    "note": "Starts at the Dec 2 close.",
+    "quarter": "Winter 2026-27"
+   }
+  },
+  "trades": [
+   {
+    "date": "2026-11-11",
+    "side": "buy",
+    "symbol": "MU",
+    "name": "Micron Technology",
+    "price": "824.70",
+    "estimated": false,
+    "time_note": "about 12:54 PM ET"
+   },
+   {
+    "date": "2026-11-11",
+    "side": "buy",
+    "symbol": "CAT",
+    "name": "Caterpillar",
+    "price": "608.54",
+    "estimated": false,
+    "time_note": "about 12:54 PM ET"
+   },
+   {
+    "date": "2026-11-11",
+    "side": "sell",
+    "symbol": "SPY",
+    "name": "SPDR S&P 500 ETF Trust",
+    "price": "761.31",
+    "estimated": true,
+    "time_note": "about 12:54 PM ET"
+   }
+  ],
+  "movers": {
+   "top": [
+    {
+     "symbol": "GOOGL",
+     "name": "Alphabet Class A",
+     "change": 0.07476,
+     "start_date": "2026-11-03",
+     "start_price": 280.03,
+     "end_date": "2026-12-01",
+     "end_price": 300.965,
+     "end_final": false,
+     "bought_in_window": false,
+     "bought_date": null
+    },
+    {
+     "symbol": "TSLA",
+     "name": "Tesla",
+     "change": 0.060728,
+     "start_date": "2026-11-03",
+     "start_price": 398.5,
+     "end_date": "2026-12-01",
+     "end_price": 422.7,
+     "end_final": false,
+     "bought_in_window": false,
+     "bought_date": null
+    },
+    {
+     "symbol": "UPS",
+     "name": "United Parcel Service Class B",
+     "change": 0.058166,
+     "start_date": "2026-11-03",
+     "start_price": 109.17,
+     "end_date": "2026-12-01",
+     "end_price": 115.52,
+     "end_final": false,
+     "bought_in_window": false,
+     "bought_date": null
+    }
+   ],
+   "bottom": [
+    {
+     "symbol": "NVDA",
+     "name": "NVIDIA",
+     "change": -0.241376,
+     "start_date": "2026-11-03",
+     "start_price": 206.69,
+     "end_date": "2026-12-01",
+     "end_price": 156.8,
+     "end_final": false,
+     "bought_in_window": false,
+     "bought_date": null
+    },
+    {
+     "symbol": "SOFI",
+     "name": "SoFi Technologies",
+     "change": -0.165385,
+     "start_date": "2026-11-03",
+     "start_price": 16.77,
+     "end_date": "2026-12-01",
+     "end_price": 13.9965,
+     "end_final": false,
+     "bought_in_window": false,
+     "bought_date": null
+    },
+    {
+     "symbol": "MU",
+     "name": "Micron Technology",
+     "change": -0.126119,
+     "start_date": "2026-11-11",
+     "start_price": 824.7,
+     "end_date": "2026-12-01",
+     "end_price": 720.69,
+     "end_final": false,
+     "bought_in_window": true,
+     "bought_date": "2026-11-11"
+    }
+   ],
+   "count": 19,
+   "missing": [],
+   "excluded": [
+    "SPY"
+   ]
+  },
+  "beta": {
+   "portfolio_beta": "1.3836",
+   "window_start": "2025-12-01",
+   "window_end": "2026-11-30",
+   "market": "SPY"
+  },
+  "series": [
+   {
+    "date": "2026-11-03",
+    "as_of_utc": "2026-11-03T21:00:03Z",
+    "club": 0.0,
+    "spy": 0.0
+   },
+   {
+    "date": "2026-11-04",
+    "as_of_utc": "2026-11-04T21:01:26Z",
+    "club": 0.018001,
+    "spy": 0.016531
+   },
+   {
+    "date": "2026-11-05",
+    "as_of_utc": "2026-11-05T21:00:03Z",
+    "club": -0.034007,
+    "spy": -0.028303
+   },
+   {
+    "date": "2026-11-06",
+    "as_of_utc": "2026-11-06T21:03:25Z",
+    "club": -0.025698,
+    "spy": -0.025267
+   },
+   {
+    "date": "2026-11-09",
+    "as_of_utc": "2026-11-09T21:05:01Z",
+    "club": 0.006149,
+    "spy": -0.002201
+   },
+   {
+    "date": "2026-11-10",
+    "as_of_utc": "2026-11-10T21:01:15Z",
+    "club": 0.001868,
+    "spy": -0.005873
+   },
+   {
+    "date": "2026-11-11",
+    "as_of_utc": "2026-11-11T20:32:08Z",
+    "club": 0.018131,
+    "spy": 0.007622
+   },
+   {
+    "date": "2026-11-12",
+    "as_of_utc": "2026-11-12T21:03:45Z",
+    "club": 0.014332,
+    "spy": 0.003672
+   },
+   {
+    "date": "2026-11-13",
+    "as_of_utc": "2026-11-13T21:02:26Z",
+    "club": 0.005577,
+    "spy": 2.7e-05
+   },
+   {
+    "date": "2026-11-16",
+    "as_of_utc": "2026-11-16T21:03:53Z",
+    "club": -0.022289,
+    "spy": -0.019089
+   },
+   {
+    "date": "2026-11-17",
+    "as_of_utc": "2026-11-17T21:04:11Z",
+    "club": -0.03172,
+    "spy": -0.029045
+   },
+   {
+    "date": "2026-11-18",
+    "as_of_utc": "2026-11-18T21:03:24Z",
+    "club": -0.031949,
+    "spy": -0.032014
+   },
+   {
+    "date": "2026-11-19",
+    "as_of_utc": "2026-11-19T21:03:06Z",
+    "club": -0.057318,
+    "spy": -0.051011
+   },
+   {
+    "date": "2026-11-20",
+    "as_of_utc": "2026-11-20T21:04:09Z",
+    "club": -0.106767,
+    "spy": -0.085557
+   },
+   {
+    "date": "2026-11-23",
+    "as_of_utc": "2026-11-23T21:00:01Z",
+    "club": -0.052882,
+    "spy": -0.042209
+   },
+   {
+    "date": "2026-11-24",
+    "as_of_utc": "2026-11-24T21:02:35Z",
+    "club": -0.067438,
+    "spy": -0.047153
+   },
+   {
+    "date": "2026-11-25",
+    "as_of_utc": "2026-11-25T21:02:38Z",
+    "club": -0.071516,
+    "spy": -0.049911
+   },
+   {
+    "date": "2026-11-27",
+    "as_of_utc": "2026-11-27T18:02:44Z",
+    "club": -0.050781,
+    "spy": -0.034507
+   },
+   {
+    "date": "2026-11-30",
+    "as_of_utc": "2026-11-30T21:00:02Z",
+    "club": -0.040491,
+    "spy": -0.030079
+   },
+   {
+    "date": "2026-12-01",
+    "as_of_utc": "2026-12-01T18:17:12Z",
+    "club": -0.023645,
+    "spy": -0.021104
+   }
+  ],
+  "calendar_ends": "2027-08-10",
+  "future_sfe_count": 23,
+  "calendar_warning": null,
+  "show_calendar_note": false,
+  "rule": "Every Wednesday during classes, except the first week of classes, finals week, breaks and closed days."
  }
 }

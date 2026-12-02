@@ -10,6 +10,7 @@ is connected.
 | Live board (interim) | `/board.html` | TV view that works today with no account or key: TradingView's free widget shows 15-minute-delayed prices for the holdings. No portfolio value. Also works opened as a local file. |
 | TV view | `/tv.html` | Full-screen 16:9 display for the cafe once a licensed feed runs: value, day change, gain, four rotating panels. |
 | Web view | `/` (`index.html`) | Phones and laptops. The Canvas page links here. Sortable holdings table. |
+| SFE recap | `/sfe.html` | One 16:9 slide for the Wednesday Speaking from Experience talk, shown in the speaker's PowerPoint deck. Picks the right week from `data/source/sfe-calendar.json`. See [docs/SFE.md](docs/SFE.md). |
 | Trades | `/trades.html` | Every buy and sale since the Sept 22 statement, with realized gains and stop-loss rules. |
 | Quotes API | `/api/quotes` | Latest complete set of quotes, one per holding (last good set if a refresh fails). |
 | History API | `/api/history` | One closing snapshot per trading day. |
@@ -144,6 +145,13 @@ portfolio beta (`risk`), from the past year of daily closes in `web/data/history
 in `tools/risk.py`. A holding with fewer than 120 daily returns has no beta and shows a dash. The
 build warns about any one-day move above 40% that is not in `risk.REVIEWED_MOVES`: check it for a
 missed split before trusting the beta.
+
+## SFE recap
+
+`web/sfe.html` is the club's slide for the Wednesday Speaking from Experience talk: club vs S&P 500
+since the last SFE, trades, movers and beta. It chooses the week by itself from
+`data/source/sfe-calendar.json`, which needs the next quarter added once a quarter. How to update
+the calendar and how to put the slide in a PowerPoint deck: [docs/SFE.md](docs/SFE.md).
 
 ## Checks
 
