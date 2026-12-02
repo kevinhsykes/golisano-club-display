@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-02T11:58:10Z",
+ "checked_at_utc": "2026-12-02T12:20:12Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -27,6 +27,48 @@
  "symbols_empty": [],
  "items": [
   {
+   "symbol": "NVDA",
+   "title": "Dow Jones Futures Rise, Techs Fall As Lawmakers Rip Nvidia CEO Jensen Huang; Warren Buffett Dies At 96",
+   "link": "https://finance.yahoo.com/m/df13f027-81bb-32fa-b436-f6b13b69925c/dow-jones-futures-rise%2C-techs.html?.tsrc=rss",
+   "published_utc": "2026-12-02T12:09:14Z",
+   "teaser": "The market rally cleared a hurdle, with more to come. GitLab, Okta lead key overnight earnings. Warren Buffett has died at age 96."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Astera Labs Soars 18% in a Week. Is Amazon Selling Trainium to Outsiders Really That Good?",
+   "link": "https://www.tikr.com/blog/astera-labs-soars-18-in-a-week-is-amazon-selling-trainium-to-outsiders-really-that-good?ref=yahoofinance&tlnk=yf-261202-f38mj4w6&.tsrc=rss",
+   "published_utc": "2026-12-02T12:06:17Z",
+   "teaser": "Key TakeawaysAstera Labs stock rose 18% in a week as AI chips rebounded and Amazon moved closer to selling Trainium systems to outside customers. Astera’s switch would ride along, though those shipments start only in late 2027."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Tesla says FSD V15 is 25x safer, but there's a catch",
+   "link": "https://www.thestreet.com/automotive/tesla-says-fsd-v15-is-25x-safer-but-theres-a-catch?.tsrc=rss",
+   "published_utc": "2026-12-02T12:03:00Z",
+   "teaser": "Deutsche Bank sees early promise in Tesla’s newest self-driving software. Tesla still hasn’t shared the number that would prove its biggest claim."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Nvidia shares fall premarket as lawmakers accuse Huang of \"willful blindness\"",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/nvidia-shares-fall-premarket-lawmakers-120122048.html?.tsrc=rss",
+   "published_utc": "2026-12-02T12:01:22Z",
+   "teaser": "Investing.com -- Nvidia shares are down 2.6% in premarket trading on Wednesday after lawmakers criticized CEO Jensen Huang following a nearly 12-hour closed-door interview on Capitol Hill."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Nvidia stock faces fresh China worries -- Why the biggest buyers are looking elsewhere",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/nvidia-stock-faces-fresh-china-120024799.html?.tsrc=rss",
+   "published_utc": "2026-12-02T12:00:24Z",
+   "teaser": "Nvidia has a China problem. Tencent, Alibaba and ByteDance are shifting chip budgets to local rivals"
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "How Google went from an AI slump to number two",
+   "link": "https://finance.yahoo.com/video/google-went-ai-slump-number-120000112.html?.tsrc=rss",
+   "published_utc": "2026-12-02T12:00:00Z",
+   "teaser": "Two months ago, Google looked stuck in AI. Then it shipped four Gemini 4 models, and on Nov. 29 developers on OpenRouter spent more on Google's models than Anthropic's. Host Ejaaz Ahamadeen breaks down Sergey Brin's return, Google's own TPU chips, why it rents compute to its rivals, and why he now ranks it number two."
+  },
+  {
    "symbol": "AAPL",
    "title": "Michael Burry calls shorting 'a nasty habit' like gambling and cigarettes — and opens shorts on Apple and 'safe' stocks",
    "link": "https://finance.yahoo.com/markets/stocks/articles/michael-burry-calls-shorting-nasty-114500164.html?.tsrc=rss",
@@ -35,10 +77,10 @@
   },
   {
    "symbol": "NVDA",
-   "title": "Dow Jones Futures Rise, Techs Fall As Lawmakers Rip Nvidia CEO Jensen Huang; Warren Buffett Dies At 96",
-   "link": "https://finance.yahoo.com/m/df13f027-81bb-32fa-b436-f6b13b69925c/dow-jones-futures-rise%2C-techs.html?.tsrc=rss",
-   "published_utc": "2026-12-02T11:37:16Z",
-   "teaser": "The market rally cleared a hurdle, with more to come. GitLab, Okta lead key overnight earnings. Warren Buffett has died at age 96."
+   "title": "Jim Cramer: “Anthropic Is Very Much the Key, Not Nvidia.” Its Stock Is Back Above $100",
+   "link": "https://www.tikr.com/blog/jim-cramer-anthropic-is-very-much-the-key-not-nvidia-its-stock-is-back-above-100?ref=yahoofinance&tlnk=yf-261202-ccm293qq&.tsrc=rss",
+   "published_utc": "2026-12-02T11:36:27Z",
+   "teaser": "Key TakeawaysAnthropic closed at a record on Monday after briefly trading below its $83 IPO price last week, then set another record on Tuesday. Jim Cramer says Anthropic’s stock now matters more than Nvidia’s for the AI trade."
   },
   {
    "symbol": "NVDA",
@@ -111,6 +153,13 @@
    "teaser": "Chesky recalled Warren Buffett saying a company's lasting advantage comes from its brand, and that \"no one ever went out of business because they had happy customers.\""
   },
   {
+   "symbol": "BRK/B",
+   "title": "3 Berkshire Stocks That Carry Buffett's Legacy Forward",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/3-berkshire-stocks-carry-buffetts-110400917.html?.tsrc=rss",
+   "published_utc": "2026-12-02T11:04:00Z",
+   "teaser": "DVA, KR and CVX carry Buffett's legacy forward, offering exposure to healthcare, grocery retailing and energy, backed by distinct business strengths and earnings prospects."
+  },
+  {
    "symbol": "AAPL",
    "title": "Apple Wins Appeal Against $502 Million Patent Fee in Optis Dispute",
    "link": "https://finance.yahoo.com/technology/articles/apple-wins-appeal-against-502-110336843.html?.tsrc=rss",
@@ -118,25 +167,11 @@
    "teaser": "Apple (AAPL) won a unanimous UK Supreme Court appeal against a $502 million Optis patent award, with"
   },
   {
-   "symbol": "NVDA",
-   "title": "L&T Technology Services Unveils Multi-Organ Digital Twin Platform Powered by NVIDIA",
-   "link": "https://finance.yahoo.com/healthcare/articles/l-t-technology-services-unveils-104500044.html?.tsrc=rss",
-   "published_utc": "2026-12-02T10:45:00Z",
-   "teaser": "CHICAGO, December 02, 2026--L&T Technology Services Limited today unveiled multi-organ, multimodal digital twin platform that builds on its NVIDIA-powered Lung Digital Twin."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "This Artificial Intelligence (AI) Stock Is the Key to the AI Trade, According to Jim Cramer (Hint: It's Not Nvidia)",
-   "link": "https://www.fool.com/investing/2026/12/02/this-artificial-intelligence-ai-stock-is-the-key-to-the-ai-trade-according-to-jim-cramer-hint-it-s-not-nvidia/?.tsrc=rss",
-   "published_utc": "2026-12-02T10:35:02Z",
-   "teaser": "Jim Cramer says Anthropic has overtaken Nvidia as the key to the AI trade, and he may be on to something."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "This Will Be Nvidia's Stock Price in 2030, According to a Wall Street Analyst (Hint: It May Shock You)",
-   "link": "https://www.fool.com/investing/2026/12/02/this-will-be-nvidias-stock-price-2030-wall-street/?.tsrc=rss",
-   "published_utc": "2026-12-02T10:32:01Z",
-   "teaser": "Technology analyst Beth Kindig believes Nvidia could be worth $20 trillion by the end of the decade."
+   "symbol": "TSLA",
+   "title": "Tesla Shareholders May Demand 20% Premium in SpaceX Merger: Shay Boloor Says Vertical Integration ‘Unlike Anything We’ve Seen Before’",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/tesla-shareholders-may-demand-20-110006510.html?.tsrc=rss",
+   "published_utc": "2026-12-02T11:00:06Z",
+   "teaser": "Quick Read Tesla shareholders could demand a 20% premium in a potential all-stock merger with SpaceX, according to reporting cited by market strategist Shay Boloor. The proposed combination would bring Tesla’s EVs, robotics and AI technology together with SpaceX’s rockets..."
   },
   {
    "symbol": "GOOGL",
@@ -151,13 +186,6 @@
    "link": "https://stocktwits.com/news-articles/markets/equity/stock-futures-turn-mixed-as-ai-stocks-retreat-mu-mrvl-nvda-amd-in-focus/cN5TWXmR9p3?.tsrc=rss",
    "published_utc": "2026-12-02T10:01:11Z",
    "teaser": "Brent and WTI futures climbed as attacks on shipping in the Strait of Hormuz fuelled concerns about potential supply disruptions."
-  },
-  {
-   "symbol": "BRK/B",
-   "title": "Warren Buffett Expected Berkshire Stock to Rise After His Death. So Far, It’s Falling.",
-   "link": "https://finance.yahoo.com/m/25d53b25-da02-3865-90a8-62af17f59d48/warren-buffett-expected.html?.tsrc=rss",
-   "published_utc": "2026-12-02T09:43:00Z",
-   "teaser": "Berkshire shares rallied in recent months as investors sought refuge from volatile artificial-intelligence stocks. Warren Buffett’s death sent them modestly lower late Tuesday."
   },
   {
    "symbol": "AMZN",
@@ -398,20 +426,6 @@
    "teaser": "Key TakeawaysNvidia said Micron is investing more than $250 billion in U. S."
   },
   {
-   "symbol": "AMZN",
-   "title": "Blackstone Plans $720 Million CMBS for Amazon-Leased Data Center",
-   "link": "https://finance.yahoo.com/real-estate/articles/blackstone-plans-720-million-cmbs-003937953.html?.tsrc=rss",
-   "published_utc": "2026-12-02T00:39:37Z",
-   "teaser": "Blackstone Inc.’s Digital Infrastructure Trust is planning to raise about $720 million via the commercial mortgage-backed securities market to help finance its acquisition of a majority stake in a portfolio of data centers leased to Amazon.com Inc."
-  },
-  {
-   "symbol": "AMZN",
-   "title": "Amazon.com Launches Trainium3SR Chip Package, Unveils Ergo Open-Weight Model At re:Invent",
-   "link": "https://finance.yahoo.com/technology/ai/articles/amazon-com-launches-trainium3sr-chip-003402456.html?.tsrc=rss",
-   "published_utc": "2026-12-02T00:34:02Z",
-   "teaser": "Amazon.com (AMZN) said Tuesday Amazon Web Services is launching Trainium3SR, a chip package that com"
-  },
-  {
    "symbol": "MU",
    "title": "Micron Has Deals for Most of Its 2027 HBM Supply. Now It Has to Ramp Up Production",
    "link": "https://finance.yahoo.com/technology/ai/articles/micron-deals-most-2027-hbm-002834906.html?.tsrc=rss",
@@ -440,25 +454,11 @@
    "teaser": "Apple’s updated fair value price target has shifted from US$339.04 to US$347.36 in the latest analyst model. This change reflects how recent Street research is weighing resilient iPhone demand, softer Services growth and higher memory costs, which has led to a wide spread of bullish and bearish targets across the stock. Read on to see how to interpret these moving targets and what to watch as Apple’s story continues to evolve. Stay updated as the Fair Value for Apple shifts by adding it to..."
   },
   {
-   "symbol": "AMZN",
-   "title": "AWS Sales Jumped 39%. Can Amazon’s AI Spending Pay Off?",
-   "link": "https://finance.yahoo.com/technology/ai/articles/aws-sales-jumped-39-amazon-001534650.html?.tsrc=rss",
-   "published_utc": "2026-12-02T00:15:34Z",
-   "teaser": "Amazon.com, Inc. (NASDAQ:AMZN) came in tenth in J.P. Morgan’s AI Playbook for 2027: 10 Stocks to Watch and Why. J.P. Morgan presents a distinct approach to AI investing in its 2027 outlook. While the bank expects AI adoption to grow, it favors companies that can make money from the technology over those supplying the infrastructure. […]"
-  },
-  {
    "symbol": "MSFT",
    "title": "Soprano Expands Microsoft Entra MFA Support with Launch of Bring Your Own Telephony",
    "link": "https://finance.yahoo.com/technology/articles/soprano-expands-microsoft-entra-mfa-000700650.html?.tsrc=rss",
    "published_utc": "2026-12-02T00:07:00Z",
    "teaser": "Australian automated communications technology company Soprano Design has become the first provider to launch Bring Your Own Telephony (BYOT) for Microsoft Entra, enabling organisations to deliver SMS and Voice multi-factor authentication (MFA) through their own telephony provider arrangements while providing access to a comprehensive enterprise communications platform."
-  },
-  {
-   "symbol": "MSFT",
-   "title": "Microsoft Stock Is Now Down for 2026. Here's Where I Stand on It.",
-   "link": "https://www.fool.com/investing/2026/12/01/microsoft-stock-is-now-down-for-2026-here-s-where-i-stand-on-it/?.tsrc=rss",
-   "published_utc": "2026-12-01T23:39:02Z",
-   "teaser": "Azure keeps speeding up, but the stock now sits below where it began the year. Is the price finally right?"
   },
   {
    "symbol": "AMD",
@@ -489,13 +489,6 @@
    "teaser": "Advanced Micro Devices (AMD) has two artificial intelligence (AI) businesses gaining momentum, and I think Wall Street may still underestimate their combined earnings potential. That dual-engine growth was on full display in Q3, when the U.S. chip designer’s Data Center revenue jumped 97% to $8.5 billion. Reflecting on the quarter’s momentum, CEO Lisa Su said, “Demand for our Instinct and EPYC products continued to strengthen.” Investors already understand the huge opportunity for Instinct graph"
   },
   {
-   "symbol": "META",
-   "title": "Here's What Meta's New Charm Device Can and Can't Do",
-   "link": "https://finance.yahoo.com/video/heres-metas-charm-device-cant-214205691.html?.tsrc=rss",
-   "published_utc": "2026-12-01T21:42:05Z",
-   "teaser": "Meta Platforms is out with a new $299 Muse Charm. It's a dedicated ai agent that could take over some of the things people do on their iPhone. The Charm went on sale Tuesday, but Bloomberg's Mark Gurman already got his hands on one and has this report."
-  },
-  {
    "symbol": "MU",
    "title": "Gavin Baker Floated a Day When “Micron Just Goes Private.” Here’s the Math at 3.9x Earnings",
    "link": "https://www.tikr.com/blog/gavin-baker-floated-a-day-when-micron-just-goes-private-heres-the-math-at-3-6x-earnings?ref=yahoofinance&tlnk=yf-261201-ppvfrvvw&.tsrc=rss",
@@ -522,20 +515,6 @@
    "link": "https://finance.yahoo.com/markets/stocks/article/tesla-stock-closes-at-a-5-month-high-fueled-by-spacex-merger-talk-213246037.html?.tsrc=rss",
    "published_utc": "2026-12-01T21:10:48Z",
    "teaser": "Tesla shares closed at highs not seen since July, as merger talk heats up for the EV stalwart."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Musk Says Tesla’s FSD Is “GTA IRL.” Take-Two Sells the Real Thing",
-   "link": "https://www.tikr.com/blog/musk-says-teslas-fsd-is-gta-irl-take-two-just-shipped-the-real-thing?ref=yahoofinance&tlnk=yf-261201-qjhg5834&.tsrc=rss",
-   "published_utc": "2026-12-01T21:10:39Z",
-   "teaser": "Key TakeawaysElon Musk called Tesla’s latest Full Self-Driving software “GTA irl,” days after Take-Two launched Grand Theft Auto VI. Analysts expect Take-Two’s revenue to jump 28% in the fiscal year to March 2027, then grow 5% and 2%."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Will Tesla Stock Hit $500 in December? Here Are the Odds.",
-   "link": "https://finance.yahoo.com/m/873d0f29-87c7-3d8e-a572-83036b0d42bd/will-tesla-stock-hit-%24500-in.html?.tsrc=rss",
-   "published_utc": "2026-12-01T21:09:00Z",
-   "teaser": "Tesla shares tend to rise in December. This year, investors are optimistic on a SpaceX merger."
   },
   {
    "symbol": "MU",
