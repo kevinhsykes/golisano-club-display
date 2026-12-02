@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
   raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey,
-  monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths } from '../web/core.js';
+  monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths,
+  webChartView, tvChartMode } from '../web/core.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../web/data/${f}`, import.meta.url), 'utf8'));
 const full = () => load('portfolio.json');
@@ -968,4 +969,26 @@ test('months: TV value labels never overlap, at six months with Club and S&P 500
     assert.ok(boxes.every(b => b.x1 <= o.W && b.x0 >= 0), 'no label past the edges');
     assert.ok(textsOf(svg).every(t => !t.textContent.includes('†')), 'no † on the TV');
   } finally { globalThis.document = old; }
+});
+
+test('portfolio page ?chart= picks the view: All saved history by default, bars on request', () => {
+  for (const p of [null, '', 'all', 'since', 'line', 'nonsense', 'toString', '__proto__', 'constructor']) assert.equal(webChartView(p, true), 'all', String(p));
+  assert.equal(webChartView('week', true), 'week');
+  assert.equal(webChartView('week', false), 'all');   // no "This week" yet: the default
+  for (const p of ['month', 'months']) { assert.equal(webChartView(p, true), 'month'); assert.equal(webChartView(p, false), 'month'); }
+  // A view id maps to itself, so the page can pass its current chip through again.
+  for (const v of ['all', 'week', 'month']) assert.equal(webChartView(v, true), v);
+});
+
+test('TV ?panel= and ?chart= pick the chart mode: the line by default, bars only on request', () => {
+  assert.deepEqual(tvChartMode(null, null), { panel: null, chart: 'line' });
+  assert.deepEqual(tvChartMode('chart', null), { panel: 'chart', chart: 'line' });
+  assert.deepEqual(tvChartMode('chart', 'line'), { panel: 'chart', chart: 'line' });
+  assert.deepEqual(tvChartMode(null, 'line'), { panel: null, chart: 'line' });
+  assert.deepEqual(tvChartMode('months', null), { panel: 'chart', chart: 'months' });
+  assert.deepEqual(tvChartMode('months', 'line'), { panel: 'chart', chart: 'months' });   // the pinned bars win
+  assert.deepEqual(tvChartMode(null, 'months'), { panel: null, chart: 'months' });
+  assert.deepEqual(tvChartMode('chart', 'months'), { panel: 'chart', chart: 'months' });
+  assert.deepEqual(tvChartMode('movers', 'months'), { panel: 'movers', chart: 'months' });
+  assert.deepEqual(tvChartMode('h2', 'nonsense'), { panel: 'h2', chart: 'line' });
 });

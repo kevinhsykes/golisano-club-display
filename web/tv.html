@@ -99,7 +99,7 @@ main { display: grid; grid-template-columns: 31fr 69fr; gap: 1.4vw; min-height: 
 .rc-event { stroke: rgba(255,255,255,.3); stroke-width: 2; stroke-dasharray: 8 8; }
 .rc-evlabel { fill: var(--muted); font-size: 22px; }
 .kpi .v.club { color: var(--gold); }   /* "All saved history" in the club's line color, as on the chart slide */
-/* Club vs S&P 500, month by month (the default chart slide; ?chart=line shows the race above instead).
+/* Club vs S&P 500, month by month (?panel=months or ?chart=months; the default chart slide is the race above).
    Grouped bars, gold Club and blue S&P 500, no red or green: words carry the verdict. */
 .panel.race.months.on { grid-template-rows: auto minmax(0, 1fr) auto auto; gap: .9vh; }
 .race:not(.months) .mhead, .race:not(.months) .mtotal, .race:not(.months) .mnote, .race.months .sb, .race.months .rnote { display: none; }
@@ -262,7 +262,7 @@ footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a
       <div class="panel trades" id="p-trades" data-title="Recent trades"></div>
       <div class="panel movers" id="p-movers" data-title="Stock moves today"></div>
       <div class="panel hundred" id="p-hundred" data-title="If $100 had followed us"></div>
-      <div class="panel race" id="p-chart" data-title="Club vs S&amp;P 500, month by month">
+      <div class="panel race" id="p-chart" data-title="All saved history: Club vs S&amp;P 500">
         <div class="mhead"><b id="m-verdict"></b><div class="msub" id="m-sub"></div><div class="mnext" id="m-next"></div></div>
         <div class="sb">
           <div class="verdict"><b id="race-verdict"></b><span id="race-trend"></span></div>
@@ -287,7 +287,7 @@ import {
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el,
   sinceStatement, spySinceStatement, hundredStory, isNew, totalGain,
   raceData, chartStatusKey, raceWindow, drawRace, gapText, gapTrend, pointWhen, pct1, mdLabel,
-  monthData, drawMonths, monthHeadline, monthLead,
+  monthData, drawMonths, monthHeadline, monthLead, tvChartMode,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
 } from './core.js';
@@ -295,13 +295,14 @@ import {
 const params = new URLSearchParams(location.search);
 // Only relative, same-origin paths may be loaded from the address bar.
 const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
+const CHART_MODE = tvChartMode(params.get('panel'), params.get('chart'));
 const CONFIG = {
   data: samePath(params.get('data')) || 'data/portfolio.json',
   quotes: samePath(params.get('quotes')),                  // default: payload.live_quotes_url (api/quotes)
   hideAmounts: params.get('amounts') === 'hide',
   rotateSeconds: Number(params.get('rotate') || 20),
-  panel: params.get('panel'),                     // new | trades | h1 | h2 | h3 | movers | hundred | chart pins one panel
-  chart: params.get('chart') === 'line' ? 'line' : 'months',   // chart slide: bars by month (default) or the all-history line race
+  panel: CHART_MODE.panel,     // new | trades | h1 | h2 | h3 | movers | hundred | chart pins one panel (months: chart, showing the bars)
+  chart: CHART_MODE.chart,     // chart slide: the all-history line race (default) or, with ?chart=months or ?panel=months, bars by month
 
   pollSeconds: 60,
   reloadHours: 6,
@@ -499,9 +500,10 @@ function renderHundred(base, s) {
 }
 
 const GAP_SCALE = 0.4;   // dotted stretches drawn at 40% of their real length (the note under the chart says so)
-// The chart slide. Default: Club vs S&P 500 by calendar month (core.js monthData), headline month per
-// the fixed rule in core.js (HEADLINE_MIN_SESSIONS). ?chart=line: the all-saved-history race
-// (core.js raceData), kept so the two can be compared. Either way a point's status comes from the clock.
+// The chart slide. Default: the all-saved-history race (core.js raceData). ?panel=months (pinned) or
+// ?chart=months: Club vs S&P 500 by calendar month (core.js monthData), headline month per the fixed
+// rule in core.js (HEADLINE_MIN_SESSIONS); not in the default rotation. Either way a point's status
+// comes from the clock.
 let chartKey = null;
 function renderChart(base, s) {
   const line = CONFIG.chart === 'line';

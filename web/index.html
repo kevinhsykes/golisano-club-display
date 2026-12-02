@@ -258,7 +258,7 @@ th button[title] { text-decoration: underline dotted var(--muted); text-underlin
   <section class="newpos" id="newpos" aria-label="New positions"></section>
   <section class="chart" aria-labelledby="chart-title">
     <div class="rhead">
-      <h2 id="chart-title">Club vs S&amp;P 500, month by month</h2>
+      <h2 id="chart-title">All saved history: Club vs S&amp;P 500</h2>
       <div class="chips" id="chips" role="group" aria-label="Chart view"></div>
     </div>
     <div class="sb" id="sb"></div>
@@ -270,8 +270,8 @@ th button[title] { text-decoration: underline dotted var(--muted); text-underlin
     <div class="caveat" id="caveat"></div>
     <details class="note"><summary>How to read this chart</summary>
       <p>The gap is the Club return minus the S&amp;P 500 return, in percentage points (pts). The Club return is time-weighted: buying or selling is not counted as gain or loss. The S&amp;P 500 is SPY's price only; its dividends are not counted. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs.</p>
+      <p><b>All saved history and This week.</b> Both lines start at 0%: at our first saved statement, or at the last saved close before this week. Solid lines join saved prices on back-to-back trading days. A dotted stretch means no complete set of prices was saved on the trading days in between; nothing is filled in, and those stretches are drawn shorter than real time so the rest of the chart has room. Dots next to a dotted stretch are saved prices. A solid dot is a closing price, or the statement value at the start. A hollow dot or end point is not a closing price: it was saved during trading, before the open, after hours or on a day the market was closed. The dashed line marks recorded trades. &ldquo;Gain vs cost&rdquo; above compares with what we paid, which for the holdings on our first saved statement was earlier and is not on record.</p>
       <p><b>By month.</b> Each calendar month (Eastern time) runs from the last saved closing price of the month before to the last saved closing price of the month. The gold bar is the Club, the blue bar the S&amp;P 500; the row under the bars is the gap. Months are never annualized, and they chain: compounded together they give the &ldquo;All saved history&rdquo; total exactly. A hatched bar with &ldquo;*&rdquo; is the first month, which is partial: our records begin with our first saved statement (Sept 22, 2026). A lighter, dashed bar is the current month so far. &ldquo;†&rdquo; marks a month that starts or ends where no closing price was saved for the last trading day of a month: the latest saved price on or before that trading day is used instead, and &ldquo;Show the numbers&rdquo; names it. A saved close is always used when there is one, even if prices were also saved later that evening or on the weekend. If no prices at all were saved in a month, that month is folded into the next bar, which is labelled with both months (for example &ldquo;Nov–Dec&rdquo;). The headline is the last full month until the current month has <span id="m-min">10</span> trading days with saved prices; after that it is the current month so far.</p>
-      <p><b>This week and All saved history.</b> Both lines start at 0%: at the last saved close before this week, or at our first saved statement. Solid lines join saved prices on back-to-back trading days. A dotted stretch means no complete set of prices was saved on the trading days in between; nothing is filled in, and those stretches are drawn shorter than real time so the rest of the chart has room. Dots next to a dotted stretch are saved prices. A solid dot is a closing price, or the statement value at the start. A hollow dot or end point is not a closing price: it was saved during trading, before the open, after hours or on a day the market was closed. The dashed line marks recorded trades. &ldquo;Gain vs cost&rdquo; above compares with what we paid, which for the holdings on our first saved statement was earlier and is not on record.</p>
     </details>
     <details class="note"><summary>Show the numbers</summary><p class="note" id="race-cap"></p><div class="tw"><table id="race-tbl"></table></div></details>
   </section>
@@ -313,7 +313,7 @@ th button[title] { text-decoration: underline dotted var(--muted); text-underlin
 import { selectNews, ago,
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el, costBasisWalk,
   raceData, chartStatusKey, raceWindow, drawRace, weekBase, gapText, gapSigned, gapTrend, pointWhen, pct1, mdLabel,
-  monthData, drawMonths, monthHeadline, monthLead, monthSpoken,
+  monthData, drawMonths, monthHeadline, monthLead, monthSpoken, webChartView,
   sinceStatement, spySinceStatement, isNew, totalGain,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
@@ -444,15 +444,15 @@ function render() {
     el('a', { href: 'tv.html', target: '_blank', rel: 'noopener' }, 'Open the full-screen TV view'));
 }
 
-// ---------- Club vs S&P 500: by month (default), this week, all saved history ----------
-// "By month" is grouped bars per calendar month (core.js monthData; the headline month follows the
-// fixed rule there). "This week" (from the last saved close before this week's first session) and
-// "All saved history" (from our first saved statement) are the race: both lines rebased,
-// chain-linked, at the window's start. The crosshair snaps to real saved points only; over a dotted
+// ---------- Club vs S&P 500: all saved history (default), this week, by month ----------
+// "All saved history" (from our first saved statement) and "This week" (from the last saved close
+// before this week's first session) are the race: both lines rebased, chain-linked, at the window's
+// start. "By month" is grouped bars per calendar month (core.js monthData; the headline month follows
+// the fixed rule there). ?chart= picks the view (core.js webChartView). The crosshair snaps to real saved points only; over a dotted
 // stretch it says that no prices were saved. In every view, hover, tap or the arrow keys read out a value.
 const GAP_SCALE = 0.4;   // dotted stretches drawn at 40% of their real length ("How to read this chart" says so)
-const CHART_PARAM = { week: 'week', all: 'all', since: 'all', month: 'month' };
-let raceChip = CHART_PARAM[params.get('chart')] || 'month', RW = null, RG = null, raceSel = null, raceKey = null;
+let raceChip = webChartView(params.get('chart'), true), RW = null, RG = null, raceSel = null, raceKey = null;
+if (raceChip === 'month') $('chart-title').textContent = 'Club vs S&P 500, month by month';   // no flash of the line title
 let MD = null, MG = null;   // month view: monthData and the drawn geometry
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const NOTE_BASE = 'pts = percentage points · Club: time-weighted return · S&P 500: SPY price, no dividends';
@@ -471,8 +471,8 @@ function renderRace(s) {
     return;
   }
   const wk = weekBase(D);
-  const chips = [{ id: 'month', text: 'By month' }, ...(wk ? [{ id: 'week', text: 'This week', b: wk.index }] : []), { id: 'all', text: 'All saved history', b: 0 }];
-  const chip = chips.find(c => c.id === raceChip) || chips[0];
+  const chips = [{ id: 'all', text: 'All saved history', b: 0 }, ...(wk ? [{ id: 'week', text: 'This week', b: wk.index }] : []), { id: 'month', text: 'By month' }];
+  const chip = chips.find(c => c.id === webChartView(raceChip, Boolean(wk))) || chips[0];
   raceChip = chip.id;
   $('chips').replaceChildren(...chips.map(c => {
     const b = el('button', { type: 'button', 'aria-pressed': String(c.id === chip.id) }, c.text);

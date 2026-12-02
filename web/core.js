@@ -705,6 +705,25 @@ export const raceStatusKey = D => D.pts.map(p => p.status).join('|');
 // ET with no new data), so the pages compare this key, which adds the current ET month.
 export const chartStatusKey = (D, nowMs) => `${raceStatusKey(D)}|${etParts(new Date(nowMs)).ymd.slice(0, 7)}`;
 
+// Which chart view an address opens. Portfolio page ?chart=: none, "all" or the old "since" opens
+// "All saved history" (the default); "week" opens "This week" when there is one, else the default;
+// "month" or "months" opens the bars by month. Anything else opens the default.
+const WEB_CHART = { all: 'all', since: 'all', week: 'week', month: 'month', months: 'month' };
+export function webChartView(param, hasWeek) {
+  const v = Object.prototype.hasOwnProperty.call(WEB_CHART, param) ? WEB_CHART[param] : 'all';
+  return v === 'week' && !hasWeek ? 'all' : v;
+}
+// TV: the chart slide shows the all-saved-history line by default. ?panel=months pins the chart panel
+// showing the bars by month; ?chart=months (or month) shows the bars on the rotating chart slide;
+// ?chart=line is the default. Returns the panel to pin (as for ?panel=) and the chart mode.
+export function tvChartMode(panelParam, chartParam) {
+  const pinMonths = panelParam === 'months';
+  return {
+    panel: pinMonths ? 'chart' : panelParam || null,
+    chart: pinMonths || chartParam === 'months' || chartParam === 'month' ? 'months' : 'line',
+  };
+}
+
 // Rebase at point b, chain-linked: Club (1 + twr) / (1 + twr_base) - 1, S&P 500 price / base price - 1.
 // g is the gap in percentage points.
 export function raceWindow(D, b = 0) {

@@ -152,8 +152,16 @@ Add, paste the address), then show it on a screen or put it in a playlist or lay
 reloads itself every 6 hours. The site sends no frame-blocking headers. `/screens.html` lists every
 template with its address and a copy button.
 
-Any other device: open `https://<host>/tv.html` full screen in kiosk mode on the cafe TV's device. Options:
-`?amounts=hide` (percent only), `?panel=new|trades|h1|h2|h3|movers|hundred|chart` (pin one panel; h3 only when the holdings need a third page), `?chart=line`
-(the chart slide shows the all-saved-history line instead of the month-by-month bars), `?rotate=40`
-(seconds per panel). The page reloads itself every 6 hours and survives network drops by
+Any other device: open `https://<host>/tv.html` full screen in kiosk mode on the cafe TV's device.
+Options: `?amounts=hide` (percent only), `?panel=new|trades|h1|h2|h3|movers|hundred|chart|months`
+(pin one panel; h3 only when the holdings need a third page; chart is the all-saved-history line,
+months the same panel with the month-by-month bars), `?chart=months` (the rotating chart slide
+shows the month-by-month bars instead of the all-saved-history line, which is the default;
+`?chart=line` is accepted and changes nothing), `?rotate=40` (seconds per panel). The bars are not
+in the default rotation. The page reloads itself every 6 hours and survives network drops by
 keeping the last prices with an age warning.
+
+The web view's Club vs S&P 500 chart opens on "All saved history" (the line chart). Its buttons switch
+to "This week" (when there is one) and "By month" (the bars). The address can pick the view:
+`?chart=all` (the default; the old `?chart=since` still works), `?chart=week`, or `?chart=month`
+(also `?chart=months`).
