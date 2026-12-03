@@ -3,12 +3,12 @@
  "name": "Meta Platforms, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-02T21:00:01Z",
- "price": 646.3,
- "previous_close": 647.1,
- "day_high": 655.75,
- "day_low": 637.707,
- "volume": 11529615,
+ "as_of_utc": "2026-12-03T14:32:17Z",
+ "price": 633.32,
+ "previous_close": 639.6,
+ "day_high": 636.97,
+ "day_low": 633.1,
+ "volume": 509571,
  "week52_high": 779.82,
  "week52_low": 520.26,
  "closes": [
@@ -1015,8 +1015,12 @@
   {
    "date": "2026-12-02",
    "close": 646.3
+  },
+  {
+   "date": "2026-12-03",
+   "close": 633.32
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-02T21:09:15Z"
+ "retrieved_at_utc": "2026-12-03T14:32:18Z"
 }
