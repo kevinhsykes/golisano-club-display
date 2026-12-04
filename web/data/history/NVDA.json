@@ -3,12 +3,12 @@
  "name": "NVIDIA Corporation",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-03T21:00:00Z",
- "price": 150.57,
- "previous_close": 179.59,
- "day_high": 152.33,
- "day_low": 146.1,
- "volume": 262985282,
+ "as_of_utc": "2026-12-04T14:32:16Z",
+ "price": 140.03,
+ "previous_close": 183.38,
+ "day_high": 140.46,
+ "day_low": 138.79,
+ "volume": 48635960,
  "week52_high": 243.37,
  "week52_low": 124.5,
  "closes": [
@@ -1015,8 +1015,12 @@
   {
    "date": "2026-12-03",
    "close": 150.57
+  },
+  {
+   "date": "2026-12-04",
+   "close": 140.03
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-04T10:35:31Z"
+ "retrieved_at_utc": "2026-12-04T14:32:17Z"
 }

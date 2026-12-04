@@ -3,12 +3,12 @@
  "name": "SoFi Technologies, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-03T21:00:00Z",
- "price": 13.48,
- "previous_close": 29.07,
- "day_high": 13.71,
- "day_low": 13.32,
- "volume": 45633826,
+ "as_of_utc": "2026-12-04T14:32:16Z",
+ "price": 13.475,
+ "previous_close": 29.6,
+ "day_high": 13.48,
+ "day_low": 13.29,
+ "volume": 1528091,
  "week52_high": 29.86,
  "week52_low": 11.95,
  "closes": [
@@ -1015,8 +1015,12 @@
   {
    "date": "2026-12-03",
    "close": 13.48
+  },
+  {
+   "date": "2026-12-04",
+   "close": 13.475
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-04T10:35:32Z"
+ "retrieved_at_utc": "2026-12-04T14:32:18Z"
 }
