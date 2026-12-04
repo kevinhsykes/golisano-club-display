@@ -25,7 +25,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 from holdings import holdings_at, transactions, trade_amount, flows_between, realized_gains  # noqa: E402
+import risk  # noqa: E402
 SRC = ROOT / "data" / "source"
+HISTORY = ROOT / "web" / "data" / "history"
 OUT = ROOT / "web" / "data" / "portfolio.json"
 
 # Sept 29 composite value recorded by the earlier dashboard (after-hours last trades,
@@ -64,6 +66,49 @@ def write_version(out_dir):
         build = "unknown"
     built = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (out_dir / "version.json").write_text(json.dumps({"build": build, "built_at_utc": built}) + "\n", encoding="utf-8")
+
+
+def betas_and_risk(shares, quotes, calendar):
+    """Per-holding beta (string, 4 places, or None) and the payload's "risk" block. See tools/risk.py."""
+    price = {q["symbol"]: dec(q["price"]) for q in quotes}
+    try:
+        market = risk.load_closes(HISTORY, risk.MARKET, calendar)
+        market = risk.one_year(market) if market else []
+    except Exception as e:  # no market series: every beta is a dash, the build still succeeds
+        print(f"beta {risk.MARKET}: history unreadable ({type(e).__name__}: {e}); no betas", file=sys.stderr)
+        market = []
+    betas = {}
+    for sym in shares:
+        try:
+            pts = risk.load_closes(HISTORY, sym, calendar)
+            if not pts:
+                print(f"beta {sym}: no history file in {HISTORY}", file=sys.stderr)
+                betas[sym] = None
+                continue
+            pts = risk.one_year(pts)
+            for day, r in risk.big_moves(pts):
+                if (sym, day.isoformat()) not in risk.REVIEWED_MOVES:
+                    print(f"beta {sym}: {r:+.1%} close-to-close on {day} (check for a split; kept)", file=sys.stderr)
+            betas[sym], n = risk.beta(pts, market) if market else (None, 0)
+        except Exception as e:  # one bad history file must not stop the build or the deploy
+            print(f"beta {sym}: history unreadable ({type(e).__name__}: {e}); shown as a dash", file=sys.stderr)
+            betas[sym] = None
+            continue
+        if betas[sym] is None:
+            print(f"beta {sym}: {n} overlapping returns with {risk.MARKET}, need {risk.MIN_OBS}; shown as a dash",
+                  file=sys.stderr)
+    if betas.get(risk.MARKET) is not None and abs(betas[risk.MARKET] - 1) > 1e-9:
+        raise SystemExit(f"{risk.MARKET} beta against itself is {betas[risk.MARKET]}, not 1")
+    values = {s: float(shares[s] * price[s]) for s in shares}
+    pb, excluded, missing = risk.portfolio_beta(values, betas)
+    fmt = lambda b: None if b is None else str(Decimal(repr(b)).quantize(Decimal("0.0001"), ROUND_HALF_UP))
+    block = {"portfolio_beta": fmt(pb), "method": risk.METHOD,
+             "window_start": market[0][0].isoformat() if market else None,
+             "window_end": market[-1][0].isoformat() if market else None,
+             "market": risk.MARKET,
+             "excluded_weight": fmt(excluded),
+             "excluded_symbols": missing}
+    return {s: fmt(b) for s, b in betas.items()}, block
 
 
 def disclosure(trades):
@@ -169,6 +214,7 @@ def main(public, out):
             # Only a stop the club adopted reaches the TV and portfolio page; a proposal stays on the trade log.
             st = t.get("stop_loss")
             stops[t["symbol"]] = st if st and st.get("status", "adopted") == "adopted" else None
+    betas, risk_block = betas_and_risk(shares, current["quotes"], load("xnys-calendar.json"))
     holdings = []
     for sym in shares:
         prof = profiles.get(sym, {})
@@ -176,6 +222,8 @@ def main(public, out):
              "industry": prof.get("industry"), "type": prof.get("type"),
              "description": prof.get("description"), "ir_url": prof.get("investorRelationsUrl"),
              "tv_symbol": tv_symbols[sym],
+             # Beta vs SPY over the past year of daily returns (tools/risk.py); not a dollar amount.
+             "beta": betas[sym],
              # Six places so units x avg_cost reproduces total cost in the public build.
              "avg_cost": str((basis[sym] / shares[sym]).quantize(Decimal("1e-6"), ROUND_HALF_UP))}
         if sym in opened:
@@ -264,6 +312,8 @@ def main(public, out):
         # The pages poll this (served by worker/index.js) and fall back to the saved quotes.
         "live_quotes_url": "api/quotes",
         "history": history,
+        # Portfolio beta vs SPY: market-value weighted, from the same quotes as the holdings.
+        "risk": risk_block,
         "calendar": load("xnys-calendar.json"),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
