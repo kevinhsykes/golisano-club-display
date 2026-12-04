@@ -77,8 +77,8 @@ def disclosure(trades):
             base += " (some at estimated prices until the brokerage fills are recorded)"
         elif est:
             base += " (some at estimated market prices)"
-    return (base + ". Cash, dividends and unrecorded fees are not included. Return since Sept 22 is "
-            "time-weighted, so money moved by a trade is not counted as gain or loss. "
+    return (base + ". Cash, dividends and unrecorded fees are not included. The all-saved-history "
+            "return is time-weighted, so money moved by a trade is not counted as gain or loss. "
             "Educational display, not investment advice.")
 
 

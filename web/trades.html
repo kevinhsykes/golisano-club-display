@@ -172,7 +172,7 @@ function render() {
   );
 
   if (!trades.length) {
-    $('days').replaceChildren(el('p', { class: 'empty' }, 'No trades recorded since the Sept 22 statement.'));
+    $('days').replaceChildren(el('p', { class: 'empty' }, 'No trades recorded since our first saved statement (Sept 22, 2026).'));
   } else {
     const byDay = new Map();
     for (const t of trades) { if (!byDay.has(t.trade_date)) byDay.set(t.trade_date, []); byDay.get(t.trade_date).push(t); }
