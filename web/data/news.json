@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-04T21:36:26Z",
+ "checked_at_utc": "2026-12-04T21:53:13Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -26,6 +26,20 @@
  "symbols_failed": [],
  "symbols_empty": [],
  "items": [
+  {
+   "symbol": "NVDA",
+   "title": "Dow Jones Futures: S&P 500 Breaks Support On OpenAI, Nvidia; Fed Rate Hike, 23-Hour Trading Ahead",
+   "link": "https://finance.yahoo.com/m/2a4af5f2-5e3e-3b8f-a403-909c0670157a/dow-jones-futures%3A-s%26p-500.html?.tsrc=rss",
+   "published_utc": "2026-12-04T21:36:41Z",
+   "teaser": "The major indexes essentially erased weekly stock market gains as Nvidia and OpenAI slammed AI stocks on Friday."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Nvidia Reportedly Delays 10-Q Filing After Huang's Congressional Grilling",
+   "link": "https://finance.yahoo.com/m/d78de4df-5009-3ae1-98b5-ea1adfa47fbd/nvidia-reportedly-delays-10-q.html?.tsrc=rss",
+   "published_utc": "2026-12-04T21:35:45Z",
+   "teaser": "Nvidia stock plummeted early Friday on reports the company is delaying its 10-Q filing."
+  },
   {
    "symbol": "NVDA",
    "title": "Stock Market Today: Nasdaq Sinks As S&P 500 Breaks A Key Level; Nvidia, Taiwan Semi Tumble (Live Coverage)",
@@ -53,6 +67,13 @@
    "link": "https://finance.yahoo.com/markets/stocks/articles/microsoft-msft-cloud-momentum-appears-211600384.html?.tsrc=rss",
    "published_utc": "2026-12-04T21:16:00Z",
    "teaser": "Microsoft’s (MSFT) strong cloud momentum appears adequately priced heading into 2027. Shares of the software and cloud services giant have recovered from their early-2026 lows, which were driven by fears of artificial intelligence (AI) disruption. Microsoft’s strong cloud growth and Azure performance have now persuaded investors that the company will navigate the AI transition well, even if legacy Windows sales continue to come under pressure. However, Microsoft has still underperformed the Nasd"
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Rocky Huang hearing is a big setback for Nvidia, experts say",
+   "link": "https://www.cbsnews.com/news/jensen-huang-senate-hearing-nvidia-china-megaspeed/?.tsrc=rss",
+   "published_utc": "2026-12-04T21:15:43Z",
+   "teaser": "If the Nvidia CEO hoped his trip to Capitol Hill would defuse the scandal, he was wrong. \"The knives are going to get sharpened,\" one Wall Street analyst said."
   },
   {
    "symbol": "TSLA",
@@ -370,13 +391,6 @@
    "teaser": "Micron stock falls as investors eye the AI trade. Soon they will have another option in memory-chip stocks."
   },
   {
-   "symbol": "AMZN",
-   "title": "Amazon cuts hundreds more jobs, hits popular reading platform",
-   "link": "https://www.thestreet.com/retail/amazon-cuts-hundreds-more-jobs-hits-popular-reading-platform-goodreads?.tsrc=rss",
-   "published_utc": "2026-12-04T17:17:00Z",
-   "teaser": "The retail giant’s latest layoffs affect Goodreads and Kindle as its corporate restructuring continues ahead of the holidays."
-  },
-  {
    "symbol": "META",
    "title": "Prediction: Meta Platforms Will Hit $10 Trillion by 2036",
    "link": "https://www.fool.com/investing/2026/12/04/prediction-meta-platforms-will-hit-usd10-trillion-by-2036/?.tsrc=rss",
@@ -389,13 +403,6 @@
    "link": "https://finance.yahoo.com/markets/stocks/article/teslas-optimus-v3-robot-is-8-months-late-and-musk-still-isnt-saying-when-well-see-it-170918981.html?.tsrc=rss",
    "published_utc": "2026-12-04T17:09:18Z",
    "teaser": "One of Tesla's (TSLA) biggest upcoming products still doesn't have a reveal date."
-  },
-  {
-   "symbol": "GOOGL",
-   "title": "Amazon vs. Alphabet: Which Is the Better AI Stock to Own for the Next 10 Years?",
-   "link": "https://www.fool.com/investing/2026/12/04/amazon-vs-alphabet-which-is-the-better-ai-stock-to-own-for-the-next-10-years/?.tsrc=rss",
-   "published_utc": "2026-12-04T17:05:02Z",
-   "teaser": "Amazon and Alphabet are two of the largest cloud platforms, but one of them is clearly growing faster than the other."
   },
   {
    "symbol": "AMD",
