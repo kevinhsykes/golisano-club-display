@@ -11,8 +11,14 @@ on:
     - cron: "2,17,32,47 14-20 * * 1-5"
     - cron: "2,17 21 * * 1-5"
     # The hours above cover both daylight time (13:30-20:15 UTC) and standard time (14:30-21:15
-    # UTC); the few extra runs outside market hours are harmless. A KPC user timer
-    # (golisano-refresh.timer) also dispatches this workflow every 15 minutes as a second trigger.
+    # UTC); the few extra runs outside market hours are harmless.
+    # GitHub may delay or drop scheduled runs. Measured 2026-12-01: no scheduled run since
+    # 2026-11-24 started during market hours (docs/HANDOFF.md, "How fresh are the prices").
+    # Until the handoff, Kevin's backup refresh (tools/fleet_refresh.sh on kpc and fnxl) pushes
+    # "Price snapshot" commits to main, and each push runs this workflow. The older KPC timer
+    # golisano-refresh.timer was disabled on 2026-11-11.
+    # Two writers push to main directly: the commit step below (author price-refresh[bot]) and,
+    # until the handoff, that backup (authors price-refresh[kpc], price-refresh[fnxl]).
   workflow_dispatch:
 permissions:
   contents: write

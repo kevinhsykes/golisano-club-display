@@ -1,11 +1,20 @@
 #!/bin/bash
 # Backup price refresh that runs on the current owner's own computers (see docs/HANDOFF.md).
-# GitHub's scheduled `pages` run is the primary refresh. This script acts only when the saved
-# prices on origin/main (collected_at_utc in data/source/quotes-current.json) are older than
-# MAX_AGE_MIN minutes. Then it refreshes in a dedicated clone on this host and pushes to main;
-# the push starts the `pages` workflow, which deploys. It uses git only: no GitHub API calls,
-# so the API rate limit cannot stop it.
-# Install or remove it with tools/fleet_refresh_install.sh. Nothing in the site needs it.
+# It runs today on kpc (offset 0, live-site check) and fnxl (offset 7). Both must be uninstalled
+# before the repository is transferred (docs/HANDOFF.md, "Kevin's backup refresh").
+# GitHub's scheduled `pages` runs almost never start during market hours: measured 2026-12-01,
+# all 18 scheduled runs since 2026-11-24 started between 22:16 and 09:48 UTC (after the close),
+# and this script made 93 of the 108 commits on main in that time. So this script makes almost every market-hours refresh today.
+# docs/HANDOFF.md, "How fresh are the prices", has the gh query to measure again and the open
+# decision (a club-owned trigger, or end-of-day prices).
+# This script acts only when the saved prices on origin/main (collected_at_utc in
+# data/source/quotes-current.json) are older than MAX_AGE_MIN minutes. Then it refreshes in a
+# dedicated clone on this host and pushes to main; the push starts the `pages` workflow, which
+# deploys. The freshness check and the push use git only, so the API rate limit cannot stop them.
+# Only the optional live-site check (GOLISANO_SERVED_CHECK=1) calls `gh workflow run`.
+# Install or remove it with tools/fleet_refresh_install.sh (Linux systemd user units only).
+# The site builds and deploys without it, but its prices go stale in market hours without it or
+# a club-owned replacement.
 set -uo pipefail
 
 REPO_SLUG=${GOLISANO_REPO:-kevinhsykes/golisano-club-display}

@@ -4,7 +4,7 @@
 
 The club must operate the portfolio site and cafe TVs without Kevin's accounts, computers, credentials, or unavailable knowledge after February 2027.
 
-This is a plan only. No step in this document was executed.
+This is a plan. Each phase below has a dated status line. Status on 2026-12-01: no phase is complete, and no next officer or faculty sponsor is named yet.
 
 Read `docs/ARCHITECTURE.md` for the current data flows and dependency inventory. Use `docs/HANDOFF.md` for the routine checklist.
 
@@ -36,7 +36,7 @@ Record each decision, its date, and its approvers in club-controlled storage. Do
 | Public price-data licence | Licensed feed, TradingView board only, or no public price display | Apply for a licensed non-profit feed now. Use `board.html` as the interim TV display after its terms are checked. Remove Yahoo-powered public displays until the licence allows them. |
 | Trade recording | One officer, faculty only, or any member | Assign one trade recorder and a separate trade reviewer. Require fill evidence and a checked build for every trade. |
 | Dollar amounts on public pages | Full payload, percent-only public payload, or member-only full data | Current decision: the full payload with dollar amounts (Kevin Sykes, 2026-10-26, README "Public vs full data"). The next officers and the faculty sponsor should confirm it or switch to the percent-only payload. `?amounts=hide` only hides numbers on screen. The JSON still carries them. |
-| Backup price refresh | Another student's computer, an Institute-managed computer, or GitHub only | Use GitHub as the only routine refresher. Add a backup only on an Institute-managed host with a scoped club credential. |
+| Market-hours price refresh | A refresh trigger the club owns (for example a scheduler on an Institute-managed host that starts the `pages` workflow with a scoped club credential, or the Worker on an Institute Cloudflare account), or end-of-day prices with the banner and checks changed to match | Open. Do not rely on GitHub's schedule alone: measured 2026-12-01, no scheduled `pages` run since 2026-11-24 started during market hours, and Kevin's computers made almost every market-hours refresh (`docs/HANDOFF.md`, "How fresh are the prices"). Do not use another student's computer. |
 | Cloudflare Worker | Deploy after licensing or keep GitHub Pages | Keep GitHub Pages during transfer. Deploy the Worker only after the club owns the feed licence, Cloudflare account, and operating procedure. |
 | Custom domain | Keep the organization Pages address or use an Institute domain | Keep the organization Pages address for the transfer. Add a custom domain only if Institute staff own DNS and renewal. |
 | Account recovery | Officer only, faculty only, or two controlled recovery paths | Give the faculty sponsor and club officer separate recovery methods. Store recovery evidence outside the public repository. |
@@ -46,7 +46,7 @@ Record each decision, its date, and its approvers in club-controlled storage. Do
 The club runs the site the way its members run other team projects on GitHub. Work is visible and reviewable, and no one person holds it in their head.
 
 - **Issues** are the to-do list and the record. A trade starts as a "Record a trade" issue (`.github/ISSUE_TEMPLATE/record-a-trade.yml`) with the brokerage fill or a screenshot. A display problem starts as a "Display or site problem" issue. Ideas and decisions (stop-loss rules, the data licence, the payload) are issues too, so the discussion and the decision stay with the code.
-- **Pull requests** carry every change. The PR template (`.github/pull_request_template.md`) asks for the checks and screenshots. A second member reviews before merge. Only the automatic price refresh writes to `main` directly.
+- **Pull requests** carry every change. The PR template (`.github/pull_request_template.md`) asks for the checks and screenshots. A second member reviews before merge. Only automatic price refreshes write to `main` directly: the `pages` workflow (`price-refresh[bot]`) and, until the handoff, Kevin's backup on kpc and fnxl (`price-refresh[kpc]`, `price-refresh[fnxl]`).
 - **AI tools** follow `AGENTS.md`. They never invent a fill, they add trades as new rows only, and they never commit secrets to this public repository.
 - **Labels** `trade` and `display` sort the work. The club can add more.
 - **Contributions are tracked by the pull requests themselves.** Since 2026-11-12 every change goes through a pull request, including the work done before the club has its own organization. Each pull request says who asked for the change, who reviewed it, and which issue it closes. The list of merged pull requests is the club's record of who did what. GitHub keeps issues, pull requests, reviews and commit history when the repository moves to an organization, so nothing has to be copied.
@@ -58,6 +58,8 @@ A GitHub search found an organization `Golisano-Institute-for-Business` ("Golisa
 ## Phase 0: Preserve the system and name owners
 
 Target: complete in November 2026.
+
+**Status (2026-12-01): target missed.** No next officer or faculty sponsor is named (Step 0.1). This repository has no record that Steps 0.2 and 0.3 were done. Step 0.4: actions 3 (partly: the monthly check is written, but who receives statements is open) and 5 are done in `docs/HANDOFF.md`. The other actions are open.
 
 ### Step 0.1: Assign roles and record access
 
@@ -128,7 +130,7 @@ The reported commit must match the source commit selected for the backup. Both b
    systemctl --user list-timers --all
    ```
 
-6. Record the old `golisano-refresh` timer state (disabled 2026-11-11; files still in `~/.local/bin` and `~/.config/systemd/user` on KPC).
+6. Record the old `golisano-refresh` timer state. It was disabled 2026-11-11. On 2026-12-01 its files (`~/.local/bin/golisano-refresh`, `~/.config/systemd/user/golisano-refresh.{service,timer}`) were not found on KPC or fnxl. Confirm with `ls` on the three paths and `systemctl --user list-unit-files | grep golisano-refresh`.
 7. Record the Git push credential location (GitHub CLI login on each backup computer) without copying its value.
 
 **Check:** The baseline names every working page, every physical screen, every timer, and every credential location. Any unreadable item stays UNKNOWN.
@@ -158,11 +160,19 @@ The reported commit must match the source commit selected for the backup. Both b
 
 Target: complete before January 2027.
 
+**Status (2026-12-01): not started.** No organization is chosen. Only Kevin has access to the repository.
+
 ### Step 1.1: Create and protect the organization
 
 **Owner:** Faculty sponsor with the club officer.
 
 **Prerequisites:** The Institute approves the organization ownership decision. Both initial owners have GitHub accounts.
+
+**Organization policy checks.** Before the transfer, an organization owner opens the organization's Settings and confirms each of these. Record each answer with its date. If one fails, the deploy can break after the transfer.
+
+1. **Actions allowed:** Settings > Actions > General. The policy allows actions created by GitHub (`actions/*`). `pages.yml` and `checks.yml` use `actions/checkout`, `actions/setup-python`, `actions/setup-node`, `actions/upload-pages-artifact` and `actions/deploy-pages`.
+2. **Workflow permissions:** Settings > Actions > General > Workflow permissions. This setting is only the default for workflows that do not declare permissions. The default may stay "Read repository contents". `pages.yml` declares its own `contents: write` (to commit prices), `pages: write` and `id-token: write` (to deploy). Evidence: on 2026-12-01 this repository's default was `read` (`gh api repos/kevinhsykes/golisano-club-display/actions/permissions/workflow`), and `price-refresh[bot]` commits from the workflow still landed on `main`. Do not widen the organization default. Change it only if a test run of `pages` fails at the commit or deploy step with a permissions error.
+3. **Public Pages allowed:** Settings > Member privileges > Pages creation. Public sites are allowed.
 
 **Actions:**
 
@@ -174,7 +184,7 @@ Target: complete before January 2027.
 6. Configure organization recovery under faculty control.
 7. Record the owners and recovery method in the access inventory.
 8. Add club members who work on the site as organization members, so they can open issues and pull requests.
-9. Protect `main`: require a pull request with one approving review from another member, and require the `checks` job (`.github/workflows/checks.yml`, which runs the builds and all tests on every pull request) to pass. Allow the price-refresh commits through (the GitHub Actions bot) so scheduled refreshes still land.
+9. Plan the branch ruleset for `main`. Add it after the transfer (Step 2.3, action 9).
 
 **Check:** The faculty sponsor and club officer can each open the organization owner settings. Kevin is not the only owner. A test pull request from a member needs a second member's review before it can merge.
 
@@ -281,7 +291,9 @@ Delete only the disposable practice directories and branch.
 
 ## Phase 2: Transfer the repository and change public addresses
 
-Target: complete in January 2027, with at least four weeks before graduation.
+Target: complete in January 2027, with at least four weeks before graduation (Feb 19, 2027).
+
+**Status (2026-12-01): not started.** The backup still runs on kpc and fnxl.
 
 ### Step 2.1: Freeze changes and stop Kevin's writers
 
@@ -292,21 +304,21 @@ Target: complete in January 2027, with at least four weeks before graduation.
 **Actions:**
 
 1. Stop merging changes into `main` during the cutover.
-2. Run this command from the repository on KPC and fn:
+2. Run this command from the repository on kpc and fnxl:
 
    ```sh
    tools/fleet_refresh_install.sh uninstall
    ```
 
-3. Stop and disable the older `golisano-refresh` timer using the exact units recorded in Phase 0.
+3. If Phase 0 found the older `golisano-refresh` timer again, stop and disable it using the exact units recorded there. (On 2026-12-01 its files were not found on KPC or fnxl.)
 4. Confirm that no old or new refresh service is active.
 5. Check `~/.config/systemd/user` and `~/.local/bin` for the recorded old and new paths.
 6. Leave `~/.local/share/golisano-refresh` untouched until the transfer checks pass.
 7. Record the last backup-refresh commit and service state.
 
-**Check:** Neither computer can start a price-refresh service. No new host-suffixed `Price snapshot` commit appears during the freeze.
+**Check:** Neither computer can start a price-refresh service. No new commit with the author `price-refresh[kpc]`, `price-refresh[fnxl]` or `price-refresh[fractal-north-xl]` appears during the freeze.
 
-**Rollback:** If the transfer is canceled before ownership changes, reinstall the new timer with the recorded offsets. Use offset 0 on KPC and offset 7 on fn. Restore the old timer only from its recorded unit files.
+**Rollback:** If the transfer is canceled before ownership changes, reinstall the new timer with the recorded offsets. Use offset 0 on kpc and offset 7 on fnxl. Restore the old timer only from its recorded unit files.
 
 ### Step 2.2: Transfer repository ownership
 
@@ -344,20 +356,39 @@ The organization repository shows the expected `main` commit. Both non-Kevin own
 
 **Owner:** Site maintainer with an organization owner.
 
-**Prerequisites:** Step 2.2 passed. Organization policy allows the required workflow permissions.
+**Prerequisites:** Step 2.2 passed. The three organization policy checks in Step 1.1 passed.
 
 **Actions:**
 
 1. Open Settings, then Pages.
 2. Select GitHub Actions as the source if the transfer did not preserve it.
 3. Open the Actions settings and allow the required workflows.
-4. Under Workflow permissions, select read and write permissions when organization policy permits them.
+4. Leave Workflow permissions at the default (see Step 1.1, check 2). Change it only if action 6 fails at the commit or deploy step with a permissions error.
 5. Confirm that the `pages` workflow keeps its declared contents, Pages, and identity-token permissions.
 6. Run the `pages` workflow manually.
 7. Read any failed step and fix its cause before retrying.
 8. Record the run identifier and deployed commit.
+9. Add a branch ruleset: Settings > Rules > Rulesets > New branch ruleset. Target `main` (the default branch). Turn on:
+   - "Restrict deletions" and "Block force pushes".
+   - "Require a pull request before merging", with 1 required approval.
+   - "Require status checks to pass", with the check `checks`.
+   - In the bypass list, add GitHub Actions if the form offers it, so that the `pages` workflow can still push its "Price snapshot" commit. This label is not verified against the live form. GitHub's page "Creating rulesets for a repository" lists these bypass actors: admins and owners, the maintain or write roles, teams, GitHub Apps and Dependabot. It does not name GitHub Actions or `GITHUB_TOKEN`.
+10. Run the `pages` workflow by hand again. Make sure that its "Commit refreshed prices" step still pushes. The commit step runs before the upload and deploy, so a refused push also stops the deploy.
+11. If GitHub Actions is not offered, or the push in action 10 still fails, use one of these fallbacks. The faculty sponsor and club officer choose; the organization owner applies it.
+    - **Fallback A (simplest):** Turn off "Require a pull request before merging" in the ruleset. Keep the deletion, force-push and status-check rules only if action 10 then passes; otherwise turn them off one at a time until it passes. Enforce review by convention, and optionally add a `CODEOWNERS` file so that GitHub requests a review.
+    - **Fallback B:** Create a club-owned GitHub App, add it to the bypass list, and change `pages.yml` to push with that App's token. This changes the workflow, so it needs its own reviewed change and a stored App secret.
+    - Run action 10 again after the change and record which fallback was used.
 
-**Check:** The build and deploy jobs pass. The new organization address serves all five HTML pages. A market-hours `Price snapshot` commit arrives within 30 minutes.
+**Check:** The build and deploy jobs pass, including a pushed "Price snapshot" commit. The new organization address serves all five HTML pages. Without a fallback, a test pull request cannot merge without one approval and a green `checks` job. With Fallback A, record that review is by convention.
+
+Then measure the refresh for one market week. Do not expect GitHub's schedule alone to give a `Price snapshot` commit every 15 or 30 minutes. Measured 2026-12-01: GitHub started 85 scheduled runs since 2026-10-26, none between 13:00 and 17:59 UTC, and all 18 since 2026-11-24 started between 22:16 and 09:48 UTC, after the close. Count the scheduled runs by UTC start hour with:
+
+```sh
+gh api --paginate 'repos/<org>/golisano-club-display/actions/workflows/pages.yml/runs?event=schedule&per_page=100' \
+  --jq '.workflow_runs[].run_started_at' | cut -c12-13 | sort | uniq -c
+```
+
+Record the result. The refresh choice (a club-owned trigger or end-of-day prices) is an open decision for the faculty sponsor and club officer (`docs/HANDOFF.md`, "How fresh are the prices").
 
 **Rollback:** Keep the repository transfer in place if only Pages or Actions failed. Restore the settings and rerun the workflow. Use the prepared outage display until the new address works.
 
@@ -448,6 +479,8 @@ The organization repository shows the expected `main` commit. Both non-Kevin own
 ## Phase 3: Replace the temporary data path and reduce remaining lock-in
 
 Target: complete after transfer and before graduation where possible.
+
+**Status (2026-12-01): not started.** The feed licence decision has no owner or date.
 
 ### Step 3.1: Bring public displays into the licence decision
 
@@ -548,7 +581,9 @@ Target: complete after transfer and before graduation where possible.
 
 ## Phase 4: Prove independence before Kevin graduates
 
-Target: complete by February 2027, before Kevin's last day.
+Target: complete by Feb 19, 2027, before Kevin's last day.
+
+**Status (2026-12-01): not started.**
 
 ### Step 4.1: Run the final independence test
 
@@ -566,7 +601,7 @@ Target: complete by February 2027, before Kevin's last day.
 6. Change no Yodeck address, but prove that Institute staff can open and edit every item.
 7. Prove that the Canvas instructor can edit the link.
 8. Check all pages, every TV, and the Canvas member view.
-9. Confirm that no routine task uses KPC, fn, or Kevin's credentials.
+9. Confirm that no routine task uses kpc, fnxl, or Kevin's credentials.
 10. Resolve or explicitly accept every remaining UNKNOWN item.
 
 **Check:** Club personnel complete every task without Kevin. The evidence record includes run identifiers, commits, dates, and physical-screen checks.
@@ -612,6 +647,7 @@ Target: complete by February 2027, before Kevin's last day.
 | Repository has one owner | Absence or graduation locks out the club | Keep at least two non-Kevin organization owners with separate recovery paths |
 | A backup timer survives transfer | Kevin's computer can keep writing to the club repository | Stop old and new units before transfer and monitor host-suffixed commits |
 | Backup credentials remain on Kevin's computers | Retained write access remains after handoff | Inventory and remove each credential after the observation period |
+| GitHub's schedule does not start runs in market hours | After the backup stops, the TV shows "Prices are not updating" for most of each market day | Measure with the `gh` query in Step 2.3. Decide on a club-owned trigger or end-of-day prices before Feb 19, 2027 |
 | GitHub disables the cron after inactivity | Quotes become stale without an obvious code failure | Check Actions weekly and after breaks. Re-enable the workflow when needed |
 | Yahoo blocks or changes its endpoint | Current prices and history stop | Keep last good data, monitor timestamps, and move to a licensed provider |
 | Yahoo or TradingView terms do not allow the display | The club can publish data outside its rights | Get written approval or remove the affected public display |

@@ -30,5 +30,8 @@ members and AI tools both change it, through issues and pull requests. Read `REA
 
 - A trade, a display problem or an idea starts as an issue (templates in `.github/ISSUE_TEMPLATE`).
 - A change goes in through a pull request that links its issue. A second member reviews it.
-- Every push to `main` deploys the site in about one minute. Only the automatic price refresh
-  pushes to `main` directly. People and AI tools use pull requests.
+- Every push to `main` deploys the site in about one minute. Only automatic price refreshes push
+  to `main` directly: the `pages` workflow (author `price-refresh[bot]`) and, until the handoff,
+  Kevin's backup refresh on kpc and fnxl (authors `price-refresh[kpc]`, `price-refresh[fnxl]`).
+  Today the backup makes almost every market-hours refresh (`docs/HANDOFF.md`, "How fresh are the
+  prices"). People and AI tools use pull requests.
