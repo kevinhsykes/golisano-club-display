@@ -3,12 +3,12 @@
  "name": "DigitalOcean Holdings, Inc.",
  "exchange": "NYSE",
  "currency": "USD",
- "as_of_utc": "2026-12-07T21:00:02Z",
- "price": 75.96,
- "previous_close": 48.3,
- "day_high": 77.63,
- "day_low": 74.47,
- "volume": 2067084,
+ "as_of_utc": "2026-12-08T14:32:10Z",
+ "price": 77.155,
+ "previous_close": 49.49,
+ "day_high": 77.45,
+ "day_low": 76.58,
+ "volume": 23070,
  "week52_high": 187.5,
  "week52_low": 43.81,
  "closes": [
@@ -1015,8 +1015,12 @@
   {
    "date": "2026-12-07",
    "close": 75.96
+  },
+  {
+   "date": "2026-12-08",
+   "close": 77.155
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-08T07:02:17Z"
+ "retrieved_at_utc": "2026-12-08T14:32:16Z"
 }
