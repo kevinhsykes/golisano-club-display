@@ -58,19 +58,95 @@ header .org { display: block; font: 600 11px var(--sans); letter-spacing: .28em;
 .kpi .v { font: 600 22px var(--sans); margin-top: 2px; }
 .kpi .v2 { font-size: 14px; font-weight: 600; }
 .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
-.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+/* Club vs S&P 500 race. The verdict is the largest text and stays neutral (no red or green); the two
+   returns use their line colors. The svg is drawn at its real pixel size. */
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px 10px; --grid: rgba(11, 31, 46, .08); --zero: rgba(11, 31, 46, .4); --event: rgba(11, 31, 46, .35); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chart { --grid: rgba(255,255,255,.08); --zero: rgba(255,255,255,.4); --event: rgba(255,255,255,.3); } }
+:root[data-theme="dark"] .chart { --grid: rgba(255,255,255,.08); --zero: rgba(255,255,255,.4); --event: rgba(255,255,255,.3); }
 .chart h2, .holdings h2 { margin: 0 0 6px; font: 500 17px var(--serif); }
-.chart svg { width: 100%; height: 260px; display: block; }
-.chart .grid { stroke: var(--line); stroke-width: 1; }
-.chart .axis { fill: var(--muted); font: 12px var(--sans); }
-.chart .line { fill: none; stroke: var(--gold); stroke-width: 2.5; }
-.chart .dot { fill: var(--bg); stroke: var(--gold); stroke-width: 2.5; }
-.chart .dot.live { fill: var(--gold); }
-.chart .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
-.chart .line.spy { stroke: var(--spy); stroke-dasharray: 6 4; } .chart .dot.spy { stroke: var(--spy); }
-.chart .line.picks { stroke: var(--picks); } .chart .dot.picks { stroke: var(--picks); }
-.chart .endlabel { font: 600 12px var(--sans); fill: var(--gold); }
-.chart .endlabel.spy { fill: var(--spy); } .chart .endlabel.picks { fill: var(--picks); }
+.chart .rhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.chart .rhead h2 { margin: 0; font-size: 20px; }
+.chips { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.chips button { height: 32px; padding: 0 14px; font: 600 13px var(--sans); color: var(--muted); background: none; border: 0; border-left: 1px solid var(--line); cursor: pointer; white-space: nowrap; }
+.chips button:first-child { border-left: 0; }
+.chips button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: inset 0 -2px 0 var(--gold); }
+.chips button:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+.sb { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 32px; margin: 12px 0 4px; }
+.sb .verdict b { display: block; font: 700 36px/1.1 var(--sans); color: var(--text); }
+.sb .verdict span { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.sb .rets { display: grid; grid-template-columns: auto auto; column-gap: 28px; }
+.sb .ret .s { font: 600 12px var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.sb .ret .s small { font: 400 12px var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
+.sb .ret b { display: block; font: 700 28px/1.1 var(--sans); }
+.sb .ret.club { color: var(--gold); } .sb .ret.spy { color: var(--spy); }
+.sb .when { grid-column: 1 / -1; text-align: right; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.plot { position: relative; outline: none; border-radius: 6px; touch-action: pan-y; }
+.plot:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+.plot svg { display: block; width: 100%; height: 380px; overflow: visible; font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.rc-grid { stroke: var(--grid); stroke-width: 1; } .rc-zero { stroke: var(--zero); stroke-width: 1.25; } .rc-tick { stroke: var(--zero); stroke-width: 1; }
+.rc-axis { fill: var(--muted); font-size: 13px; }
+.rc-series .rc-run, .rc-series .rc-gap { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.rc-series.rc-club { stroke: var(--gold); fill: var(--gold); } .rc-series.rc-spy { stroke: var(--spy); fill: var(--spy); }
+.rc-series.rc-spy .rc-run { opacity: .85; }
+.rc-series .rc-gap { stroke-dasharray: 1 6; opacity: .7; }
+.rc-series .rc-dot, .rc-series .rc-end { stroke: none; }
+.rc-series .rc-open { fill: var(--panel); }
+.rc-series.rc-club .rc-open { stroke: var(--gold); } .rc-series.rc-spy .rc-open { stroke: var(--spy); }
+.rc-tag { font-size: 15px; font-weight: 600; } .rc-tag.rc-club { fill: var(--gold); } .rc-tag.rc-spy { fill: var(--spy); }
+.rc-leader { fill: none; stroke-width: 1.5; } .rc-leader.rc-club { stroke: var(--gold); } .rc-leader.rc-spy { stroke: var(--spy); }
+.rc-event { stroke: var(--event); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.rc-evlabel { fill: var(--muted); font-size: 12px; }
+.rc-xh { stroke: var(--text); stroke-width: 1; opacity: .5; } .rc-hl { stroke: var(--panel); stroke-width: 2; }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 13px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: none; }
+.tip.show { display: block; }
+/* Club vs S&P 500 by month: grouped bars, gold Club and blue S&P 500, neutral zero line, no red or green. */
+.mb-club { fill: var(--gold); stroke: var(--gold); } .mb-spy { fill: var(--spy); stroke: var(--spy); }
+.mb-sofar .mb-bar { fill-opacity: .3; stroke-dasharray: 5 3; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mb-sofar .mb-bar { fill-opacity: .5; } }
+:root[data-theme="dark"] .mb-sofar .mb-bar { fill-opacity: .5; }
+.mb-hbg { fill-opacity: .2; stroke: none; } .mb-hfg { stroke: none; }
+.mb-zero { stroke: var(--zero); stroke-width: 1.5; }
+.mb-val { font-size: 15px; font-weight: 700; stroke: none; }
+.mb-mon { fill: var(--text); font-size: 15px; font-weight: 600; }
+.mb-sub { fill: var(--muted); font-size: 12px; }
+.mb-gap { fill: var(--text); font-size: 14px; font-weight: 600; }
+.mb-gaplab { fill: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.mb-legtext { fill: var(--muted); font-size: 13px; }
+.mb-hit { fill: transparent; } .mb-group.mb-on .mb-hit { fill: var(--grid); }
+.sb .verdict .msub { display: block; font: 700 20px/1.25 var(--sans); color: var(--text); margin-top: 4px; }
+.sb .verdict .msub span, .sb .verdict .mnext span { display: inline; margin: 0; font-size: inherit; }
+.sb .verdict .msub .d { color: var(--muted); font-weight: 400; padding: 0 6px; }
+.sb .verdict .mnext { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.sb .verdict .mnext span { font-weight: 600; }
+.chart .c, .sb .verdict span.c { color: var(--gold); } .chart .s2, .sb .verdict span.s2 { color: var(--spy); }
+.mtotal { font-size: 14px; margin: 6px 0 0; } .mtotal span { font-weight: 700; }
+.chart .tw th:last-child { text-align: left; }
+.chart .tw td.l { text-align: left; white-space: normal; min-width: 240px; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.pin { display: none; min-height: 40px; margin-top: 4px; padding: 6px 2px; border-top: 1px solid var(--line); font-size: 13px; }
+.chart .caveat { font-size: 13px; color: var(--text); margin-top: 6px; }
+.chart details summary { cursor: pointer; }
+.chart .tw { overflow-x: auto; margin-top: 6px; }
+.chart .tw table { width: auto; font-size: 13px; color: var(--text); }
+.chart .tw th, .chart .tw td { padding: 4px 10px; }
+.chart .tw th:nth-child(-n+3), .chart .tw td:nth-child(-n+3) { text-align: left; }
+.chart .tw tbody tr { cursor: auto; }
+.chart .tw thead th { position: static; }
+@media (max-width: 640px) {
+  .chart { padding: 12px; }
+  .chart .rhead h2 { font-size: 17px; flex-basis: 100%; }
+  .chips { display: flex; width: 100%; overflow-x: auto; }
+  .chips button { flex: 1 0 auto; height: 36px; padding: 0 10px; }
+  .sb { display: block; margin-top: 10px; }
+  .sb .verdict b { font-size: 28px; }
+  .sb .verdict span { font-size: 13px; }
+  .sb .rets { grid-template-columns: 1fr 1fr; column-gap: 12px; margin-top: 8px; }
+  .sb .ret b { font-size: 24px; }
+  .sb .when { text-align: left; }
+  .plot svg { height: 240px; }
+  .tip { display: none !important; }
+  .pin { display: block; }
+}
 .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .holdings { margin-top: 16px; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
@@ -181,11 +257,24 @@ th button[title] { text-decoration: underline dotted var(--muted); text-underlin
   <div class="banner" id="banner" role="status"></div>
   <section class="kpis" id="kpis"></section>
   <section class="newpos" id="newpos" aria-label="New positions"></section>
-  <section class="chart">
-    <h2 id="chart-title">Since Sept 22: Club vs S&P 500</h2>
-    <div id="chart"></div>
-    <div class="note">Club: our return since Sept 22; buying or selling is not counted as gain or loss. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs. S&amp;P 500: SPY price, dividends not counted.</div>
-    <details class="note"><summary>How to read this chart</summary>Both lines start at 0% on the Sept 22 statement. Dots are saved prices only, no days filled in. "Gain vs cost" above compares with what we paid, which for the Sept 22 holdings was earlier and is not on record.</details>
+  <section class="chart" aria-labelledby="chart-title">
+    <div class="rhead">
+      <h2 id="chart-title">All saved history: Club vs S&amp;P 500</h2>
+      <div class="chips" id="chips" role="group" aria-label="Chart view"></div>
+    </div>
+    <div class="sb" id="sb"></div>
+    <div class="plot" id="plot" tabindex="0" role="group"><svg id="race" role="img"></svg><div class="tip" id="tip" aria-hidden="true"></div></div>
+    <div class="pin" id="pin" aria-hidden="true"></div>
+    <div class="sr-only" id="race-live" aria-live="polite"></div>
+    <div class="mtotal" id="m-total"></div>
+    <div class="note" id="r-note">pts = percentage points &middot; Club: time-weighted return &middot; S&amp;P 500: SPY price, no dividends &middot; Dotted: no saved prices, drawn short</div>
+    <div class="caveat" id="caveat"></div>
+    <details class="note"><summary>How to read this chart</summary>
+      <p>The gap is the Club return minus the S&amp;P 500 return, in percentage points (pts). The Club return is time-weighted: buying or selling is not counted as gain or loss. The S&amp;P 500 is SPY's price only; its dividends are not counted. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs.</p>
+      <p><b>All saved history and This week.</b> Both lines start at 0%: at our first saved statement, or at the last saved close before this week. Solid lines join saved prices on back-to-back trading days. A dotted stretch means no complete set of prices was saved on the trading days in between; nothing is filled in, and those stretches are drawn shorter than real time so the rest of the chart has room. Dots next to a dotted stretch are saved prices. A solid dot is a closing price, or the statement value at the start. A hollow dot or end point is not a closing price: it was saved during trading, before the open, after hours or on a day the market was closed. The dashed line marks recorded trades. &ldquo;Gain vs cost&rdquo; above compares with what we paid, which for the holdings on our first saved statement was earlier and is not on record.</p>
+      <p><b>By month.</b> Each calendar month (Eastern time) runs from the last saved closing price of the month before to the last saved closing price of the month. The gold bar is the Club, the blue bar the S&amp;P 500; the row under the bars is the gap. Months are never annualized, and they chain: compounded together they give the &ldquo;All saved history&rdquo; total exactly. A hatched bar with &ldquo;*&rdquo; is the first month, which is partial: our records begin with our first saved statement (Sept 22, 2026). A lighter, dashed bar is the current month so far. &ldquo;†&rdquo; marks a month that starts or ends where no closing price was saved for the last trading day of a month: the latest saved price on or before that trading day is used instead, and &ldquo;Show the numbers&rdquo; names it. A saved close is always used when there is one, even if prices were also saved later that evening or on the weekend. If no prices at all were saved in a month, that month is folded into the next bar, which is labelled with both months (for example &ldquo;Nov–Dec&rdquo;). The headline is the last full month until the current month has <span id="m-min">10</span> trading days with saved prices; after that it is the current month so far.</p>
+    </details>
+    <details class="note"><summary>Show the numbers</summary><p class="note" id="race-cap"></p><div class="tw"><table id="race-tbl"></table></div></details>
   </section>
   <section class="holdings">
     <h2>Holdings</h2>
@@ -223,7 +312,9 @@ th button[title] { text-decoration: underline dotted var(--muted); text-underlin
 </div>
 <script type="module">
 import { selectNews, ago,
-  fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, sinceSeries, compareChart, el, costBasisWalk,
+  fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el, costBasisWalk,
+  raceData, chartStatusKey, raceWindow, drawRace, weekBase, gapText, gapSigned, gapTrend, pointWhen, pct1, mdLabel,
+  monthData, drawMonths, monthHeadline, monthLead, monthSpoken, webChartView,
   sinceStatement, spySinceStatement, isNew, totalGain,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
@@ -273,10 +364,16 @@ async function poll() {
   finally { refreshStatus(); }   // also after a failed poll: the data aged even if nothing arrived
 }
 
-// Redraws only what depends on the clock: pill, as-of line, banner and the KPI labels.
+// Redraws only what depends on the clock: pill, as-of line, banner and the KPI labels, and the chart
+// when a point's status has changed ("today so far" becomes "(before the close)" at the close) or the
+// ET month has turned (the month bars' "so far" month ends at midnight ET on the 1st).
 function refreshStatus() {
   if (!payload) return;
-  try { const s = compute(payload); renderStatus(); renderKpis(s, s.dollars && !CONFIG.hideAmounts); } catch { /* keep what is shown */ }
+  try {
+    const s = compute(payload);
+    renderStatus(); renderKpis(s, s.dollars && !CONFIG.hideAmounts);
+    if (chartStatusKey(raceData(payload, s, now().getTime()), now().getTime()) !== raceKey) renderRace(s);
+  } catch { /* keep what is shown */ }
 }
 
 function renderStatus() {
@@ -301,7 +398,7 @@ function costKpi(s) {
   const whole = v => Math.sign(v) * Math.round(Math.abs(v));   // the way the formatter rounds: half away from zero
   const adds = w && whole(w.start) + whole(w.change) === whole(s.cost);
   if (w && adds && Math.abs(whole(w.change)) >= 1 && Math.abs(w.end - s.cost) < 0.005) {
-    card.append(el('div', { class: 'v2 plain' }, `Sept 22: ${fmtUsd(w.start)} · ${fmtSignedUsd(w.change)} `,
+    card.append(el('div', { class: 'v2 plain' }, `At first saved statement: ${fmtUsd(w.start)} · ${fmtSignedUsd(w.change)} `,
       el('a', { href: 'trades.html#cost-basis', 'aria-label': 'Why the cost basis changed' }, 'why')));
   }
   return card;
@@ -315,7 +412,7 @@ function renderKpis(s, dollars) {
   const tg = totalGain(payload, s);
   const kpi = (label, v, d, v2, plain) => el('div', { class: 'kpi' }, el('div', { class: 's' }, label),
     el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v), v2 ? el('div', { class: plain ? 'v2 plain' : `v2 ${dir(d)}` }, v2) : null);
-  const spyKpi = spySince === null ? [] : [kpi('S&P 500 since Sept 22', fmtPct(spySince), spySince, 'price return, no dividends', true)];
+  const spyKpi = spySince === null ? [] : [kpi('S&P 500, all saved history', fmtPct(spySince), spySince, 'price return, no dividends', true)];
   const spyDay = kpi(fr.level === 'live' ? 'S&P 500 (SPY) today' : `SPY, ${fmtShortDate(newest)}`, `${arrow(s.spyDayPct)} ${fmtPct(s.spyDayPct)}`, s.spyDayPct);
   // The three figures a member looks for first, then the context for them.
   const pri = dollars ? [
@@ -328,9 +425,9 @@ function renderKpis(s, dollars) {
   ] : [
     kpi('Gain vs cost', fmtPct(tg.pct), tg.pct),
     kpi(when, `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, s.dayPct),
-    kpi('Return since Sept 22', fmtPct(since), since),
+    kpi('Return, all saved history', fmtPct(since), since),
   ];
-  const sec = [spyDay, ...(dollars ? [costKpi(s), kpi('Club since Sept 22', fmtPct(since), since, 'time-weighted; purchases are not gain', true)] : []), ...spyKpi, ...betaKpi(kpi)];
+  const sec = [spyDay, ...(dollars ? [costKpi(s), kpi('Club, all saved history', fmtPct(since), since, 'time-weighted; purchases are not gain', true)] : []), ...spyKpi, ...betaKpi(kpi)];
   $('kpis').replaceChildren(el('div', { class: 'pri' }, pri), el('div', { class: 'sec' }, sec));
 }
 
@@ -357,11 +454,7 @@ function render() {
   const newest = newestQuote(payload.quotes.items);
   renderNew(s, dollars);
 
-  $('chart-title').textContent = 'Since Sept 22: Club vs S&P 500';
-  const box = $('chart');
-  const w = Math.max(320, box.clientWidth || 700);
-  box.replaceChildren(compareChart(sinceSeries(payload, s), { width: w, height: 260, left: 56, right: Math.min(160, w * 0.35),
-    ariaNote: 'return since the Sept 22 statement' }));
+  renderRace(s);
 
   renderTable(s, dollars);
   renderNews(s);
@@ -370,6 +463,208 @@ function render() {
   $('source').replaceChildren(`${src}. Quotes from ${fmtTime(oldestQuote(payload.quotes.items))} to ${fmtTime(newest)}. `,
     el('a', { href: 'tv.html', target: '_blank', rel: 'noopener' }, 'Open the full-screen TV view'));
 }
+
+// ---------- Club vs S&P 500: all saved history (default), this week, by month ----------
+// "All saved history" (from our first saved statement) and "This week" (from the last saved close
+// before this week's first session) are the race: both lines rebased, chain-linked, at the window's
+// start. "By month" is grouped bars per calendar month (core.js monthData; the headline month follows
+// the fixed rule there). ?chart= picks the view (core.js webChartView). The crosshair snaps to real saved points only; over a dotted
+// stretch it says that no prices were saved. In every view, hover, tap or the arrow keys read out a value.
+const GAP_SCALE = 0.4;   // dotted stretches drawn at 40% of their real length ("How to read this chart" says so)
+let raceChip = webChartView(params.get('chart'), true), RW = null, RG = null, raceSel = null, raceKey = null;
+if (raceChip === 'month') $('chart-title').textContent = 'Club vs S&P 500, month by month';   // no flash of the line title
+let MD = null, MG = null;   // month view: monthData and the drawn geometry
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const NOTE_BASE = 'pts = percentage points · Club: time-weighted return · S&P 500: SPY price, no dividends';
+const span = (cls, t) => el('span', { class: cls }, t);
+function renderRace(s) {
+  const D = raceData(payload, s, now().getTime());
+  raceKey = chartStatusKey(D, now().getTime());
+  const svg = $('race');
+  MD = null; MG = null; RW = null; RG = null;
+  $('m-total').replaceChildren();
+  svg.style.height = '';
+  const M = monthData(D, { maxMonths: 12, nowMs: now().getTime() });
+  if (D.pts.length < 2 || !M) {
+    $('chips').replaceChildren(); svg.replaceChildren(); $('race-tbl').replaceChildren(); $('race-cap').textContent = ''; $('pin').textContent = '';
+    $('sb').replaceChildren(el('div', { class: 'note' }, 'Not enough saved prices yet to compare.'));
+    return;
+  }
+  const wk = weekBase(D);
+  const chips = [{ id: 'all', text: 'All saved history', b: 0 }, ...(wk ? [{ id: 'week', text: 'This week', b: wk.index }] : []), { id: 'month', text: 'By month' }];
+  const chip = chips.find(c => c.id === webChartView(raceChip, Boolean(wk))) || chips[0];
+  raceChip = chip.id;
+  $('chips').replaceChildren(...chips.map(c => {
+    const b = el('button', { type: 'button', 'aria-pressed': String(c.id === chip.id) }, c.text);
+    b.addEventListener('click', () => { raceChip = c.id; renderRace(s); $('chips').querySelector('[aria-pressed="true"]').focus(); });
+    return b;
+  }));
+  const weeks = Math.max(1, Math.round((D.pts[D.pts.length - 1].t - D.pts[0].t) / (7 * 864e5)));
+  $('caveat').textContent = `About ${weeks} week${weeks === 1 ? '' : 's'} of data: too short to judge skill.`;
+  $('m-min').textContent = String(M.minSessions);
+  // The same breakpoint as the CSS that sets the svg's height (240px at 640px and below, else 380px).
+  const phone = matchMedia('(max-width: 640px)').matches, w = Math.max(280, $('plot').clientWidth || 700), h = phone ? 240 : 380;
+  if (chip.id === 'month') { renderMonths(M, svg, phone, w); return; }
+  RW = raceWindow(D, chip.b);
+  const startLabel = pointWhen(RW.base);
+  const title = chip.id === 'week' ? `This week: Club vs S&P 500` : 'All saved history: Club vs S&P 500';
+  $('chart-title').textContent = title;
+  $('race-cap').textContent = '';
+  $('r-note').textContent = `${NOTE_BASE} · Dotted: no saved prices, drawn short`;
+  const trend = gapTrend(RW), verdict = gapText(RW.end.g), when = pointWhen(RW.end, { et: true });
+  $('sb').replaceChildren(
+    el('div', { class: 'verdict' }, el('b', {}, verdict), trend ? el('span', {}, trend.text) : null),
+    el('div', { class: 'rets' },
+      el('div', { class: 'ret club' }, el('div', { class: 's' }, 'Club'), el('b', {}, pct1(RW.end.c))),
+      el('div', { class: 'ret spy' }, el('div', { class: 's' }, 'S&P 500 ', el('small', {}, 'price only')), el('b', {}, pct1(RW.end.s))),
+      el('div', { class: 'when' }, `from ${startLabel} · ${when}`)));
+  RG = drawRace(svg, RW, phone
+    ? { W: w, H: h, L: 40, R: w - 64, T: 22, B: h - 26, axisFs: 12, evFs: 11, clubW: 2.5, spyW: 2, gapW: 1.8, gapDot: 2.8, endR: 4.5, ringW: 2,
+        tagDx: 9, tagSep: 15, tagValues: false, gapScale: GAP_SCALE }
+    : { W: w, H: h, L: 52, R: w - 150, T: 26, B: h - 30, axisFs: 13, evFs: 12, clubW: 3, spyW: 2.5, gapW: 2, gapDot: 3.5, endR: 5.5, ringW: 2.2,
+        tagDx: 12, tagSep: 20, tagValues: true, gapScale: GAP_SCALE });
+  const summary = `${title}. Club ${pct1(RW.end.c)}, S&P 500 ${pct1(RW.end.s)}: ${verdict}${trend ? `, ${trend.text}` : ''}. From ${startLabel}, ends ${when}.`;
+  svg.setAttribute('aria-label', summary);
+  $('plot').setAttribute('aria-label', `${summary} Use the left and right arrow keys to step through the ${RW.pts.length} saved points.`);
+  raceSel = null; raceShow(null);
+  const row = p => el('tr', {}, el('td', {}, mdLabel(p.ymd)), el('td', {}, fmtTime(p.t).replace(/ ET$/, '')), el('td', {}, p.status),
+    el('td', {}, pct1(p.c)), el('td', {}, pct1(p.s)), el('td', {}, gapSigned(p.g)));
+  $('race-tbl').replaceChildren(
+    el('caption', { class: 'note', style: 'text-align:left' }, `${title}. One row per day: the last saved price of that day.`),
+    el('thead', {}, el('tr', {}, ...['Date', 'Saved at (ET)', 'Status', 'Club', 'S&P 500', 'Gap (pts)'].map(t => el('th', { scope: 'col' }, t)))),
+    el('tbody', {}, ...RW.pts.slice().reverse().map(row)));
+}
+
+// "Oct 30, 4:03 PM ET (close)": the date, time and status of a month's base or end point.
+const pointStamp = p => `${mdLabel(p.ymd)}, ${p.ymd.slice(0, 4)}, ${fmtTime(p.t)} (${p.status})`;
+function renderMonths(M, svg, phone, w) {
+  MD = M;
+  const H = M.head, O = M.other;
+  $('chart-title').textContent = 'Club vs S&P 500, month by month';
+  $('sb').replaceChildren(el('div', { class: 'verdict' }, el('b', {}, monthHeadline(H)),
+    el('div', { class: 'msub' }, span('c', `Club ${pct1(H.c)}`), span('d', '·'), span('s2', `S&P 500 ${pct1(H.s)}`)),
+    O ? el('div', { class: 'mnext' }, `${monthLead(O)}: `, span('c', `Club ${pct1(O.c)}`), ' · ', span('s2', `S&P 500 ${pct1(O.s)}`)) : null));
+  $('m-total').replaceChildren('All saved history: ', span('c', `Club ${pct1(M.total.c)}`), ' · ', span('s2', `S&P 500 ${pct1(M.total.s)}`),
+    ` (${gapText(M.total.g)})`);
+  const first = M.rows.find(r => r.partial);
+  // One line on a phone too: the short note there, the rest is in "How to read this chart".
+  $('r-note').textContent = phone ? `pts = percentage points${first ? ` · *${first.short} partial` : ''}`
+    : NOTE_BASE + (first ? ` · *${first.short} partial: our records start ${mdLabel(M.first.ymd)}` : '');
+  // On a phone the values go under the month names (they would run into the next bar otherwise).
+  const H0 = phone ? 300 : 400;
+  svg.style.height = `${H0}px`;
+  MG = drawMonths(svg, M, phone
+    ? { W: w, H: H0, L: 34, R: w - 2, T: 24, valFs: 12, monFs: 13, subFs: 10.5, gapFs: 12, legendFs: 11, hatch: 8, barStroke: 1, maxBar: 44, id: 'wb', valuesBelow: true, shortSub: true }
+    : { W: w, H: H0, L: 46, R: w - 8, T: 24, valFs: 15, monFs: 15, subFs: 12, gapFs: 14, legendFs: 13, hatch: 10, barStroke: 1.5, maxBar: 90, id: 'wb' });
+  const summary = `Club vs S&P 500 by month. ${M.rows.map(r => `${monthLead(r)}: Club ${pct1(r.c)}, S&P 500 ${pct1(r.s)}, ${gapText(r.g)}`).join('; ')}. `
+    + `All saved history: Club ${pct1(M.total.c)}, S&P 500 ${pct1(M.total.s)}.`;
+  svg.setAttribute('aria-label', summary);
+  $('plot').setAttribute('aria-label', `${summary} Use the left and right arrow keys to step through the ${M.rows.length} months.`);
+  raceSel = null; monthShow(null);
+  $('race-cap').textContent = 'Club vs S&P 500 by calendar month (Eastern time): from the last saved close of the month before to the last saved close of the month. Times are ET.';
+  $('race-tbl').replaceChildren(
+    el('thead', {}, el('tr', {}, ...['Month', 'From', 'To', 'Club', 'S&P 500', 'Gap (pts)', 'Note'].map(t => el('th', { scope: 'col' }, t)))),
+    el('tbody', {}, ...M.all.slice().reverse().map(r => el('tr', {},
+      el('td', {}, `${r.full} ${r.m.slice(0, 4)}${r.soFar ? ' (so far)' : ''}${r.mark ? ` ${r.mark}` : ''}`),
+      el('td', {}, pointStamp(r.base)), el('td', {}, pointStamp(r.end)),
+      el('td', {}, pct1(r.c)), el('td', {}, pct1(r.s)), el('td', {}, gapSigned(r.g)),
+      el('td', { class: 'l' }, r.notes.join(' ') || (r.soFar ? `So far: ${r.sessions} trading day${r.sessions === 1 ? '' : 's'}.` : ''))))),
+    el('tfoot', {}, el('tr', {}, el('td', {}, 'All saved history'), el('td', {}, pointStamp(M.first)), el('td', {}, pointStamp(M.newest)),
+      el('td', {}, pct1(M.total.c)), el('td', {}, pct1(M.total.s)), el('td', {}, gapSigned(M.total.g)), el('td', { class: 'l' }, 'The months above, compounded.'))));
+}
+function monthTip(k) {
+  const r = MD.rows[k];
+  return `${monthSpoken(r)} · Club ${pct1(r.c)} · S&P 500 ${pct1(r.s)} · ${gapText(r.g)}`;
+}
+function monthShow(k) {
+  const svg = $('race'), tip = $('tip');
+  svg.querySelectorAll('.mb-group').forEach(g => g.classList.toggle('mb-on', k !== null && Number(g.dataset.k) === k));
+  if (k === null) {
+    tip.classList.remove('show');
+    $('pin').textContent = 'Tap a month to read its values.';
+    $('race-live').textContent = '';
+    return;
+  }
+  const text = monthTip(k), X = MG.centers[k];
+  $('pin').textContent = text;
+  $('race-live').textContent = text;   // read out at every width; #pin and the tooltip are hidden from screen readers
+  tip.textContent = text; tip.classList.add('show');
+  const tw = tip.offsetWidth, pw = $('plot').clientWidth, sx = pw / (Number($('race').viewBox.baseVal.width) || pw);
+  const px = X * sx, half = (MG.gw * sx) / 2;
+  tip.style.left = `${Math.max(0, Math.min(pw - tw, px + half + tw > pw ? px - half - tw : px + half))}px`;
+  tip.style.top = '30px';
+}
+function raceTip(i) {
+  const p = RW.pts[i];
+  return `${cap(pointWhen(p, { et: true }))} · Club ${pct1(p.c)} · S&P 500 ${pct1(p.s)} · ${gapText(p.g)}`;
+}
+function raceGapTip(j) {
+  const m = RW.gaps[j], what = m.some(d => RW.partial.includes(d)) ? 'No complete saved prices' : 'No saved prices';
+  return m.length === 1 ? `${what} ${mdLabel(m[0])}` : `${what} ${mdLabel(m[0])} to ${mdLabel(m[m.length - 1])}`;
+}
+function raceShow(i, gapIdx) {
+  const svg = $('race'), tip = $('tip');
+  svg.querySelectorAll('.rc-xh, .rc-hl').forEach(n => n.remove());
+  if (i === null && gapIdx === undefined) {
+    tip.classList.remove('show');
+    $('pin').textContent = `Tap the chart to read a saved point. Newest: ${raceTip(RW.pts.length - 1)}`;
+    $('race-live').textContent = '';
+    return;
+  }
+  let text, X;
+  if (gapIdx !== undefined) { text = raceGapTip(gapIdx); X = (RG.x(RW.pts[gapIdx].t) + RG.x(RW.pts[gapIdx + 1].t)) / 2; }
+  else {
+    const p = RW.pts[i], NS = 'http://www.w3.org/2000/svg';
+    X = RG.x(p.t);
+    const ln = document.createElementNS(NS, 'line');
+    Object.entries({ x1: X, x2: X, y1: RG.T, y2: RG.B, class: 'rc-xh' }).forEach(([k, v]) => ln.setAttribute(k, v));
+    svg.append(ln);
+    for (const [k, col] of [['s', 'var(--spy)'], ['c', 'var(--gold)']]) {
+      const c = document.createElementNS(NS, 'circle');
+      Object.entries({ cx: X, cy: RG.y(p[k]), r: 5, fill: col, class: 'rc-hl' }).forEach(([a, v]) => c.setAttribute(a, v));
+      svg.append(c);
+    }
+    text = raceTip(i);
+  }
+  $('pin').textContent = text;
+  $('race-live').textContent = text;   // read out at every width; #pin and the tooltip are hidden from screen readers
+  tip.textContent = text; tip.classList.add('show');
+  const tw = tip.offsetWidth, pw = $('plot').clientWidth;
+  tip.style.left = `${Math.max(0, Math.min(pw - tw, X + 12 + tw > pw ? X - 12 - tw : X + 12))}px`;
+  tip.style.top = '30px';
+}
+function racePick(ev) {
+  if (MD && MG) {
+    const r = $('race').getBoundingClientRect(), u = (ev.clientX - r.left) * ((Number($('race').viewBox.baseVal.width) || r.width) / r.width);
+    let k = 0; MG.centers.forEach((c, i) => { if (Math.abs(c - u) < Math.abs(MG.centers[k] - u)) k = i; });
+    raceSel = k; monthShow(k);
+    return;
+  }
+  if (!RW || !RG) return;
+  const px = ev.clientX - $('race').getBoundingClientRect().left;
+  const xs = RW.pts.map(p => RG.x(p.t));
+  let i = 0; xs.forEach((v, k) => { if (Math.abs(v - px) < Math.abs(xs[i] - px)) i = k; });
+  const j = px > xs[i] ? i : i - 1;   // the segment under the pointer
+  if (j >= 0 && j < RW.gaps.length && RW.gaps[j] && px - xs[j] > 12 && xs[j + 1] - px > 12) { raceSel = null; raceShow(null, j); return; }
+  raceSel = i; raceShow(i);
+}
+$('plot').addEventListener('pointermove', racePick);
+$('plot').addEventListener('pointerdown', racePick);
+$('plot').addEventListener('pointerleave', ev => {
+  if (ev.pointerType !== 'mouse') return;
+  if (MD) { raceSel = null; monthShow(null); } else if (RW) raceShow(null);
+});
+$('plot').addEventListener('keydown', ev => {
+  if (!RW && !MD) return;
+  const n = MD ? MD.rows.length : RW.pts.length, show = MD ? monthShow : raceShow;
+  if (ev.key === 'ArrowLeft') raceSel = raceSel === null ? n - 1 : Math.max(0, raceSel - 1);
+  else if (ev.key === 'ArrowRight') raceSel = raceSel === null ? n - 1 : Math.min(n - 1, raceSel + 1);
+  else if (ev.key === 'Home') raceSel = 0;
+  else if (ev.key === 'End') raceSel = n - 1;
+  else if (ev.key === 'Escape') { raceSel = null; show(null); return; }
+  else return;
+  ev.preventDefault(); show(raceSel);
+});
 
 // Positions bought in the last two weeks, with the stop-loss rule recorded with the buy.
 function renderNew(s, dollars) {

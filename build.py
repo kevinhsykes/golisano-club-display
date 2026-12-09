@@ -179,8 +179,8 @@ def disclosure(trades, cash=None):
         not_counted = "Dividends and unrecorded fees are"
     else:
         not_counted = "Cash, dividends and unrecorded fees are"
-    return (base + f". {not_counted} not included. Return since Sept 22 is "
-            "time-weighted, so money moved by a trade is not counted as gain or loss. "
+    return (base + f". {not_counted} not included. The all-saved-history "
+            "return is time-weighted, so money moved by a trade is not counted as gain or loss. "
             "Educational display, not investment advice.")
 
 
