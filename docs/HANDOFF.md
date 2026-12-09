@@ -225,9 +225,9 @@ Common red results:
 
 ### 4. Merge
 
-1. A second member reads the pull request and compares every number with the brokerage
-   confirmation. They click "Files changed", then "Review changes", then "Approve".
-2. When `checks` is green and the review is done, click "Merge pull request", then "Confirm merge".
+1. Read "Files changed" once and compare every number with the trade as reported. No second
+   review is required.
+2. When `checks` is green, click "Merge pull request", then "Confirm merge".
 3. Click "Delete branch".
 4. Open the Actions tab. Wait until the `pages` run for your merge is green (about one minute).
 5. Open `trades.html` on the live site and look for the trade.
@@ -313,7 +313,7 @@ syntax in the workflow file" (Events that trigger workflows, above). Today that 
 |---|---|
 | Yellow banner "Prices are not updating" on a market day | Read "How fresh are the prices" first: after Kevin's backup stops, this can be normal until the club decides the refresh. Then open the Actions tab and read the last red `pages` run. Click "Run workflow" to try again. |
 | Grey banner | The market is closed. Nothing is wrong. |
-| A wrong share count or fill price for a trade | Compare it with the brokerage confirmation. If the trade row is wrong, fix it in `positions.json` through a pull request. Do not edit `opening_positions` or the statement CSV. |
+| A wrong share count or fill price for a trade | Compare it with the trade as reported (or the brokerage record). If the trade row is wrong, fix it in `positions.json` through a pull request. Do not edit `opening_positions` or the statement CSV. |
 | A wrong current market price | Do not edit any trade row. The price comes from the saved quote snapshot. Wait for the next refresh, or run the `pages` workflow by hand. If it stays wrong, open a "Display or site problem" issue. |
 | A TV shows an old page | The page reloads itself every 6 hours and when the site changes. Restart the screen in Yodeck. |
 | The `pages` workflow shows "disabled" | See "Start of each term". Click "Enable workflow" on the Actions tab. |

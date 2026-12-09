@@ -265,7 +265,7 @@ Cloudflare account ownership, deployment status beyond the task-supplied stateme
 
 ### After a trade
 
-1. Get the fill evidence from the club's trade source.
+1. Get the trade in writing from the portfolio manager (shares, price, time). If no price is given, use the market price at the trade time and mark it estimated.
 2. Add one transaction per fill to `data/source/positions.json`.
 3. Add the extra symbol records listed above when the symbol is new.
 4. Update `web/board.html` when that board must include the symbol.
@@ -317,7 +317,7 @@ The README and handoff checklist require regeneration before January 2028. The r
 | TV players and cafe network | Institute | Screens cannot load or refresh the site | Institute hardware and network support. A local fallback display is optional |
 | Canvas course and link | Institute instructor or course administrator | Members lose the portfolio entry point when Canvas or the link changes | Update the link in a course controlled by the instructor |
 | Public internet and GitHub DNS | Third parties and Institute network | Browsers and runners cannot reach GitHub or quote providers | Restore network service or use Institute hosting with an independent fallback |
-| Brokerage statement and fill evidence | Club and brokerage | Shares, cost, and realized gains cannot be reconciled accurately | Assign a trade recorder and reviewer. Preserve statement and fill records in club storage |
+| Brokerage statement and fill evidence | Club and brokerage | Shares, cost, and realized gains cannot be reconciled accurately | Assign a trade recorder. Preserve statement and fill records in club storage |
 | Hand recording in `positions.json` | Kevin currently performs undocumented coordination work | New trades never reach the site, or bad rows stop builds | Assign a maintainer and use the documented per-trade checks |
 | Duplicated symbol lists | Repository maintainers | The Worker test fails, or `board.html` omits a new holding | Update `worker/index.js` and `web/board.html` with each symbol change |
 | NYSE calendar data | Repository maintainer and `exchange_calendars` upstream | Holiday, early-close, and Worker fetch decisions become wrong after 2027 | Regenerate and test the file before January 2028 |
@@ -339,6 +339,6 @@ The following items need live evidence or a named owner:
 - The live availability of every external page and API was not tested.
 - The exact calendar regeneration command and environment are UNKNOWN.
 - The recurring brokerage reconciliation process and the next statement date are UNKNOWN.
-- The club's long-term trade recorder and independent reviewer are UNKNOWN.
+- The club's long-term trade recorder is UNKNOWN.
 - Current legal approval for Yahoo or TradingView public display is UNKNOWN beyond the repository warnings.
 - The production Worker account, URL, namespace, feed key, and licence are UNKNOWN because the Worker is not deployed.

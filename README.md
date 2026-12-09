@@ -1,7 +1,7 @@
 # Golisano Investment Club — portfolio display
 
 A cafe TV view and a web page (linked from the club's Canvas course) showing the club's
-holdings (20 since the Nov 11, 2026 trades). Today the prices are a saved snapshot (see "Hosting
+holdings (18 since the Dec 9, 2026 trades). Today the prices are a saved snapshot (see "Hosting
 today"). GitHub's schedule asks for a refresh every 15 minutes while the market is open, but
 GitHub rarely starts those runs on time; `docs/HANDOFF.md`, "How fresh are the prices", has the
 measurements. The Cloudflare Worker below refreshes every minute once a licensed feed is connected.
