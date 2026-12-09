@@ -41,11 +41,17 @@ class RecordedTrades(unittest.TestCase):
         self.assertEqual(shares["CAT"], Decimal("8"))
         self.assertEqual(cost["CAT"], Decimal("4868.32"))
         self.assertEqual(shares["SPY"], Decimal("57"))
-        self.assertEqual(sum(cost.values()).quantize(Decimal("0.01")), Decimal("101689.73"))
-        self.assertEqual(len(current_symbols(POSITIONS)), 20)
-        (r,) = realized_gains(POSITIONS)
+        self.assertEqual(sum(cost.values()).quantize(Decimal("0.01")), Decimal("100020.70"))
+        self.assertEqual(len(current_symbols(POSITIONS)), 18)
+        r, rddt, docn = realized_gains(POSITIONS)
         self.assertEqual(r["gain"].quantize(Decimal("0.01")), Decimal("874.86"))
         self.assertTrue(r["estimated"])
+        # Dec 9: RDDT and DOCN sold in full at estimated prices
+        self.assertEqual(rddt["gain"].quantize(Decimal("0.01")), Decimal("-1151.91"))
+        self.assertEqual(docn["gain"].quantize(Decimal("0.01")), Decimal("-942.60"))
+        self.assertNotIn("RDDT", shares)
+        self.assertEqual(shares["GOOGL"], Decimal("17"))
+        self.assertEqual(shares["NVDA"], Decimal("19"))
         self.assertEqual(realized_gains(POSITIONS, "2026-11-11T17:53:59Z"), [])
 
     def test_flow_counted_once_in_its_interval(self):
