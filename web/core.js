@@ -836,18 +836,27 @@ export function drawRace(svg, Wn, o) {
     add('line', { x1: tx, x2: tx, y1: o.B, y2: o.B + o.axisFs * 0.35, class: 'rc-tick' });
   }
   // trade markers: a dashed line through the plot, its label in the band above the plot
-  for (const e of Wn.events) {
+  // Newest trade first. Each label tries its full text, its short text, then the date alone, right of its line and then
+  // left, and keeps the first spot that fits and does not overlap a label already placed. With no
+  // such spot the label is left out; the dashed line stays.
+  const placedLabels = [];
+  const clear = (a0, b0) => !placedLabels.some(([c, d]) => a0 < d + o.evFs * 0.6 && b0 > c - o.evFs * 0.6);
+  for (const e of [...Wn.events].reverse()) {   // newest first: the latest trade gets the most room
     const ex = x(e.t), ly = o.T - o.evFs * 0.55;
     add('line', { x1: ex, x2: ex, y1: o.T - o.evFs * 0.25, y2: o.B, class: 'rc-event' });
     const lab = add('text', { x: ex + 8, y: ly, class: 'rc-evlabel' }, e.text);
     let placed = false;
-    for (const text of [e.text, e.short]) {
+    for (const text of [e.text, e.short, mdLabel(e.ymd)]) {
       lab.textContent = text;
       const w = width(lab, o.evFs);
-      if (ex + 8 + w <= o.W) { lab.setAttribute('x', ex + 8); lab.setAttribute('text-anchor', 'start'); placed = true; break; }
-      if (ex - 8 - w >= 0) { lab.setAttribute('x', ex - 8); lab.setAttribute('text-anchor', 'end'); placed = true; break; }
+      if (ex + 8 + w <= o.W && clear(ex + 8, ex + 8 + w)) {
+        lab.setAttribute('x', ex + 8); lab.setAttribute('text-anchor', 'start'); placedLabels.push([ex + 8, ex + 8 + w]); placed = true; break;
+      }
+      if (ex - 8 - w >= 0 && clear(ex - 8 - w, ex - 8)) {
+        lab.setAttribute('x', ex - 8); lab.setAttribute('text-anchor', 'end'); placedLabels.push([ex - 8 - w, ex - 8]); placed = true; break;
+      }
     }
-    if (!placed) { const w = width(lab, o.evFs); lab.setAttribute('x', Math.max(0, Math.min(o.W - w, ex - w / 2))); lab.setAttribute('text-anchor', 'start'); }
+    if (!placed) lab.remove();
   }
   // lines: solid runs over back-to-back sessions, dotted across sessions with no saved price, and a
   // dot on each real point next to a dotted stretch (hollow when it was saved before a close)
