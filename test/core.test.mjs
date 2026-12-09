@@ -9,14 +9,19 @@ const full = () => load('portfolio.json');
 // Tests pin the Oct 9 snapshot (now in history) so they don't change with each refresh.
 const OCT9 = JSON.parse(readFileSync(new URL('../data/source/historical-quotes.json', import.meta.url), 'utf8'))
   .find(h => h.collected_at_utc === '2026-10-09T14:44:50Z');
-// Holdings as of Oct 9: the statement positions (trades recorded later are left out; SPY's
-// statement size is restored from the first history point).
+// Holdings as of Oct 9: the statement positions, read from positions.json, so trades recorded
+// later (including a position sold in full) do not change these figures.
+const OPENING = JSON.parse(readFileSync(new URL('../data/source/positions.json', import.meta.url), 'utf8'))
+  .opening_positions;
 const oct9 = () => {
   const p = full();
   const syms = new Set(OCT9.quotes.map(q => q.symbol));
-  p.holdings = p.holdings.filter(h => syms.has(h.symbol) && !h.opened);
-  const spy = p.holdings.find(h => h.symbol === 'SPY');
-  spy.shares = p.history[0].spy_shares; spy.cost_basis = p.history[0].spy_cost;
+  const meta = new Map(p.holdings.map(h => [h.symbol, h]));
+  p.holdings = OPENING.filter(o => syms.has(o.symbol)).map(o => {
+    const { opened, stop, ...rest } = meta.get(o.symbol) ?? { symbol: o.symbol, type: 'stock' };
+    return { ...rest, shares: o.shares, cost_basis: o.cost_basis,
+      avg_cost: (Number(o.cost_basis) / Number(o.shares)).toFixed(6) };
+  });
   p.realized = [];
   p.quotes = { collected_at_utc: OCT9.collected_at_utc, items: OCT9.quotes };
   return p;
@@ -123,19 +128,22 @@ test('a recorded buy adds the position now but leaves earlier history points unc
   const before = p.history.filter(h => h.as_of_utc < '2026-11-11T17:54:00Z');
   assert.ok(before.length > 5);
   for (const h of before) { assert.equal(h.cost, '100831.99'); assert.equal(h.flow, '0.00'); }
-  const after = p.history.filter(h => h.as_of_utc >= '2026-11-11T17:54:00Z');
+  const after = p.history.filter(h => h.as_of_utc >= '2026-11-11T17:54:00Z' && h.as_of_utc < '2026-12-09T17:35:00Z');
   // Reallocation: 14 SPY sold (estimated 761.31 at 12:54 PM ET) funds the buys.
   // cost = 100,831.99 + 5,772.90 + 4,868.32 - 9,783.48 (SPY average cost removed)
   for (const h of after) { assert.equal(h.cost, '101689.73'); assert.equal(h.spy_shares, '57'); assert.equal(h.realized, '874.86'); }
   assert.equal(after[0].flow, '-17.12');                                // 10,641.22 bought - 10,658.34 sold
   assert.equal(p.holdings.find(h => h.symbol === 'SPY').shares, '57');
   assert.equal(p.realized[0].estimated, true);
+  // Dec 9: RDDT and DOCN sold in full, GOOGL and NVDA added to (not new positions)
+  for (const s of ['RDDT', 'DOCN']) assert.equal(p.holdings.find(h => h.symbol === s), undefined);
+  for (const s of ['GOOGL', 'NVDA']) assert.equal(p.holdings.find(h => h.symbol === s).opened, undefined);
 });
 
 test('a sale is not a loss: gain vs cost includes realized gain, in both payloads', () => {
   for (const p of [full(), load('portfolio.public.json')]) {
     const s = compute(p), tg = totalGain(p, s);
-    assert.ok(tg.realized > 0);
+    assert.notEqual(tg.realized, 0);
     assert.ok(Math.abs(tg.gain - s.gain - tg.realized) < 1e-9);
     const [port] = comparisonSeries(p, s);
     const live = port.points[port.points.length - 1].y;
@@ -367,12 +375,12 @@ test('$100 story: the full and public payloads tell the same story, and the slid
 test('cost basis walk: statement + bought - cost of shares sold = today, and the change is the reinvested gain', () => {
   const p = full(), s = compute(p), w = costBasisWalk(p);
   assert.equal(w.start, 100831.99);
-  // totals known from the three Nov 11 trades, so a walk that ignores the trades fails here
-  assert.equal(w.bought.toFixed(2), '10641.22');
-  assert.equal(w.removed.toFixed(2), '9783.48');
-  assert.equal(w.proceeds.toFixed(2), '10658.34');
-  assert.equal(w.realized.toFixed(2), '874.86');
-  assert.equal(w.end.toFixed(2), '101689.73');
+  // totals known from the Nov 11 and Dec 9 trades, so a walk that ignores the trades fails here
+  assert.equal(w.bought.toFixed(2), '14379.04');
+  assert.equal(w.removed.toFixed(2), '15190.33');
+  assert.equal(w.proceeds.toFixed(2), '13970.68');
+  assert.equal(w.realized.toFixed(2), '-1219.65');
+  assert.equal(w.end.toFixed(2), '100020.70');
   assert.equal(w.end.toFixed(2), s.cost.toFixed(2));
   assert.equal(w.change.toFixed(2), (w.realized - w.cashKept).toFixed(2));
   assert.equal(costBasisWalk(load('portfolio.public.json')), null);
@@ -382,8 +390,15 @@ test('cost basis story: each sentence is true for a gain, a loss, a buy with oth
   const mk = (bought, removed, proceeds) => ({ start: 1000, bought, removed, proceeds, realized: proceeds - removed,
     end: 1000 + bought - removed, change: bought - removed, cashKept: proceeds - bought });
   const text = (w, est) => costBasisStory(w, est).join(' ');
-  // today's shape: gain, nearly all reinvested
+  // today's shape (Nov 11 SPY gain, then the Dec 9 RDDT and DOCN losses): a net loss, and the
+  // buys cost more than the sales brought in
   let t = text(costBasisWalk(full()), true);
+  assert.match(t, /realized loss is \$1,219\.65 \(estimated\)/);
+  assert.match(t, /brought in \$13,970\.68 \(estimated\)/);
+  assert.match(t, /cost basis fell by \$811\.29/);
+  assert.match(t, /purchases cost \$408\.36 more than the sales brought in/);
+  // the Nov 11 shape: gain, nearly all reinvested
+  t = text({ ...mk(10641.22, 9783.48, 10658.34), realized: 874.86 }, true);
   assert.match(t, /realized gain is \$874\.86 \(estimated\)/);
   assert.match(t, /brought in \$10,658\.34 \(estimated\)/);
   assert.match(t, /cost basis rose by \$857\.74/);

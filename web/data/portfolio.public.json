@@ -11,7 +11,7 @@
   "basis": null,
   "units_value": "1.089655872110"
  },
- "disclosure": "Holdings: the Sept 22, 2026 statement plus trades recorded through Nov 11 (some at estimated prices until the brokerage fills are recorded). Cash, dividends and unrecorded fees are not included. Return since Sept 22 is time-weighted, so money moved by a trade is not counted as gain or loss. Educational display, not investment advice.",
+ "disclosure": "Holdings: the Sept 22, 2026 statement plus trades recorded through Dec 9 (some at estimated prices until the brokerage fills are recorded). Cash, dividends and unrecorded fees are not included. Return since Sept 22 is time-weighted, so money moved by a trade is not counted as gain or loss. Educational display, not investment advice.",
  "holdings": [
   {
    "symbol": "AAPL",
@@ -69,17 +69,6 @@
    "units": "0.000079339900"
   },
   {
-   "symbol": "DOCN",
-   "name": "DigitalOcean",
-   "industry": "Cloud computing",
-   "type": "stock",
-   "description": "DigitalOcean provides cloud infrastructure, data services, and AI computing tools for developers and businesses.",
-   "ir_url": "https://investors.digitalocean.com/overview/default.aspx",
-   "tv_symbol": "NYSE:DOCN",
-   "avg_cost": "126.320000",
-   "units": "0.000198349750"
-  },
-  {
    "symbol": "GOOGL",
    "name": "Alphabet Class A",
    "industry": "Internet services and cloud computing",
@@ -87,8 +76,8 @@
    "description": "Alphabet operates Google's search, advertising, YouTube, and cloud businesses, alongside ventures such as Waymo.",
    "ir_url": "https://abc.xyz/investor/",
    "tv_symbol": "NASDAQ:GOOGL",
-   "avg_cost": "374.975714",
-   "units": "0.000069422412"
+   "avg_cost": "319.772353",
+   "units": "0.000168597287"
   },
   {
    "symbol": "LIN",
@@ -153,19 +142,8 @@
    "description": "NVIDIA develops graphics processors and computing platforms for gaming, professional visualization, data centers, and automotive applications.",
    "ir_url": "https://investor.nvidia.com/home/default.aspx",
    "tv_symbol": "NASDAQ:NVDA",
-   "avg_cost": "208.165000",
-   "units": "0.000119009850"
-  },
-  {
-   "symbol": "RDDT",
-   "name": "Reddit Class A",
-   "industry": "Online communities",
-   "type": "stock",
-   "description": "Reddit operates an online platform where people form communities around shared interests and exchange posts, comments, and other content.",
-   "ir_url": "https://investor.redditinc.com/overview/default.aspx",
-   "tv_symbol": "NYSE:RDDT",
-   "avg_cost": "160.025000",
-   "units": "0.000178514775"
+   "avg_cost": "180.236842",
+   "units": "0.000188432262"
   },
   {
    "symbol": "SOFI",
@@ -258,6 +236,22 @@
   {
    "effective_utc": "2026-11-11T17:54:00Z",
    "amount_units": "-0.105703953676"
+  },
+  {
+   "effective_utc": "2026-12-09T17:35:00Z",
+   "amount_units": "0.027881032597"
+  },
+  {
+   "effective_utc": "2026-12-09T17:35:00Z",
+   "amount_units": "0.009188750515"
+  },
+  {
+   "effective_utc": "2026-12-09T17:35:00Z",
+   "amount_units": "-0.017142773836"
+  },
+  {
+   "effective_utc": "2026-12-09T17:35:00Z",
+   "amount_units": "-0.015707316696"
   }
  ],
  "realized": [
@@ -267,6 +261,20 @@
    "estimated": true,
    "gain_units": "0.008676413111",
    "cost_units": "0.097027540565"
+  },
+  {
+   "symbol": "RDDT",
+   "executed_at_utc": "2026-12-09T17:35:00Z",
+   "estimated": true,
+   "gain_units": "-0.011424053021",
+   "cost_units": "0.028566826857"
+  },
+  {
+   "symbol": "DOCN",
+   "executed_at_utc": "2026-12-09T17:35:00Z",
+   "estimated": true,
+   "gain_units": "-0.009348223714",
+   "cost_units": "0.025055540409"
   }
  ],
  "trades": [
@@ -315,117 +323,163 @@
    "price_note": "Estimated from SPY's market price at about 12:54 PM ET; replaced when the exact fill is recorded.",
    "stop": null,
    "shares_units": "0.000138844825"
+  },
+  {
+   "id": "2026-12-09-buy-GOOGL",
+   "type": "buy",
+   "symbol": "GOOGL",
+   "name": "Alphabet Class A",
+   "trade_date": "2026-12-09",
+   "executed_at_utc": "2026-12-09T17:35:00Z",
+   "time_note": "about 12:35 PM ET",
+   "price": "281.13",
+   "estimated": false,
+   "price_note": null,
+   "stop": null,
+   "shares_units": "0.000099174875"
+  },
+  {
+   "id": "2026-12-09-buy-NVDA",
+   "type": "buy",
+   "symbol": "NVDA",
+   "name": "NVIDIA",
+   "trade_date": "2026-12-09",
+   "executed_at_utc": "2026-12-09T17:35:00Z",
+   "time_note": "about 12:35 PM ET",
+   "price": "132.36",
+   "estimated": false,
+   "price_note": null,
+   "stop": null,
+   "shares_units": "0.000069422412"
+  },
+  {
+   "id": "2026-12-09-sell-RDDT",
+   "type": "sell",
+   "symbol": "RDDT",
+   "name": "Reddit Class A",
+   "trade_date": "2026-12-09",
+   "executed_at_utc": "2026-12-09T17:35:00Z",
+   "time_note": "about 12:35 PM ET",
+   "price": "96.03",
+   "estimated": true,
+   "price_note": "Estimated from RDDT's market price at about 12:35 PM ET. No exact fill will be recorded (Kevin Sykes, 2026-12-09: 'i dont give exact fills'); the club uses the estimate.",
+   "stop": null,
+   "shares_units": "0.000178514775"
+  },
+  {
+   "id": "2026-12-09-sell-DOCN",
+   "type": "sell",
+   "symbol": "DOCN",
+   "name": "DigitalOcean",
+   "trade_date": "2026-12-09",
+   "executed_at_utc": "2026-12-09T17:35:00Z",
+   "time_note": "about 12:35 PM ET",
+   "price": "79.19",
+   "estimated": true,
+   "price_note": "Estimated from DOCN's market price at about 12:35 PM ET. No exact fill will be recorded (Kevin Sykes, 2026-12-09: 'i dont give exact fills'); the club uses the estimate.",
+   "stop": null,
+   "shares_units": "0.000198349750"
   }
  ],
  "quotes": {
-  "collected_at_utc": "2026-12-09T17:32:00Z",
+  "collected_at_utc": "2026-12-09T17:36:45Z",
   "items": [
    {
     "symbol": "AAPL",
-    "price": "351.76",
+    "price": "351.56",
     "previous_close": "354.05",
-    "provider_update_at_utc": "2026-12-09T17:31:58Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:44Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AAPL/"
    },
    {
     "symbol": "AMD",
-    "price": "433.30",
+    "price": "433.27",
     "previous_close": "418.96",
-    "provider_update_at_utc": "2026-12-09T17:31:58Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:45Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AMD/"
    },
    {
     "symbol": "AMZN",
-    "price": "258.90",
+    "price": "258.82",
     "previous_close": "259.43",
-    "provider_update_at_utc": "2026-12-09T17:31:49Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:45Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AMZN/"
    },
    {
     "symbol": "BRK/B",
-    "price": "572.84",
+    "price": "573.30",
     "previous_close": "577.37",
-    "provider_update_at_utc": "2026-12-09T17:31:44Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:07Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/BRK-B/"
    },
    {
     "symbol": "CEG",
-    "price": "239.97",
+    "price": "239.88",
     "previous_close": "240.12",
-    "provider_update_at_utc": "2026-12-09T17:31:36Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:31Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/CEG/"
    },
    {
-    "symbol": "DOCN",
-    "price": "79.43",
-    "previous_close": "78.89",
-    "provider_update_at_utc": "2026-12-09T17:30:46Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
-    "session": "regular",
-    "provider": "Yahoo Finance (snapshot)",
-    "source_url": "https://finance.yahoo.com/quote/DOCN/"
-   },
-   {
     "symbol": "GOOGL",
-    "price": "281.20",
+    "price": "281.15",
     "previous_close": "284.55",
-    "provider_update_at_utc": "2026-12-09T17:32:01Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:47Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/GOOGL/"
    },
    {
     "symbol": "LIN",
-    "price": "520.36",
+    "price": "520.24",
     "previous_close": "517.40",
-    "provider_update_at_utc": "2026-12-09T17:31:50Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:35:23Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/LIN/"
    },
    {
     "symbol": "META",
-    "price": "645.65",
+    "price": "646.04",
     "previous_close": "660.62",
-    "provider_update_at_utc": "2026-12-09T17:31:59Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:43Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/META/"
    },
    {
     "symbol": "MKSI",
-    "price": "198.26",
+    "price": "197.82",
     "previous_close": "198.66",
-    "provider_update_at_utc": "2026-12-09T17:31:38Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:40Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MKSI/"
    },
    {
     "symbol": "MSFT",
-    "price": "457.56",
+    "price": "457.71",
     "previous_close": "476.88",
-    "provider_update_at_utc": "2026-12-09T17:32:04Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:46Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MSFT/"
@@ -434,88 +488,78 @@
     "symbol": "NFLX",
     "price": "59.59",
     "previous_close": "59.46",
-    "provider_update_at_utc": "2026-12-09T17:32:03Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:50Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/NFLX/"
    },
    {
     "symbol": "NVDA",
-    "price": "132.49",
+    "price": "132.46",
     "previous_close": "129.86",
-    "provider_update_at_utc": "2026-12-09T17:32:04Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:50Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/NVDA/"
    },
    {
-    "symbol": "RDDT",
-    "price": "96.11",
-    "previous_close": "96.70",
-    "provider_update_at_utc": "2026-12-09T17:31:23Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
-    "session": "regular",
-    "provider": "Yahoo Finance (snapshot)",
-    "source_url": "https://finance.yahoo.com/quote/RDDT/"
-   },
-   {
     "symbol": "SOFI",
     "price": "13.09",
     "previous_close": "13.08",
-    "provider_update_at_utc": "2026-12-09T17:32:06Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:51Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/SOFI/"
    },
    {
     "symbol": "SPY",
-    "price": "722.89",
+    "price": "722.90",
     "previous_close": "724.36",
-    "provider_update_at_utc": "2026-12-09T17:32:06Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:49Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/SPY/"
    },
    {
     "symbol": "TSLA",
-    "price": "354.90",
+    "price": "355.57",
     "previous_close": "364.70",
-    "provider_update_at_utc": "2026-12-09T17:32:07Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:53Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/TSLA/"
    },
    {
     "symbol": "UPS",
-    "price": "113.97",
+    "price": "113.90",
     "previous_close": "114.55",
-    "provider_update_at_utc": "2026-12-09T17:31:44Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:35Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/UPS/"
    },
    {
     "symbol": "MU",
-    "price": "730.00",
+    "price": "730.51",
     "previous_close": "665.05",
-    "provider_update_at_utc": "2026-12-09T17:32:04Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:54Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MU/"
    },
    {
     "symbol": "CAT",
-    "price": "569.86",
+    "price": "570.04",
     "previous_close": "563.40",
-    "provider_update_at_utc": "2026-12-09T17:32:05Z",
-    "retrieved_at_utc": "2026-12-09T17:32:00Z",
+    "provider_update_at_utc": "2026-12-09T17:36:11Z",
+    "retrieved_at_utc": "2026-12-09T17:36:45Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/CAT/"
@@ -1187,18 +1231,18 @@
   },
   {
    "date": "2026-12-09",
-   "as_of_utc": "2026-12-09T17:32:07Z",
+   "as_of_utc": "2026-12-09T17:36:54Z",
    "kind": "intraday",
-   "spy": "722.89",
+   "spy": "722.90",
    "note": "Shares held then x saved quotes",
-   "twr": "-0.10963144",
-   "index": "89.022106",
-   "cost_units": "1.008506625725",
+   "twr": "-0.10963589",
+   "index": "89.409730",
+   "cost_units": "0.991954041570",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
-   "flow_units": "0E-12",
-   "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "flow_units": "0.004219692580",
+   "realized_units": "-0.012095863624",
+   "sold_cost_units": "0.150649907832"
   }
  ],
  "calendar": {
