@@ -70,6 +70,15 @@ def write_version(out_dir):
     (out_dir / "version.json").write_text(json.dumps({"build": build, "built_at_utc": built}) + "\n", encoding="utf-8")
 
 
+def spark(sym, n=66):
+    """The last `n` daily closes (about three months) from web/data/history, for sparklines. Prices only."""
+    p = HISTORY / f"{sym.replace('/', '-')}.json"
+    try:
+        return [c["close"] for c in json.loads(p.read_text(encoding="utf-8"))["closes"][-n:]]
+    except Exception:
+        return []
+
+
 def betas_and_risk(shares, quotes, calendar):
     """Per-holding beta (string, 4 places, or None) and the payload's "risk" block. See tools/risk.py."""
     price = {q["symbol"]: dec(q["price"]) for q in quotes}
@@ -254,6 +263,7 @@ def main(public, out):
                       "remaining_frac": str((l["remaining"] / l["shares"]).quantize(Decimal("1e-6"))),
                       **({} if public else {"shares": str(l["shares"]), "remaining": str(l["remaining"]), "cost": money(l["cost"])})}
                      for l in all_lots.get(sym, []) if l["remaining"] > 0]
+        h["spark"] = spark(sym)
         h["avg_cost_steps"] = [{"at_utc": at, "avg_cost": None if a is None else str(a.quantize(Decimal("1e-4"), ROUND_HALF_UP))}
                                for at, _, a in steps.get(sym, [])]
         if not public:
@@ -316,6 +326,8 @@ def main(public, out):
                                  "retrieved_at_utc", "session", "provider", "source_url")}
               for q in current["quotes"] if q["symbol"] in shares or (q["symbol"] == "SPY" and not q.get("watch"))]
     watch = extras.watch_block(positions, names, current["quotes"], current["collected_at_utc"])
+    for w in watch:
+        w["spark"] = spark(w["symbol"])
     moves = extras.moves_by_day(positions, names, None if public else positions.get("cash_reports"))
     dividends = divs
     projections = load("projections.json")["records"] if (SRC / "projections.json").exists() else []

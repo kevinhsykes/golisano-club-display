@@ -564,3 +564,111 @@ export function compareChart(seriesIn, { width, height, pad = 18, left = 62, rig
   svg.setAttribute('aria-label', series.map(s => `${s.name} ${fmtPct(s.points[s.points.length - 1].y, 1)}`).join(', ') + ' ' + ariaNote);
   return svg;
 }
+
+// ---------- spike additions: alarm level, names, trade-day stories, swaps, dividends, projections ----------
+
+// How loud the price-age notice should be. Only prices that stop updating while the market is open
+// (or an exchange calendar that ran out) is an alarm; everything else is a quiet note beside the
+// "Saved prices" notice: { tone: 'ok' | 'note' | 'alarm', text }.
+export function priceNotice(fr, status) {
+  if (!status.calendarKnown) return { tone: 'alarm', text: 'Exchange calendar needs updating; holidays and early closes are unknown.' };
+  if (fr.level === 'stale' && status.state === 'open') return { tone: 'alarm', text: `${fr.reason}. Numbers are from ${fmtTime(fr.newest)}, not now.` };
+  if (fr.level === 'stale') return { tone: 'note', text: `Prices as of ${fmtTime(fr.newest)}, ${fmtShortDate(fr.newest)}` + (fr.reason === 'Last saved prices are from before the close' ? ' (before the close)' : '') };
+  if (fr.level === 'closed') return { tone: 'ok', text: `Closing prices, ${fmtShortDate(fr.newest)}` };
+  return { tone: 'ok', text: `Prices as of ${fmtTime(fr.newest)}` };
+}
+
+// "Alphabet Class A" -> "Alphabet"; SPY -> "our S&P 500 fund". Names only, for sentences.
+export function shortName(sym, name) {
+  if (sym === 'SPY') return 'our S&P 500 fund';
+  return String(name || sym).replace(/\s+Class [A-C]$/i, '').replace(/,?\s+(Inc\.?|Corporation|Corp\.?|Platforms|Technologies|Technology|Holdings)$/i, '').trim();
+}
+export const joinNames = xs => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+// One sentence (at most ~20 words) for a trade day from build.py's moves[] entry.
+export function moveHeadline(m) {
+  const legs = m.legs || [];
+  const nm = l => shortName(l.symbol, l.name);
+  const exits = legs.filter(l => l.kind === 'exit').map(nm), trims = legs.filter(l => l.kind === 'trim').map(nm);
+  const opens = legs.filter(l => l.kind === 'open').map(nm), adds = legs.filter(l => l.kind === 'add').map(nm);
+  const sold = [exits.length ? `sold ${joinNames(exits)}` : '', trims.length ? `${exits.length ? 'trimmed' : 'sold some of'} ${joinNames(trims)}` : ''].filter(Boolean).join(' and ');
+  const into = [opens.length ? `new position${opens.length > 1 ? 's' : ''} in ${joinNames(opens)}` : '', adds.length ? joinNames(adds) : ''].filter(Boolean).join(' and ');
+  let s;
+  if (sold && into) s = opens.length && !adds.length ? `We ${sold} to open ${into}.` : `We ${sold} and moved the money into ${into}.`;
+  else if (sold) s = `We ${sold}.`;
+  else if (opens.length && adds.length) s = `We opened ${into.replace(/ and .*$/, '')} and added to ${joinNames(adds)}.`;
+  else if (opens.length) s = `We opened ${opens.length > 1 ? 'new positions' : 'a new position'} in ${joinNames(opens)}.`;
+  else if (adds.length) s = `We added to ${joinNames(adds)}.`;
+  else s = 'We made no trades.';
+  if (s.split(/\s+/).length > 20) {
+    const nSold = exits.length + trims.length, nBought = opens.length + adds.length;
+    s = `We sold ${nSold} holding${nSold === 1 ? '' : 's'} and bought ${nBought}.`;
+  }
+  return s;
+}
+
+const KIND_LABEL = { exit: 'Sold all', trim: 'Trimmed', open: 'New position', add: 'Added to', mixed: 'Bought and sold' };
+export const kindLabel = k => KIND_LABEL[k] || k;
+
+// What happened after a trade day: the shares sold, valued now, against the shares bought with the
+// money. Percent returns since the trade, weighted by each leg's share of the money; null when a price
+// is missing. prices: Map symbol -> current price (holdings and watched sold symbols).
+export function swapCheck(m, prices) {
+  const side = (weights, typ) => {
+    let acc = 0, wsum = 0;
+    for (const [sym, w] of Object.entries(weights || {})) {
+      const leg = m.legs.find(l => l.symbol === sym);
+      const t = leg?.trades.find(x => x.type === typ);
+      const p = prices.get(sym);
+      if (!t || !(p > 0)) return null;
+      acc += Number(w) * (p / Number(t.price) - 1); wsum += Number(w);
+    }
+    return wsum > 0 ? acc / wsum : null;
+  };
+  const sold = side(m.sold_weights, 'sell'), bought = side(m.bought_weights, 'buy');
+  return { sold, bought, edge: sold === null || bought === null ? null : bought - sold };
+}
+
+// Dividends: totals by status. Rows from payload.dividends (amount in dollars, or amount_units).
+export function dividendTotals(payload) {
+  const d = payload.amounts === 'shown';
+  const rows = payload.dividends || [];
+  const sum = f => rows.filter(f).reduce((a, r) => a + Number(d ? r.amount : r.amount_units), 0);
+  return { total: sum(() => true), paid: sum(r => r.status === 'paid'), owed: sum(r => r.status !== 'paid'), count: rows.length, dollars: d };
+}
+
+// The newest recorded projection, with each holding's actual result since it was recorded and the
+// pace a 12-month expectation implies for the time elapsed: (1 + E)^(days/365) - 1.
+// Actual = price return since the record plus dividends per share with ex-dates after it.
+export function projectionStatus(payload, prices, nowMs) {
+  const rec = (payload.projections || []).at(-1);
+  if (!rec) return null;
+  const days = Math.max(0, (nowMs - Date.parse(rec.as_of_utc)) / 86400000);
+  const pace = e => (e === null || e === undefined ? null : Math.pow(1 + Number(e), days / 365) - 1);
+  const divAfter = sym => (payload.dividends || []).filter(x => x.symbol === sym && x.ex_date > rec.date).reduce((a, x) => a + Number(x.per_share), 0);
+  const rows = rec.holdings.map(h => {
+    const p = prices.get(h.symbol);
+    const actual = p > 0 ? (p + divAfter(h.symbol)) / Number(h.price) - 1 : null;
+    return { ...h, w: Number(h.weight), implied: h.implied_return === null ? null : Number(h.implied_return),
+      capm: h.capm_return === null ? null : Number(h.capm_return), beta: h.beta === null ? null : Number(h.beta),
+      actual, analystPace: pace(h.implied_return), capmPace: pace(h.capm_return) };
+  });
+  const wavg = k => {
+    const xs = rows.filter(r => r[k] !== null && Number.isFinite(r[k]));
+    const w = xs.reduce((a, r) => a + r.w, 0);
+    return w > 0 ? { value: xs.reduce((a, r) => a + r.w * r[k], 0) / w, coverage: w } : { value: null, coverage: 0 };
+  };
+  const port = { implied: wavg('implied'), capm: wavg('capm'), beta: wavg('beta'), actual: wavg('actual') };
+  port.analystPace = pace(port.implied.value);
+  port.capmPace = pace(port.capm.value);
+  return { rec, days, rows, port };
+}
+
+// Price chart data for one holding: daily closes plus markers for each trade and the average cost
+// after each trade (a step line). Statement lots have no date: the line starts at the statement.
+export function positionChart(closes, holding, trades, startYmd = '2026-09-22') {
+  const pts = closes.map(c => ({ t: Date.parse(`${c.date}T21:00:00Z`), y: Number(c.close), ymd: c.date })).filter(p => p.y > 0);
+  const markers = trades.filter(t => t.symbol === holding.symbol).map(t => ({ t: Date.parse(t.executed_at_utc), y: Number(t.price), type: t.type, estimated: !!t.estimated }));
+  const steps = (holding.avg_cost_steps || []).map(s => ({ t: s.at_utc ? Date.parse(s.at_utc) : Date.parse(`${startYmd}T13:45:00Z`), y: s.avg_cost === null ? null : Number(s.avg_cost) }));
+  return { pts, markers, steps };
+}
