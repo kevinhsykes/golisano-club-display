@@ -55,7 +55,7 @@ export function timeChart(series, { w, h, fmt, padL = 0, padR = 220, padT = 24, 
   ticks.forEach((t, i) => {
     const x = X(t), anchor = i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle';
     const wTxt = font * 3.4;
-    if (i !== ticks.length - 1 && x - lastX < wTxt * 1.3) return;
+    if (i !== ticks.length - 1 && x - lastX < wTxt * 1.6) return;
     if (i > 0 && i < ticks.length - 1 && X(t1) - x < wTxt * 1.4) return;
     lastX = x;
     s += `<text class="axis" x="${r1(x)}" y="${h - 10}" text-anchor="${anchor}" font-size="${font}">${esc(dateFmt(t))}</text>`;
@@ -63,15 +63,17 @@ export function timeChart(series, { w, h, fmt, padL = 0, padR = 220, padT = 24, 
   void ts;
   // steps (average cost) under the lines
   if (steps.length) {
+    // A staircase: each level runs until the next trade, then moves to the new average.
+    // The last level runs a little past the newest price so a same-day change is still visible.
+    const pts = steps.filter(p => p.y !== null);
+    const endX = X(t1) + Math.min(padR * 0.25, 40);
     let d = '';
-    steps.forEach((p, i) => {
-      if (p.y === null) return;
-      const next = steps[i + 1] ? X(steps[i + 1].t) : X(t1);
-      d += `M${r1(X(p.t))} ${r1(Y(p.y))}H${r1(next)}`;
+    pts.forEach((p, i) => {
+      const x0 = Math.max(padL, X(p.t)), x1 = pts[i + 1] ? X(pts[i + 1].t) : endX;
+      d += `${i ? 'L' : 'M'}${r1(x0)} ${r1(Y(p.y))}H${r1(x1)}`;
     });
     s += `<path class="avgcost" d="${d}"/>`;
-    const lastStep = [...steps].reverse().find(p => p.y !== null);
-    if (lastStep && steps.at(-1).y !== null) s += `<text class="avgcost-label" x="${r1(X(t1) + 12)}" y="${r1(Y(lastStep.y) + font * 0.35)}" font-size="${font}">Avg cost ${esc(fmt(lastStep.y))}</text>`;
+    if (pts.length && steps.at(-1).y !== null) s += `<text class="avgcost-label" x="${r1(endX + 6)}" y="${r1(Y(pts.at(-1).y) + font * 0.35)}" font-size="${font}">Avg ${esc(fmt(pts.at(-1).y))}</text>`;
   }
   // lines + areas
   const ends = [];
@@ -184,4 +186,30 @@ export function moveColor(x, { max = 0.03 } = {}) {
   const mid = [38, 48, 64], up = [22, 150, 98], down = [196, 52, 64];
   const c = t >= 0 ? mix(mid, up, Math.pow(t, 0.8)) : mix(mid, down, Math.pow(-t, 0.8));
   return `rgb(${c.join(',')})`;
+}
+
+// ---------- outlook dot plot (web): analyst mean, low-high range, CAPM, per holding ----------
+// rows from core.projectionStatus().rows. Drawn at the container's real width so text stays its CSS size.
+export function outlookSvg(rows, { w, rowH = 28, labelW = 120, lo = -0.3, hi = 1.2 }) {
+  const sorted = [...rows].sort((a, b) => (b.implied ?? b.capm ?? -9) - (a.implied ?? a.capm ?? -9));
+  const top = 26, H = top + sorted.length * rowH + 4, x0 = labelW, x1 = w - 14;
+  const X = v => x0 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (x1 - x0);
+  const step = w < 500 ? 0.4 : 0.2;
+  let s = `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img" aria-label="Analyst target and CAPM expected return by holding">`;
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) {
+    s += `<line class="${Math.abs(v) < 1e-9 ? 'zero' : 'gl'}" x1="${r1(X(v))}" x2="${r1(X(v))}" y1="${top - 6}" y2="${H}"/><text class="ax" x="${r1(X(v))}" y="${top - 12}" text-anchor="middle">${v > 0 ? '+' : ''}${Math.round(v * 100)}%</text>`;
+  }
+  sorted.forEach((r, i) => {
+    const y = top + i * rowH + rowH / 2;
+    s += `<text class="lbl" x="0" y="${r1(y + 4.5)}">${esc(r.symbol.replace('/', '.'))}</text>`;
+    if (r.beta !== null && labelW > 90) s += `<text class="lbl2" x="${x0 - 12}" y="${r1(y + 4)}" text-anchor="end">β ${r.beta.toFixed(2)}</text>`;
+    if (r.target) {
+      const l = Number(r.target.low) / Number(r.price) - 1, h = Number(r.target.high) / Number(r.price) - 1;
+      s += `<line class="rng" x1="${r1(X(l))}" x2="${r1(X(h))}" y1="${r1(y)}" y2="${r1(y)}"/>`;
+      if (h > hi) s += `<text class="clip" x="${r1(x1 + 3)}" y="${r1(y + 4.5)}">›</text>`;
+      s += `<circle class="an" cx="${r1(X(r.implied))}" cy="${r1(y)}" r="${rowH * 0.24}"><title>${esc(r.symbol)}: analysts ${(r.implied * 100).toFixed(1)}% (${r.target.buy + r.target.hold + r.target.sell} ratings)</title></circle>`;
+    } else s += `<text class="lbl2" x="${r1(x1)}" y="${r1(y + 4)}" text-anchor="end">${r.symbol === 'SPY' ? 'fund: no target' : 'no target listed'}</text>`;
+    if (r.capm !== null) { const c = X(r.capm), z = rowH * 0.17; s += `<rect class="cp" x="${r1(c - z)}" y="${r1(y - z)}" width="${r1(2 * z)}" height="${r1(2 * z)}" transform="rotate(45 ${r1(c)} ${r1(y)})"/>`; }
+  });
+  return s + '</svg>';
 }

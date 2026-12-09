@@ -3,559 +3,226 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Club Portfolio</title>
-<style>
-/* Web view for phones and laptops; the Canvas page links here. */
-:root {
-  --bg: #ffffff;
-  --panel: #f6f4ef;
-  --line: #e2ddd2;
-  --text: #0b1f2e;
-  --muted: #5b6874;
-  --gold: #9a7a35;
-  --navy: #061a28;
-  --up: #11804a;
-  --down: #c0392b;
-  --warn-bg: #fff4d6;
-  --warn: #7a5200;
-  --spy: #2f6db5;
-  --picks: #7a4fbf;
-  --serif: Georgia, "DejaVu Serif", serif;
-  --sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b1620; --panel: #12212e; --line: #22384a; --text: #eef2f5; --muted: #9fb0bd;
-    --gold: #d5ba7e; --up: #3ccf86; --down: #ff7a6e; --warn-bg: #3d2d00; --warn: #ffd27a; --spy: #7fb0ec; --picks: #b9a0f0;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0b1620; --panel: #12212e; --line: #22384a; --text: #eef2f5; --muted: #9fb0bd;
-  --gold: #d5ba7e; --up: #3ccf86; --down: #ff7a6e; --warn-bg: #3d2d00; --warn: #ffd27a; --spy: #7fb0ec; --picks: #b9a0f0;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--sans); font-variant-numeric: tabular-nums; }
-.wrap { max-width: 1480px; margin: 0 auto; padding: 16px; }
-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid var(--gold); padding-bottom: 10px; }
-header h1 { margin: 0; font: 500 24px var(--serif); margin-right: auto; }
-header .links { flex-basis: 100%; font: 13px var(--sans); } header .links a { color: inherit; }
-header .org { display: block; font: 600 11px var(--sans); letter-spacing: .28em; color: var(--gold); text-transform: uppercase; }
-.pill { border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
-.pill.open { color: var(--up); border-color: var(--up); }
-.asof { color: var(--muted); font-size: 13px; }
-.banner { margin: 12px 0 0; padding: 8px 12px; border-radius: 8px; font-size: 14px; display: none; }
-.banner.show { display: block; }
-.banner.stale { background: var(--warn-bg); color: var(--warn); border: 1px solid currentColor; }
-.banner.closed { background: var(--panel); color: var(--muted); }
-.kpis { margin: 14px 0; display: grid; gap: 10px; }
-.kpis > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.kpis .pri { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-.kpis .pri .kpi .v { font-size: 30px; }
-.kpis .sec .kpi { padding: 8px 12px; } .kpis .sec .kpi .v { font-size: 18px; }
-@media (max-width: 640px) { .kpis > div, .kpis .pri { grid-template-columns: 1fr 1fr; } .kpis .pri .kpi:first-child { grid-column: 1 / -1; } .kpis .pri .kpi .v { font-size: 24px; } .kpis .pri .kpi:first-child .v { font-size: 32px; } }
-.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.kpi .s { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-.kpi .v { font: 600 22px var(--sans); margin-top: 2px; }
-.kpi .v2 { font-size: 14px; font-weight: 600; }
-.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
-.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.chart h2, .holdings h2 { margin: 0 0 6px; font: 500 17px var(--serif); }
-.chart svg { width: 100%; height: 260px; display: block; }
-.chart .grid { stroke: var(--line); stroke-width: 1; }
-.chart .axis { fill: var(--muted); font: 12px var(--sans); }
-.chart .line { fill: none; stroke: var(--gold); stroke-width: 2.5; }
-.chart .dot { fill: var(--bg); stroke: var(--gold); stroke-width: 2.5; }
-.chart .dot.live { fill: var(--gold); }
-.chart .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
-.chart .line.spy { stroke: var(--spy); stroke-dasharray: 6 4; } .chart .dot.spy { stroke: var(--spy); }
-.chart .line.picks { stroke: var(--picks); } .chart .dot.picks { stroke: var(--picks); }
-.chart .endlabel { font: 600 12px var(--sans); fill: var(--gold); }
-.chart .endlabel.spy { fill: var(--spy); } .chart .endlabel.picks { fill: var(--picks); }
-.note { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.holdings { margin-top: 16px; }
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
-th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
-thead th { background: var(--panel); position: sticky; top: 0; }
-th button { all: unset; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted); }
-th button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-th[aria-sort] button { color: var(--text); }
-td.sym { font-weight: 700; }
-td.name { color: var(--muted); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
-tbody tr:hover { background: var(--panel); }
-tfoot td { font-weight: 700; border-top: 2px solid var(--line); background: var(--panel); }
-footer { margin-top: 14px; font-size: 12px; color: var(--muted); }
-footer a { color: var(--gold); }
-
-/* Holding detail dialog */
-tbody tr { cursor: pointer; }
-td.sym button { all: unset; cursor: pointer; font-weight: 700; color: var(--text); border-bottom: 1px dotted var(--muted); }
-td.sym button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-dialog#detail { width: min(1180px, 96vw); max-height: 92vh; border: 1px solid var(--line); border-radius: 14px; padding: 0; background: var(--bg); color: var(--text); }
-dialog#detail::backdrop { background: rgba(6, 26, 40, .55); }
-.d-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: baseline; gap: 12px; padding: 14px 18px; background: var(--bg); border-bottom: 2px solid var(--gold); }
-.d-head h2 { margin: 0; font: 600 24px var(--serif); }
-.d-head .sub { color: var(--muted); font-size: 14px; margin-right: auto; }
-.d-head button { all: unset; cursor: pointer; font-size: 26px; line-height: 1; padding: 0 6px; color: var(--muted); }
-.d-head button:focus-visible { outline: 2px solid var(--gold); }
-.d-body { padding: 16px 18px 20px; }
-.d-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 14px; }
-.d-stats > div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
-.d-stats .s { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-.d-stats .v { font: 600 17px var(--sans); }
-.d-about { margin: 0 0 14px; font-size: 14px; }
-.d-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
-.d-grid > div { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-height: 200px; }
-.d-chart { height: 460px; }
-.d-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
-@media (max-width: 760px) { .d-grid { grid-template-columns: 1fr; } .d-chart { height: 360px; } }
-/* Column visibility. hide-md: lower-value columns below 1400px so Gain % and Weight stay on screen at laptop width.
-   hide-ph: hidden at phone width. ph-today / ph-gain / ph-weight: at phone width only the pair chosen with the
-   Today / Gain / Weight buttons shows, beside symbol and price. */
-@media (max-width: 1399px) { .hide-md { display: none; } }
-@media (max-width: 1099px) { td.name, th.name { display: none; } }
-@media (max-width: 640px) {
-  .hide-ph { display: none; }
-  th, td { padding: 8px 8px; }
-  table { font-size: 15px; }
-}
-.split { margin: 0 0 12px; }
-.split .track { height: 14px; border-radius: 99px; background: var(--picks, #7a5fc0); overflow: hidden; }
-.split .track i { display: block; height: 100%; background: var(--spy, #3f7fd0); border-right: 3px solid var(--bg); }
-.split .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; font-size: 13px; color: var(--muted); }
-.split .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-.split .legend b { color: var(--text); }
-.views { display: none; }
-@media (max-width: 640px) {
-  .views { display: flex; margin: 0 0 8px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .views button:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
-  .views button { flex: 1; padding: 9px 0; font: 600 14px var(--sans); background: none; color: var(--muted); border: 0; border-left: 1px solid var(--line); }
-  .views button:first-child { border-left: 0; }
-  .views button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: inset 0 -2px 0 var(--gold); }
-  .ph-today, .ph-gain, .ph-weight, .ph-beta { display: none; }
-  table[data-view="today"] .ph-today, table[data-view="gain"] .ph-gain, table[data-view="weight"] .ph-weight, table[data-view="beta"] .ph-beta { display: table-cell; }
-}
-/* Narrow phones: tighter cells so symbol, price and the chosen pair fit without sideways scrolling. */
-@media (max-width: 400px) { th, td { padding: 8px 5px; } table { font-size: 14px; } .badge { margin-left: 3px; padding: 3px 4px; } }
-.news { margin-top: 18px; }
-.news h2 { margin: 0 0 6px; font: 500 17px var(--serif); }
-.news ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.news li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 2px 12px; align-items: baseline; padding: 10px 12px; border-top: 1px solid var(--line); }
-.news li:first-child { border-top: 0; }
-.news li.none { display: block; color: var(--muted); }
-.news .chip { justify-self: start; font: 700 12px/1 var(--sans); letter-spacing: .04em; padding: 4px 7px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); }
-.news .title { color: inherit; overflow-wrap: anywhere; }
-.news .teaser { grid-column: 2; color: var(--muted); font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
-.news .meta { grid-column: 2; color: var(--muted); font-size: 13px; }
-.news .credit { color: var(--muted); }
-tfoot td .sub { font: 500 11px var(--sans); color: var(--muted); }
-.table-note { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
-.kpi .v2.plain { color: var(--muted); font-weight: 500; font-size: 12px; }
-.kpi .v2.plain a { color: inherit; }
-@media (max-width: 640px) { .kpis .sec .kpi.beta { grid-column: 1 / -1; } }
-
-/* New positions and stop-loss rules */
-.newpos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin: 0 0 14px; }
-.np { border: 2px solid var(--gold); border-radius: 10px; padding: 12px 14px; background: var(--panel); }
-.np h3 { margin: 0; font: 600 20px var(--sans); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.np h3 .nm { font: 400 15px var(--serif); color: var(--muted); }
-.np .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; margin-top: 8px; }
-.np .s { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.np .v { font: 600 18px var(--sans); }
-.np .stop { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; }
-.np .stop .rule { color: var(--muted); font-size: 12px; }
-.badge { font: 700 10px/1 var(--sans); letter-spacing: .08em; padding: 3px 6px; border-radius: 4px; background: var(--gold); color: var(--bg); vertical-align: middle; margin-left: 6px; }
-th button[title] { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
-.warn-text { color: var(--warn); font-weight: 700; }
-</style>
+<title>Investment Club portfolio</title>
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1><span class="org">Golisano Institute</span>Investment Club portfolio</h1>
-    <span class="pill" id="pill">…</span>
-    <span class="asof" id="asof"></span>
-    <nav class="links"><b>Portfolio</b> · <a href="trades.html">Trades</a> · <a href="screens.html">TV screens</a> · <a href="board.html">Live board</a></nav>
-  </header>
-  <div class="banner" id="banner" role="status"></div>
-  <section class="kpis" id="kpis"></section>
-  <section class="newpos" id="newpos" aria-label="New positions"></section>
-  <section class="chart">
-    <h2 id="chart-title">Since Sept 22: Club vs S&P 500</h2>
-    <div id="chart"></div>
-    <div class="note">Club: our return since Sept 22; buying or selling is not counted as gain or loss. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs. S&amp;P 500: SPY price, dividends not counted.</div>
-    <details class="note"><summary>How to read this chart</summary>Both lines start at 0% on the Sept 22 statement. Dots are saved prices only, no days filled in. "Gain vs cost" above compares with what we paid, which for the Sept 22 holdings was earlier and is not on record.</details>
-  </section>
-  <section class="holdings">
-    <h2>Holdings</h2>
-    <div class="split" id="split"></div>
-    <div class="views" id="views" role="group" aria-label="Columns to show"></div>
-    <div class="table-wrap"><table id="tbl" data-view="today">
-      <thead><tr id="head"></tr></thead>
-      <tbody id="rows"></tbody>
-      <tfoot id="foot"></tfoot>
-    </table></div>
-    <p class="table-note" id="table-note"></p>
-  </section>
-  <section class="news" id="news" hidden>
-    <h2>Recent headlines</h2>
-    <ul id="news-list"></ul>
-    <p class="table-note" id="news-note"></p>
-  </section>
-  <dialog id="detail" aria-labelledby="d-title">
-    <div class="d-head"><h2 id="d-title"></h2><span class="sub" id="d-sub"></span><button type="button" id="d-close" aria-label="Close">×</button></div>
-    <div class="d-body">
-      <div class="d-stats" id="d-stats"></div>
-      <p class="d-about" id="d-about"></p>
-      <div id="d-info"></div>
-      <div class="d-grid">
-        <div class="d-chart" id="d-chart"></div>
-        <div id="d-ta"></div>
-      </div>
-      <p class="d-note" id="d-note"></p>
+<main class="wrap">
+  <div class="notice-line" id="notice-line"></div>
+  <div class="alarm" id="alarm" role="alert" hidden></div>
+  <div class="hero">
+    <div class="card hero-main" id="hero"></div>
+    <div class="card chart-card">
+      <div class="head"><h3>$100 invested on Sept 22</h3><span class="legend" style="margin:0"><span><i style="border-color:var(--gold)"></i>Club</span><span><i style="border-color:var(--spy);border-top-style:dotted"></i>S&amp;P 500</span></span></div>
+      <div class="box" id="chart"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="note">Club: time-weighted, so money a trade moves is not gain or loss; dividends included. S&amp;P 500: SPY price plus its dividends.</div>
     </div>
-  </dialog>
-  <footer>
-    <p id="disclosure"></p>
-    <p id="source"></p>
-  </footer>
-</div>
+  </div>
+  <section id="moves-sec" hidden><div class="card moves-card" id="moves"></div></section>
+  <section>
+    <div class="sec-h"><h2>Holdings</h2><span class="aside" id="hold-aside"></span></div>
+    <div class="card" style="overflow:hidden">
+      <div class="tbl-wrap holdings"><table class="tbl" id="tbl"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
+      <div class="hlist" id="hlist"></div>
+    </div>
+    <p class="note" id="hold-note"></p>
+  </section>
+  <section id="outlook-sec" hidden>
+    <div class="sec-h"><h2>What analysts and beta expect</h2><span class="aside" id="outlook-aside"></span></div>
+    <div class="outlook">
+      <div id="onums"></div>
+      <div class="card pad dots"><div id="odots"></div>
+        <div class="legend"><span><b style="color:var(--gold)">●</b> analyst consensus target</span><span><b style="color:var(--spy)">◇</b> CAPM expected return</span><span><i style="border-color:color-mix(in srgb,var(--gold) 40%,transparent);border-top-width:4px"></i>lowest to highest analyst target</span></div></div>
+    </div>
+    <p class="note" id="outlook-note"></p>
+  </section>
+  <section id="div-sec" hidden>
+    <div class="sec-h"><h2>Dividends</h2><span class="aside" id="div-aside"></span></div>
+    <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Holding</th><th class="hide-md">Ex-date</th><th>Paid</th><th>Per share</th><th id="div-sh-h">Shares</th><th id="div-amt-h">Amount</th></tr></thead><tbody id="divs"></tbody></table></div></div>
+    <p class="note">The club receives no statements, so public records are the source: ex-dividend dates and amounts from Yahoo Finance's chart API, pay dates from Nasdaq's dividend history (not listed there for NYSE stocks). A dividend counts when we held the shares at the start of its ex-date. Cash on hand is the balance a member reported; dividends paid after that report are not in it.</p>
+  </section>
+</main>
 <script type="module">
-import { selectNews, ago,
-  fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, sinceSeries, compareChart, el, costBasisWalk,
-  sinceStatement, spySinceStatement, isNew, totalGain,
-  fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
-  STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
-} from './core.js';
+import { compute, totalGain, sinceStatement, spySinceStatement, dividendTotals, projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote,
+  fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtShortDate, fmtYmd, el } from './core.js';
+import { esc, sparkline, timeChart, outlookSvg } from './ui.js';
+import { $, topbar, loadPayload, refresh, renderStatus, footer, dollarsShown, computeBase, link, now } from './site.js';
 
-const params = new URLSearchParams(location.search);
-// Only relative, same-origin paths may be loaded from the address bar.
-const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
-const CONFIG = {
-  data: samePath(params.get('data')) || 'data/portfolio.json',
-  quotes: samePath(params.get('quotes')),                  // default: payload.live_quotes_url (api/quotes)
-  hideAmounts: params.get('amounts') === 'hide',
-  now: params.get('now') ? new Date(params.get('now')) : null,
-};
-if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
-const now = () => CONFIG.now || new Date();
-const $ = id => document.getElementById(id);
-let payload, sortKey = 'weight', sortDir = -1;
-let bootVersion = null;
+topbar('index.html');
+let P, S, sortKey = 'weight', sortDir = -1;
+const open = new Set();
+try { P = await loadPayload(); } catch { $('hero').textContent = 'Portfolio data is unavailable right now. Try reloading the page.'; throw new Error('no data'); }
+render();
+footer(P, [el('p', {}, 'Sources: dividends (Yahoo Finance chart API, Nasdaq dividend history); analyst targets (Nasdaq.com consensus); risk-free rate (U.S. Treasury daily par yield curve, 1-year); market risk premium (Aswath Damodaran, NYU Stern, implied ERP); beta from one year of saved daily closes vs SPY.')]);
+setInterval(async () => { if (await refresh(P)) render(); else renderStatus(P); }, 60000);
+addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(render, 150); });
 
-async function boot() {
-  try {
-    payload = await fetchJson(CONFIG.data);
-  } catch {
-    $('banner').className = 'banner stale show';
-    $('banner').textContent = 'Portfolio data is unavailable right now. Try reloading the page.';
-    return;
-  }
-  bootVersion = await fetchVersion();
-  CONFIG.quotes = CONFIG.quotes ?? payload.live_quotes_url ?? null;
-  render();
-  poll();
-  setInterval(poll, 60000);
-  // Market status, "Today" labels and the stale banner depend on the clock, not only on new quotes.
-  setInterval(refreshStatus, 60000);
+function sinceTotal(b, s) {
+  const last = b.history.at(-1);
+  const price = sinceStatement(b, s);
+  return last?.twr_total === undefined ? price : (1 + Number(last.twr_total)) / (1 + Number(last.twr)) * (1 + price) - 1;
 }
-
-async function poll() {
-  try {
-    if (buildChanged(bootVersion, await fetchVersion())) { location.reload(); return; }
-    if (CONFIG.quotes && mergeQuotes(payload, await fetchJson(CONFIG.quotes))) render();
-    else if (!CONFIG.quotes) {
-      const fresh = await fetchJson(CONFIG.data);
-      if (newestQuote(fresh.quotes.items) > newestQuote(payload.quotes.items)) { payload = fresh; render(); }
-    }
-  } catch { /* keep last good data */ }
-  finally { refreshStatus(); }   // also after a failed poll: the data aged even if nothing arrived
-}
-
-// Redraws only what depends on the clock: pill, as-of line, banner and the KPI labels.
-function refreshStatus() {
-  if (!payload) return;
-  try { const s = compute(payload); renderStatus(); renderKpis(s, s.dollars && !CONFIG.hideAmounts); } catch { /* keep what is shown */ }
-}
-
-function renderStatus() {
-  const st = marketStatus(now(), payload.calendar);
-  const fr = freshness(payload.quotes.items, st, now(), payload.quotes.meta?.delay_minutes || 0);
-  const newest = newestQuote(payload.quotes.items);
-  $('pill').className = `pill ${st.state}`;
-  $('pill').textContent = st.holiday ? 'Market holiday' : STATUS_LABEL[st.state];
-  $('asof').textContent = `${delayNotice(payload)} · as of ${fmtTime(newest)}, ${fmtDay(newest)}`;
-  const b = $('banner');
-  if (fr.level === 'stale') { b.className = 'banner stale show'; b.textContent = `${fr.reason}. These numbers are from ${fmtTime(newest)}, ${fmtDay(newest)}.`; }
-  else if (fr.level === 'closed') { b.className = 'banner closed show'; b.textContent = 'Market closed. Showing the last saved prices.'; }
-  else { b.className = 'banner'; b.textContent = ''; }
-  return { fr, newest };
-}
-
-// Cost basis card: today's figure, where it started, and a link to the trades page explanation.
-function costKpi(s) {
-  const w = costBasisWalk(payload);
-  const card = el('div', { class: 'kpi' }, el('div', { class: 's' }, 'Cost basis'), el('div', { class: 'v' }, fmtUsd(s.cost)));
-  // Whole dollars here: show the line only when the rounded figures still add up to the rounded total.
-  const whole = v => Math.sign(v) * Math.round(Math.abs(v));   // the way the formatter rounds: half away from zero
-  const adds = w && whole(w.start) + whole(w.change) === whole(s.cost);
-  if (w && adds && Math.abs(whole(w.change)) >= 1 && Math.abs(w.end - s.cost) < 0.005) {
-    card.append(el('div', { class: 'v2 plain' }, `Sept 22: ${fmtUsd(w.start)} · ${fmtSignedUsd(w.change)} `,
-      el('a', { href: 'trades.html#cost-basis', 'aria-label': 'Why the cost basis changed' }, 'why')));
-  }
-  return card;
-}
-
-function renderKpis(s, dollars) {
-  const { fr, newest } = renderStatus();
-  const when = fr.level === 'live' ? 'Today' : `Day change, ${fmtShortDate(newest)}`;
-  const since = sinceStatement(payload, s);
-  const spySince = spySinceStatement(payload);
-  const tg = totalGain(payload, s);
-  const kpi = (label, v, d, v2, plain) => el('div', { class: 'kpi' }, el('div', { class: 's' }, label),
-    el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v), v2 ? el('div', { class: plain ? 'v2 plain' : `v2 ${dir(d)}` }, v2) : null);
-  const spyKpi = spySince === null ? [] : [kpi('S&P 500 since Sept 22', fmtPct(spySince), spySince, 'price return, no dividends', true)];
-  const spyDay = kpi(fr.level === 'live' ? 'S&P 500 (SPY) today' : `SPY, ${fmtShortDate(newest)}`, `${arrow(s.spyDayPct)} ${fmtPct(s.spyDayPct)}`, s.spyDayPct);
-  // The three figures a member looks for first, then the context for them.
-  const pri = dollars ? [
-    payload.cash
-      ? kpi('Portfolio value', fmtUsd(s.total + Number(payload.cash.balance)), undefined,
-          `holdings ${fmtUsd(s.total)} + cash ${fmtUsd(Number(payload.cash.balance))} (${fmtShortDate(new Date(payload.cash.as_of_utc))})`, true)
-      : kpi('Holdings value', fmtUsd(s.total), undefined, 'cash not counted', true),
-    kpi(when, `${arrow(s.dayChange)} ${fmtSignedUsd(s.dayChange)}`, s.dayChange, fmtPct(s.dayPct)),
-    kpi('Gain vs cost', fmtSignedUsd(tg.gain), tg.gain, tg.realized ? `${fmtPct(tg.pct)} · incl. ${fmtSignedUsd(tg.realized)} realized` : fmtPct(tg.pct)),
-  ] : [
-    kpi('Gain vs cost', fmtPct(tg.pct), tg.pct),
-    kpi(when, `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, s.dayPct),
-    kpi('Return since Sept 22', fmtPct(since), since),
-  ];
-  const sec = [spyDay, ...(dollars ? [costKpi(s), kpi('Club since Sept 22', fmtPct(since), since, 'time-weighted; purchases are not gain', true)] : []), ...spyKpi, ...betaKpi(kpi)];
-  $('kpis').replaceChildren(el('div', { class: 'pri' }, pri), el('div', { class: 'sec' }, sec));
-}
-
-// Beta vs SPY from build.py (payload.risk, holdings[].beta). An older payload without it shows no card.
-const fmtBeta = b => (b === null || b === undefined || b === '' ? '—' : Number(b).toFixed(2));
-function betaKpi(kpi) {
-  const r = payload.risk;
-  if (!r) return [];
-  const b = fmtBeta(r.portfolio_beta);
-  const excl = Number(r.excluded_weight || 0);
-  const plain = r.portfolio_beta == null ? 'not enough price history yet'
-    : `when the S&P 500 moves 1%, our holdings have tended to move about ${b}% (past year, daily)`
-      + (excl > 0 ? `; leaves out ${fmtWeight(excl)} of holdings (${r.excluded_symbols.map(x => x.replace('/', '.')).join(', ')}) with under a half-year of prices` : '');
-  const card = kpi('Portfolio beta', b, undefined, plain, true);
-  card.classList.add('beta');
-  card.title = `Beta vs ${r.market}, ${r.window_start} to ${r.window_end}: ${r.method}`;
-  return [card];
+function spyTotal(b) {
+  const p = spySinceStatement(b);
+  if (p === null) return null;
+  return p + (b.dividends || []).filter(d => d.symbol === 'SPY').reduce((a, d) => a + Number(d.per_share), 0) / Number(b.history[0].spy);
 }
 
 function render() {
-  const s = compute(payload);
-  const dollars = s.dollars && !CONFIG.hideAmounts;
-  renderKpis(s, dollars);
-  const newest = newestQuote(payload.quotes.items);
-  renderNew(s, dollars);
+  const b = computeBase(P), d = dollarsShown(P);
+  S = compute(b);
+  const { fr } = renderStatus(P);
+  const live = fr.level === 'live', when = live ? 'today' : fmtShortDate(newestQuote(P.quotes.items));
+  const tg = totalGain(b, S), dv = dividendTotals(b), club = sinceTotal(b, S), spy = spyTotal(b);
+  const cash = d && P.cash ? Number(P.cash.balance) : null;
+  const beta = b.risk?.portfolio_beta ? Number(b.risk.portfolio_beta) : null;
+  const tile = (l, v, cls, s) => `<div class="tile"><div class="lab">${l}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
+  $('hero').innerHTML = (d ? `
+    <div class="lab">Total value</div><div class="big">${fmtUsd(S.total + (cash ?? 0))}</div>
+    <div class="sub">${cash === null ? 'Holdings only; cash not reported' : `Holdings ${fmtUsd(S.total)} + cash ${fmtUsd(cash)} (reported ${fmtShortDate(Date.parse(P.cash.as_of_utc))})`}</div>
+    <div class="daychip ${dir(S.dayChange)}"><span class="pill ${dir(S.dayChange)}">${arrow(S.dayChange)} ${fmtSignedUsd(S.dayChange)} · ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b></span></div>`
+    : `<div class="lab">Return since Sept 22</div><div class="big ${dir(club)}">${fmtPct(club, 1)}</div>
+    <div class="sub">Dollar amounts are hidden on this page</div>
+    <div class="daychip ${dir(S.dayPct)}"><span class="pill ${dir(S.dayPct)}">${arrow(S.dayPct)} ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b></span></div>`)
+    + `<div class="tiles">
+      ${tile('Since Sept 22', fmtPct(club, 1), dir(club), spy === null ? 'dividends included' : `S&amp;P 500 ${fmtPct(spy, 1)} over the same time`)}
+      ${d ? tile('Gain, all in', fmtSignedUsd(tg.gain + dv.total), dir(tg.gain + dv.total), `${fmtSignedUsd(S.gain)} unrealized · ${fmtSignedUsd(tg.realized)} realized · ${fmtUsd(dv.total)} dividends`)
+          : tile('Gain vs cost', fmtPct(tg.pct, 1), dir(tg.pct), 'unrealized and realized, before dividends')}
+      ${tile('Dividends earned', d ? fmtUsd(dv.total, true) : String(dv.count), '', `${dv.count} payments since Sept 22${d ? ` · ${fmtUsd(dv.paid, true)} paid so far` : ''}`)}
+      ${tile('Beta vs S&amp;P 500', beta === null ? '—' : beta.toFixed(2), '', 'past year of daily moves, weighted by value')}
+    </div>`;
 
-  $('chart-title').textContent = 'Since Sept 22: Club vs S&P 500';
-  const box = $('chart');
-  const w = Math.max(320, box.clientWidth || 700);
-  box.replaceChildren(compareChart(sinceSeries(payload, s), { width: w, height: 260, left: 56, right: Math.min(160, w * 0.35),
-    ariaNote: 'return since the Sept 22 statement' }));
+  // $100 chart
+  const spy0 = Number(b.history[0].spy);
+  const clubPts = b.history.map(h => ({ t: Date.parse(h.as_of_utc), y: 100 * (1 + Number(h.twr_total ?? h.twr)) }));
+  const spyPts = b.history.filter(h => Number(h.spy) > 0).map(h => ({ t: Date.parse(h.as_of_utc), y: 100 * Number(h.spy) / spy0 }));
+  const tNow = newestQuote(P.quotes.items);
+  if (tNow > clubPts.at(-1).t + 60000) { clubPts.push({ t: tNow, y: 100 * (1 + club) }); if (spy !== null) spyPts.push({ t: tNow, y: 100 * (1 + spy) }); }
+  const w = Math.max(300, $('chart').clientWidth || 640), narrow = w < 520;
+  $('chart').innerHTML = timeChart([
+    { name: 'Club', cls: 'club', points: clubPts, label: `$${clubPts.at(-1).y.toFixed(2)}` },
+    { name: 'S&P 500', cls: 'spy', points: spyPts, label: `$${spyPts.at(-1).y.toFixed(2)}` },
+  ], { w, h: narrow ? 220 : 280, fmt: v => `$${v.toFixed(0)}`, base: 100, padR: narrow ? 78 : 96, font: narrow ? 11 : 12, padB: 26, padT: 12 });
+  const gap = clubPts.at(-1).y - spyPts.at(-1).y;
+  $('verdict').innerHTML = Math.abs(gap) < 0.005 ? 'Level with the S&amp;P 500' : `<span class="${gap > 0 ? 'up' : 'down'}">${gap > 0 ? 'Ahead of' : 'Behind'} the S&amp;P 500 by $${Math.abs(gap).toFixed(2)}</span> for every $100`;
 
-  renderTable(s, dollars);
-  renderNews(s);
-  $('disclosure').textContent = payload.disclosure;
-  const src = payload.quotes.meta?.attribution || [...new Set(payload.quotes.items.map(q => q.provider))].join(', ');
-  $('source').replaceChildren(`${src}. Quotes from ${fmtTime(oldestQuote(payload.quotes.items))} to ${fmtTime(newest)}. `,
-    el('a', { href: 'tv.html', target: '_blank', rel: 'noopener' }, 'Open the full-screen TV view'));
+  renderMoves(d);
+  renderHoldings(b, d);
+  renderOutlook(b);
+  renderDividends(b, d);
 }
 
-// Positions bought in the last two weeks, with the stop-loss rule recorded with the buy.
-function renderNew(s, dollars) {
-  const t = now().getTime();
-  const fresh = s.rows.filter(r => isNew(r, t)).sort((a, b) => b.openedAt - a.openedAt || a.symbol.localeCompare(b.symbol));
-  const stat = (label, v, d) => el('div', {}, el('div', { class: 's' }, label), el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v));
-  $('newpos').replaceChildren(...fresh.map(r => el('article', { class: 'np' },
-    el('h3', {}, r.symbol.replace('/', '.'), el('span', { class: 'nm' }, r.name), el('span', { class: 'badge' }, `NEW · BOUGHT ${fmtShortDate(r.openedAt).toUpperCase()}`)),
-    el('div', { class: 'grid' },
-      stat('Bought at', `$${fmtPrice(r.buyPrice)}`), stat('Now', `$${fmtPrice(r.price)}`),
-      stat('Since we bought', `${arrow(r.sinceBuy)} ${fmtPct(r.sinceBuy, 1)}`, r.sinceBuy),
-      dollars ? stat(`${r.shares} shares, worth`, fmtUsd(r.value)) : stat('Weight', fmtWeight(r.weight))),
-    r.stopPrice === undefined ? null : el('div', { class: 'stop' }, [
-      el('div', { class: r.stopLevel === 'hit' ? 'down' : r.stopLevel === 'near' ? 'warn-text' : '' },
-        r.stopLevel === 'hit' ? `At or below the stop, $${fmtPrice(r.stopPrice)}` : `Stop $${fmtPrice(r.stopPrice)}: ${(r.stopGap * 100).toFixed(1)}% below the price`),
-      el('div', { class: 'rule' }, r.stopRule || '')]))));
-}
-
-// Recent headlines for the holdings, from Yahoo Finance's per-ticker feed. Titles are shown exactly as the
-// feed gave them, each linked to its article, with Yahoo credited (Yahoo's RSS terms). Separate from prices:
-// a missing file hides the section; a check older than 3 days says headlines are unavailable, never old ones.
-let newsDoc;
-fetchJson('data/news.json').then(d => { newsDoc = d; if (lastSummary) renderNews(lastSummary); }).catch(() => {});
-function renderNews(s) {
-  try { renderNewsInner(s); } catch (e) { const sec = document.getElementById('news'); if (sec) sec.hidden = true; }
-}
-function renderNewsInner(s) {
-  if (newsDoc === undefined) return;
-  const t = Date.now();
-  const n = selectNews(newsDoc, t, { held: new Set(s.rows.map(r => r.symbol)) });
-  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
-  $('news-list').replaceChildren(...(!n ? [el('li', { class: 'none' }, 'Headlines are unavailable right now.')]
-    : !n.items.length ? [el('li', { class: 'none' }, 'No headlines about our holdings in the last 7 days.')]
-    : n.items.map(i => el('li', {},
-      el('span', { class: 'chip' }, i.symbol.replace('/', '.')),
-      el('a', { class: 'title', href: i.link, target: '_blank', rel: 'noopener' }, i.title),
-      typeof i.teaser === 'string' && i.teaser ? el('span', { class: 'teaser' }, i.teaser) : null,
-      el('span', { class: 'meta' }, [i.publisher || host(i.link), ago(Date.parse(i.published_utc), t)].filter(Boolean).join(' \u00b7 '))))));
-  $('news-note').replaceChildren(el('span', { class: 'credit' }, 'Headlines via ', el('a', { href: 'https://finance.yahoo.com/', target: '_blank', rel: 'noopener' }, 'Yahoo Finance')),
-    n ? ` \u00b7 Checked ${fmtTime(n.checked)}, ${fmtDay(n.checked)}.${n.failed ? ` ${n.failed} holding${n.failed === 1 ? '' : 's'} could not be checked.` : ''}` : '',
-    ' Funds such as SPY are not included. A headline does not explain a price change.');
-  $('news').hidden = false;
-}
-
-let phoneView = 'today';
-function renderTable(s, dollars) {
-  const t = now().getTime();
-  const tg = totalGain(payload, s);
-  // [key, label, cell text, class (string or function of the row), visibility class, header tooltip]
-  // Body, header and footer all read this one list, so their cells always line up.
-  const cols = [
-    ['symbol', 'Symbol', r => r.symbol.replace('/', '.'), 'sym', ''],
-    ['name', 'Name', r => r.name, 'name', 'hide-ph'],
-    ...(dollars ? [['shares', 'Shares', r => String(r.shares), null, 'hide-ph']] : []),
-    ['price', 'Price', r => `$${fmtPrice(r.price)}`, null, ''],
-    ['prev', 'Prev close', r => `$${fmtPrice(r.prev)}`, null, 'hide-ph hide-md'],
-    ...(dollars ? [['dayValue', 'Our day $', r => fmtSignedUsd(r.dayValue, true), r => dir(r.dayValue), 'ph-today',
-      'The club\'s own day on this holding. A position bought today counts from the buy price.']] : []),
-    ['dayPct', 'Our day %', r => `${arrow(r.dayPct)} ${fmtPct(r.dayPct)}`, r => dir(r.dayPct), 'ph-today',
-      'The club\'s own day on this holding. A position bought today counts from the buy price, so it can differ from the stock\'s move.'],
-    ['stockDayPct', 'Stock day %', r => `${arrow(r.stockDayPct)} ${fmtPct(r.stockDayPct)}`, r => dir(r.stockDayPct), 'hide-ph',
-      'The stock\'s own move since the previous close, whatever we paid.'],
-    ['avg_cost', 'Avg cost', r => `$${fmtPrice(Number(r.avg_cost))}`, null, 'hide-ph hide-md'],
-    // Only adopted stop-losses reach the holdings; the column appears only when one exists.
-    ...(s.rows.some(r => r.stopPrice !== undefined) ? [['stopPrice', 'Stop', r => (r.stopPrice === undefined ? '' : `$${fmtPrice(r.stopPrice)}`),
-      r => (r.stopLevel === 'hit' ? 'down' : r.stopLevel === 'near' ? 'warn-text' : null), 'hide-ph']] : []),
-    ...(dollars ? [['cost', 'Cost basis', r => fmtUsd(r.cost, true), null, 'hide-ph hide-md'], ['value', 'Value', r => fmtUsd(r.value, true), null, 'ph-weight'],
-      ['gainValue', 'Gain $', r => fmtSignedUsd(r.gainValue, true), r => dir(r.gainValue), 'ph-gain']] : []),
-    ['costPct', 'Gain %', r => fmtPct(r.costPct, 1), r => dir(r.costPct), 'ph-gain'],
-    ['weight', 'Weight', r => fmtWeight(r.weight), null, 'ph-weight'],
-    ...(payload.risk ? [['beta', 'Beta', r => fmtBeta(r.beta), null, 'ph-beta',
-      'How much the stock has tended to move when the S&P 500 (SPY) moves 1%: past year of daily closes. 1.00 moves with the market; a dash means under a half-year of prices.']] : []),
-  ];
-  // Position weight, not look-through exposure: SPY itself holds hundreds of stocks.
-  const spyW = s.rows.filter(r => r.symbol === 'SPY').reduce((a, r) => a + r.weight, 0), picks = s.rows.filter(r => r.symbol !== 'SPY').length;
-  $('split').replaceChildren(...(spyW > 0 && picks ? [
-    el('div', { class: 'track', role: 'img', 'aria-label': `S&P 500 fund ${fmtWeight(spyW)} of holdings, ${picks} stock pick${picks === 1 ? '' : 's'} ${fmtWeight(1 - spyW)}` }, el('i', { style: `width:${spyW * 100}%` })),
-    el('div', { class: 'legend' },
-      el('span', {}, el('i', { style: 'background:var(--spy, #3f7fd0)' }), el('b', {}, fmtWeight(spyW)), ' S&P 500 fund (SPY)'),
-      el('span', {}, el('i', { style: 'background:var(--picks, #7a5fc0)' }), el('b', {}, fmtWeight(1 - spyW)), ` ${picks} stock pick${picks === 1 ? '' : 's'}`)),
-  ] : []));
-  // Phone only: one pair of columns at a time beside symbol and price. Choosing a view also sorts by it,
-  // so the column that sets the order is always one of the columns on screen.
-  $('views').replaceChildren(...[['today', 'Today', 'dayPct'], ['gain', 'Gain', 'costPct'], ['weight', 'Weight', 'weight'],
-    ...(payload.risk ? [['beta', 'Beta', 'beta']] : [])].map(([v, label, key]) => {
-    const b = el('button', { type: 'button', 'aria-pressed': String(phoneView === v) }, label);
-    b.addEventListener('click', () => { phoneView = v; sortKey = key; sortDir = -1; renderTable(s, dollars); $('views').querySelector('[aria-pressed="true"]').focus(); });
-    return b;
-  }));
-  $('tbl').dataset.view = phoneView;
-  const cellClass = (cls, vis, r) => [typeof cls === 'function' ? cls(r) : cls, vis].filter(Boolean).join(' ') || null;
-  // Totals row: sums for dollar columns, portfolio-level percents. Gain cells are unrealized only.
-  const totals = {
-    symbol: 'Total', dayValue: fmtSignedUsd(s.dayChange, true),
-    dayPct: `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, cost: fmtUsd(s.cost, true), value: fmtUsd(s.total, true),
-    gainValue: fmtSignedUsd(s.gain, true), costPct: fmtPct(s.gainPct, 1), weight: '100.0%',
-    beta: payload.risk ? fmtBeta(payload.risk.portfolio_beta) : '',
+function renderMoves(d) {
+  const m = (P.moves || [])[0];
+  $('moves-sec').hidden = !m;
+  if (!m) return;
+  const chip = l => {
+    const t = l.trades[0];
+    const extra = l.kind === 'exit' || l.kind === 'trim' ? (l.realized_pct ? ` <span class="${dir(Number(l.realized_pct))}">${fmtPct(Number(l.realized_pct), 0)}</span>` : '')
+      : ` <span class="muted">avg $${fmtPrice(Number(l.avg_after))}</span>`;
+    return `<span class="legchip"><span class="k ${l.kind}">${kindLabel(l.kind)}</span><b>${l.symbol.replace('/', '.')}</b><span class="muted">at ${t.estimated ? '~' : ''}$${fmtPrice(Number(t.price))}</span>${extra}</span>`;
   };
-  const tdir = { dayValue: s.dayChange, dayPct: s.dayPct, gainValue: s.gain, costPct: s.gainPct };
-  const unrealized = new Set(['gainValue', 'costPct']);
-  $('foot').replaceChildren(el('tr', {}, ...cols.map(([key, , , , vis]) => el('td', { class: [tdir[key] !== undefined ? dir(tdir[key]) : null, vis].filter(Boolean).join(' ') || null },
-    totals[key] ?? '', unrealized.has(key) ? el('div', { class: 'sub' }, 'unrealized') : null))));
-  $('table-note').textContent = `${s.rows.length} holdings.` + (tg.realized && dollars
-    ? ` The Total row is unrealized gain only; ${fmtSignedUsd(tg.realized, true)} more was realized from sales.` : '')
-    + ' "Our day" counts shares bought today from the buy price; "Stock day" is the stock’s own move.';
-  $('head').replaceChildren(...cols.map(([key, label, , cls, vis, tip]) => {
-    const th = el('th', { class: [typeof cls === 'string' ? cls : null, vis].filter(Boolean).join(' ') || null, scope: 'col', 'aria-sort': sortKey === key ? (sortDir > 0 ? 'ascending' : 'descending') : null },
-      el('button', { type: 'button', title: tip || null }, label + (sortKey === key ? (sortDir > 0 ? ' ↑' : ' ↓') : '')));
-    th.querySelector('button').addEventListener('click', () => {
-      sortDir = sortKey === key ? -sortDir : (key === 'symbol' || key === 'name' ? 1 : -1);
-      sortKey = key;
-      renderTable(s, dollars);
-      $('head').querySelector('[aria-sort] button').focus();
-    });
-    return th;
-  }));
-  const val = r => (sortKey === 'shares' || sortKey === 'avg_cost' ? Number(r[sortKey]) : sortKey === 'stopPrice' ? (r.stopPrice ?? -1)
-    : sortKey === 'beta' ? (r.beta == null ? -Infinity : Number(r.beta)) : r[sortKey]);
-  const rows = [...s.rows].sort((a, b) => {
-    const x = val(a), y = val(b);
-    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sortDir;
-  });
-  lastSummary = s; lastDollars = dollars;
-  $('rows').replaceChildren(...rows.map(r => el('tr', { 'data-symbol': r.symbol, title: `Details for ${r.symbol.replace('/', '.')}` }, ...cols.map(([key, , f, cls, vis]) =>
-    el('td', { class: cellClass(cls, vis, r) },
-      key === 'symbol' ? [el('button', { type: 'button', 'aria-haspopup': 'dialog' }, f(r)), isNew(r, t) ? el('span', { class: 'badge' }, 'NEW') : null] : f(r))))));
+  $('moves').innerHTML = `<div><div class="kicker">Latest moves · ${esc(fmtYmd(m.date))}${m.time_note ? `, ${esc(m.time_note)}` : ''}</div>
+    <h3>${esc(moveHeadline(m))}</h3><div class="legchips">${m.legs.map(chip).join('')}</div></div>
+    <a class="btn" href="${link(`moves.html?d=${m.date}`)}">Read the memo →</a>`;
 }
 
-
-// ---------- holding detail ----------
-let lastSummary = null, lastDollars = true;
-const tvTheme = () => (document.documentElement.dataset.theme === 'dark' ||
-  (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches)) ? 'dark' : 'light';
-
-// TradingView embed: a container, the widget div, and the script whose text is its config.
-function tvWidget(host, script, config) {
-  host.replaceChildren();
-  const box = el('div', { class: 'tradingview-widget-container', style: 'height:100%;width:100%' },
-    el('div', { class: 'tradingview-widget-container__widget', style: 'height:calc(100% - 22px);width:100%' }),
-    el('div', { class: 'tradingview-widget-copyright', style: 'font-size:11px;padding:2px 8px' },
-      el('a', { href: `https://www.tradingview.com/symbols/${config.symbol.replace(':', '-')}/`, rel: 'noopener nofollow', target: '_blank' }, 'Chart and data by TradingView')));
-  const s = document.createElement('script');
-  s.src = `https://s3.tradingview.com/external-embedding/${script}`;
-  s.async = true;
-  s.textContent = JSON.stringify(config);
-  box.append(s);
-  host.append(box);
+function lotsTable(h, d) {
+  const rows = (h.lots || []).map(l => `<tr><td>${l.date ? esc(fmtYmd(l.date)) : '<span class="when-unknown">Before Sept 22, 2026 · date not on record</span>'}</td>
+    ${d ? `<td>${Number(l.remaining)}${Number(l.remaining) !== Number(l.shares) ? ` <span class="muted">of ${Number(l.shares)}</span>` : ''}</td>` : `<td>${fmtWeight(Number(l.remaining_frac))} left</td>`}
+    <td>$${fmtPrice(Number(l.price))}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td>` : ''}
+    <td class="${dir(h.price / Number(l.price) - 1)}">${fmtPct(h.price / Number(l.price) - 1, 1)}</td></tr>`).join('');
+  return `<div class="lots-in"><table><thead><tr><th>Lot bought</th><th>${d ? 'Shares' : 'Held'}</th><th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>${rows}
+    <tr class="sum"><td>Average cost</td>${d ? `<td>${Number(h.shares)}</td>` : '<td></td>'}<td>$${fmtPrice(Number(h.avg_cost))}</td>${d ? `<td>${fmtUsd(h.cost, true)}</td>` : ''}<td class="${dir(h.costPct)}">${fmtPct(h.costPct, 1)}</td></tr></tbody></table>
+    <p class="note" style="margin:10px 0 0">Every buy is its own lot. ${h.lots.some(l => !l.date) ? 'The Sept 22 statement shows one combined position with no purchase date, so it is one lot with no date. ' : ''}A sale takes shares from the oldest lot first in this list; gain and average cost use the club's average-cost records. <a href="${link(`holding.html?s=${encodeURIComponent(h.symbol)}`)}">Chart and details →</a></p></div>`;
 }
 
-function openDetail(symbol) {
-  const r = lastSummary.rows.find(x => x.symbol === symbol);
-  const d = $('detail');
-  $('d-title').textContent = `${r.symbol.replace('/', '.')} · ${r.name}`;
-  $('d-sub').textContent = [r.industry, r.type === 'etf' ? 'Exchange-traded fund' : 'Stock'].filter(Boolean).join(' · ');
-  const stat = (label, v, d) => el('div', {}, el('div', { class: 's' }, label), el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v));
-  $('d-stats').replaceChildren(
-    stat('Price', `$${fmtPrice(r.price)}`),
-    stat('Our day', `${arrow(r.dayPct)} ${fmtPct(r.dayPct)}`, r.dayPct),
-    stat('Stock day', `${arrow(r.stockDayPct)} ${fmtPct(r.stockDayPct)}`, r.stockDayPct),
-    ...(lastDollars ? [stat('Our day $', fmtSignedUsd(r.dayValue, true), r.dayValue), stat('Shares', String(r.shares)),
-      stat('Cost basis', fmtUsd(r.cost, true)), stat('Value', fmtUsd(r.value, true)), stat('Gain $', fmtSignedUsd(r.gainValue, true), r.gainValue)] : []),
-    stat('Avg cost', `$${fmtPrice(Number(r.avg_cost))}`),
-    stat('Gain %', fmtPct(r.costPct, 1), r.costPct),
-    stat('Weight', fmtWeight(r.weight)),
-    ...(r.openedAt !== undefined ? [stat('Bought', `${fmtShortDate(r.openedAt)} at $${fmtPrice(r.buyPrice)}`), stat('Since we bought', fmtPct(r.sinceBuy, 1), r.sinceBuy)] : []),
-    ...(r.stopPrice !== undefined ? [stat('Stop-loss', `$${fmtPrice(r.stopPrice)} (${(r.stopGap * 100).toFixed(1)}% below)`)] : []),
-  );
-  $('d-about').replaceChildren(r.description || '', ' ',
-    r.ir_url ? el('a', { href: r.ir_url, target: '_blank', rel: 'noopener' }, r.type === 'etf' ? 'Fund objective and holdings' : 'Investor relations') : '');
-  const theme = tvTheme();
-  tvWidget($('d-info'), 'embed-widget-symbol-info.js', { symbol: r.tv_symbol, width: '100%', locale: 'en', colorTheme: theme, isTransparent: true });
-  tvWidget($('d-chart'), 'embed-widget-advanced-chart.js', { symbol: r.tv_symbol, autosize: true, interval: 'D', range: '12M',
-    timezone: 'America/New_York', theme, style: '1', locale: 'en', allow_symbol_change: false, hide_side_toolbar: true,
-    studies: ['STD;SMA', 'STD;RSI'], support_host: 'https://www.tradingview.com' });
-  tvWidget($('d-ta'), 'embed-widget-technical-analysis.js', { symbol: r.tv_symbol, interval: '1D', width: '100%', height: 440,
-    isTransparent: true, showIntervalTabs: true, displayMode: 'single', locale: 'en', colorTheme: theme });
-  $('d-note').textContent = 'Position figures use the club\'s recorded shares and cost basis. Chart, key stats and technical ratings are TradingView widgets (US prices delayed 15 minutes); technical ratings are indicator summaries, not recommendations.';
-  d.showModal();
+function renderHoldings(b, d) {
+  const t = now().getTime();
+  const lastDay = (P.moves || [])[0];
+  const added = new Set(lastDay && t - Date.parse(lastDay.last_utc) < 14 * 86400000 ? lastDay.legs.filter(l => l.kind === 'add').map(l => l.symbol) : []);
+  const ps = projectionStatus(b, new Map(S.rows.map(r => [r.symbol, r.price])), newestQuote(P.quotes.items));
+  const proj = new Map((ps?.rows || []).map(r => [r.symbol, r]));
+  const maxW = Math.max(...S.rows.map(r => r.weight));
+  const cols = [
+    ['symbol', 'Holding', null],
+    ['spark', '3 months', null, 'hide-md'],
+    ['price', 'Price'],
+    ['stockDayPct', 'Today'],
+    ...(d ? [['value', 'Value']] : []),
+    ['weight', 'Weight'],
+    ['avg_cost', 'Avg cost', null, 'hide-md'],
+    ['costPct', 'Gain'],
+    ['beta', 'Beta', null, 'hide-md'],
+    ['target', 'Analysts', null, 'hide-md'],
+  ];
+  const val = (r, k) => k === 'avg_cost' ? Number(r.avg_cost) : k === 'beta' ? Number(r.beta ?? -9) : k === 'target' ? (proj.get(r.symbol)?.implied ?? -9) : r[k];
+  const rows = [...S.rows].sort((a, c) => (sortKey === 'symbol' ? a.symbol.localeCompare(c.symbol) : val(a, sortKey) - val(c, sortKey)) * sortDir);
+  $('head').innerHTML = cols.map(([k, l, , cls]) => `<th class="${k === 'symbol' ? 'l' : ''} ${cls || ''}" ${sortKey === k ? `aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${k === 'spark' ? l : `<button data-k="${k}">${l}${sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : ''}</button>`}</th>`).join('');
+  const nm = r => esc(shortName(r.symbol, r.name).replace(/^our /, ''));
+  const tagFor = r => isNew(r, t) ? '<span class="tag">NEW</span>' : added.has(r.symbol) ? '<span class="tag add">ADDED</span>' : '';
+  $('rows').innerHTML = rows.map(r => {
+    const pj = proj.get(r.symbol);
+    const isOpen = open.has(r.symbol);
+    return `<tr class="row ${isOpen ? 'open' : ''}" data-s="${esc(r.symbol)}" aria-expanded="${isOpen}">
+      <td><div class="sym"><span class="caret">▶</span><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}">${r.symbol.replace('/', '.')}</a>${tagFor(r)}<span class="nm">${nm(r)}</span></div></td>
+      <td class="hide-md">${sparkline((r.spark || []).concat([r.price]), { w: 110, h: 30, stroke: 1.6, base: Number(r.avg_cost) })}</td>
+      <td>$${fmtPrice(r.price)}</td>
+      <td class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct)}</td>
+      ${d ? `<td>${fmtUsd(r.value)}</td>` : ''}
+      <td><span class="wbar"><span class="trk"><i style="width:${Math.max(4, 100 * r.weight / maxW)}%"></i></span>${fmtWeight(r.weight)}</span></td>
+      <td class="hide-md">$${fmtPrice(Number(r.avg_cost))}</td>
+      <td class="${dir(r.costPct)}">${fmtPct(r.costPct, 1)}</td>
+      <td class="hide-md">${r.beta ? Number(r.beta).toFixed(2) : '—'}</td>
+      <td class="hide-md ${pj?.implied == null ? 'muted' : dir(pj.implied)}">${pj?.implied == null ? '—' : fmtPct(pj.implied, 0)}</td></tr>
+      ${isOpen ? `<tr class="lots"><td colspan="${cols.length}">${lotsTable(r, d)}</td></tr>` : ''}`;
+  }).join('');
+  $('foot').innerHTML = `<tr><td>Total · ${S.rows.length} holdings</td><td class="hide-md"></td><td></td><td class="${dir(S.dayPct)}">${fmtPct(S.dayPct)}</td>${d ? `<td>${fmtUsd(S.total)}</td>` : ''}<td>100%</td><td class="hide-md"></td><td class="${dir(S.gainPct)}">${fmtPct(S.gainPct, 1)}</td><td class="hide-md">${b.risk?.portfolio_beta ? Number(b.risk.portfolio_beta).toFixed(2) : ''}</td><td class="hide-md"></td></tr>`;
+  $('head').querySelectorAll('button').forEach(btn => btn.onclick = () => { const k = btn.dataset.k; sortDir = sortKey === k ? -sortDir : k === 'symbol' ? 1 : -1; sortKey = k; renderHoldings(b, d); });
+  $('rows').querySelectorAll('tr.row').forEach(tr => tr.onclick = e => { if (e.target.closest('a')) return; const s = tr.dataset.s; open.has(s) ? open.delete(s) : open.add(s); renderHoldings(b, d); });
+  // phone list
+  $('hlist').innerHTML = [...S.rows].sort((a, c) => c.weight - a.weight).map(r => `<details class="hitem"><summary>
+      <div class="a"><b>${r.symbol.replace('/', '.')}${tagFor(r)}</b><span>${nm(r)} · ${fmtWeight(r.weight)}</span></div>
+      ${sparkline((r.spark || []).concat([r.price]), { w: 72, h: 28, stroke: 1.5 })}
+      <div class="c"><b>$${fmtPrice(r.price)}</b><span class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct)}</span></div></summary>
+      <div class="more"><div class="kv">${d ? `<div><span>Value</span><b>${fmtUsd(r.value)}</b></div><div><span>Shares</span><b>${Number(r.shares)}</b></div>` : ''}
+        <div><span>Avg cost</span><b>$${fmtPrice(Number(r.avg_cost))}</b></div><div><span>Gain</span><b class="${dir(r.costPct)}">${fmtPct(r.costPct, 1)}</b></div>
+        <div><span>Beta</span><b>${r.beta ? Number(r.beta).toFixed(2) : '—'}</b></div><div><span>Analysts</span><b>${proj.get(r.symbol)?.implied == null ? '—' : fmtPct(proj.get(r.symbol).implied, 0)}</b></div></div>
+        ${lotsTable(r, d).replace('class="lots-in"', 'class="lots-in" style="padding:12px 0 0"')}</div></details>`).join('');
+  $('hold-aside').textContent = `${S.rows.length} holdings · tap a row for its lots`;
+  $('hold-note').textContent = `"Today" is the stock's own move. Gain compares the price with our average cost; the dashed line on each sparkline is that average cost.${(P.watch || []).length ? ` Sold in the last 90 days and still priced: ${P.watch.map(w => w.symbol).join(', ')} (see Trades).` : ''}`;
 }
-$('d-close').addEventListener('click', () => $('detail').close());
-$('detail').addEventListener('click', e => { if (e.target === $('detail')) $('detail').close(); });
-$('detail').addEventListener('close', () => ['d-info', 'd-chart', 'd-ta'].forEach(id => $(id).replaceChildren()));
-$('rows').addEventListener('click', e => { const tr = e.target.closest('tr[data-symbol]'); if (tr) openDetail(tr.dataset.symbol); });
 
-window.addEventListener('resize', () => payload && render());
-boot();
+function renderOutlook(b) {
+  const ps = projectionStatus(b, new Map(S.rows.map(r => [r.symbol, r.price])), newestQuote(P.quotes.items));
+  $('outlook-sec').hidden = !ps;
+  if (!ps) return;
+  const { rec, port } = ps;
+  const rf = Number(rec.risk_free.value), mrp = Number(rec.market_premium.value);
+  $('onums').innerHTML = `
+    <div class="card onum an"><div class="lab">Analysts' targets imply</div><div class="v">${fmtPct(port.implied.value, 1)}</div><div class="note" style="margin-top:6px">12-month price return, weighted by holding, on the ${fmtWeight(port.implied.coverage)} of the portfolio with a consensus target (Nasdaq.com). Funds such as SPY have none.</div></div>
+    <div class="card onum cp"><div class="lab">CAPM expects</div><div class="v">${fmtPct(port.capm.value, 1)}</div><div class="note" style="margin-top:6px">${(rf * 100).toFixed(2)}% risk-free (1-year Treasury, ${fmtShortDate(Date.parse(rec.risk_free.date + 'T16:00:00Z'))}) + beta ${port.beta.value.toFixed(2)} × ${(mrp * 100).toFixed(2)}% market premium (Damodaran implied ERP, ${fmtShortDate(Date.parse(rec.market_premium.date + 'T16:00:00Z'))}).</div></div>
+    <div class="card onum"><div class="lab">Scorecard since ${fmtShortDate(Date.parse(rec.as_of_utc))} · day ${Math.floor(ps.days)}</div>
+      <table class="money" style="margin-top:8px;font-size:14px"><tr><td>Holdings, actual</td><td class="${dir(port.actual.value ?? 0)}">${fmtPct(port.actual.value ?? 0, 1)}</td></tr><tr><td>Analysts' pace</td><td>${fmtPct(port.analystPace, 1)}</td></tr><tr><td>CAPM pace</td><td>${fmtPct(port.capmPace, 1)}</td></tr></table></div>`;
+  const w = Math.max(300, $('odots').clientWidth || 700);
+  $('odots').innerHTML = outlookSvg(ps.rows, { w, rowH: w < 500 ? 24 : 28, labelW: w < 500 ? 56 : 120 });
+  $('outlook-aside').textContent = `Recorded ${fmtYmd(rec.date)} · tracked from here`;
+  $('outlook-note').textContent = 'Analyst targets are price targets and leave out dividends; CAPM is an expected total return for market risk alone. Both are recorded with their date and never edited; "pace" scales each 12-month figure to the days since it was recorded, so the club can see whether it is beating what analysts and beta predicted. Projections are not advice and are often wrong.';
+}
+
+function renderDividends(b, d) {
+  const rows = b.dividends || [];
+  $('div-sec').hidden = !rows.length;
+  if (!rows.length) return;
+  const dv = dividendTotals(b);
+  $('div-sh-h').hidden = !d; $('div-amt-h').hidden = !d;
+  $('divs').innerHTML = [...rows].reverse().map(r => `<tr><td class="l"><b>${r.symbol.replace('/', '.')}</b></td><td class="hide-md">${esc(fmtYmd(r.ex_date))}</td>
+    <td>${r.pay_date ? `${esc(fmtShortDate(Date.parse(r.pay_date + 'T16:00:00Z')))}${r.status === 'owed' ? ' <span class="muted">(coming)</span>' : ''}` : '<span class="muted">not listed</span>'}</td>
+    <td>$${Number(r.per_share).toFixed(Number(r.per_share) < 1 ? 3 : 2)}</td>${d ? `<td>${Number(r.shares)}</td><td><b>${fmtUsd(Number(r.amount), true)}</b></td>` : ''}</tr>`).join('');
+  $('div-aside').textContent = d ? `${fmtUsd(dv.total, true)} from ${dv.count} payments since Sept 22` : `${dv.count} payments since Sept 22`;
+}
 </script>
 </body>
 </html>
