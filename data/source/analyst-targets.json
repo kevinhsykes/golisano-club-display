@@ -1,118 +1,118 @@
 {
  "schema": "club-targets.v1",
- "as_of_utc": "2026-12-09T22:18:35Z",
+ "as_of_utc": "2026-12-09T22:33:18Z",
  "source": "Stock Analysis forecast page (stockanalysis.com/stocks/<symbol>/forecast/), republishing the S&P Global analyst consensus: average 12-month price target, low, high and rating",
  "targets": {
   "AAPL": {
-   "target": "349.41.",
+   "target": "349.41",
    "low": "250",
    "high": "425",
    "rating": "Buy"
   },
   "AMD": {
-   "target": "646.82.",
+   "target": "646.82",
    "low": "500",
    "high": "1250",
    "rating": "Strong Buy"
   },
   "AMZN": {
-   "target": "326.65.",
+   "target": "326.65",
    "low": "230",
    "high": "405",
    "rating": "Strong Buy"
   },
   "BRK/B": {
-   "target": "564.67.",
+   "target": "564.67",
    "low": "510",
    "high": "628",
    "rating": "Hold"
   },
   "CEG": {
-   "target": "337.3.",
+   "target": "337.3",
    "low": "240",
    "high": "399",
    "rating": "Buy"
   },
   "DOCN": {
-   "target": "157.6.",
+   "target": "157.6",
    "low": "100",
    "high": "220",
    "rating": "Strong Buy"
   },
   "GOOGL": {
-   "target": "392.67.",
+   "target": "392.67",
    "low": "300",
    "high": "500",
    "rating": "Strong Buy"
   },
   "LIN": {
-   "target": "557.2.",
+   "target": "557.2",
    "low": "420",
    "high": "601",
    "rating": "Buy"
   },
   "META": {
-   "target": "842.92.",
+   "target": "842.92",
    "low": "685",
    "high": "1050",
    "rating": "Strong Buy"
   },
   "MKSI": {
-   "target": "337.71.",
+   "target": "337.71",
    "low": "195",
    "high": "499",
    "rating": "Strong Buy"
   },
   "MSFT": {
-   "target": "636.55.",
+   "target": "636.55",
    "low": "440",
    "high": "870",
    "rating": "Strong Buy"
   },
   "NFLX": {
-   "target": "84.08.",
+   "target": "84.08",
    "low": "57",
    "high": "126",
    "rating": "Buy"
   },
   "NVDA": {
-   "target": "235.63.",
+   "target": "235.63",
    "low": "130",
    "high": "369",
    "rating": "Buy"
   },
   "RDDT": {
-   "target": "143.46.",
+   "target": "143.46",
    "low": "85",
    "high": "272",
    "rating": "Buy"
   },
   "SOFI": {
-   "target": "20.6.",
+   "target": "20.6",
    "low": "12",
    "high": "30",
    "rating": "Hold"
   },
   "TSLA": {
-   "target": "409.74.",
+   "target": "409.74",
    "low": "128.11",
    "high": "600",
    "rating": "Buy"
   },
   "UPS": {
-   "target": "116.27.",
+   "target": "116.27",
    "low": "76",
    "high": "135",
    "rating": "Buy"
   },
   "CAT": {
-   "target": "802.84.",
+   "target": "802.84",
    "low": "575",
    "high": "1027",
    "rating": "Buy"
   },
   "MU": {
-   "target": "1451.",
+   "target": "1451",
    "low": "361",
    "high": "3000",
    "rating": "Strong Buy"

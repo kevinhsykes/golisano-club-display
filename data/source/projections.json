@@ -1,0 +1,168 @@
+{
+ "schema": "club-projections.v1",
+ "projections": [
+  {
+   "date": "2026-12-09",
+   "risk_free": "0.043700",
+   "market_risk_premium": "0.046200",
+   "inputs": {
+    "risk_free": {
+     "value": "0.043700",
+     "as_of": "2026-12-09",
+     "source": "US Treasury, Daily Treasury Bill Rates, 13-week coupon-equivalent yield (the series FRED publishes as DGS3MO)"
+    },
+    "market_risk_premium": {
+     "value": "0.046200",
+     "as_of": "December 1, 2026",
+     "source": "Aswath Damodaran, NYU Stern, Implied Equity Risk Premiums page (home.htm), trailing 12 months with adjusted payout"
+    }
+   },
+   "holdings": {
+    "AAPL": {
+     "price": "352.27",
+     "weight": "0.057149",
+     "target": "349.41",
+     "target_return": "-0.008119",
+     "beta": "0.5577",
+     "capm_return": "0.069466"
+    },
+    "AMD": {
+     "price": "437.85",
+     "weight": "0.044396",
+     "target": "646.82",
+     "target_return": "0.477264",
+     "beta": "3.3287",
+     "capm_return": "0.197486"
+    },
+    "AMZN": {
+     "price": "257.55",
+     "weight": "0.023503",
+     "target": "326.65",
+     "target_return": "0.268297",
+     "beta": "1.2525",
+     "capm_return": "0.101566"
+    },
+    "BRK/B": {
+     "price": "571.49",
+     "weight": "0.028973",
+     "target": "564.67",
+     "target_return": "-0.011934",
+     "beta": "0.0677",
+     "capm_return": "0.046828"
+    },
+    "CEG": {
+     "price": "242.32",
+     "weight": "0.019656",
+     "target": "337.3",
+     "target_return": "0.391961",
+     "beta": "1.3566",
+     "capm_return": "0.106375"
+    },
+    "GOOGL": {
+     "price": "282.54",
+     "weight": "0.048702",
+     "target": "392.67",
+     "target_return": "0.389786",
+     "beta": "1.2577",
+     "capm_return": "0.101806"
+    },
+    "LIN": {
+     "price": "519.96",
+     "weight": "0.021089",
+     "target": "557.2",
+     "target_return": "0.071621",
+     "beta": "0.1476",
+     "capm_return": "0.050519"
+    },
+    "META": {
+     "price": "651.17",
+     "weight": "0.059423",
+     "target": "842.92",
+     "target_return": "0.294470",
+     "beta": "1.3725",
+     "capm_return": "0.107109"
+    },
+    "MKSI": {
+     "price": "202.20",
+     "weight": "0.012301",
+     "target": "337.71",
+     "target_return": "0.670178",
+     "beta": "2.8024",
+     "capm_return": "0.173171"
+    },
+    "MSFT": {
+     "price": "457.89",
+     "weight": "0.023214",
+     "target": "636.55",
+     "target_return": "0.390181",
+     "beta": "0.9389",
+     "capm_return": "0.087077"
+    },
+    "NFLX": {
+     "price": "59.94",
+     "weight": "0.020056",
+     "target": "84.08",
+     "target_return": "0.402736",
+     "beta": "0.3712",
+     "capm_return": "0.060849"
+    },
+    "NVDA": {
+     "price": "132.82",
+     "weight": "0.025588",
+     "target": "235.63",
+     "target_return": "0.774055",
+     "beta": "2.4674",
+     "capm_return": "0.157694"
+    },
+    "SOFI": {
+     "price": "13.33",
+     "weight": "0.035141",
+     "target": "20.6",
+     "target_return": "0.545386",
+     "beta": "2.0996",
+     "capm_return": "0.140702"
+    },
+    "SPY": {
+     "price": "724.75",
+     "weight": "0.418870",
+     "target": null,
+     "target_return": null,
+     "beta": "1.0000",
+     "capm_return": "0.089900"
+    },
+    "TSLA": {
+     "price": "349.02",
+     "weight": "0.024772",
+     "target": "409.74",
+     "target_return": "0.173973",
+     "beta": "2.1481",
+     "capm_return": "0.142942"
+    },
+    "UPS": {
+     "price": "113.80",
+     "weight": "0.038078",
+     "target": "116.27",
+     "target_return": "0.021705",
+     "beta": "0.7031",
+     "capm_return": "0.076183"
+    },
+    "MU": {
+     "price": "739.08",
+     "weight": "0.052457",
+     "target": "1451",
+     "target_return": "0.963252",
+     "beta": "3.4940",
+     "capm_return": "0.205123"
+    },
+    "CAT": {
+     "price": "574.87",
+     "weight": "0.046631",
+     "target": "802.84",
+     "target_return": "0.396559",
+     "beta": "1.8062",
+     "capm_return": "0.127146"
+    }
+   }
+  }
+ ]
+}

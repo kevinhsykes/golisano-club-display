@@ -16,7 +16,7 @@ Run:  python build.py            -> web/data/portfolio.json, full (dollar amount
 The public payload omits the data itself; hiding numbers with CSS is not enough
 for a page anyone can open.
 """
-import csv, subprocess, datetime
+import csv, re, subprocess, datetime
 import json
 import sys
 from decimal import Decimal, ROUND_HALF_UP
@@ -24,11 +24,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
-from holdings import holdings_at, transactions, trade_amount, flows_between, realized_gains  # noqa: E402
+from holdings import (holdings_at, transactions, trade_amount, flows_between, realized_gains,  # noqa: E402
+                      recently_sold)
 import risk  # noqa: E402
+from lots import lots_at, summary as lot_summary, first_buy  # noqa: E402
+from dividends import rows as dividend_rows, total as dividend_total, declared as dividend_declared  # noqa: E402
+from moves import build as moves_build  # noqa: E402
+from projections import (record as record_projections, tracking as projection_tracking,  # noqa: E402
+                         portfolio_expected, capm)
+import qr  # noqa: E402
 SRC = ROOT / "data" / "source"
 HISTORY = ROOT / "web" / "data" / "history"
 OUT = ROOT / "web" / "data" / "portfolio.json"
+SITE = "https://kevinhsykes.github.io/golisano-club-display"
 
 # Sept 29 composite value recorded by the earlier dashboard (after-hours last trades,
 # unchanged statement shares). Its per-symbol quotes are not in data/source.
@@ -133,6 +141,19 @@ def disclosure(trades, cash=None):
             "Educational display, not investment advice.")
 
 
+def public_moves(m):
+    """The moves block without shares, average costs or dollars: what happened and how it has gone."""
+    if not m:
+        return None
+    out = {k: m[k] for k in ("date", "headline", "why", "memo", "memo_url", "qr")}
+    # The sub line names the cash that topped up the buys; that is a dollar amount, so it goes.
+    out["sub"] = re.sub(r" plus \$[\d,]+\.\d\d of cash", "", m["sub"])
+    out["adds"] = [{"symbol": a["symbol"], "name": a["name"], "since_buy": a["since_buy"]} for a in m["adds"]]
+    out["sells"] = [{"symbol": x["symbol"], "name": x["name"], "all": x["all"], "since_exit": x["since_exit"]}
+                    for x in m["sells"]]
+    return out
+
+
 def main(public, out):
     positions = load("positions.json")
     profiles = {p["symbol"]: p for p in load("instrument-profiles.json")["instruments"]}
@@ -220,7 +241,18 @@ def main(public, out):
             # Only a stop the club adopted reaches the TV and portfolio page; a proposal stays on the trade log.
             st = t.get("stop_loss")
             stops[t["symbol"]] = st if st and st.get("status", "adopted") == "adopted" else None
-    betas, risk_block = betas_and_risk(shares, current["quotes"], load("xnys-calendar.json"))
+    calendar = load("xnys-calendar.json")
+    betas, risk_block = betas_and_risk(shares, current["quotes"], calendar)
+    today = newest_quote[:10]
+    price = {q["symbol"]: dec(q["price"]) for q in current["quotes"]}
+    value = {s: shares[s] * price[s] for s in shares}
+    total_value = sum(value.values())
+    lots_now = lots_at(positions)
+    targets = load("analyst-targets.json")
+    rates = load("rates.json")
+    rf, mrp = rates["risk_free"]["value"], rates["market_risk_premium"]["value"]
+    div_rows = dividend_rows(positions, load("dividends.json"), today=today)
+    cash = max(positions.get("cash_reports") or [], key=lambda c: c["as_of_utc"], default=None)
     holdings = []
     for sym in shares:
         prof = profiles.get(sym, {})
@@ -238,10 +270,85 @@ def main(public, out):
             st = stops[sym]
             h["stop"] = {"price": st["price"], "pct_below_buy": st.get("pct_below_buy"),
                          "rule": st.get("rule"), "kind": st.get("kind")}
+        # Tax lots (tools/lots.py): every buy is its own lot; the statement is one undated lot.
+        lots = lots_now.get(sym, [])
+        if public:
+            fb = first_buy(lots)
+            h["lot_count"] = len(lots)
+            h["first_buy"] = fb["date"] if fb else None
+        else:
+            h["lots"] = [{"date": lot["date"], "shares": str(lot["shares"].quantize(Decimal("1e-6"))),
+                          "price": str(lot["price"].quantize(Decimal("0.01"))), "cost": money(lot["cost"]),
+                          "kind": lot["kind"], "source": lot["source"], "estimated": lot.get("estimated", False)}
+                         for lot in lots]
+        # Analysts' consensus 12-month target (public market data, not the club's dollars).
+        t = targets["targets"].get(sym)
+        if t:
+            h["target"] = {"target": t["target"], "low": t["low"], "high": t["high"], "rating": t["rating"],
+                           "implied_return": str((dec(t["target"]) / price[sym] - 1).quantize(Decimal("1e-6"))),
+                           "as_of": targets["as_of_utc"][:10],
+                           "source": "S&P Global consensus via Stock Analysis"}
+        # CAPM expected return: risk-free rate + beta x market risk premium (tools/projections.py).
+        h["capm"] = {"expected_return": None if betas[sym] is None else
+                     str(Decimal(repr(capm(betas[sym], rf, mrp))).quantize(Decimal("1e-6"))),
+                     "beta": betas[sym]}
         if not public:
             h["shares"] = str(shares[sym])
             h["cost_basis"] = money(basis[sym])
         holdings.append(h)
+
+    # Sold symbols keep getting prices for 90 days, so each sale can show what the stock did next
+    # and be compared with what the money was moved into (tools/holdings.py recently_sold).
+    exits = []
+    for sym in recently_sold(positions, 90, today):
+        sells = [t for t in trades if t["symbol"] == sym and t["type"] == "sell"]
+        if not sells:
+            continue
+        last = max(sells, key=lambda t: t["executed_at_utc"])
+        exit_px = dec(last["price"])
+        now_px = price.get(sym)
+        exits.append({
+            "symbol": sym, "name": names.get(sym, sym), "date": last["trade_date"],
+            "exit_price": last["price"], "estimated": bool(last.get("estimated")),
+            "last_close": str(now_px) if now_px is not None else None,
+            "since_exit": (str((now_px / exit_px - 1).quantize(Decimal("1e-6")))
+                           if now_px is not None else None),
+            "into": sorted({t["symbol"] for t in trades
+                            if t["trade_date"] == last["trade_date"] and t["type"] == "buy"}),
+        })
+
+    # Dividends from public data: shares held on each ex-date x the per-share amount (tools/dividends.py).
+    div_block = {
+        "source": div_rows[0]["source"] if div_rows else None,
+        "paid": money(dividend_total(div_rows)),
+        "declared": money(dividend_declared(div_rows)),
+        "rows": [{"symbol": r["symbol"], "ex_date": r["ex_date"], "pay_date": r["pay_date"],
+                  "per_share": str(r["per_share"]), "status": r["status"],
+                  "shares": str(r["shares"]), "amount": money(r["amount"])} for r in div_rows],
+    }
+
+    # Analysts' targets and CAPM, recorded once per day and tracked against what happened next.
+    proj_rows = [{"symbol": sym, "price": price[sym], "weight": value[sym] / total_value,
+                  "target": targets["targets"].get(sym, {}).get("target"), "beta": betas[sym]}
+                 for sym in shares]
+    proj_doc = record_projections(SRC / "projections.json", today, rates, proj_rows)
+    proj_track = projection_tracking(proj_doc, HISTORY, price, today, calendar)
+    exp_target, exp_capm, wt, wc = portfolio_expected(proj_rows, rf, mrp)
+    risk_block |= {
+        "risk_free": rates["risk_free"], "market_risk_premium": rates["market_risk_premium"],
+        "expected_return_capm": None if exp_capm is None else f"{exp_capm:.6f}",
+        "expected_return_target": None if exp_target is None else f"{exp_target:.6f}",
+        "covered_weight_capm": f"{wc:.6f}", "covered_weight_target": f"{wt:.6f}",
+    }
+
+    # The newest trade day as one announcement (tools/moves.py), plus its QR code for the memo page.
+    notes_path = SRC / "moves-notes.json"
+    notes = json.loads(notes_path.read_text(encoding="utf-8")) if notes_path.exists() else None
+    moves = moves_build(positions, trades, current["quotes"], exits, cash, SITE, notes)
+    if moves:
+        qr_path = ROOT / "web" / "data" / "qr-moves.svg"
+        qr_path.parent.mkdir(parents=True, exist_ok=True)
+        qr_path.write_text(qr.svg(qr.matrix(moves["memo_url"]), scale=8, border=2), encoding="utf-8")
     flows = [{"effective_utc": t["executed_at_utc"], "amount": trade_amount(t)} for t in trades]
     realized = realized_gains(positions)
     # Trade log for web/trades.html. The public build drops share counts and dollar amounts.
@@ -283,6 +390,11 @@ def main(public, out):
         flows = [{"effective_utc": f["effective_utc"], "amount_units": u(f["amount"])} for f in flows]
         realized = [{"symbol": r["symbol"], "executed_at_utc": r["executed_at_utc"], "estimated": r["estimated"],
                      "gain_units": u(r["gain"]), "cost_units": u(r["cost"])} for r in realized]
+        div_block = {"source": div_block["source"],
+                     "paid_units": u(div_block["paid"]), "declared_units": u(div_block["declared"]),
+                     "rows": [{k: r[k] for k in ("symbol", "ex_date", "pay_date", "per_share", "status")} |
+                              {"amount_units": u(r["amount"])} for r in div_block["rows"]]}
+        moves = public_moves(moves)
     else:
         for pt in history:
             for k in ("value", "cost", "spy_cost", "flow", "realized", "sold_cost"):
@@ -296,7 +408,6 @@ def main(public, out):
                                  "retrieved_at_utc", "session", "provider", "source_url")}
               for q in current["quotes"]]
 
-    cash = max(positions.get("cash_reports") or [], key=lambda c: c["as_of_utc"], default=None)
     payload = {
         "schema": "club-display.v1",
         "amounts": "hidden" if public else "shown",
@@ -322,7 +433,18 @@ def main(public, out):
         "live_quotes_url": "api/quotes",
         "history": history,
         # Portfolio beta vs SPY: market-value weighted, from the same quotes as the holdings.
+        # Also carries the CAPM inputs (risk-free rate, market risk premium) and their sources.
         "risk": risk_block,
+        # Dividends earned since Sept 22, from public dividend data (tools/dividends.py).
+        "dividends": div_block,
+        # Symbols sold in the last 90 days, still priced, with what the stock did after the exit.
+        "exits": exits,
+        # The newest trade day as one announcement, with the QR code for its memo page.
+        "moves": moves,
+        # Analysts' targets and CAPM recorded each day, and how earlier records have tracked.
+        "projections": {"count": len(proj_doc["projections"]),
+                        "recorded": proj_doc["projections"][-1]["date"] if proj_doc["projections"] else None,
+                        "tracking": proj_track},
         "calendar": load("xnys-calendar.json"),
     }
     out.parent.mkdir(parents=True, exist_ok=True)

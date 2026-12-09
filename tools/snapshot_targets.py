@@ -35,7 +35,7 @@ def parse(html):
     m = PAT.search(html)
     if not m:
         return None
-    clean = lambda v: v.replace(",", "")
+    clean = lambda v: v.replace(",", "").rstrip(".")
     return {"target": clean(m["target"]), "low": clean(m["low"]), "high": clean(m["high"]), "rating": m["rating"]}
 
 
