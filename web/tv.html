@@ -103,11 +103,14 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 .tchart .mk.buy { fill: var(--up); stroke: var(--bg); stroke-width: 2; } .tchart .mk.sell { fill: var(--down); stroke: var(--bg); stroke-width: 2; }
 
 /* ---- latest moves ---- */
-.s-moves { display: grid; grid-template-rows: auto auto 1fr auto; }
+.s-moves { display: grid; grid-template-rows: auto 1fr auto; }
+.mv-top { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; }
+.mv-top .mv-qr { flex-direction: row; align-items: center; gap: 20px; }
+.mv-top .mv-qr .qr { width: 176px; height: 176px; }
 .mv-kick { display: flex; gap: 18px; align-items: center; font: 600 22px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
 .mv-kick .tag { letter-spacing: .08em; color: var(--bg); background: var(--gold); padding: 7px 12px; border-radius: 8px; font-weight: 800; }
-.mv-head { margin: 16px 0 0; font: 700 58px/1.1 var(--sans); letter-spacing: -.03em; max-width: 1560px; text-wrap: balance; }
-.mv-body { display: grid; grid-template-columns: 580px 1fr 580px 240px; gap: 0; min-height: 0; margin-top: 24px; }
+.mv-head { margin: 0; font: 700 60px/1.1 var(--sans); letter-spacing: -.03em; max-width: 1560px; text-wrap: balance; }
+.mv-body { display: grid; grid-template-columns: 660px 1fr 660px; gap: 0; min-height: 0; margin-top: 26px; }
 .mv-col { display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: 0; }
 .mv-card { padding: 14px 20px 14px 22px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
 .mv-card.cash { padding-top: 12px; padding-bottom: 12px; background: rgba(255,255,255,.03); }
@@ -130,7 +133,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 .mv-qr { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 14px; }
 .mv-qr .qr { width: 216px; height: 216px; padding: 0; border-radius: 16px; overflow: hidden; background: #fff; }
 .mv-qr .qr svg { width: 100%; height: 100%; display: block; }
-.mv-qr .ql { font: 600 22px/1.25 var(--sans); color: var(--muted); text-align: right; } .mv-qr .ql b { color: var(--text); display: block; font-size: 26px; }
+.mv-qr .ql { font: 600 22px/1.3 var(--sans); color: var(--muted); text-align: left; } .mv-qr .ql b { color: var(--text); display: block; font-size: 26px; }
 .mv-sum { display: flex; gap: 14px; margin-top: 18px; }
 .mv-sum > div { flex: 1; padding: 14px 20px; border-radius: 16px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); }
 .mv-sum .s { font: 600 20px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
@@ -203,11 +206,13 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 .s-outlook { display: grid; grid-template-columns: 620px 1fr; gap: 56px; }
 .ol-nums { display: flex; flex-direction: column; gap: 18px; }
 .ol-num { padding: 22px 26px; }
-.ol-num .v { font: 800 72px/1 var(--sans); letter-spacing: -.04em; margin-top: 10px; }
+.ol-num .v { font: 800 66px/1 var(--sans); letter-spacing: -.04em; margin-top: 10px; }
 .ol-num .s { font: 500 22px/1.3 var(--sans); color: var(--muted); margin-top: 10px; }
 .ol-num.an .v { color: var(--gold); } .ol-num.capm .v { color: var(--spy); }
-.ol-track { font: 500 23px/1.35 var(--sans); color: var(--muted); padding: 4px 4px 0; }
-.ol-track b { color: var(--text); }
+.ol-nums { height: 776px; } .ol-track { flex: 1; padding: 20px 26px; display: flex; flex-direction: column; }
+.ol-track .row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); font: 500 24px var(--sans); color: var(--muted); }
+.ol-track .row b { font: 700 32px var(--sans); color: var(--text); } .ol-track .row b.up { color: var(--up); } .ol-track .row b.down { color: var(--down); }
+.ol-track .s { margin-top: auto; font: 500 21px/1.35 var(--sans); color: var(--faint); }
 .dots { position: relative; }
 .dots svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .dots .lbl { fill: var(--text); font: 700 22px var(--sans); } .dots .lbl2 { fill: var(--faint); font: 500 20px var(--sans); }
@@ -475,7 +480,7 @@ function renderMoves() {
       ${d && l.kind === 'add' ? `<div class="lotbar" title="earlier shares, new shares"><i style="flex:${before}"></i><i class="new" style="flex:${after - before}"></i></div>` : ''}</div>`;
   };
   const recent = now().getTime() - Date.parse(m.last_utc) < 7 * 86400000;
-  const dayLabel = fmtYmd(m.date).toUpperCase();
+  $('s-moves').dataset.title = `${recent ? 'New moves' : 'Latest moves'} · ${fmtYmd(m.date)}${m.time_note ? `, ${m.time_note.replace(/ ET$/, '')}` : ''}`;
   const totalMoved = d ? Number(m.bought) : null;
   const realized = Number(m.realized);
   const sums = d ? [
@@ -487,13 +492,12 @@ function renderMoves() {
     ['Paid for by sales', m.funded_by_sales ? fmtWeight(Number(m.funded_by_sales)) : '—', 'of the buys'],
   ];
   $('s-moves').innerHTML = `
-    <div class="mv-kick"><span class="tag">${recent ? 'NEW' : 'LATEST'}</span>${esc(dayLabel)}${m.time_note ? ` · ${esc(m.time_note.toUpperCase())}` : ''}</div>
-    <h2 class="mv-head">${esc(moveHeadline(m))}</h2>
+    <div class="mv-top"><h2 class="mv-head">${esc(moveHeadline(m))}</h2>
+      <div class="mv-qr"><div class="qr">${qrSvg(memoUrl(m.date), { ecl: 'M', dark: '#060d17', title: 'QR code: trade memo' })}</div><div class="ql"><b>Scan for<br>the memo</b>lots, prices,<br>sources</div></div></div>
     <div class="mv-body">
       <div class="mv-col left">${srcs.map(sellCard).join('')}</div>
       <div class="mv-flow"></div>
       <div class="mv-col right">${uses.map(buyCard).join('')}</div>
-      <div class="mv-qr"><div class="qr">${qrSvg(memoUrl(m.date), { ecl: 'M', dark: '#060d17', title: 'QR code: trade memo' })}</div><div class="ql"><b>Scan for the memo</b>lots, prices, sources</div></div>
     </div>
     <div class="mv-sum">${sums.map(([s, v, sub]) => `<div><div class="s">${s}</div><div class="v">${v}${sub ? `<small>${sub}</small>` : ''}</div></div>`).join('')}</div>`;
   // Ribbons start and end at each card's vertical centre, measured after layout.
@@ -627,16 +631,17 @@ function renderOutlook() {
   });
   svg += '</svg>';
   const days = Math.floor(ps.days);
-  const track = days < 1
-    ? `Recorded ${esc(fmtYmd(rec.date))}. Each month this slide will compare what actually happened with both forecasts' pace.`
-    : `Since ${esc(fmtYmd(rec.date))} (${days} day${days === 1 ? '' : 's'}): holdings <b class="${dir(port.actual.value)}">${pct1(port.actual.value)}</b> · analysts' pace ${pct1(port.analystPace)} · CAPM pace ${pct1(port.capmPace)}`;
+  const prow = (label, v, cls) => `<div class="row"><span>${label}</span><b class="${cls}">${v === null ? '—' : pct1(v)}</b></div>`;
+  const track = `<div class="ol-track card"><div class="lab">Scorecard since ${esc(fmtShortDate(Date.parse(rec.as_of_utc)))} · day ${days}</div>
+    ${prow('Our holdings, actual', port.actual.value, dir(port.actual.value ?? 0))}${prow("Analysts' pace", port.analystPace, '')}${prow('CAPM pace', port.capmPace, '')}
+    </div>`;
   $('s-outlook').innerHTML = `
     <div class="ol-nums">
       <div class="ol-num card an"><div class="lab">Analysts' targets imply</div><div class="v">${pct1(port.implied.value)}</div>
-        <div class="s">12-month price return, weighted by holding, on the ${fmtWeight(port.implied.coverage)} of the portfolio analysts cover (funds such as SPY have no target). Consensus targets from Nasdaq.com.</div></div>
+        <div class="s">Price return, weighted by holding, on the ${fmtWeight(port.implied.coverage)} of the portfolio with targets. Nasdaq.com consensus.</div></div>
       <div class="ol-num card capm"><div class="lab">CAPM expects</div><div class="v">${pct1(port.capm.value)}</div>
         <div class="s">${(rf * 100).toFixed(2)}% risk-free (1-yr Treasury, ${esc(fmtShortDate(Date.parse(rec.risk_free.date + 'T16:00:00Z')))}) + beta ${port.beta.value.toFixed(2)} × ${(mrp * 100).toFixed(2)}% market premium (Damodaran, ${esc(fmtShortDate(Date.parse(rec.market_premium.date + 'T16:00:00Z')))})</div></div>
-      <div class="ol-track">${track}</div>
+      ${track}
     </div>
     <div class="dots card" style="padding:22px 26px">
       <div class="head" style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="panel-h" style="font-size:28px">By holding, 12 months</span>
