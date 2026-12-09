@@ -1,3 +1,5 @@
+# Actions are pinned to commit SHAs. Dependabot (.github/dependabot.yml) opens a monthly PR to update them.
+#
 # Publishes web/ to GitHub Pages on every push to main, and refreshes the saved prices on a
 # schedule during US market hours (Yahoo Finance snapshot; see tools/snapshot_quotes.py).
 # To hand the site to the school: transfer this repository to their GitHub organization.
@@ -34,11 +36,11 @@ jobs:
       # "true" when build.py finds the SPY daily closes more than 5 market days old.
       history_stale: ${{ steps.payloads.outputs.history_stale }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: Refresh saved prices (scheduled runs only)
@@ -66,7 +68,7 @@ jobs:
           git add -A data/source web/data web/api
           git diff --cached --quiet || git commit -m "Price snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: web
   deploy:
@@ -77,7 +79,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
   # Tells people through issues, so someone other than the TV notices:
   # - Any failed run (scheduled, manual or push) opens "Site update failing". Later failures
   #   comment on that issue while it is open. Close it when a run passes again.
