@@ -94,3 +94,22 @@ def flows_between(positions, t0, t1):
     """Net outside flow (dollars) from trades effective after t0 and at or before t1."""
     return sum((trade_amount(t) for t in transactions(positions) if t0 < t["executed_at_utc"] <= t1), Decimal(0))
 
+
+
+def recently_sold(positions, days=90, today=None):
+    """Symbols the club has fully exited within `days` of `today` (default: the newest trade).
+
+    A sold symbol keeps getting prices for a while, so each sale can show what the stock did
+    afterwards and be compared with what the money was moved into."""
+    import datetime
+    held, _ = holdings_at(positions)
+    last = {}
+    for t in transactions(positions):
+        if t["type"] == "sell":
+            last[t["symbol"]] = t["trade_date"]
+    end = datetime.date.fromisoformat(today) if today else max(
+        (datetime.date.fromisoformat(t["trade_date"]) for t in transactions(positions)), default=None)
+    if end is None:
+        return []
+    return sorted(s for s, d in last.items()
+                  if s not in held and (end - datetime.date.fromisoformat(d)).days <= days)

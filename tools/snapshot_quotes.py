@@ -8,7 +8,7 @@ import json, sys, time, datetime, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from holdings import current_symbols  # noqa: E402
+from holdings import current_symbols, recently_sold  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "source"
@@ -27,6 +27,8 @@ def main():
     symbols = current_symbols(positions)  # statement holdings plus recorded trades
     if "SPY" not in symbols:
         symbols.append("SPY")  # the benchmark is quoted even if the club sells all of it
+    # A symbol sold in the last 90 days keeps a price, so the sale can show what it did after.
+    symbols += [s for s in recently_sold(positions) if s not in symbols]
     now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
     f = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
     rows = []

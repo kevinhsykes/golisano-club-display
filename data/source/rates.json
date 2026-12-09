@@ -1,0 +1,14 @@
+{
+ "schema": "club-rates.v1",
+ "retrieved_at_utc": "2026-12-09T22:27:14Z",
+ "risk_free": {
+  "value": "0.043700",
+  "as_of": "2026-12-09",
+  "source": "US Treasury, Daily Treasury Bill Rates, 13-week coupon-equivalent yield (the series FRED publishes as DGS3MO)"
+ },
+ "market_risk_premium": {
+  "value": "0.046200",
+  "as_of": "December 1, 2026",
+  "source": "Aswath Damodaran, NYU Stern, Implied Equity Risk Premiums page (home.htm), trailing 12 months with adjusted payout"
+ }
+}
