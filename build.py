@@ -27,7 +27,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 from holdings import holdings_at, transactions, trade_amount, flows_between, realized_gains  # noqa: E402
 import risk  # noqa: E402
 import extras  # noqa: E402
-from holdings import lots as lots_of, avg_cost_steps  # noqa: E402
+import daily as daily_mod  # noqa: E402
+from holdings import lots as lots_of, avg_cost_steps, symbols_ever  # noqa: E402
 SRC = ROOT / "data" / "source"
 HISTORY = ROOT / "web" / "data" / "history"
 OUT = ROOT / "web" / "data" / "portfolio.json"
@@ -120,6 +121,45 @@ def betas_and_risk(shares, quotes, calendar):
              "excluded_weight": fmt(excluded),
              "excluded_symbols": missing}
     return {s: fmt(b) for s, b in betas.items()}, block
+
+
+def daily_block(positions, statement, calendar, divs, public, open_total_basis):
+    """The daily series (tools/daily.py) formatted for the payload. Public: index and units, no dollars."""
+    closes = {}
+    for sym in symbols_ever(positions):
+        try:
+            pts = risk.load_closes(HISTORY, sym, calendar)
+        except Exception as e:
+            print(f"daily {sym}: history unreadable ({type(e).__name__}: {e})", file=sys.stderr)
+            pts = None
+        closes[sym] = {d.isoformat(): c for d, c in (pts or [])}
+    sv = {s: r["statement_market_value"] for s, r in statement.items()}
+    d = daily_mod.daily_series(positions, closes, calendar, sv, divs)
+    if d is None:
+        print("daily series: a held symbol has no saved closes; the risk and attribution views are off", file=sys.stderr)
+        return None
+    for day, sym in d["filled"]:
+        print(f"daily {sym}: no close on {day}; previous close used", file=sys.stderr)
+    q = lambda x, n=8: float(round(x, n))
+    v0 = d["value"][0]
+    held_ever = [s for s in d["contrib"] if any(w for w in d["weight"][s]) or any(c for c in d["contrib"][s])]
+    out = {"method": "Shares held at each day's close x that day's saved close (web/data/history). "
+                     "Return r = value / (previous value + money moved by trades that day) - 1; "
+                     "contributions split r by holding and add up to it exactly. Dividends count on their ex-date.",
+           "dates": d["dates"], "ts": d["ts"],
+           "twr": [q(x) for x in d["twr"]], "twr_total": [q(x) for x in d["twr_total"]],
+           "ret": [q(x, 10) for x in d["ret"]],
+           "contrib": {s: [q(x, 10) for x in d["contrib"][s]] for s in held_ever},
+           "div_contrib": {s: [q(x, 10) for x in d["div_contrib"][s]] for s in held_ever if any(d["div_contrib"][s])},
+           "weight": {s: [q(x, 6) for x in d["weight"][s]] for s in held_ever},
+           "filled": [list(x) for x in d["filled"]]}
+    if public:
+        out["index"] = [q(x / v0 * 100, 6) for x in d["value"]]
+        out["flow_units"] = [q(x / open_total_basis, 12) for x in d["flow"]]
+    else:
+        out["value"] = [money(x) for x in d["value"]]
+        out["flow"] = [money(x) for x in d["flow"]]
+    return out
 
 
 def disclosure(trades, cash=None):
@@ -385,6 +425,8 @@ def main(public, out):
         "watch": watch,
         "projections": projections,
         "calendar": load("xnys-calendar.json"),
+        # One point per trading day since the statement, rebuilt from saved closes (tools/daily.py).
+        "daily": daily_block(positions, statement, load("xnys-calendar.json"), divs, public, open_total_basis),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=1, default=str), encoding="utf-8")
