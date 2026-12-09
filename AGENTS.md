@@ -29,7 +29,8 @@ members and AI tools both change it, through issues and pull requests. Read `REA
 ## How the club works here
 
 - A trade, a display problem or an idea starts as an issue (templates in `.github/ISSUE_TEMPLATE`).
-- A change goes in through a pull request that links its issue. A second member reviews it.
+- A change goes in through a pull request that links its issue. A second member's review is not
+  required; the person who asked for the change can merge it once the checks pass.
 - Every push to `main` deploys the site in about one minute. Only automatic price refreshes push
   to `main` directly: the `pages` workflow (author `price-refresh[bot]`) and, until the handoff,
   Kevin's backup refresh on kpc and fnxl (authors `price-refresh[kpc]`, `price-refresh[fnxl]`).

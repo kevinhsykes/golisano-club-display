@@ -56,6 +56,8 @@ main { display: grid; grid-template-columns: 31fr 69fr; gap: 1.4vw; min-height: 
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 1.4vh; padding: 2vh 1.4vw; min-height: 0; }
 .label { font-size: 2.5vh; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .big { font: 600 7.6vh/1.05 var(--sans); margin: .4vh 0 1vh; letter-spacing: -.01em; }
+.hero2 { font-size: 2.3vh; color: var(--muted); margin: -.6vh 0 1vh; }
+.hero2:empty { display: none; }
 .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6vh 1.2vw; }
 .kpi .s { font-size: 2.5vh; color: var(--muted); }
 .kpi .v { font: 600 3.8vh/1.15 var(--sans); }
@@ -202,6 +204,7 @@ footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a
       <div class="card">
         <div class="label" id="hero-label">Portfolio value</div>
         <div class="big" id="hero">—</div>
+        <div class="hero2" id="hero2"></div>
         <div class="kpis">
           <div class="kpi"><div class="s" id="day-label">Today</div><div class="v" id="day">—</div><div class="v2" id="day2"></div></div>
           <div class="kpi"><div class="s" id="spy-label">SPY today</div><div class="v" id="spy">—</div></div>
@@ -312,7 +315,8 @@ function render() {
   renderTrades(s, showDollars);
   renderTape(s);
   // One line on the TV; the full notes (what is and is not counted, how the return is worked out) are on the portfolio page.
-  $('disclosure').textContent = 'Educational display, not investment advice. Cash, dividends and unrecorded fees are not counted'
+  $('disclosure').textContent = 'Educational display, not investment advice. '
+    + (payload.cash && !forceHide ? 'Dividends and unrecorded fees are not counted' : 'Cash, dividends and unrecorded fees are not counted')
     + ((payload.trades || []).some(t => t.estimated) ? '; some trade prices are estimates.' : '.');
   const src = payload.quotes.meta?.attribution || [...new Set(payload.quotes.items.map(q => q.provider))].join(', ');
   $('source').textContent = `${src} · quotes ${fmtTime(oldestQuote(payload.quotes.items))}–${fmtTime(newestQuote(payload.quotes.items))}, ${fmtDay(newestQuote(payload.quotes.items))}`;
@@ -364,8 +368,10 @@ function renderHero(s, showDollars) {
   const tg = totalGain(base(), s);   // unrealized + gains locked in by sales
   if (showDollars) {
     $('hero-label').textContent = 'Portfolio value';
-    $('hero').textContent = fmtUsd(s.total);
+    const cash = payload.cash ? Number(payload.cash.balance) : null;
+    $('hero').textContent = fmtUsd(s.total + (cash ?? 0));
     $('hero').className = 'big';
+    $('hero2').textContent = cash === null ? '' : `incl. ${fmtUsd(cash)} cash (${fmtShortDate(new Date(payload.cash.as_of_utc))})`;
     set('day', `${arrow(s.dayChange)} ${fmtSignedUsd(s.dayChange)}`, s.dayChange);
     set('day2', fmtPct(s.dayPct), s.dayChange, 'v2');
     set('gain', fmtSignedUsd(tg.gain), tg.gain);
@@ -374,6 +380,7 @@ function renderHero(s, showDollars) {
     $('hero-label').textContent = 'Gain vs cost';
     $('hero').textContent = fmtPct(tg.pct);
     $('hero').className = `big ${dir(tg.pct)}`;
+    $('hero2').textContent = '';
     set('day', `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, s.dayPct);
     set('day2', '', 0, 'v2');
     set('gain', fmtPct(tg.pct), tg.pct);

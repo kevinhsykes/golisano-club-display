@@ -3,39 +3,15 @@
  "name": "Micron Technology, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-01T21:00:01Z",
- "price": 731.58,
- "previous_close": 240.46,
- "day_high": 738.3,
- "day_low": 686.64,
- "volume": 35503889,
+ "as_of_utc": "2026-12-09T21:00:01Z",
+ "price": 739.08,
+ "previous_close": 252.42,
+ "day_high": 739.75,
+ "day_low": 664.01,
+ "volume": 48421099,
  "week52_high": 1255.0,
  "week52_low": 221.69,
  "closes": [
-  {
-   "date": "2025-12-02",
-   "close": 239.49
-  },
-  {
-   "date": "2025-12-03",
-   "close": 234.16
-  },
-  {
-   "date": "2025-12-04",
-   "close": 226.65
-  },
-  {
-   "date": "2025-12-05",
-   "close": 237.22
-  },
-  {
-   "date": "2025-12-08",
-   "close": 246.92
-  },
-  {
-   "date": "2025-12-09",
-   "close": 252.42
-  },
   {
    "date": "2025-12-10",
    "close": 263.71
@@ -1015,8 +991,32 @@
   {
    "date": "2026-12-01",
    "close": 731.58
+  },
+  {
+   "date": "2026-12-02",
+   "close": 719.51
+  },
+  {
+   "date": "2026-12-03",
+   "close": 761.1
+  },
+  {
+   "date": "2026-12-04",
+   "close": 727.08
+  },
+  {
+   "date": "2026-12-07",
+   "close": 678.12
+  },
+  {
+   "date": "2026-12-08",
+   "close": 665.15
+  },
+  {
+   "date": "2026-12-09",
+   "close": 739.08
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-01T21:17:23Z"
+ "retrieved_at_utc": "2026-12-09T21:17:27Z"
 }
