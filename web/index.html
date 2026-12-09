@@ -318,7 +318,10 @@ function renderKpis(s, dollars) {
   const spyDay = kpi(fr.level === 'live' ? 'S&P 500 (SPY) today' : `SPY, ${fmtShortDate(newest)}`, `${arrow(s.spyDayPct)} ${fmtPct(s.spyDayPct)}`, s.spyDayPct);
   // The three figures a member looks for first, then the context for them.
   const pri = dollars ? [
-    kpi('Holdings value', fmtUsd(s.total), undefined, 'cash not counted', true),
+    payload.cash
+      ? kpi('Portfolio value', fmtUsd(s.total + Number(payload.cash.balance)), undefined,
+          `holdings ${fmtUsd(s.total)} + cash ${fmtUsd(Number(payload.cash.balance))} (${fmtShortDate(new Date(payload.cash.as_of_utc))})`, true)
+      : kpi('Holdings value', fmtUsd(s.total), undefined, 'cash not counted', true),
     kpi(when, `${arrow(s.dayChange)} ${fmtSignedUsd(s.dayChange)}`, s.dayChange, fmtPct(s.dayPct)),
     kpi('Gain vs cost', fmtSignedUsd(tg.gain), tg.gain, tg.realized ? `${fmtPct(tg.pct)} · incl. ${fmtSignedUsd(tg.realized)} realized` : fmtPct(tg.pct)),
   ] : [
