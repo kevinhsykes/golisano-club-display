@@ -1,4 +1,5 @@
-// Shared shell for the web pages: data loading, the top bar, the price notice and small helpers.
+// Shared shell for the web pages: data loading, the top bar, the price notice, theme and learn mode,
+// the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
 import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, delayNotice, newestQuote, oldestQuote, STATUS_LABEL, fmtTime, fmtDay, el } from './core.js';
 
 export const params = new URLSearchParams(location.search);
@@ -8,34 +9,284 @@ export const CONFIG = {
   hideAmounts: params.get('amounts') === 'hide',
   now: params.get('now') ? new Date(params.get('now')) : null,
 };
-if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
 export const now = () => CONFIG.now || new Date();
 export const $ = id => document.getElementById(id);
-// Keep ?data, ?amounts and ?theme when moving between pages.
+
+// ---------- preferences (theme, learn mode): URL first, then this browser's saved choice ----------
+const store = {
+  get(k) { try { return localStorage.getItem(`club.${k}`); } catch { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem(`club.${k}`) : localStorage.setItem(`club.${k}`, v); } catch { /* private mode */ } },
+};
+const THEMES = ['system', 'light', 'dark'];
+export function theme() { return params.get('theme') || store.get('theme') || 'system'; }
+function applyTheme(t) {
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  else delete document.documentElement.dataset.theme;
+  const b = document.getElementById('theme-btn');
+  if (b) { b.dataset.mode = t; b.setAttribute('aria-label', `Theme: ${t}. Change theme`); b.title = `Theme: ${t} (T)`; }
+}
+export function setTheme(t) {
+  store.set('theme', t === 'system' ? null : t);
+  if (params.get('theme')) { params.delete('theme'); history.replaceState(null, '', `${location.pathname}${params.toString() ? '?' + params : ''}${location.hash}`); }
+  applyTheme(t);
+  dispatchEvent(new CustomEvent('club:theme', { detail: t }));
+}
+applyTheme(theme());
+export const learnOn = () => (params.get('learn') ? params.get('learn') === '1' : store.get('learn') === '1');
+export function setLearn(on) {
+  store.set('learn', on ? '1' : null);
+  if (params.has('learn')) { params.delete('learn'); history.replaceState(null, '', `${location.pathname}${params.toString() ? '?' + params : ''}${location.hash}`); }
+  document.documentElement.classList.toggle('learn', on);
+  const b = document.getElementById('learn-btn');
+  if (b) b.setAttribute('aria-pressed', String(on));
+  applyLearn(document);
+}
+document.documentElement.classList.toggle('learn', learnOn());
+
+// Keep ?data and ?amounts when moving between pages. Theme and learn live in this browser's storage.
 export function link(href) {
   const keep = new URLSearchParams();
-  for (const k of ['data', 'amounts', 'theme']) if (params.get(k)) keep.set(k, params.get(k));
+  for (const k of ['data', 'amounts', 'now']) if (params.get(k)) keep.set(k, params.get(k));
   const q = keep.toString();
-  return q ? `${href}${href.includes('?') ? '&' : '?'}${q}` : href;
+  if (!q) return href;
+  const [path, hash = ''] = href.split('#');
+  return `${path}${path.includes('?') ? '&' : '?'}${q}${hash ? '#' + hash : ''}`;
 }
 
-const PAGES = [['index.html', 'Portfolio'], ['moves.html', 'Moves'], ['trades.html', 'Trades'], ['tv.html', 'TV']];
+// ---------- URL state: every view a shareable link ----------
+// state.get('range', '3m'); state.set({ range: '1m' }) rewrites the address bar without a reload.
+// Values equal to the page's default are left out so links stay short.
+export const state = {
+  defaults: {},
+  get(k, d) { if (d !== undefined) this.defaults[k] = d; const v = new URLSearchParams(location.search).get(k); return v === null ? d : v; },
+  list(k, d = []) { const v = this.get(k, null); return v === null ? d : v ? v.split(',') : []; },
+  set(obj) {
+    const p = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(obj)) {
+      const s = Array.isArray(v) ? v.join(',') : v;
+      const def = Array.isArray(this.defaults[k]) ? this.defaults[k].join(',') : this.defaults[k];
+      if (s === null || s === undefined || s === def || s === '') p.delete(k); else p.set(k, s);
+    }
+    const q = p.toString();
+    history.replaceState(null, '', `${location.pathname}${q ? '?' + q : ''}${location.hash}`);
+  },
+};
+
+// ---------- glossary (learn mode) ----------
+export const GLOSSARY = {
+  twr: ['Time-weighted return', 'Growth of the portfolio with the effect of money moved in or out removed, so buying more shares is not counted as gain.'],
+  beta: ['Beta', 'How much a stock has tended to move when the S&P 500 moves 1%. Beta 1.5 means about 1.5% on average; it is history, not a promise.'],
+  capm: ['CAPM', 'Capital Asset Pricing Model: expected return = risk-free rate + beta × the extra return investors expect from stocks.'],
+  basis: ['Cost basis', 'What the club paid for the shares it holds, including fees. Gain is today\'s value minus this.'],
+  avgcost: ['Average cost', 'Cost basis divided by shares held. A sale removes shares at this average, so it does not change.'],
+  realized: ['Realized gain', 'Gain or loss locked in by selling: sale proceeds minus the average cost of the shares sold.'],
+  unrealized: ['Unrealized gain', 'Gain or loss on shares still held: today\'s value minus their cost. It changes every day until we sell.'],
+  dividend: ['Dividend', 'Cash a company pays to shareholders, usually every quarter.'],
+  exdate: ['Ex-dividend date', 'To receive a dividend you must own the shares before this day starts. Buying on the ex-date is too late.'],
+  drawdown: ['Drawdown', 'How far the portfolio is below its highest point so far. The maximum drawdown is the worst such fall.'],
+  vol: ['Volatility', 'How much returns swing from day to day, scaled to a year (standard deviation × √252). Higher means a bumpier ride.'],
+  corr: ['Correlation', 'How closely two stocks move together, from −1 (opposite) through 0 (unrelated) to +1 (in step).'],
+  contrib: ['Contribution', 'A holding\'s part of the portfolio\'s return: its weight × its own return, day by day. The parts add up to the total.'],
+  weight: ['Weight', 'A holding\'s share of the portfolio\'s market value.'],
+  benchmark: ['Benchmark', 'What we compare ourselves with. The club\'s investment policy uses the S&P 500 (SPY).'],
+  target: ['Analyst target', 'The price analysts expect in 12 months. The consensus is their average; targets are often wrong.'],
+  riskfree: ['Risk-free rate', 'What a 1-year U.S. Treasury bill pays: the return you can get with almost no risk.'],
+  premium: ['Market risk premium', 'The extra yearly return investors expect from stocks over the risk-free rate.'],
+  lot: ['Lot', 'One purchase of a stock: its date, shares and price. A position can be several lots.'],
+  hhi: ['Effective holdings', '1 ÷ the sum of squared weights. 18 equal holdings would score 18; a big position pulls it down.'],
+  cone: ['Range of outcomes', 'Where the value could be under a simple random-walk model: half the paths end inside the dark band, 90% inside the light one.'],
+  equalweight: ['Equal weight', 'Every stock gets the same share. RSP holds the S&P 500 this way, so it is less tilted to the largest companies.'],
+  index: ['Index', 'Amounts are hidden, so values are shown as an index: 100 on Sept 22, 2026.'],
+};
+// <span data-learn="beta">Beta</span> gets a one-line explainer under it in learn mode, and a hover title always.
+export function applyLearn(root = document) {
+  const on = document.documentElement.classList.contains('learn');
+  root.querySelectorAll('[data-learn]').forEach(n => {
+    const g = GLOSSARY[n.dataset.learn];
+    if (!g) return;
+    n.title = `${g[0]}: ${g[1]}`;
+    n.classList.add('term');
+    const next = n.nextElementSibling;
+    const has = next && next.classList.contains('learn-line') && next.dataset.for === n.dataset.learn;
+    if (on && !has) { const s = el('span', { class: 'learn-line', 'data-for': n.dataset.learn }, g[1]); n.after(s); }
+    if (!on && has) next.remove();
+  });
+}
+export const term = (key, text) => `<span data-learn="${key}">${text}</span>`;
+
+// ---------- pages ----------
+export const PAGES = [
+  ['index.html', 'Overview', 'o', 'Value, performance, holdings'],
+  ['performance.html', 'Performance', 'p', 'What drove the return; trade switch checks'],
+  ['allocation.html', 'Allocation', 'a', 'Treemap, industries, concentration'],
+  ['risk.html', 'Risk', 'r', 'Beta, drawdown, volatility, correlation, what-if'],
+  ['outlook.html', 'Outlook', 'u', 'Analyst targets, CAPM, scorecard, range of outcomes'],
+  ['trades.html', 'Trades', 't', 'Every trade day, realized results, since we sold'],
+  ['dividends.html', 'Dividends', 'd', 'Payments, income by month'],
+  ['calendar.html', 'Calendar', 'c', 'Ex-dividend and earnings dates'],
+  ['report.html', 'Report', 'm', 'Printable monthly report'],
+];
+const MORE = [['moves.html', 'Trade memos', 'Latest trade day in plain words'], ['methods.html', 'Methods and sources', 'How every number is made'], ['tv.html', 'Cafe TV', 'The full-screen display']];
+
 export function topbar(current) {
+  const icon = (d, extra = '') => `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" ${extra}><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const bar = el('header', { class: 'topbar' }, el('div', { class: 'wrap' },
     el('a', { class: 'brand', href: link('index.html') }, el('small', {}, 'Golisano Institute'), el('b', {}, 'Investment Club')),
     el('nav', { class: 'nav', 'aria-label': 'Pages' }, ...PAGES.map(([h, t]) => el('a', { href: link(h), 'aria-current': h === current ? 'page' : null }, t))),
-    el('div', { class: 'status' }, el('span', { class: 'mkt', id: 'mkt' }, '…'), el('span', { class: 'chip-notice', id: 'notice' }, 'Saved prices, not a live feed'), el('span', { class: 'asof', id: 'asof' }))));
+    el('div', { class: 'status' }, el('span', { class: 'mkt', id: 'mkt' }, '…'), el('span', { class: 'chip-notice', id: 'notice' }, 'Saved prices, not a live feed'), el('span', { class: 'asof', id: 'asof' })),
+    el('div', { class: 'tools' })));
+  const tools = bar.querySelector('.tools');
+  tools.innerHTML = `<button class="ibtn kbtn" id="cmdk-btn" type="button" aria-label="Search pages and holdings" title="Search (Ctrl K or /)">${icon('M8.5 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM13 13l4.5 4.5')}<kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
+    <button class="ibtn" id="learn-btn" type="button" aria-pressed="${learnOn()}" title="Learn mode: plain-English explainers (L)" aria-label="Learn mode">${icon('M3 5.5 10 2.5l7 3-7 3-7-3ZM6 7v4.5c1.2 1.3 2.6 2 4 2s2.8-.7 4-2V7M17 5.5V11')}</button>
+    <button class="ibtn" id="theme-btn" type="button" data-mode="${theme()}">${icon('M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M5 5l1 1M14 14l1 1M5 15l1-1M14 6l1-1M10 13.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z', 'class="i-light"')}${icon('M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2Z', 'class="i-dark"')}${icon('M3 4.5h14v9H3zM7.5 16.5h5', 'class="i-system"')}</button>`;
   document.body.prepend(bar);
+  applyTheme(theme());
+  $('theme-btn').onclick = () => setTheme(THEMES[(THEMES.indexOf(theme()) + 1) % 3]);
+  $('learn-btn').onclick = () => setLearn(!learnOn());
+  $('cmdk-btn').onclick = () => palette.open();
+  const cur = bar.querySelector('.nav [aria-current]');
+  if (cur && cur.scrollIntoView && innerWidth < 900) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
+  installKeys();
 }
 
+// ---------- command palette ----------
+let PAYLOAD = null;
+export const palette = {
+  extra: [],
+  items() {
+    const go = h => () => { location.href = link(h); };
+    const out = [
+      ...PAGES.map(([h, t, k, s]) => ({ group: 'Pages', label: t, sub: s, kbd: `G ${k.toUpperCase()}`, run: go(h) })),
+      ...MORE.map(([h, t, s]) => ({ group: 'Pages', label: t, sub: s, run: go(h) })),
+    ];
+    if (PAYLOAD) {
+      for (const hd of PAYLOAD.holdings) out.push({ group: 'Holdings', label: hd.symbol.replace('/', '.'), sub: hd.name, run: go(`holding.html?s=${encodeURIComponent(hd.symbol)}`) });
+      for (const w of PAYLOAD.watch || []) out.push({ group: 'Sold, still priced', label: w.symbol.replace('/', '.'), sub: w.name, run: go(`holding.html?s=${encodeURIComponent(w.symbol)}`) });
+      for (const m of PAYLOAD.moves || []) out.push({ group: 'Trade days', label: m.date, sub: m.legs.map(l => `${l.kind === 'exit' || l.kind === 'trim' ? 'sold' : 'bought'} ${l.symbol}`).join(', '), run: go(`moves.html?d=${m.date}`) });
+    }
+    out.push(
+      { group: 'Actions', label: 'Change theme', sub: `now ${theme()}`, kbd: 'T', run: () => setTheme(THEMES[(THEMES.indexOf(theme()) + 1) % 3]) },
+      { group: 'Actions', label: learnOn() ? 'Turn learn mode off' : 'Turn learn mode on', sub: 'plain-English explainers under terms', kbd: 'L', run: () => setLearn(!learnOn()) },
+      { group: 'Actions', label: CONFIG.hideAmounts ? 'Show dollar amounts' : 'Hide dollar amounts', sub: 'percentages only (?amounts=hide)', run: () => { const p = new URLSearchParams(location.search); CONFIG.hideAmounts ? p.delete('amounts') : p.set('amounts', 'hide'); location.search = p.toString(); } },
+      { group: 'Actions', label: 'Copy link to this view', sub: 'includes the current filters', run: () => copyText(location.href) },
+      { group: 'Actions', label: 'Keyboard shortcuts', kbd: '?', run: () => palette.open('?') },
+      ...this.extra,
+    );
+    return out;
+  },
+  open(q = '') {
+    let dlg = $('cmdk');
+    if (!dlg) {
+      dlg = el('div', { id: 'cmdk', class: 'cmdk', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Search' });
+      dlg.innerHTML = `<div class="cmdk-back"></div><div class="cmdk-box"><div class="cmdk-in"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M8.5 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM13 13l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="cmdk-q" type="text" placeholder="Jump to a holding, page or trade day…" autocomplete="off" spellcheck="false" aria-controls="cmdk-list"><kbd>Esc</kbd></div>
+        <div class="cmdk-list" id="cmdk-list" role="listbox"></div><div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>G</kbd> then a letter jumps to a page</span></div></div>`;
+      document.body.append(dlg);
+      dlg.querySelector('.cmdk-back').onclick = () => palette.close();
+      const inp = $('cmdk-q');
+      inp.addEventListener('input', () => palette.draw());
+      inp.addEventListener('keydown', e => {
+        const opts = [...dlg.querySelectorAll('.cmdk-item')];
+        let i = opts.findIndex(o => o.getAttribute('aria-selected') === 'true');
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); i = Math.max(0, Math.min(opts.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))); palette.sel(i); }
+        else if (e.key === 'Enter') { e.preventDefault(); opts[i]?.click(); }
+        else if (e.key === 'Escape') { e.preventDefault(); palette.close(); }
+      });
+    }
+    dlg.hidden = false;
+    document.documentElement.classList.add('modal-open');
+    $('cmdk-q').value = q;
+    palette.draw();
+    $('cmdk-q').focus();
+  },
+  close() { const d = $('cmdk'); if (d) d.hidden = true; document.documentElement.classList.remove('modal-open'); },
+  sel(i) {
+    const opts = [...document.querySelectorAll('#cmdk .cmdk-item')];
+    opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
+    opts[i]?.scrollIntoView({ block: 'nearest' });
+  },
+  draw() {
+    const q = $('cmdk-q').value.trim().toLowerCase();
+    const list = $('cmdk-list');
+    list.replaceChildren();
+    if (q === '?') {
+      list.append(el('div', { class: 'cmdk-help' }, ...[['Ctrl K, ⌘ K or /', 'open this search'], ['G then O, P, A, R, U, T, D, C, M', 'go to a page (see the list)'], ['T', 'change theme: system, light, dark'], ['L', 'learn mode'], ['← →', 'move along a focused chart'], ['Drag on a chart', 'zoom to that range; double-click or Esc resets'], ['?', 'this list']].map(([k, v]) => el('div', {}, el('kbd', {}, k), el('span', {}, v)))));
+      return;
+    }
+    const score = it => {
+      if (!q) return 1;
+      const hay = `${it.label} ${it.sub || ''}`.toLowerCase();
+      if (it.label.toLowerCase() === q) return 100;
+      if (it.label.toLowerCase().startsWith(q)) return 50;
+      if (hay.includes(q)) return 20;
+      let j = 0; for (const c of hay) if (c === q[j]) j++;   // letters in order
+      return j === q.length ? 5 : 0;
+    };
+    const items = this.items().map(it => ({ it, s: score(it) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 40);
+    let lastG = null, n = 0;
+    for (const { it } of (q ? items : items.sort((a, b) => 0))) {
+      if (it.group !== lastG) { list.append(el('div', { class: 'cmdk-g' }, it.group)); lastG = it.group; }
+      const row = el('button', { class: 'cmdk-item', type: 'button', role: 'option', 'aria-selected': String(n === 0) },
+        el('b', {}, it.label), it.sub ? el('span', {}, it.sub) : null, it.kbd ? el('kbd', {}, it.kbd) : null);
+      row.onclick = () => { palette.close(); it.run(); };
+      row.onmousemove = () => palette.sel([...list.querySelectorAll('.cmdk-item')].indexOf(row));
+      list.append(row);
+      n++;
+    }
+    if (!n) list.append(el('div', { class: 'cmdk-empty' }, 'Nothing matches. Try a ticker such as NVDA, or a page name.'));
+  },
+};
+function installKeys() {
+  let g = 0;
+  addEventListener('keydown', e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('cmdk') && !$('cmdk').hidden ? palette.close() : palette.open(); return; }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (Date.now() - g < 1200) {
+      g = 0;
+      const p = PAGES.find(x => x[2] === e.key.toLowerCase());
+      if (p) { e.preventDefault(); location.href = link(p[0]); }
+      return;
+    }
+    if (e.key === '/') { e.preventDefault(); palette.open(); }
+    else if (e.key === '?') { e.preventDefault(); palette.open('?'); }
+    else if (e.key === 'g') g = Date.now();
+    else if (e.key === 't') setTheme(THEMES[(THEMES.indexOf(theme()) + 1) % 3]);
+    else if (e.key === 'l') setLearn(!learnOn());
+  });
+}
+export async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); toast('Link copied'); } catch { prompt('Copy this link', s); }
+}
+export function toast(msg) {
+  let t = $('toast');
+  if (!t) { t = el('div', { id: 'toast', class: 'toast', role: 'status' }); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+// ---------- data ----------
 // Loads the payload, applies ?amounts=hide, and returns it. Pages call render() again after refresh().
 export async function loadPayload() {
   const p = await fetchJson(CONFIG.data);
   if (CONFIG.hideAmounts && p.amounts === 'shown') p.amounts = 'shown-hidden';
+  PAYLOAD = p;
   return p;
 }
 export const dollarsShown = p => p.amounts === 'shown';
 export const computeBase = p => (p.amounts === 'shown-hidden' ? { ...p, amounts: 'shown' } : p);
+// Saved daily closes for one symbol (web/data/history), cached per page.
+const histCache = new Map();
+export function history(sym) {
+  const k = sym.replace('/', '-');
+  if (!histCache.has(k)) histCache.set(k, fetchJson(`data/history/${k}.json`).catch(() => null));
+  return histCache.get(k);
+}
+export async function histories(syms) {
+  const out = {};
+  await Promise.all(syms.map(async s => { out[s] = await history(s); }));
+  return out;
+}
 
 export async function refresh(p) {
   try {
@@ -71,6 +322,35 @@ export function footer(p, extra = []) {
   const f = el('footer', { class: 'site' }, el('div', { class: 'wrap' },
     el('p', {}, p.disclosure),
     ...extra,
-    el('p', {}, `Prices: ${src}. Saved prices, not a live feed. Educational display, not investment advice. Past results do not predict future ones.`)));
+    el('p', {}, `Prices: ${src}. Saved prices, not a live feed. Educational display, not investment advice. Past results do not predict future ones.`),
+    el('p', { class: 'flinks' }, el('a', { href: link('methods.html') }, 'Methods and sources'), ' · ', el('a', { href: 'feed.xml' }, 'Trade-day feed (Atom)'), ' · ',
+      el('a', { href: link('report.html') }, 'Monthly report'), ' · ', el('a', { href: link('tv.html') }, 'Cafe TV'), ' · ',
+      el('button', { type: 'button', class: 'linkbtn', id: 'keys-btn' }, 'Keyboard shortcuts'))));
   document.body.append(f);
+  f.querySelector('#keys-btn').onclick = () => palette.open('?');
+  applyLearn(document);
+}
+
+// Segmented control: [{v, label}] -> buttons with aria-pressed; onChange(v).
+export function segmented(host, options, value, onChange, label) {
+  host.classList.add('seg');
+  host.setAttribute('role', 'group');
+  if (label) host.setAttribute('aria-label', label);
+  host.replaceChildren(...options.map(o => {
+    const b = el('button', { type: 'button', 'aria-pressed': String(o.v === value), 'data-v': o.v, title: o.title || null }, o.label);
+    b.onclick = () => { host.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); onChange(o.v); };
+    return b;
+  }));
+}
+// Toggle chips (multi-select): [{v, label, cls}] -> checkbox-like buttons.
+export function chips(host, options, selected, onChange, label) {
+  host.classList.add('chips');
+  host.setAttribute('role', 'group');
+  if (label) host.setAttribute('aria-label', label);
+  const sel = new Set(selected);
+  host.replaceChildren(...options.map(o => {
+    const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(sel.has(o.v)), title: o.title || null }, o.cls ? el('i', { class: `ck ${o.cls}` }) : null, o.label);
+    b.onclick = () => { sel.has(o.v) ? sel.delete(o.v) : sel.add(o.v); b.setAttribute('aria-pressed', String(sel.has(o.v))); onChange([...sel]); };
+    return b;
+  }));
 }

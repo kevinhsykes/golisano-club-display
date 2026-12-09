@@ -4,117 +4,223 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Investment Club portfolio</title>
+<meta name="description" content="The Golisano Institute Investment Club's portfolio: value, return against the S&P 500, holdings, trades and dividends.">
+<meta property="og:title" content="Golisano Investment Club portfolio">
+<meta property="og:description" content="Holdings, return against the S&P 500, trades and dividends. Educational display, not investment advice.">
+<meta property="og:image" content="og/index.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e2a47">
+<link rel="alternate" type="application/atom+xml" title="Trade days" href="feed.xml">
 <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<style>
+.hero2 { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px; margin-top: 18px; }
+@media (max-width: 1020px) { .hero2 { grid-template-columns: 1fr; } }
+.valcard { padding: 24px 24px 20px; display: flex; flex-direction: column; gap: 4px; }
+.split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 14px; background: var(--surface2); gap: 2px; }
+.split i { display: block; height: 100%; } .split .h { background: var(--s-club); } .split .c { background: var(--cash); }
+.splitlab { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: 6px; gap: 10px; }
+.splitlab b { color: var(--text); font-weight: 650; }
+.mini-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); }
+.mini-kv .v { font: 700 19px/1.2 var(--sans); letter-spacing: -.015em; margin-top: 4px; } .mini-kv .s { font-size: 12px; color: var(--muted); }
+.perf { padding: 18px 20px 14px; min-width: 0; }
+.perf .controls { margin: 12px 0 6px; }
+.rangesum { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; margin-top: 8px; }
+.rangesum b { font-weight: 700; }
+.hold-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; }
+.newsgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 28px; }
+.news .sym { font: 750 11px var(--sans); letter-spacing: .06em; color: var(--gold); margin-right: 8px; }
+</style>
 </head>
 <body>
 <main class="wrap">
   <div class="notice-line" id="notice-line"></div>
   <div class="alarm" id="alarm" role="alert" hidden></div>
-  <div class="hero">
-    <div class="card hero-main" id="hero"></div>
-    <div class="card chart-card">
-      <div class="head"><h3>$100 invested on Sept 22</h3><span class="legend" style="margin:0"><span><i style="border-color:var(--gold)"></i>Club</span><span><i style="border-color:var(--spy);border-top-style:dotted"></i>S&amp;P 500</span></span></div>
-      <div class="box" id="chart"></div>
-      <div class="verdict" id="verdict"></div>
-      <div class="note">Club: time-weighted, so money a trade moves is not gain or loss; dividends included. S&amp;P 500: SPY price plus its dividends.</div>
+
+  <div class="hero2">
+    <div class="card valcard" id="hero"></div>
+    <div class="card perf">
+      <div class="head"><h3 id="perf-title">Performance</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover or tap for values</span></div>
+      <div class="controls">
+        <div id="c-range"></div><div id="c-mode"></div>
+        <div id="c-bench"></div>
+        <div id="c-opts"></div>
+      </div>
+      <div id="perf"></div>
+      <div class="rangesum" id="rangesum"></div>
+      <div class="legend" id="perf-legend"></div>
     </div>
   </div>
+
+  <div class="card kpis" id="kpis"></div>
+
   <section id="moves-sec" hidden><div class="card moves-card" id="moves"></div></section>
+
   <section>
     <div class="sec-h"><h2>Holdings</h2><span class="aside" id="hold-aside"></span></div>
+    <div class="hold-ctl">
+      <label class="search"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M8.5 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM13 13l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Filter: NVDA, chips…" aria-label="Filter holdings"></label>
+      <span class="ctl-lab">Group</span><div id="c-group"></div>
+      <span class="ctl-lab">Show</span><div id="c-show"></div>
+    </div>
     <div class="card" style="overflow:hidden">
       <div class="tbl-wrap holdings"><table class="tbl" id="tbl"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
       <div class="hlist" id="hlist"></div>
     </div>
     <p class="note" id="hold-note"></p>
   </section>
-  <section id="outlook-sec" hidden>
-    <div class="sec-h"><h2>What analysts and beta expect</h2><span class="aside" id="outlook-aside"></span></div>
-    <div class="outlook">
-      <div id="onums"></div>
-      <div class="card pad dots"><div id="odots"></div>
-        <div class="legend"><span><b style="color:var(--gold)">●</b> analyst consensus target</span><span><b style="color:var(--spy)">◇</b> CAPM expected return</span><span><i style="border-color:color-mix(in srgb,var(--gold) 40%,transparent);border-top-width:4px"></i>lowest to highest analyst target</span></div></div>
-    </div>
-    <p class="note" id="outlook-note"></p>
-  </section>
-  <section id="div-sec" hidden>
-    <div class="sec-h"><h2>Dividends</h2><span class="aside" id="div-aside"></span></div>
-    <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Holding</th><th class="hide-md">Ex-date</th><th>Paid</th><th>Per share</th><th id="div-sh-h">Shares</th><th id="div-amt-h">Amount</th></tr></thead><tbody id="divs"></tbody></table></div></div>
-    <p class="note">The club receives no statements, so public records are the source: ex-dividend dates and amounts from Yahoo Finance's chart API, pay dates from Nasdaq's dividend history (not listed there for NYSE stocks). A dividend counts when we held the shares at the start of its ex-date. Cash on hand is the balance a member reported; dividends paid after that report are not in it.</p>
+
+  <section id="news" hidden>
+    <div class="sec-h"><h2>Headlines</h2><span class="aside" id="news-note"></span></div>
+    <div class="card pad"><ul class="news newsgrid" id="news-list"></ul></div>
   </section>
 </main>
 <script type="module">
-import { compute, totalGain, sinceStatement, spySinceStatement, dividendTotals, projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote,
-  fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtShortDate, fmtYmd, el } from './core.js';
-import { esc, sparkline, timeChart, outlookSvg } from './ui.js';
-import { $, topbar, loadPayload, refresh, renderStatus, footer, dollarsShown, computeBase, link, now } from './site.js';
+import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote, selectNews, fetchJson, ago,
+  fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtShortDate, fmtYmd, fmtTime, fmtDay, el } from './core.js';
+import { esc, sparkline } from './ui.js';
+import { startIndex, rangeStart, rebase, drawdown, linkedContrib, concentration } from './analytics.js';
+import { timeChart } from './charts.js';
+import { $, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette } from './site.js';
+import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel } from './club.js';
 
 topbar('index.html');
-let P, S, sortKey = 'weight', sortDir = -1;
-const open = new Set();
+let P, X, newsDoc = null;
+const open = new Set(state.list('open'));
+let sortKey = state.get('sort', 'weight'), sortDir = Number(state.get('dir', '-1'));
+let range = state.get('range', 'since'), mode = state.get('mode', 'pct'), bench = state.list('bench', ['SPY']);
+let divOn = state.get('div', '1') === '1', marks = state.get('marks', '1') === '1';
+let group = state.get('group', 'none'), show = state.get('show', 'all');
+$('q').value = state.get('q', '');
 try { P = await loadPayload(); } catch { $('hero').textContent = 'Portfolio data is unavailable right now. Try reloading the page.'; throw new Error('no data'); }
+try { newsDoc = await fetchJson('data/news.json'); } catch { newsDoc = null; }
 render();
-footer(P, [el('p', {}, 'Sources: dividends (Yahoo Finance chart API, Nasdaq dividend history); analyst targets (Nasdaq.com consensus); risk-free rate (U.S. Treasury daily par yield curve, 1-year); market risk premium (Aswath Damodaran, NYU Stern, implied ERP); beta from one year of saved daily closes vs SPY.')]);
+footer(P, [el('p', {}, 'Sources: prices and daily closes, Yahoo Finance snapshot; dividends, Yahoo Finance chart API and Nasdaq dividend history; analyst targets, Nasdaq.com consensus; beta from one year of saved daily closes against SPY. Benchmarks QQQ, IWM and RSP are price only. ', el('a', { href: link('methods.html') }, 'How each number is made →'))]);
 setInterval(async () => { if (await refresh(P)) render(); else renderStatus(P); }, 60000);
-addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(render, 150); });
-
-function sinceTotal(b, s) {
-  const last = b.history.at(-1);
-  const price = sinceStatement(b, s);
-  return last?.twr_total === undefined ? price : (1 + Number(last.twr_total)) / (1 + Number(last.twr)) * (1 + price) - 1;
-}
-function spyTotal(b) {
-  const p = spySinceStatement(b);
-  if (p === null) return null;
-  return p + (b.dividends || []).filter(d => d.symbol === 'SPY').reduce((a, d) => a + Number(d.per_share), 0) / Number(b.history[0].spy);
-}
 
 function render() {
-  const b = computeBase(P), d = dollarsShown(P);
-  S = compute(b);
-  const { fr } = renderStatus(P);
-  const live = fr.level === 'live', when = live ? 'today' : fmtShortDate(newestQuote(P.quotes.items));
-  const tg = totalGain(b, S), dv = dividendTotals(b), club = sinceTotal(b, S), spy = spyTotal(b);
-  const cash = d && P.cash ? Number(P.cash.balance) : null;
-  const beta = b.risk?.portfolio_beta ? Number(b.risk.portfolio_beta) : null;
-  const tile = (l, v, cls, s) => `<div class="tile"><div class="lab">${l}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
-  $('hero').innerHTML = (d ? `
-    <div class="lab">Total value</div><div class="big">${fmtUsd(S.total + (cash ?? 0))}</div>
-    <div class="sub">${cash === null ? 'Holdings only; cash not reported' : `Holdings ${fmtUsd(S.total)} + cash ${fmtUsd(cash)} (reported ${fmtShortDate(Date.parse(P.cash.as_of_utc))})`}</div>
-    <div class="daychip ${dir(S.dayChange)}"><span class="pill ${dir(S.dayChange)}">${arrow(S.dayChange)} ${fmtSignedUsd(S.dayChange)} · ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b></span></div>`
-    : `<div class="lab">Return since Sept 22</div><div class="big ${dir(club)}">${fmtPct(club, 1)}</div>
-    <div class="sub">Dollar amounts are hidden on this page</div>
-    <div class="daychip ${dir(S.dayPct)}"><span class="pill ${dir(S.dayPct)}">${arrow(S.dayPct)} ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b></span></div>`)
-    + `<div class="tiles">
-      ${tile('Since Sept 22', fmtPct(club, 1), dir(club), spy === null ? 'dividends included' : `S&amp;P 500 ${fmtPct(spy, 1)} over the same time`)}
-      ${d ? tile('Gain, all in', fmtSignedUsd(tg.gain + dv.total), dir(tg.gain + dv.total), `${fmtSignedUsd(S.gain)} unrealized · ${fmtSignedUsd(tg.realized)} realized · ${fmtUsd(dv.total)} dividends`)
-          : tile('Gain vs cost', fmtPct(tg.pct, 1), dir(tg.pct), 'unrealized and realized, before dividends')}
-      ${tile('Dividends earned', d ? fmtUsd(dv.total, true) : String(dv.count), '', `${dv.count} payments since Sept 22${d ? ` · ${fmtUsd(dv.paid, true)} paid so far` : ''}`)}
-      ${tile('Beta vs S&amp;P 500', beta === null ? '—' : beta.toFixed(2), '', 'past year of daily moves, weighted by value')}
-    </div>`;
-
-  // $100 chart
-  const spy0 = Number(b.history[0].spy);
-  const clubPts = b.history.map(h => ({ t: Date.parse(h.as_of_utc), y: 100 * (1 + Number(h.twr_total ?? h.twr)) }));
-  const spyPts = b.history.filter(h => Number(h.spy) > 0).map(h => ({ t: Date.parse(h.as_of_utc), y: 100 * Number(h.spy) / spy0 }));
-  const tNow = newestQuote(P.quotes.items);
-  if (tNow > clubPts.at(-1).t + 60000) { clubPts.push({ t: tNow, y: 100 * (1 + club) }); if (spy !== null) spyPts.push({ t: tNow, y: 100 * (1 + spy) }); }
-  const w = Math.max(300, $('chart').clientWidth || 640), narrow = w < 520;
-  $('chart').innerHTML = timeChart([
-    { name: 'Club', cls: 'club', points: clubPts, label: `$${clubPts.at(-1).y.toFixed(2)}` },
-    { name: 'S&P 500', cls: 'spy', points: spyPts, label: `$${spyPts.at(-1).y.toFixed(2)}` },
-  ], { w, h: narrow ? 220 : 280, fmt: v => `$${v.toFixed(0)}`, base: 100, padR: narrow ? 78 : 96, font: narrow ? 11 : 12, padB: 26, padT: 12 });
-  const gap = clubPts.at(-1).y - spyPts.at(-1).y;
-  $('verdict').innerHTML = Math.abs(gap) < 0.005 ? 'Level with the S&amp;P 500' : `<span class="${gap > 0 ? 'up' : 'down'}">${gap > 0 ? 'Ahead of' : 'Behind'} the S&amp;P 500 by $${Math.abs(gap).toFixed(2)}</span> for every $100`;
-
-  renderMoves(d);
-  renderHoldings(b, d);
-  renderOutlook(b);
-  renderDividends(b, d);
+  X = summary(P);
+  renderStatus(P);
+  renderHero();
+  renderPerf();
+  renderKpis();
+  renderMoves();
+  renderHoldings();
+  renderNews();
+  applyLearn(document);
 }
 
-function renderMoves(d) {
+function renderHero() {
+  const { S, d, cash } = X;
+  const live = renderStatus(P).fr.level === 'live', when = live ? 'Today' : fmtShortDate(X.tNow);
+  const total = S.total + (cash ?? 0);
+  $('hero').innerHTML = d ? `
+    <div class="lab">Total value</div><div class="big">${fmtUsd(total)}</div>
+    <div class="daychip ${dir(S.dayChange)}" style="margin-top:10px"><span class="pill ${dir(S.dayChange)}">${arrow(S.dayChange)} ${fmtSignedUsd(S.dayChange)} · ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b></span></div>
+    ${cash === null ? '<div class="sub">Holdings only; cash not reported</div>' : `<div class="split" aria-hidden="true"><i class="h" style="width:${100 * S.total / total}%"></i><i class="c" style="width:${100 * cash / total}%"></i></div>
+    <div class="splitlab"><span><b>${fmtUsd(S.total)}</b> holdings · ${fmtWeight(S.total / total)}</span><span><b>${fmtUsd(cash)}</b> cash, reported ${fmtShortDate(Date.parse(P.cash.as_of_utc))}</span></div>`}
+    ${movers()}${miniKv()}`
+    : `<div class="lab">${term('twr', 'Return since Sept 22')}</div><div class="big ${dir(X.club)}">${fmtPct(X.club, 1)}</div>
+    <div class="sub">Dollar amounts are hidden on this page; values are an ${term('index', 'index')} (Sept 22 = 100)</div>
+    <div class="daychip ${dir(S.dayPct)}"><span class="pill ${dir(S.dayPct)}">${arrow(S.dayPct)} ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b></span></div>
+    ${miniKv()}`;
+}
+function movers() {
+  const rs = [...X.S.rows].sort((a, c) => c.stockDayPct - a.stockDayPct);
+  const pick = [...rs.slice(0, 3), ...rs.slice(-3).reverse()];
+  return `<div class="lab" style="margin-top:18px">Biggest moves, ${renderStatus(P).fr.level === 'live' ? 'today' : fmtShortDate(X.tNow)}</div><div class="movers">${pick.map(r => `<a href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}"><b>${sym(r.symbol)}</b><span class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct, 1)}</span></a>`).join('')}</div>`;
+}
+function miniKv() {
+  const D = X.daily, dd = D ? drawdown(D.levelTotal) : null;
+  const c = concentration(X.S.rows.map(r => r.weight));
+  const spyW = X.S.rows.find(r => r.symbol === 'SPY')?.weight ?? 0;
+  return `<div class="mini-kv">
+    <div><div class="lab">Holdings</div><div class="v">${X.S.rows.length}</div><div class="s">${term('hhi', `about ${c.effective.toFixed(1)} effective`)}</div></div>
+    <div><div class="lab">In SPY</div><div class="v">${fmtWeight(spyW)}</div><div class="s">${fmtWeight(1 - spyW)} in stock picks</div></div>
+    ${dd ? `<div><div class="lab">${term('drawdown', 'Below peak')}</div><div class="v ${dd.current < 0 ? 'down' : ''}">${dd.current < 0 ? fmtPct(dd.current, 1) : 'At a high'}</div><div class="s">worst since Sept 22: ${fmtPct(dd.max, 1)}</div></div>` : ''}
+    <div><div class="lab">Top 5</div><div class="v">${fmtWeight(c.topN)}</div><div class="s">of holdings value · <a href="${link('allocation.html')}">allocation</a></div></div>
+  </div>`;
+}
+
+// ---------- performance chart ----------
+async function renderPerf() {
+  const D = X.daily, d = X.d;
+  segmented($('c-range'), [{ v: '1w', label: '1W' }, { v: '1m', label: '1M' }, { v: '3m', label: '3M' }, { v: 'since', label: 'Since Sept 22' }], range, v => { range = v; state.set({ range }); renderPerf(); }, 'Range');
+  segmented($('c-mode'), [{ v: 'pct', label: '%' }, { v: 'usd', label: d ? '$' : 'Index' }], mode, v => { mode = v; state.set({ mode }); renderPerf(); }, 'Units');
+  chips($('c-bench'), BENCH.map(x => ({ v: x.id, label: x.short, cls: x.cls, title: x.note })), bench, v => { bench = v; state.set({ bench }); renderPerf(); }, 'Benchmarks');
+  chips($('c-opts'), [{ v: 'div', label: 'Dividends' }, { v: 'marks', label: 'Trades' }], [divOn && 'div', marks && 'marks'].filter(Boolean), v => {
+    divOn = v.includes('div'); marks = v.includes('marks'); state.set({ div: divOn ? '1' : '0', marks: marks ? '1' : '0' }); renderPerf();
+  }, 'Options');
+  if (!D) { $('perf').innerHTML = '<p class="note">The daily series is not in this build.</p>'; return; }
+  const i0 = startIndex(D.t, rangeStart(range, D.t.at(-1), D.t[0]));
+  const lv = divOn ? D.levelTotal : D.level;
+  const levels = await benchLevels(P, D, bench, divOn);
+  const usd = mode === 'usd';
+  const baseVal = usd ? (d ? D.value[i0] : (D.index?.[i0] ?? 100 * lv[i0])) : null;
+  const toY = l => (usd ? baseVal * l : l - 1);
+  const clubVals = D.t.map((t, i) => (usd ? (d ? D.value[i] : (D.index ? D.index[i] : 100 * lv[i])) : lv[i] / lv[i0] - 1));
+  const series = [{ id: 'club', name: 'Club', short: 'Club', cls: 's-club', width: 2.6, area: true,
+    points: D.t.map((t, i) => ({ t, y: clubVals[i] })).slice(i0) }];
+  for (const b of BENCH.filter(x => bench.includes(x.id))) {
+    const L = levels[b.id];
+    if (!L || !L[i0]) continue;
+    series.push({ id: b.id, name: b.name + (b.id === 'SPY' ? (divOn ? ' (with dividends)' : ' (price)') : ' (price)'), short: b.short, cls: b.cls, dash: true, width: 2,
+      points: D.t.map((t, i) => ({ t, y: L[i] === null ? NaN : toY(L[i] / L[i0]) })).slice(i0) });
+  }
+  // trade markers on the club line, dividend markers on ex-dates
+  const markers = [];
+  if (marks) for (const m of P.moves || []) {
+    const t = Date.parse(m.last_utc);
+    markers.push({ t: D.t.find(x => x >= t) ?? t, series: 'club', kind: 'trade', label: moveHeadline(m), sub: '' });
+  }
+  if (divOn) for (const x of P.dividends || []) {
+    const i = D.dates.findIndex(y => y >= x.ex_date);
+    if (i > 0) markers.push({ t: D.t[i], series: 'club', kind: 'div', label: `${sym(x.symbol)} dividend`, sub: `$${Number(x.per_share)} a share, ex ${ymdLabel(x.ex_date)}` });
+  }
+  const yFmt = usd ? (d ? (v => fmtUsd(v)) : (v => v.toFixed(1))) : (v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0)}%`);
+  const tipFmt = usd ? yFmt : (v => fmtPct(v, 2));
+  $('perf-title').textContent = usd ? (d ? 'Value of the holdings' : 'Holdings index (Sept 22 = 100)') : 'Return, with the same start for every line';
+  timeChart($('perf'), {
+    series, markers, base: usd ? baseVal : 0, yFmt, tipFmt, endFmt: v => (usd ? yFmt(v) : fmtPct(v, 1)),
+    height: w => (w < 560 ? 250 : 330),
+    tipExtra: t => {
+      const i = D.t.indexOf(t);
+      if (i <= 0 || usd) return [];
+      return [{ label: 'club that day', value: fmtPct(divOn ? (lv[i] / lv[i - 1] - 1) : D.ret[i], 2), key: 's-muted' }];
+    },
+    tipNote: usd && d ? () => 'Market value of the holdings (no cash). Benchmark lines: the starting value invested in each.' : null,
+  });
+  // summary of the range
+  const last = series[0].points.at(-1).y;
+  const clubR = lv.at(-1) / lv[i0] - 1;
+  const sp = levels.SPY && bench.includes('SPY') ? levels.SPY.at(-1) / levels.SPY[i0] - 1 : null;
+  const contrib = linkedContrib(D.ret, D.contrib, i0, D.ret.length - 1 - (D.live ? 1 : 0));
+  const top = Object.entries(contrib.bySymbol).sort((a, b) => b[1] - a[1]);
+  const fromLbl = i0 === 0 ? 'Sept 22' : ymdLabel(D.dates[i0]);
+  $('rangesum').innerHTML = `<span>Since ${esc(fromLbl)}: club <b class="${dir(clubR)}">${fmtPct(clubR, 2)}</b>${usd && d ? ` (${fmtSignedUsd(last - baseVal)} in value, trades included)` : ''}</span>
+    ${sp !== null ? `<span>S&amp;P 500 <b class="${dir(sp)}">${fmtPct(sp, 2)}</b> · <b class="${dir(clubR - sp)}">${fmtPct(clubR - sp, 2).replace('%', ' pts')}</b> ${clubR >= sp ? 'ahead' : 'behind'}</span>` : ''}
+    ${top.length ? `<span>Biggest lift <b>${sym(top[0][0])}</b> ${fmtPct(top[0][1], 2).replace('%', ' pts')} · biggest drag <b>${sym(top.at(-1)[0])}</b> ${fmtPct(top.at(-1)[1], 2).replace('%', ' pts')} · <a href="${link(`performance.html?range=${range}`)}">attribution →</a></span>` : ''}`;
+  $('perf-legend').innerHTML = `<span><i class="lk s-club"></i>Club, ${term('twr', 'time-weighted')}${divOn ? ', dividends included' : ', price only'}</span>${series.slice(1).map(s => `<span><i class="lk dash ${s.cls}"></i>${esc(s.name)}</span>`).join('')}${marks ? '<span><b>○</b> trade day</span>' : ''}${divOn ? '<span><b style="color:var(--gold)">◆</b> ex-dividend</span>' : ''}`;
+  applyLearn($('perf-legend').parentElement);
+}
+
+// ---------- KPI strip ----------
+function renderKpis() {
+  const { S, d, tg, dv, club, spy, beta } = X;
+  const live = renderStatus(P).fr.level === 'live';
+  const k = (l, v, cls, s) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s}</div></div>`;
+  $('kpis').innerHTML = [
+    k(live ? 'Today' : `Day · ${fmtShortDate(X.tNow)}`, d ? fmtSignedUsd(S.dayChange) : fmtPct(S.dayPct), dir(S.dayPct), `${fmtPct(S.dayPct)} · S&amp;P 500 ${fmtPct(S.spyDayPct)}`),
+    k(term('twr', 'Since Sept 22'), fmtPct(club, 1), dir(club), spy === null ? 'dividends included' : `S&amp;P 500 ${fmtPct(spy, 1)} · <span class="${dir(club - spy)}">${fmtPct(club - spy, 1).replace('%', ' pts')}</span>`),
+    d ? k('Gain, all in', fmtSignedUsd(tg.gain + dv.total), dir(tg.gain + dv.total), `${fmtSignedUsd(S.gain)} ${term('unrealized', 'unrealized')} · ${fmtSignedUsd(tg.realized)} ${term('realized', 'realized')} · ${fmtUsd(dv.total)} dividends`)
+      : k('Gain vs cost', fmtPct(tg.pct, 1), dir(tg.pct), 'unrealized and realized, before dividends'),
+    k(term('beta', 'Beta'), beta === null ? '—' : beta.toFixed(2), '', `S&amp;P 500 ±1% has meant about ±${beta ? beta.toFixed(1) : '—'}% for us · <a href="${link('risk.html')}">risk</a>`),
+    k(term('dividend', 'Dividend income'), d ? fmtUsd(dv.total, true) : String(dv.count), '', `${dv.count} payments since Sept 22${d ? ` · ${fmtUsd(dv.paid, true)} paid` : ''} · <a href="${link('dividends.html')}">dividends</a>`),
+  ].join('');
+}
+
+function renderMoves() {
   const m = (P.moves || [])[0];
   $('moves-sec').hidden = !m;
   if (!m) return;
@@ -122,52 +228,57 @@ function renderMoves(d) {
     const t = l.trades[0];
     const extra = l.kind === 'exit' || l.kind === 'trim' ? (l.realized_pct ? ` <span class="${dir(Number(l.realized_pct))}">${fmtPct(Number(l.realized_pct), 0)}</span>` : '')
       : ` <span class="muted">avg $${fmtPrice(Number(l.avg_after))}</span>`;
-    return `<span class="legchip"><span class="k ${l.kind}">${kindLabel(l.kind)}</span><b>${l.symbol.replace('/', '.')}</b><span class="muted">at ${t.estimated ? '~' : ''}$${fmtPrice(Number(t.price))}</span>${extra}</span>`;
+    return `<span class="legchip"><span class="k ${l.kind}">${kindLabel(l.kind)}</span><b>${sym(l.symbol)}</b><span class="muted">at ${t.estimated ? '~' : ''}$${fmtPrice(Number(t.price))}</span>${extra}</span>`;
   };
   $('moves').innerHTML = `<div><div class="kicker">Latest moves · ${esc(fmtYmd(m.date))}${m.time_note ? `, ${esc(m.time_note)}` : ''}</div>
     <h3>${esc(moveHeadline(m))}</h3><div class="legchips">${m.legs.map(chip).join('')}</div></div>
-    <a class="btn" href="${link(`moves.html?d=${m.date}`)}">Read the memo →</a>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${link(`moves.html?d=${m.date}`)}">Read the memo →</a><a class="btn ghost" href="${link('trades.html')}">All trades</a></div>`;
 }
 
+// ---------- holdings ----------
 function lotsTable(h, d) {
   const rows = (h.lots || []).map(l => `<tr><td>${l.date ? esc(fmtYmd(l.date)) : '<span class="when-unknown">Before Sept 22, 2026 · date not on record</span>'}</td>
     ${d ? `<td>${Number(l.remaining)}${Number(l.remaining) !== Number(l.shares) ? ` <span class="muted">of ${Number(l.shares)}</span>` : ''}</td>` : `<td>${fmtWeight(Number(l.remaining_frac))} left</td>`}
     <td>$${fmtPrice(Number(l.price))}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td>` : ''}
     <td class="${dir(h.price / Number(l.price) - 1)}">${fmtPct(h.price / Number(l.price) - 1, 1)}</td></tr>`).join('');
-  return `<div class="lots-in"><table><thead><tr><th>Lot bought</th><th>${d ? 'Shares' : 'Held'}</th><th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>${rows}
-    <tr class="sum"><td>Average cost</td>${d ? `<td>${Number(h.shares)}</td>` : '<td></td>'}<td>$${fmtPrice(Number(h.avg_cost))}</td>${d ? `<td>${fmtUsd(h.cost, true)}</td>` : ''}<td class="${dir(h.costPct)}">${fmtPct(h.costPct, 1)}</td></tr></tbody></table>
-    <p class="note" style="margin:10px 0 0">Every buy is its own lot. ${h.lots.some(l => !l.date) ? 'The Sept 22 statement shows one combined position with no purchase date, so it is one lot with no date. ' : ''}A sale takes shares from the oldest lot first in this list; gain and average cost use the club's average-cost records. <a href="${link(`holding.html?s=${encodeURIComponent(h.symbol)}`)}">Chart and details →</a></p></div>`;
+  const divs = (P.dividends || []).filter(x => x.symbol === h.symbol);
+  const nx = nextEx(P, h.symbol);
+  return `<div class="lots-in"><table><thead><tr><th>${term('lot', 'Lot')} bought</th><th>${d ? 'Shares' : 'Held'}</th><th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>${rows}
+    <tr class="sum"><td>${term('avgcost', 'Average cost')}</td>${d ? `<td>${Number(h.shares)}</td>` : '<td></td>'}<td>$${fmtPrice(Number(h.avg_cost))}</td>${d ? `<td>${fmtUsd(h.cost, true)}</td>` : ''}<td class="${dir(h.costPct)}">${fmtPct(h.costPct, 1)}</td></tr></tbody></table>
+    <div class="ldiv">${divs.length ? `Dividends received: ${divs.map(x => `${esc(ymdLabel(x.ex_date))} $${Number(x.per_share)}/share${d ? ` = ${fmtUsd(Number(x.amount), true)}` : ''}`).join(' · ')}.` : 'No dividends since Sept 22.'}
+      ${nx ? ` Next ${term('exdate', 'ex-dividend date')}: <b>${esc(ymdLabel(nx.date))}</b>${nx.amount ? ` ($${esc(nx.amount)} a share)` : ''}.` : ''}
+      <a href="${link(`holding.html?s=${encodeURIComponent(h.symbol)}`)}">Chart, trades, targets and news →</a></div></div>`;
 }
 
-function renderHoldings(b, d) {
+function renderHoldings() {
+  const { b, d, S } = X;
   const t = now().getTime();
   const lastDay = (P.moves || [])[0];
   const added = new Set(lastDay && t - Date.parse(lastDay.last_utc) < 14 * 86400000 ? lastDay.legs.filter(l => l.kind === 'add').map(l => l.symbol) : []);
   const ps = projectionStatus(b, new Map(S.rows.map(r => [r.symbol, r.price])), newestQuote(P.quotes.items));
   const proj = new Map((ps?.rows || []).map(r => [r.symbol, r]));
+  const D = X.daily;
+  const contrib = D ? linkedContrib(D.ret, D.contrib, 0, D.ret.length - 1 - (D.live ? 1 : 0)).bySymbol : {};
   const maxW = Math.max(...S.rows.map(r => r.weight));
+  segmented($('c-group'), [{ v: 'none', label: 'None' }, ...(hasSectors(P) ? [{ v: 'sector', label: 'Sector' }] : []), { v: 'industry', label: 'Industry' }], group, v => { group = v; state.set({ group }); renderHoldings(); }, 'Group by');
+  segmented($('c-show'), [{ v: 'all', label: 'All' }, { v: 'up', label: 'Gainers' }, { v: 'down', label: 'Losers' }, { v: 'picks', label: 'Stock picks' }], show, v => { show = v; state.set({ show }); renderHoldings(); }, 'Show');
   const cols = [
-    ['symbol', 'Holding', null],
-    ['spark', '3 months', null, 'hide-md'],
-    ['price', 'Price'],
-    ['stockDayPct', 'Today'],
-    ...(d ? [['value', 'Value']] : []),
-    ['weight', 'Weight'],
-    ['avg_cost', 'Avg cost', null, 'hide-md'],
-    ['costPct', 'Gain'],
-    ['beta', 'Beta', null, 'hide-md'],
-    ['target', 'Analysts', null, 'hide-md'],
+    ['symbol', 'Holding'], ['spark', '3 months', 'hide-md'], ['price', 'Price'], ['stockDayPct', 'Today'],
+    ...(d ? [['value', 'Value']] : []), ['weight', 'Weight'], ['avg_cost', 'Avg cost', 'hide-md'], ['costPct', 'Gain'],
+    ['contrib', 'Contrib.', 'hide-md'], ['beta', 'Beta', 'hide-md'], ['target', 'Analysts', 'hide-md'],
   ];
-  const val = (r, k) => k === 'avg_cost' ? Number(r.avg_cost) : k === 'beta' ? Number(r.beta ?? -9) : k === 'target' ? (proj.get(r.symbol)?.implied ?? -9) : r[k];
-  const rows = [...S.rows].sort((a, c) => (sortKey === 'symbol' ? a.symbol.localeCompare(c.symbol) : val(a, sortKey) - val(c, sortKey)) * sortDir);
-  $('head').innerHTML = cols.map(([k, l, , cls]) => `<th class="${k === 'symbol' ? 'l' : ''} ${cls || ''}" ${sortKey === k ? `aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${k === 'spark' ? l : `<button data-k="${k}">${l}${sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : ''}</button>`}</th>`).join('');
+  const val = (r, k) => k === 'avg_cost' ? Number(r.avg_cost) : k === 'beta' ? Number(r.beta ?? -9) : k === 'target' ? (proj.get(r.symbol)?.implied ?? -9) : k === 'contrib' ? (contrib[r.symbol] ?? 0) : r[k];
+  const q = $('q').value.trim().toLowerCase();
+  const match = r => !q || `${r.symbol} ${r.name} ${r.industry || ''} ${r.sector || ''}`.toLowerCase().includes(q);
+  const keep = r => match(r) && (show === 'all' || (show === 'up' && r.costPct > 0) || (show === 'down' && r.costPct < 0) || (show === 'picks' && r.symbol !== 'SPY'));
+  const rows = [...S.rows].filter(keep).sort((a, c) => (sortKey === 'symbol' ? a.symbol.localeCompare(c.symbol) : val(a, sortKey) - val(c, sortKey)) * sortDir);
+  $('head').innerHTML = cols.map(([k, l, cls]) => `<th class="${k === 'symbol' ? 'l' : ''} ${cls || ''}" ${sortKey === k ? `aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${k === 'spark' ? l : `<button data-k="${k}">${l}${sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : ''}</button>`}</th>`).join('');
   const nm = r => esc(shortName(r.symbol, r.name).replace(/^our /, ''));
   const tagFor = r => isNew(r, t) ? '<span class="tag">NEW</span>' : added.has(r.symbol) ? '<span class="tag add">ADDED</span>' : '';
-  $('rows').innerHTML = rows.map(r => {
-    const pj = proj.get(r.symbol);
-    const isOpen = open.has(r.symbol);
-    return `<tr class="row ${isOpen ? 'open' : ''}" data-s="${esc(r.symbol)}" aria-expanded="${isOpen}">
-      <td><div class="sym"><span class="caret">▶</span><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}">${r.symbol.replace('/', '.')}</a>${tagFor(r)}<span class="nm">${nm(r)}</span></div></td>
+  const rowHtml = r => {
+    const pj = proj.get(r.symbol), isOpen = open.has(r.symbol), c = contrib[r.symbol];
+    return `<tr class="row ${isOpen ? 'open' : ''}" data-s="${esc(r.symbol)}" aria-expanded="${isOpen}" tabindex="0">
+      <td><div class="sym"><span class="caret">▶</span><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}">${sym(r.symbol)}</a>${tagFor(r)}<span class="nm">${nm(r)}</span></div></td>
       <td class="hide-md">${sparkline((r.spark || []).concat([r.price]), { w: 110, h: 30, stroke: 1.6, base: Number(r.avg_cost) })}</td>
       <td>$${fmtPrice(r.price)}</td>
       <td class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct)}</td>
@@ -175,53 +286,59 @@ function renderHoldings(b, d) {
       <td><span class="wbar"><span class="trk"><i style="width:${Math.max(4, 100 * r.weight / maxW)}%"></i></span>${fmtWeight(r.weight)}</span></td>
       <td class="hide-md">$${fmtPrice(Number(r.avg_cost))}</td>
       <td class="${dir(r.costPct)}">${fmtPct(r.costPct, 1)}</td>
+      <td class="hide-md ${c === undefined ? 'muted' : dir(c)}">${c === undefined ? '—' : fmtPct(c, 2).replace('%', '')}</td>
       <td class="hide-md">${r.beta ? Number(r.beta).toFixed(2) : '—'}</td>
       <td class="hide-md ${pj?.implied == null ? 'muted' : dir(pj.implied)}">${pj?.implied == null ? '—' : fmtPct(pj.implied, 0)}</td></tr>
       ${isOpen ? `<tr class="lots"><td colspan="${cols.length}">${lotsTable(r, d)}</td></tr>` : ''}`;
-  }).join('');
-  $('foot').innerHTML = `<tr><td>Total · ${S.rows.length} holdings</td><td class="hide-md"></td><td></td><td class="${dir(S.dayPct)}">${fmtPct(S.dayPct)}</td>${d ? `<td>${fmtUsd(S.total)}</td>` : ''}<td>100%</td><td class="hide-md"></td><td class="${dir(S.gainPct)}">${fmtPct(S.gainPct, 1)}</td><td class="hide-md">${b.risk?.portfolio_beta ? Number(b.risk.portfolio_beta).toFixed(2) : ''}</td><td class="hide-md"></td></tr>`;
-  $('head').querySelectorAll('button').forEach(btn => btn.onclick = () => { const k = btn.dataset.k; sortDir = sortKey === k ? -sortDir : k === 'symbol' ? 1 : -1; sortKey = k; renderHoldings(b, d); });
-  $('rows').querySelectorAll('tr.row').forEach(tr => tr.onclick = e => { if (e.target.closest('a')) return; const s = tr.dataset.s; open.has(s) ? open.delete(s) : open.add(s); renderHoldings(b, d); });
+  };
+  let body = '';
+  if (group !== 'none') {
+    const groups = new Map();
+    for (const r of rows) { const g = groupOf(r, group); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
+    const gs = [...groups.entries()].sort((a, c) => c[1].reduce((s, r) => s + r.weight, 0) - a[1].reduce((s, r) => s + r.weight, 0));
+    for (const [g, rs] of gs) {
+      const w = rs.reduce((s, r) => s + r.weight, 0), gc = rs.reduce((s, r) => s + (contrib[r.symbol] || 0), 0);
+      body += `<tr class="grp"><td colspan="${cols.length}">${esc(g)}<span>${rs.length} · ${fmtWeight(w)} of holdings · contribution ${fmtPct(gc, 2).replace('%', ' pts')}</span></td></tr>` + rs.map(rowHtml).join('');
+    }
+  } else body = rows.map(rowHtml).join('');
+  $('rows').innerHTML = body || `<tr><td colspan="${cols.length}" class="empty-note">No holding matches “${esc(q)}”.</td></tr>`;
+  const sumC = Object.values(contrib).reduce((a, x) => a + x, 0);
+  $('foot').innerHTML = `<tr><td>Total · ${S.rows.length} holdings</td><td class="hide-md"></td><td></td><td class="${dir(S.dayPct)}">${fmtPct(S.dayPct)}</td>${d ? `<td>${fmtUsd(S.total)}</td>` : ''}<td>100%</td><td class="hide-md"></td><td class="${dir(S.gainPct)}">${fmtPct(S.gainPct, 1)}</td><td class="hide-md ${dir(sumC)}">${D ? fmtPct(sumC, 2).replace('%', '') : ''}</td><td class="hide-md">${b.risk?.portfolio_beta ? Number(b.risk.portfolio_beta).toFixed(2) : ''}</td><td class="hide-md"></td></tr>`;
+  $('head').querySelectorAll('button').forEach(btn => btn.onclick = () => { const k = btn.dataset.k; sortDir = sortKey === k ? -sortDir : k === 'symbol' ? 1 : -1; sortKey = k; state.set({ sort: sortKey, dir: String(sortDir) }); renderHoldings(); });
+  const toggle = s => { open.has(s) ? open.delete(s) : open.add(s); state.set({ open: [...open] }); renderHoldings(); applyLearn($('rows')); };
+  $('rows').querySelectorAll('tr.row').forEach(tr => {
+    tr.onclick = e => { if (e.target.closest('a')) return; toggle(tr.dataset.s); };
+    tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(tr.dataset.s); } };
+  });
   // phone list
-  $('hlist').innerHTML = [...S.rows].sort((a, c) => c.weight - a.weight).map(r => `<details class="hitem"><summary>
-      <div class="a"><b>${r.symbol.replace('/', '.')}${tagFor(r)}</b><span>${nm(r)} · ${fmtWeight(r.weight)}</span></div>
+  $('hlist').innerHTML = rows.map(r => `<details class="hitem" ${open.has(r.symbol) ? 'open' : ''} data-s="${esc(r.symbol)}"><summary>
+      <div class="a"><b>${sym(r.symbol)}${tagFor(r)}</b><span>${nm(r)} · ${fmtWeight(r.weight)}${group !== 'none' ? ` · ${esc(groupOf(r, group))}` : ''}</span></div>
       ${sparkline((r.spark || []).concat([r.price]), { w: 72, h: 28, stroke: 1.5 })}
       <div class="c"><b>$${fmtPrice(r.price)}</b><span class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct)}</span></div></summary>
       <div class="more"><div class="kv">${d ? `<div><span>Value</span><b>${fmtUsd(r.value)}</b></div><div><span>Shares</span><b>${Number(r.shares)}</b></div>` : ''}
         <div><span>Avg cost</span><b>$${fmtPrice(Number(r.avg_cost))}</b></div><div><span>Gain</span><b class="${dir(r.costPct)}">${fmtPct(r.costPct, 1)}</b></div>
+        <div><span>Contribution</span><b class="${dir(contrib[r.symbol] || 0)}">${contrib[r.symbol] === undefined ? '—' : fmtPct(contrib[r.symbol], 2).replace('%', ' pts')}</b></div>
         <div><span>Beta</span><b>${r.beta ? Number(r.beta).toFixed(2) : '—'}</b></div><div><span>Analysts</span><b>${proj.get(r.symbol)?.implied == null ? '—' : fmtPct(proj.get(r.symbol).implied, 0)}</b></div></div>
-        ${lotsTable(r, d).replace('class="lots-in"', 'class="lots-in" style="padding:12px 0 0"')}</div></details>`).join('');
-  $('hold-aside').textContent = `${S.rows.length} holdings · tap a row for its lots`;
-  $('hold-note').textContent = `"Today" is the stock's own move. Gain compares the price with our average cost; the dashed line on each sparkline is that average cost.${(P.watch || []).length ? ` Sold in the last 90 days and still priced: ${P.watch.map(w => w.symbol).join(', ')} (see Trades).` : ''}`;
+        ${lotsTable(r, d).replace('class="lots-in"', 'class="lots-in" style="padding:12px 0 0"')}</div></details>`).join('') || `<p class="empty-note">No holding matches “${esc(q)}”.</p>`;
+  $('hlist').querySelectorAll('details').forEach(x => x.addEventListener('toggle', () => { x.open ? open.add(x.dataset.s) : open.delete(x.dataset.s); state.set({ open: [...open] }); }));
+  $('hold-aside').textContent = `${rows.length} of ${S.rows.length} holdings · click a row for its lots`;
+  $('hold-note').innerHTML = `"Today" is the stock's own move. Gain compares the price with our average cost; the dashed line on each sparkline is that average cost. Contribution: percentage points each holding added to the club's return since Sept 22 (they add up to the total; <a href="${link('performance.html')}">performance</a>).${(P.watch || []).length ? ` Sold in the last 90 days and still priced: ${P.watch.map(w => `<a href="${link(`holding.html?s=${encodeURIComponent(w.symbol)}`)}">${sym(w.symbol)}</a>`).join(', ')}.` : ''}`;
 }
+$('q').addEventListener('input', () => { state.set({ q: $('q').value.trim() }); renderHoldings(); applyLearn($('rows')); });
+palette.extra.push({ group: 'Actions', label: 'Filter holdings', sub: 'focus the holdings filter', run: () => { $('q').focus(); $('q').scrollIntoView({ block: 'center' }); } });
 
-function renderOutlook(b) {
-  const ps = projectionStatus(b, new Map(S.rows.map(r => [r.symbol, r.price])), newestQuote(P.quotes.items));
-  $('outlook-sec').hidden = !ps;
-  if (!ps) return;
-  const { rec, port } = ps;
-  const rf = Number(rec.risk_free.value), mrp = Number(rec.market_premium.value);
-  $('onums').innerHTML = `
-    <div class="card onum an"><div class="lab">Analysts' targets imply</div><div class="v">${fmtPct(port.implied.value, 1)}</div><div class="note" style="margin-top:6px">12-month price return, weighted by holding, on the ${fmtWeight(port.implied.coverage)} of the portfolio with a consensus target (Nasdaq.com). Funds such as SPY have none.</div></div>
-    <div class="card onum cp"><div class="lab">CAPM expects</div><div class="v">${fmtPct(port.capm.value, 1)}</div><div class="note" style="margin-top:6px">${(rf * 100).toFixed(2)}% risk-free (1-year Treasury, ${fmtShortDate(Date.parse(rec.risk_free.date + 'T16:00:00Z'))}) + beta ${port.beta.value.toFixed(2)} × ${(mrp * 100).toFixed(2)}% market premium (Damodaran implied ERP, ${fmtShortDate(Date.parse(rec.market_premium.date + 'T16:00:00Z'))}).</div></div>
-    <div class="card onum"><div class="lab">Scorecard since ${fmtShortDate(Date.parse(rec.as_of_utc))} · day ${Math.floor(ps.days)}</div>
-      <table class="money" style="margin-top:8px;font-size:14px"><tr><td>Holdings, actual</td><td class="${dir(port.actual.value ?? 0)}">${fmtPct(port.actual.value ?? 0, 1)}</td></tr><tr><td>Analysts' pace</td><td>${fmtPct(port.analystPace, 1)}</td></tr><tr><td>CAPM pace</td><td>${fmtPct(port.capmPace, 1)}</td></tr></table></div>`;
-  const w = Math.max(300, $('odots').clientWidth || 700);
-  $('odots').innerHTML = outlookSvg(ps.rows, { w, rowH: w < 500 ? 24 : 28, labelW: w < 500 ? 56 : 120 });
-  $('outlook-aside').textContent = `Recorded ${fmtYmd(rec.date)} · tracked from here`;
-  $('outlook-note').textContent = 'Analyst targets are price targets and leave out dividends; CAPM is an expected total return for market risk alone. Both are recorded with their date and never edited; "pace" scales each 12-month figure to the days since it was recorded, so the club can see whether it is beating what analysts and beta predicted. Projections are not advice and are often wrong.';
-}
-
-function renderDividends(b, d) {
-  const rows = b.dividends || [];
-  $('div-sec').hidden = !rows.length;
-  if (!rows.length) return;
-  const dv = dividendTotals(b);
-  $('div-sh-h').hidden = !d; $('div-amt-h').hidden = !d;
-  $('divs').innerHTML = [...rows].reverse().map(r => `<tr><td class="l"><b>${r.symbol.replace('/', '.')}</b></td><td class="hide-md">${esc(fmtYmd(r.ex_date))}</td>
-    <td>${r.pay_date ? `${esc(fmtShortDate(Date.parse(r.pay_date + 'T16:00:00Z')))}${r.status === 'owed' ? ' <span class="muted">(coming)</span>' : ''}` : '<span class="muted">not listed</span>'}</td>
-    <td>$${Number(r.per_share).toFixed(Number(r.per_share) < 1 ? 3 : 2)}</td>${d ? `<td>${Number(r.shares)}</td><td><b>${fmtUsd(Number(r.amount), true)}</b></td>` : ''}</tr>`).join('');
-  $('div-aside').textContent = d ? `${fmtUsd(dv.total, true)} from ${dv.count} payments since Sept 22` : `${dv.count} payments since Sept 22`;
+// ---------- headlines ----------
+function renderNews() { renderNewsInner(X.S); }
+function renderNewsInner(s) {
+  const sel = newsDoc ? selectNews(newsDoc, Date.now(), { held: new Set(s.rows.map(r => r.symbol)), days: 7, perSymbol: 1, max: 8 }) : null;
+  $('news').hidden = !sel || !sel.items.length;
+  if (!sel) return;
+  $('news-list').replaceChildren(...sel.items.map(i => el('li', {},
+    el('span', { class: 'sym' }, i.symbol.replace('/', '.')),
+    el('a', { href: i.link, target: '_blank', rel: 'noopener' }, i.title),
+    i.teaser ? el('span', { class: 'teaser' }, i.teaser) : null,
+    el('span', { class: 'meta' }, ago(Date.parse(i.published_utc), Date.now()) + (i.publisher ? ` · ${i.publisher}` : '')))));
+  $('news-note').replaceChildren(`Titles as Yahoo Finance's feeds give them, checked ${fmtTime(sel.checked)}, ${fmtDay(sel.checked)}${sel.failed ? ` · ${sel.failed} feeds unavailable` : ''}`);
 }
 </script>
 </body>

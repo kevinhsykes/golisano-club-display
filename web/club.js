@@ -1,0 +1,106 @@
+// Portfolio-level numbers several pages share: headline returns, the daily series with a live point,
+// benchmark lines, upcoming events and grouping. Built on core.js (TV and web) and analytics.js.
+import { compute, totalGain, sinceStatement, spySinceStatement, dividendTotals, newestQuote, etParts, fmtShortDate } from './core.js';
+import { dailyFrom } from './analytics.js';
+import { histories, computeBase, dollarsShown, now } from './site.js';
+
+// Return since Sept 22 with dividends (history[].twr_total), carried to the newest quote.
+export function sinceTotal(b, S) {
+  const last = b.history.at(-1);
+  const price = sinceStatement(b, S);
+  return last?.twr_total === undefined ? price : (1 + Number(last.twr_total)) / (1 + Number(last.twr)) * (1 + price) - 1;
+}
+// SPY since the statement price, plus its dividends per share over the statement price.
+export function spyTotal(b) {
+  const p = spySinceStatement(b);
+  if (p === null) return null;
+  return p + (b.dividends || []).filter(d => d.symbol === 'SPY').reduce((a, d) => a + Number(d.per_share), 0) / Number(b.history[0].spy);
+}
+
+// Everything a page usually needs, computed once.
+export function summary(P) {
+  const b = computeBase(P), d = dollarsShown(P);
+  const S = compute(b);
+  const tg = totalGain(b, S), dv = dividendTotals(b);
+  const club = sinceTotal(b, S), clubPrice = sinceStatement(b, S), spy = spyTotal(b), spyPrice = spySinceStatement(b);
+  const cash = d && P.cash ? Number(P.cash.balance) : null;
+  const beta = b.risk?.portfolio_beta ? Number(b.risk.portfolio_beta) : null;
+  const tNow = newestQuote(P.quotes.items);
+  const daily = dailyFrom(b, { t: tNow, ymd: etParts(new Date(tNow)).ymd, twr: clubPrice, twrTotal: club, value: S.total,
+    index: b.statement?.units_value ? S.total / Number(b.statement.units_value) * 100 : null });
+  return { b, d, S, tg, dv, club, clubPrice, spy, spyPrice, cash, beta, tNow, daily };
+}
+
+export const BENCH = [
+  { id: 'SPY', name: 'S&P 500', short: 'S&P 500', cls: 's-spy', note: 'SPY; with dividends when "Dividends" is on' },
+  { id: 'QQQ', name: 'Nasdaq-100', short: 'Nasdaq-100', cls: 's-qqq', note: 'QQQ, price only' },
+  { id: 'IWM', name: 'Russell 2000', short: 'Russell 2000', cls: 's-iwm', note: 'IWM small companies, price only' },
+  { id: 'RSP', name: 'S&P 500 equal weight', short: 'S&P equal wt', cls: 's-rsp', note: 'RSP, price only' },
+];
+
+// Growth levels (1 = start) for each benchmark on the daily series' points. Point 0 is the statement
+// (9:45 AM Sept 22): SPY uses the statement's SPY price; the others have no price for that minute, so
+// they start at the Sept 22 close. SPY with dividends adds each dividend per share on its ex-date.
+export async function benchLevels(P, daily, ids, withDiv) {
+  const files = await histories(ids);
+  const out = {};
+  for (const id of ids) {
+    const f = files[id];
+    if (!f) continue;
+    const m = new Map(f.closes.map(c => [c.date, Number(c.close)]));
+    const dates = daily.dates;
+    const pxAt = i => {
+      if (id === 'SPY' && i === 0) return Number(P.history[0].spy);
+      if (i === dates.length - 1 && daily.live && id === 'SPY') return Number(P.quotes.items.find(q => q.symbol === 'SPY')?.price) || m.get(dates[i]);
+      if (i === 0) return m.get(dates[1]) ?? m.get(dates[0]);
+      // newest close at or before this date
+      let ymd = dates[i];
+      for (let k = 0; k < 5 && !m.has(ymd); k++) { const x = new Date(`${ymd}T12:00:00Z`); x.setUTCDate(x.getUTCDate() - 1); ymd = x.toISOString().slice(0, 10); }
+      return m.get(ymd);
+    };
+    const p0 = pxAt(0);
+    const divs = id === 'SPY' && withDiv ? (P.dividends || []).filter(x => x.symbol === 'SPY') : [];
+    out[id] = dates.map((ymd, i) => {
+      const px = pxAt(i);
+      if (!(px > 0) || !(p0 > 0)) return null;
+      const dps = divs.filter(x => x.ex_date <= ymd && i > 0).reduce((a, x) => a + Number(x.per_share), 0);
+      return (px + dps) / p0;
+    });
+  }
+  return out;
+}
+
+// Upcoming events: declared dividends the club is owed (pay date ahead), plus the calendar file from
+// tools/snapshot_calendar.py when the build carries it (issue #42: events[] with symbol, type
+// earnings|ex_dividend, date, time, confirmed, amount, source_url). Missing data: an empty list.
+export function calendarEvents(P) {
+  const raw = P.calendar_events?.events || P.calendar_events || P.events?.events || P.events || [];
+  return Array.isArray(raw) ? raw.filter(e => e && e.symbol && e.date && (e.type === 'earnings' || e.type === 'ex_dividend')) : [];
+}
+export function upcoming(P, days = 60) {
+  const today = etParts(now()).ymd;
+  const end = new Date(`${today}T12:00:00Z`); end.setUTCDate(end.getUTCDate() + days);
+  const endY = end.toISOString().slice(0, 10);
+  const out = [];
+  for (const e of calendarEvents(P)) if (e.date >= today && e.date <= endY) out.push({ ...e, kind: e.type === 'earnings' ? 'earn' : 'ex' });
+  for (const x of P.dividends || []) if (x.pay_date && x.pay_date >= today && x.pay_date <= endY) out.push({ symbol: x.symbol, date: x.pay_date, kind: 'pay', type: 'pay', amount: x.per_share, row: x });
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
+}
+export function nextEx(P, sym) {
+  const today = etParts(now()).ymd;
+  return calendarEvents(P).filter(e => e.symbol === sym && e.type === 'ex_dividend' && e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+}
+export function nextEarnings(P, sym) {
+  const today = etParts(now()).ymd;
+  return calendarEvents(P).filter(e => e.symbol === sym && e.type === 'earnings' && e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+}
+
+// Grouping: the sourced GICS sector from issue #41 when present; the sourced industry (instrument
+// profiles, from each company's 10-K) otherwise; funds get their own group.
+export const sectorOf = h => h.sector || (h.type === 'etf' ? 'Fund' : 'Unclassified');
+export const industryOf = h => (h.type === 'etf' ? 'Fund' : h.industry || 'Unclassified');
+export const groupOf = (h, by) => (by === 'sector' ? sectorOf(h) : by === 'industry' ? industryOf(h) : '');
+export const hasSectors = P => P.holdings.some(h => h.sector);
+
+export const ymdLabel = ymd => fmtShortDate(Date.parse(`${ymd}T16:00:00Z`));
+export const sym = s => s.replace('/', '.');

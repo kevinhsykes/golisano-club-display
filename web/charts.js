@@ -1,0 +1,443 @@
+// Interactive charts for the web pages. Plain SVG + DOM, no library. Every chart:
+//   - is drawn at its container's real width (text stays its CSS size) and redraws on resize;
+//   - has a hover/tap layer (crosshair + one tooltip listing every series on time charts; per-mark tooltips
+//     elsewhere) and the same readout from the keyboard (focus the chart, then arrow keys);
+//   - takes its colours from CSS classes (site.css: .s-club, .s-spy, ...), so light and dark both work.
+// Labels go into the DOM with textContent, never as HTML.
+import { fmtShortDate } from './core.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const r1 = x => Math.round(x * 10) / 10;
+export const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function svgEl(tag, attrs = {}, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function h(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// "Nice" axis ticks covering [lo, hi] with about `n` steps.
+export function niceTicks(lo, hi, n = 4) {
+  if (!(hi > lo)) { const d = Math.abs(hi) * 0.01 || 1; lo -= d; hi += d; }
+  const raw = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= raw);
+  const out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+  return { ticks: out, step };
+}
+
+// Date ticks for [t0, t1]: days for a week or two, Mondays for a few months, else month starts.
+export function timeTicks(t0, t1, maxTicks = 6) {
+  const span = (t1 - t0) / 864e5;
+  const out = [];
+  const d = new Date(t0); d.setUTCHours(12, 0, 0, 0);
+  if (span <= 12) {
+    for (; d.getTime() <= t1; d.setUTCDate(d.getUTCDate() + 1)) if (d.getUTCDay() % 6 && d.getTime() >= t0) out.push(d.getTime());
+  } else if (span <= 80) {
+    while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);
+    for (; d.getTime() <= t1; d.setUTCDate(d.getUTCDate() + 7)) out.push(d.getTime());
+  } else {
+    d.setUTCDate(1);
+    for (d.setUTCMonth(d.getUTCMonth() + 1); d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + 1)) out.push(d.getTime());
+  }
+  const every = Math.ceil(out.length / maxTicks);
+  return out.filter((_, i) => i % every === 0);
+}
+const monthFmt = t => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short' }).format(t);
+
+// ---------- one tooltip element per chart ----------
+function tipFor(host) {
+  let tip = host.querySelector(':scope > .ctip');
+  if (!tip) { tip = h('div', 'ctip'); tip.setAttribute('role', 'status'); tip.hidden = true; host.append(tip); }
+  return tip;
+}
+// rows: [{key?: cls, label, value, strong?}], title: string
+export function fillTip(tip, title, rows, note) {
+  tip.replaceChildren();
+  if (title) tip.append(h('div', 'ct-t', title));
+  for (const r of rows) {
+    const row = h('div', 'ct-r');
+    if (r.key) { const k = h('i', `ct-k ${r.key}`); row.append(k); }
+    row.append(h('b', r.cls || '', r.value), h('span', '', r.label));
+    tip.append(row);
+  }
+  if (note) tip.append(h('div', 'ct-n', note));
+}
+export function placeTip(tip, host, x, y) {
+  tip.hidden = false;
+  const W = host.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = x + 14, top = y - th - 12;
+  if (left + tw > W) left = x - tw - 14;
+  if (left < 0) left = Math.max(0, Math.min(W - tw, x - tw / 2));
+  if (top < 0) top = y + 16;
+  tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+}
+// Attach a per-mark tooltip: hover, focus and tap show it.
+export function markTip(host, node, build) {
+  const tip = tipFor(host);
+  node.setAttribute('tabindex', '0');
+  const show = e => {
+    build(tip);
+    const hb = host.getBoundingClientRect();
+    let x, y;
+    if (e && 'clientX' in e && e.clientX) { x = e.clientX - hb.left; y = e.clientY - hb.top; }
+    else { const b = node.getBoundingClientRect(); x = b.left + b.width / 2 - hb.left; y = b.top - hb.top; }
+    placeTip(tip, host, x, y);
+    node.classList.add('hot');
+  };
+  const hide = () => { tip.hidden = true; node.classList.remove('hot'); };
+  node.addEventListener('pointermove', show);
+  node.addEventListener('pointerenter', show);
+  node.addEventListener('pointerleave', hide);
+  node.addEventListener('focus', () => show());
+  node.addEventListener('blur', hide);
+}
+
+// ---------- time chart ----------
+// opts: {
+//   series: [{ id, name, cls, points: [{t, y}], dash?, area?, width?, hidden? }],
+//   bands: [{ cls, points: [{t, lo, hi}] }]            shaded ranges (projection cone)
+//   markers: [{ t, y?, series?, kind: 'buy'|'sell'|'div'|'note', label, sub? }]
+//   steps: [{ t, y }]                                     average-cost staircase
+//   base: number | null                                   dashed reference line (0% or $100)
+//   yFmt, tipFmt, height, padR, zoom: true, onZoom(t0, t1) | null, endLabels: true, xMin, xMax
+//   ariaLabel, tipNote(t) -> string, tipExtra(t) -> rows
+// }
+export function timeChart(host, opts) {
+  host.classList.add('chost');
+  const state = { zoom: null };
+  const draw = () => render(host, opts, state);
+  draw();
+  watchWidth(host, draw);
+  return { redraw: draw, setZoom(z) { state.zoom = z; draw(); }, state };
+}
+
+function watchWidth(host, fn) {
+  if (host._ro) host._ro.disconnect();
+  let w = host.clientWidth;
+  if (typeof ResizeObserver === 'function') {
+    host._ro = new ResizeObserver(() => { if (Math.abs(host.clientWidth - w) > 2) { w = host.clientWidth; fn(); } });
+    host._ro.observe(host);
+  }
+}
+
+function render(host, o, state) {
+  const W = Math.max(280, host.clientWidth || 600), narrow = W < 560;
+  const H = o.height ? (typeof o.height === 'function' ? o.height(W) : o.height) : (narrow ? 240 : 320);
+  const font = narrow ? 11 : 12;
+  const padL = 4, padT = 14, padB = 26;
+  const visible = o.series.filter(s => !s.hidden && s.points.length);
+  const z = state.zoom;
+  const inX = p => !z || (p.t >= z[0] && p.t <= z[1]);
+  const vis = visible.map(s => ({ ...s, pts: s.points.filter(p => Number.isFinite(p.y) && inX(p)) })).filter(s => s.pts.length);
+  const bands = (o.bands || []).map(b => ({ ...b, pts: b.points.filter(inX) }));
+  const allT = vis.flatMap(s => s.pts.map(p => p.t)).concat(bands.flatMap(b => b.pts.map(p => p.t)));
+  host.querySelectorAll(':scope > svg, :scope > .zoomreset').forEach(n => n.remove());
+  if (!allT.length) { const s = svgEl('svg', { viewBox: `0 0 ${W} 60`, class: 'ichart' }); s.append(svgEl('text', { x: 0, y: 30, class: 'axis' }, 'No data in this range.')); host.prepend(s); return; }
+  const t0 = o.xMin && !z ? Math.min(o.xMin, ...allT) : Math.min(...allT), t1 = o.xMax && !z ? Math.max(o.xMax, ...allT) : Math.max(...allT);
+  const ys = vis.flatMap(s => s.pts.map(p => p.y)).concat(bands.flatMap(b => b.pts.flatMap(p => [p.lo, p.hi])))
+    .concat((o.steps || []).filter(p => p.y !== null && inX(p)).map(p => p.y))
+    .concat((o.markers || []).filter(m => Number.isFinite(m.y) && inX(m)).map(m => m.y));
+  if (o.base !== null && o.base !== undefined) ys.push(o.base);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  const span = hi - lo || Math.abs(hi) * 0.02 || 1;
+  lo -= span * 0.08; hi += span * 0.08;
+  const { ticks } = niceTicks(lo, hi, narrow ? 3 : 4);
+  lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks.at(-1));
+  const endLabels = o.endLabels !== false;
+  const padR = o.padR ?? (endLabels ? (narrow ? 64 : 92) : 8);
+  const X = t => padL + ((t - t0) / (t1 - t0 || 1)) * (W - padL - padR);
+  const Y = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'ichart', role: 'img', tabindex: '0',
+    'aria-label': o.ariaLabel || vis.map(s => `${s.name} ${o.yFmt(s.pts.at(-1).y)}`).join(', ') });
+  const g = (cls) => { const n = svgEl('g', { class: cls }); svg.append(n); return n; };
+  const grid = g('grid-g');
+  for (const v of ticks) {
+    grid.append(svgEl('line', { class: 'grid', x1: padL, x2: W - padR + 8, y1: r1(Y(v)), y2: r1(Y(v)) }));
+    grid.append(svgEl('text', { class: 'axis', x: padL, y: r1(Y(v) - 5), 'font-size': font }, o.yFmt(v)));
+  }
+  if (o.base !== null && o.base !== undefined) grid.append(svgEl('line', { class: 'baseline', x1: padL, x2: W - padR + 8, y1: r1(Y(o.base)), y2: r1(Y(o.base)) }));
+  // x ticks
+  const tt = timeTicks(t0, t1, narrow ? 4 : 7);
+  const span2 = (t1 - t0) / 864e5;
+  let lastX = -1e9;
+  for (const t of tt) {
+    const x = X(t);
+    if (x - lastX < (narrow ? 44 : 56) || x > W - padR - 10) continue;
+    lastX = x;
+    grid.append(svgEl('line', { class: 'tick', x1: r1(x), x2: r1(x), y1: H - padB, y2: H - padB + 4 }));
+    grid.append(svgEl('text', { class: 'axis', x: r1(x), y: H - 8, 'text-anchor': 'middle', 'font-size': font }, span2 > 80 ? monthFmt(t) : fmtShortDate(t)));
+  }
+  // bands
+  for (const b of bands) {
+    if (b.pts.length < 2) continue;
+    const top = b.pts.map((p, i) => `${i ? 'L' : 'M'}${r1(X(p.t))} ${r1(Y(p.hi))}`).join('');
+    const bot = [...b.pts].reverse().map(p => `L${r1(X(p.t))} ${r1(Y(p.lo))}`).join('');
+    svg.append(svgEl('path', { class: `band ${b.cls}`, d: `${top}${bot}Z` }));
+  }
+  // average-cost staircase
+  if (o.steps?.length) {
+    const pts = o.steps.filter(p => p.y !== null);
+    let d = '';
+    pts.forEach((p, i) => {
+      const xa = Math.max(padL, X(Math.max(p.t, t0))), xb = pts[i + 1] ? X(Math.min(pts[i + 1].t, t1)) : X(t1);
+      if (xb < padL || xa > W - padR) return;
+      d += `M${r1(xa)} ${r1(Y(p.y))}H${r1(Math.max(xa, xb))}`;
+    });
+    if (d) svg.append(svgEl('path', { class: 'avgcost', d }));
+  }
+  // series
+  const ends = [];
+  vis.forEach(s => {
+    const d = s.pts.map((p, k) => `${k ? 'L' : 'M'}${r1(X(p.t))} ${r1(Y(p.y))}`).join('');
+    if (s.area) {
+      const baseY = o.base !== null && o.base !== undefined ? Y(o.base) : H - padB;
+      svg.append(svgEl('path', { class: `area ${s.cls}`, d: `${d}L${r1(X(s.pts.at(-1).t))} ${r1(baseY)}L${r1(X(s.pts[0].t))} ${r1(baseY)}Z` }));
+    }
+    const line = svgEl('path', { class: `sline ${s.cls}${s.dash ? ' dash' : ''}`, d, 'stroke-width': s.width || 2 });
+    svg.append(line);
+    if (!reduceMotion() && !state.drawn) {
+      const len = line.getTotalLength?.() || 0;
+      if (len) { line.style.strokeDasharray = s.dash ? '' : `${len}`; if (!s.dash) { line.style.strokeDashoffset = `${len}`; requestAnimationFrame(() => { line.style.transition = 'stroke-dashoffset .7s ease-out'; line.style.strokeDashoffset = '0'; }); } }
+    }
+    const last = s.pts.at(-1);
+    svg.append(svgEl('circle', { class: `enddot ${s.cls}`, cx: r1(X(last.t)), cy: r1(Y(last.y)), r: 4 }));
+    ends.push({ s, y: Y(last.y), x: X(last.t), v: last.y });
+  });
+  state.drawn = true;
+  // markers
+  const mk = g('markers');
+  const markerPos = [];
+  for (const m of (o.markers || []).filter(inX)) {
+    let y = m.y;
+    if (!Number.isFinite(y)) {
+      const s = vis.find(v => v.id === m.series) || vis[0];
+      y = s ? nearestY(s.pts, m.t) : null;
+    }
+    if (!Number.isFinite(y)) continue;
+    const x = X(m.t), yy = Y(y), zz = narrow ? 5 : 6;
+    let node;
+    if (m.kind === 'buy') node = svgEl('path', { class: 'mk buy', d: `M${r1(x)} ${r1(yy - zz)}L${r1(x + zz)} ${r1(yy + zz * 0.8)}L${r1(x - zz)} ${r1(yy + zz * 0.8)}Z` });
+    else if (m.kind === 'sell') node = svgEl('path', { class: 'mk sell', d: `M${r1(x)} ${r1(yy + zz)}L${r1(x + zz)} ${r1(yy - zz * 0.8)}L${r1(x - zz)} ${r1(yy - zz * 0.8)}Z` });
+    else if (m.kind === 'trade') node = svgEl('circle', { class: 'mk trade', cx: r1(x), cy: r1(yy), r: zz * 0.85 });
+    else node = svgEl('rect', { class: `mk ${m.kind}`, x: r1(x - zz * 0.7), y: r1(yy - zz * 0.7), width: r1(zz * 1.4), height: r1(zz * 1.4), transform: `rotate(45 ${r1(x)} ${r1(yy)})` });
+    mk.append(node);
+    markerPos.push({ m, x, y: yy });
+  }
+  // end labels, nudged apart
+  if (endLabels) {
+    ends.sort((a, b) => a.y - b.y);
+    let prev = -1e9;
+    for (const e of ends) {
+      const y = Math.max(e.y, prev + font * 2.4);
+      prev = y;
+      svg.append(svgEl('text', { class: 'endname', x: r1(e.x + 9), y: r1(y - 2), 'font-size': font - 0.5 }, e.s.short || e.s.name));
+      svg.append(svgEl('text', { class: `endval ${e.s.cls}`, x: r1(e.x + 9), y: r1(y + font + 1), 'font-size': font + 2 }, e.s.label ?? (o.endFmt || o.yFmt)(e.v)));
+    }
+  }
+  // interaction layer
+  const cross = svgEl('line', { class: 'cross', y1: padT, y2: H - padB, x1: -10, x2: -10, visibility: 'hidden' });
+  const dots = vis.map(s => svgEl('circle', { class: `hdot ${s.cls}`, r: 4.5, cx: -10, cy: -10, visibility: 'hidden' }));
+  const brush = svgEl('rect', { class: 'brush', y: padT, height: H - padT - padB, x: 0, width: 0 });
+  svg.append(cross, ...dots, brush);
+  host.prepend(svg);
+  const tip = tipFor(host);
+  const times = [...new Set(vis.flatMap(s => s.pts.map(p => p.t)))].sort((a, b) => a - b);
+  let cur = -1;
+  const showAt = (i, px) => {
+    if (i < 0 || i >= times.length) return;
+    cur = i;
+    const t = times[i], x = X(t);
+    cross.setAttribute('x1', r1(x)); cross.setAttribute('x2', r1(x)); cross.setAttribute('visibility', 'visible');
+    const rows = [];
+    vis.forEach((s, k) => {
+      const p = s.pts.find(q => q.t === t) || nearestPt(s.pts, t);
+      if (!p) { dots[k].setAttribute('visibility', 'hidden'); return; }
+      dots[k].setAttribute('cx', r1(X(p.t))); dots[k].setAttribute('cy', r1(Y(p.y))); dots[k].setAttribute('visibility', 'visible');
+      rows.push({ key: s.cls, label: s.name, value: (o.tipFmt || o.yFmt)(p.y, s, p), y: p.y });
+    });
+    rows.sort((a, b) => b.y - a.y);
+    const near = markerPos.filter(mp => Math.abs(mp.x - x) < 7);
+    const extra = (o.tipExtra ? o.tipExtra(t) : []) || [];
+    fillTip(tip, (o.tipTitle || fmtTipDate)(t), [...rows, ...extra, ...near.map(mp => ({ key: `mkk ${mp.m.kind}`, label: mp.m.sub || '', value: mp.m.label }))], o.tipNote ? o.tipNote(t) : null);
+    placeTip(tip, host, px ?? x, Math.min(...vis.map((s, k) => (dots[k].getAttribute('visibility') === 'visible' ? Number(dots[k].getAttribute('cy')) : H)), H / 2));
+  };
+  const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); };
+  const idxAt = px => {
+    const t = t0 + ((px - padL) / (W - padL - padR)) * (t1 - t0);
+    let best = 0, bd = Infinity;
+    times.forEach((tt2, i) => { const d = Math.abs(tt2 - t); if (d < bd) { bd = d; best = i; } });
+    return best;
+  };
+  const local = e => { const b = svg.getBoundingClientRect(); return (e.clientX - b.left) * (W / b.width); };
+  let drag = null;
+  svg.addEventListener('pointerdown', e => { if (o.zoom === false || e.button) return; drag = { x0: local(e), id: e.pointerId, type: e.pointerType }; });
+  svg.addEventListener('pointermove', e => {
+    const x = local(e);
+    if (drag && drag.type === 'mouse' && Math.abs(x - drag.x0) > 4) {
+      const a = Math.max(padL, Math.min(drag.x0, x)), b = Math.min(W - padR, Math.max(drag.x0, x));
+      brush.setAttribute('x', r1(a)); brush.setAttribute('width', r1(b - a));
+    }
+    showAt(idxAt(x), x * (svg.getBoundingClientRect().width / W));
+  });
+  svg.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const x = local(e), a = Math.min(drag.x0, x), b = Math.max(drag.x0, x);
+    const was = drag; drag = null;
+    brush.setAttribute('width', 0);
+    if (was.type === 'mouse' && b - a > 12) {
+      const tA = t0 + ((a - padL) / (W - padL - padR)) * (t1 - t0), tB = t0 + ((b - padL) / (W - padL - padR)) * (t1 - t0);
+      if (times.filter(t => t >= tA && t <= tB).length >= 2) {
+        state.zoom = [tA, tB];
+        if (o.onZoom) o.onZoom(state.zoom); else render(host, o, state);
+      }
+    }
+  });
+  svg.addEventListener('pointerleave', () => { if (!drag) hide(); });
+  svg.addEventListener('dblclick', () => { if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } });
+  svg.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showAt(Math.max(0, Math.min(times.length - 1, (cur < 0 ? times.length - 1 : cur + (e.key === 'ArrowRight' ? 1 : -1))))); }
+    else if (e.key === 'Home') { e.preventDefault(); showAt(0); } else if (e.key === 'End') { e.preventDefault(); showAt(times.length - 1); }
+    else if (e.key === 'Escape') { hide(); if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } }
+  });
+  svg.addEventListener('blur', hide);
+  if (state.zoom) {
+    const btn = h('button', 'zoomreset', 'Reset zoom');
+    btn.type = 'button';
+    btn.onclick = () => { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); };
+    host.append(btn);
+  }
+}
+const fmtTipDate = t => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(t);
+function nearestPt(pts, t) {
+  let best = null, bd = Infinity;
+  for (const p of pts) { const d = Math.abs(p.t - t); if (d < bd) { bd = d; best = p; } }
+  return bd < 4 * 864e5 ? best : null;
+}
+function nearestY(pts, t) {
+  // value at t on a step-wise basis: the last point at or before t (or the first one)
+  let y = pts[0]?.y;
+  for (const p of pts) { if (p.t <= t) y = p.y; else break; }
+  return y;
+}
+
+// ---------- horizontal bars (diverging around zero, or plain) ----------
+// rows: [{ key, label, sub?, value, cls?, href?, tip?: (tip) => void }]
+export function hbars(host, rows, { fmt, height = 26, labelW = 120, diverging = true, valueW = 64, axisFmt } = {}) {
+  host.classList.add('chost');
+  const draw = () => {
+    host.querySelectorAll(':scope > svg').forEach(n => n.remove());
+    const W = Math.max(280, host.clientWidth || 600), narrow = W < 520;
+    const lw = narrow ? Math.min(labelW, 74) : labelW, vw = valueW;
+    const H = rows.length * height + 24;
+    const vals = rows.map(r => r.value).filter(Number.isFinite);
+    let lo = diverging ? Math.min(0, ...vals) : 0, hi = Math.max(0, ...vals);
+    if (hi === lo) hi = lo + 1;
+    const x0 = lw + 8, x1 = W - vw;
+    const X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'ichart bars', role: 'img' });
+    const { ticks } = niceTicks(lo, hi, narrow ? 3 : 5);
+    for (const v of ticks.filter(v => v >= lo - 1e-12 && v <= hi + 1e-12)) {
+      svg.append(svgEl('line', { class: v === 0 ? 'zero' : 'grid', x1: r1(X(v)), x2: r1(X(v)), y1: 0, y2: H - 20 }));
+      svg.append(svgEl('text', { class: 'axis', x: r1(X(v)), y: H - 5, 'text-anchor': 'middle', 'font-size': 11 }, (axisFmt || fmt)(v)));
+    }
+    rows.forEach((r, i) => {
+      const y = i * height, cy = y + height / 2;
+      const g = svgEl('g', { class: 'barrow' });
+      g.append(svgEl('rect', { class: 'hit', x: 0, y, width: W, height }));
+      g.append(svgEl('text', { class: 'blabel', x: 0, y: cy + 4.5 }, r.label));
+      if (r.sub && !narrow) g.append(svgEl('text', { class: 'bsub', x: lw, y: cy + 4, 'text-anchor': 'end' }, r.sub));
+      if (Number.isFinite(r.value)) {
+        const a = X(Math.min(0, r.value)), b = X(Math.max(0, r.value));
+        const bh = Math.min(16, height - 8);
+        g.append(svgEl('rect', { class: `bar ${r.cls || (r.value >= 0 ? 'pos' : 'neg')}`, x: r1(a), y: r1(cy - bh / 2), width: r1(Math.max(1.5, b - a)), height: bh, rx: 3 }));
+        g.append(svgEl('text', { class: 'bval', x: W, y: cy + 4.5, 'text-anchor': 'end' }, fmt(r.value)));
+      } else g.append(svgEl('text', { class: 'bval muted', x: W, y: cy + 4.5, 'text-anchor': 'end' }, '—'));
+      if (r.href) g.addEventListener('click', () => { location.href = r.href; });
+      svg.append(g);
+      if (r.tip) markTip(host, g, r.tip);
+    });
+    host.prepend(svg);
+  };
+  draw(); watchWidth(host, draw);
+}
+
+// ---------- vertical columns (income by month, monthly returns) ----------
+// cols: [{ label, value, cls?, tip?: (tip) => void }]
+export function columns(host, cols, { fmt, height = 200, axisFmt } = {}) {
+  host.classList.add('chost');
+  const draw = () => {
+    host.querySelectorAll(':scope > svg').forEach(n => n.remove());
+    const W = Math.max(260, host.clientWidth || 500), H = height, padB = 24, padT = 18;
+    const vals = cols.map(c => c.value);
+    let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+    if (hi === lo) hi = lo + 1;
+    const { ticks } = niceTicks(lo, hi, 3);
+    lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks.at(-1));
+    const Y = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'ichart cols', role: 'img' });
+    for (const v of ticks) {
+      svg.append(svgEl('line', { class: v === 0 ? 'zero' : 'grid', x1: 0, x2: W, y1: r1(Y(v)), y2: r1(Y(v)) }));
+      svg.append(svgEl('text', { class: 'axis', x: 0, y: r1(Y(v) - 4), 'font-size': 11 }, (axisFmt || fmt)(v)));
+    }
+    const left = 48, slot = (W - left) / Math.max(1, cols.length), bw = Math.min(56, slot * 0.62);
+    cols.forEach((c, i) => {
+      const cx = left + slot * (i + 0.5);
+      const g = svgEl('g', { class: 'colg' });
+      g.append(svgEl('rect', { class: 'hit', x: r1(cx - slot / 2), y: 0, width: r1(slot), height: H }));
+      const a = Y(Math.max(0, c.value)), b = Y(Math.min(0, c.value));
+      g.append(svgEl('rect', { class: `bar ${c.cls || (c.value >= 0 ? 'pos' : 'neg')}`, x: r1(cx - bw / 2), y: r1(a), width: r1(bw), height: r1(Math.max(1.5, b - a)), rx: 3 }));
+      g.append(svgEl('text', { class: 'axis', x: r1(cx), y: H - 6, 'text-anchor': 'middle', 'font-size': 11 }, c.label));
+      if (c.showValue !== false && Number.isFinite(c.value)) g.append(svgEl('text', { class: 'cval', x: r1(cx), y: r1((c.value >= 0 ? a : b + 14) - 5), 'text-anchor': 'middle', 'font-size': 11.5 }, fmt(c.value)));
+      svg.append(g);
+      if (c.tip) markTip(host, g, c.tip);
+    });
+    host.prepend(svg);
+  };
+  draw(); watchWidth(host, draw);
+}
+
+// ---------- heatmap (correlation) ----------
+// labels: [string], M: matrix, colorOf(v) -> css colour, fmt(v)
+export function heatmap(host, labels, M, { colorOf, fmt, tip, cell = null } = {}) {
+  host.classList.add('chost');
+  const draw = () => {
+    host.querySelectorAll(':scope > svg').forEach(n => n.remove());
+    const W = Math.max(280, host.clientWidth || 600), n = labels.length;
+    const lab = W < 520 ? 40 : 56;
+    const c = cell || Math.max(14, Math.min(44, (W - lab) / n));
+    const H = lab + n * c, Wd = lab + n * c;
+    const svg = svgEl('svg', { viewBox: `0 0 ${Wd} ${H}`, width: Wd, height: H, class: 'ichart heat', role: 'img' });
+    labels.forEach((l, i) => {
+      svg.append(svgEl('text', { class: 'hlabel', x: lab - 6, y: r1(lab + i * c + c / 2 + 4), 'text-anchor': 'end', 'font-size': c < 22 ? 9.5 : 11 }, l));
+      svg.append(svgEl('text', { class: 'hlabel', x: 0, y: 0, 'text-anchor': 'start', 'font-size': c < 22 ? 9.5 : 11, transform: `translate(${r1(lab + i * c + c / 2 + 4)} ${lab - 6}) rotate(-90)` }, l));
+    });
+    M.forEach((row, i) => row.forEach((v, j) => {
+      const r = svgEl('rect', { class: 'hcell', x: r1(lab + j * c + 1), y: r1(lab + i * c + 1), width: r1(c - 2), height: r1(c - 2), rx: 2, fill: Number.isFinite(v) ? colorOf(v) : 'var(--surface2)' });
+      svg.append(r);
+      if (c >= 30 && Number.isFinite(v) && i !== j) svg.append(svgEl('text', { class: `hval ${Math.abs(v) > 0.55 ? 'inv' : ''}`, x: r1(lab + j * c + c / 2), y: r1(lab + i * c + c / 2 + 4), 'text-anchor': 'middle', 'font-size': 10.5 }, fmt(v)));
+      if (tip) markTip(host, r, t => tip(t, i, j, v));
+    }));
+    host.prepend(svg);
+  };
+  draw(); watchWidth(host, draw);
+}
+
+// Diverging colour for a value in [-max, max]: down colour through the neutral surface to the up colour,
+// mixed in CSS so it follows the theme.
+export function divColor(v, max, { pos = 'var(--up)', neg = 'var(--down)', mid = 'var(--surface2)' } = {}) {
+  const t = Math.max(-1, Math.min(1, v / max));
+  const pct = Math.round(Math.pow(Math.abs(t), 0.8) * 100);
+  return `color-mix(in oklab, ${t >= 0 ? pos : neg} ${pct}%, ${mid})`;
+}
+export function seqColor(v, max, hue = 'var(--spy)', mid = 'var(--surface2)') {
+  const t = Math.max(0, Math.min(1, v / max));
+  return `color-mix(in oklab, ${hue} ${Math.round(12 + t * 80)}%, ${mid})`;
+}
