@@ -10,15 +10,14 @@ Read `docs/ARCHITECTURE.md` for the current data flows and dependency inventory.
 
 ## Roles
 
-Assign people to these roles before Phase 0 ends. One person can hold two roles, but the trade recorder and trade reviewer must be different people.
+Assign people to these roles before Phase 0 ends. One person can hold two roles.
 
 | Role | Responsibility |
 |---|---|
 | Club officer | Owns the work, dates, decisions, and officer-to-officer handoff |
 | Faculty sponsor | Owns recovery access and approves Institute coordination |
 | Site maintainer | Runs builds, tests, deployments, and technical checks |
-| Trade recorder | Records fills and supporting evidence |
-| Trade reviewer | Checks trades against evidence before publication |
+| Trade recorder | Records each trade from the portfolio manager's message or the brokerage record |
 | Institute signage administrator | Changes and checks Yodeck items and physical TVs |
 | Canvas instructor | Changes and checks the Canvas link |
 | Kevin | Supplies the current repository, existing knowledge, and transfer help until graduation |
@@ -34,7 +33,7 @@ Record each decision, its date, and its approvers in club-controlled storage. Do
 | Repository and organization ownership | Institute-owned organization, club organization with faculty oversight, or a faculty member's personal account | Use an Institute-approved club organization. Give the faculty sponsor and at least one club officer owner access. Avoid another personal-account dependency. |
 | Site address and hosting | Organization GitHub Pages, an Institute-managed custom domain on Pages, Institute hosting, or Cloudflare | Transfer to organization GitHub Pages first. Keep the repository name to limit changes. Consider an Institute-managed custom domain later. |
 | Public price-data licence | Licensed feed, TradingView board only, or no public price display | Apply for a licensed non-profit feed now. Use `board.html` as the interim TV display after its terms are checked. Remove Yahoo-powered public displays until the licence allows them. |
-| Trade recording | One officer, faculty only, or any member | Assign one trade recorder and a separate trade reviewer. Require fill evidence and a checked build for every trade. |
+| Trade recording | One officer, faculty only, or any member | Current practice: the portfolio manager reports each trade in writing (shares, price, time); a missing price is estimated from the market price at the trade time and marked EST. No separate reviewer. Every trade needs a passing build and tests. |
 | Dollar amounts on public pages | Full payload, percent-only public payload, or member-only full data | Current decision: the full payload with dollar amounts (Kevin Sykes, 2026-10-26, README "Public vs full data"). The next officers and the faculty sponsor should confirm it or switch to the percent-only payload. `?amounts=hide` only hides numbers on screen. The JSON still carries them. |
 | Market-hours price refresh | A refresh trigger the club owns (for example a scheduler on an Institute-managed host that starts the `pages` workflow with a scoped club credential, or the Worker on an Institute Cloudflare account), or end-of-day prices with the banner and checks changed to match | Open. Do not rely on GitHub's schedule alone: measured 2026-12-01, no scheduled `pages` run since 2026-11-24 started during market hours, and Kevin's computers made almost every market-hours refresh (`docs/HANDOFF.md`, "How fresh are the prices"). Do not use another student's computer. |
 | Cloudflare Worker | Deploy after licensing or keep GitHub Pages | Keep GitHub Pages during transfer. Deploy the Worker only after the club owns the feed licence, Cloudflare account, and operating procedure. |
@@ -46,7 +45,7 @@ Record each decision, its date, and its approvers in club-controlled storage. Do
 The club runs the site the way its members run other team projects on GitHub. Work is visible and reviewable, and no one person holds it in their head.
 
 - **Issues** are the to-do list and the record. A trade starts as a "Record a trade" issue (`.github/ISSUE_TEMPLATE/record-a-trade.yml`) with the brokerage fill or a screenshot. A display problem starts as a "Display or site problem" issue. Ideas and decisions (stop-loss rules, the data licence, the payload) are issues too, so the discussion and the decision stay with the code.
-- **Pull requests** carry every change. The PR template (`.github/pull_request_template.md`) asks for the checks and screenshots. A second member reviews before merge. Only automatic price refreshes write to `main` directly: the `pages` workflow (`price-refresh[bot]`) and, until the handoff, Kevin's backup on kpc and fnxl (`price-refresh[kpc]`, `price-refresh[fnxl]`).
+- **Pull requests** carry every change. The PR template (`.github/pull_request_template.md`) asks for the checks and screenshots. A second member's review is not required today; the PR merges once the checks pass. Only automatic price refreshes write to `main` directly: the `pages` workflow (`price-refresh[bot]`) and, until the handoff, Kevin's backup on kpc and fnxl (`price-refresh[kpc]`, `price-refresh[fnxl]`).
 - **AI tools** follow `AGENTS.md`. They never invent a fill, they add trades as new rows only, and they never commit secrets to this public repository.
 - **Labels** `trade` and `display` sort the work. The club can add more.
 - **Contributions are tracked by the pull requests themselves.** Since 2026-11-12 every change goes through a pull request, including the work done before the club has its own organization. Each pull request says who asked for the change, who reviewed it, and which issue it closes. The list of merged pull requests is the club's record of who did what. GitHub keeps issues, pull requests, reviews and commit history when the repository moves to an organization, so nothing has to be copied.
@@ -186,7 +185,7 @@ Target: complete before January 2027.
 8. Add club members who work on the site as organization members, so they can open issues and pull requests.
 9. Plan the branch ruleset for `main`. Add it after the transfer (Step 2.3, action 9).
 
-**Check:** The faculty sponsor and club officer can each open the organization owner settings. Kevin is not the only owner. A test pull request from a member needs a second member's review before it can merge.
+**Check:** The faculty sponsor and club officer can each open the organization owner settings. Kevin is not the only owner. A test pull request from a member can merge once the `checks` job passes.
 
 **Rollback:** Remove incorrect memberships. Keep the current repository in place until the transfer phase.
 
@@ -227,25 +226,24 @@ Delete only the disposable practice directories and branch.
 
 ### Step 1.3: Practice the trade process with the next real fill
 
-**Owner:** Trade recorder and trade reviewer.
+**Owner:** Trade recorder.
 
-**Prerequisites:** A real club trade has fill evidence. Step 1.2 passed.
+**Prerequisites:** A real club trade was reported in writing. Step 1.2 passed.
 
 **Actions:**
 
-1. Open a "Record a trade" issue with the fill evidence.
+1. Open a "Record a trade" issue with the trade as reported.
 2. Create a branch from the current `main` and add one row per fill to `data/source/positions.json`.
-3. Link the fill evidence in the transaction `source` without exposing account credentials.
+3. Quote the report in the transaction `source` without exposing account details.
 4. Mark an estimated price only under the estimate rules in the README.
 5. For a new symbol, update `positions.json`, `instrument-profiles.json`, `worker/index.js`, and `web/board.html`.
 6. Refresh quotes when the newest saved quote predates the trade.
 7. Run both builds and all tests.
-8. Have the trade reviewer compare every fill with the evidence.
-9. Commit, push the branch, and open a pull request that links the issue. Wait for the `checks` job to pass.
-10. Have the trade reviewer approve the pull request, then merge it. The merge to `main` deploys the site.
-11. After the `pages` run finishes, check `trades.html`, `index.html`, `tv.html`, and `board.html` on the live site.
+8. Commit, push the branch, and open a pull request that links the issue. Wait for the `checks` job to pass.
+9. Merge the pull request. The merge to `main` deploys the site.
+10. After the `pages` run finishes, check `trades.html`, `index.html`, `tv.html`, and `board.html` on the live site.
 
-**Check:** The reviewer confirms the shares, execution times, prices, fees, estimate labels, and realized gains. All tests pass. All affected pages show the trade correctly.
+**Check:** The recorder confirms the shares, execution times, prices, fees, estimate labels, and realized gains. All tests pass. All affected pages show the trade correctly.
 
 **Rollback:** Revert the trade commit through a reviewed change. Redeploy the previous source state. Do not alter the frozen statement.
 
@@ -370,16 +368,16 @@ The organization repository shows the expected `main` commit. Both non-Kevin own
 8. Record the run identifier and deployed commit.
 9. Add a branch ruleset: Settings > Rules > Rulesets > New branch ruleset. Target `main` (the default branch). Turn on:
    - "Restrict deletions" and "Block force pushes".
-   - "Require a pull request before merging", with 1 required approval.
+   - "Require a pull request before merging", with 0 required approvals (no second review is required).
    - "Require status checks to pass", with the check `checks`.
    - In the bypass list, add GitHub Actions if the form offers it, so that the `pages` workflow can still push its "Price snapshot" commit. This label is not verified against the live form. GitHub's page "Creating rulesets for a repository" lists these bypass actors: admins and owners, the maintain or write roles, teams, GitHub Apps and Dependabot. It does not name GitHub Actions or `GITHUB_TOKEN`.
 10. Run the `pages` workflow by hand again. Make sure that its "Commit refreshed prices" step still pushes. The commit step runs before the upload and deploy, so a refused push also stops the deploy.
 11. If GitHub Actions is not offered, or the push in action 10 still fails, use one of these fallbacks. The faculty sponsor and club officer choose; the organization owner applies it.
-    - **Fallback A (simplest):** Turn off "Require a pull request before merging" in the ruleset. Keep the deletion, force-push and status-check rules only if action 10 then passes; otherwise turn them off one at a time until it passes. Enforce review by convention, and optionally add a `CODEOWNERS` file so that GitHub requests a review.
+    - **Fallback A (simplest):** Turn off "Require a pull request before merging" in the ruleset. Keep the deletion, force-push and status-check rules only if action 10 then passes; otherwise turn them off one at a time until it passes. 
     - **Fallback B:** Create a club-owned GitHub App, add it to the bypass list, and change `pages.yml` to push with that App's token. This changes the workflow, so it needs its own reviewed change and a stored App secret.
     - Run action 10 again after the change and record which fallback was used.
 
-**Check:** The build and deploy jobs pass, including a pushed "Price snapshot" commit. The new organization address serves all five HTML pages. Without a fallback, a test pull request cannot merge without one approval and a green `checks` job. With Fallback A, record that review is by convention.
+**Check:** The build and deploy jobs pass, including a pushed "Price snapshot" commit. The new organization address serves all five HTML pages. Without a fallback, a test pull request cannot merge without a green `checks` job.
 
 Then measure the refresh for one market week. Do not expect GitHub's schedule alone to give a `Price snapshot` commit every 15 or 30 minutes. Measured 2026-12-01: GitHub started 85 scheduled runs since 2026-10-26, none between 13:00 and 17:59 UTC, and all 18 since 2026-11-24 started between 22:16 and 09:48 UTC, after the close. Count the scheduled runs by UTC start hour with:
 
@@ -394,7 +392,7 @@ Record the result. The refresh choice (a club-owned trigger or end-of-day prices
 
 ### Step 2.4: Replace account-specific references
 
-**Owner:** Site maintainer with a reviewer.
+**Owner:** Site maintainer.
 
 **Prerequisites:** The organization site deploys successfully.
 
@@ -560,14 +558,14 @@ Target: complete after transfer and before graduation where possible.
 
 ### Step 3.4: Establish recurring club operations
 
-**Owner:** Club officer, site maintainer, trade recorder, and trade reviewer.
+**Owner:** Club officer, site maintainer, and trade recorder.
 
 **Prerequisites:** The selected host and display path are stable.
 
 **Actions:**
 
 1. Assign the weekly Actions and page check.
-2. Assign the per-trade recorder and reviewer for the academic term.
+2. Assign the trade recorder for the academic term.
 3. Schedule the annual feed-licence and public-data review.
 4. Schedule calendar regeneration before January 2028.
 5. Schedule a restore test for the independent Git backup.
@@ -633,7 +631,7 @@ Target: complete by Feb 19, 2027, before Kevin's last day.
 |---|---|
 | November 2026 | Roles assigned. Repository and settings backed up. Timers and credentials inventoried. Baseline recorded. |
 | December 2026 | Organization has two owners. Local build and restore practice passed. Feed and payload decisions started. Cutover sheet complete. |
-| Before January 2027 | Phase 1 complete. Next real trade used for recorder and reviewer practice when one occurs. |
+| Before January 2027 | Phase 1 complete. Next real trade used for recorder practice when one occurs. |
 | January 2027 | Repository transferred. Kevin's timers stopped. Actions and Pages work under the organization. Yodeck and Canvas use the new address. |
 | January to February 2027 | Five-market-day observation passed. Public licence path settled or interim display active. Optional Worker and domain work completed only if approved. |
 | February 2027 | Final independence test passed. Kevin's access and personal-computer dependencies removed. |
@@ -651,7 +649,7 @@ Target: complete by Feb 19, 2027, before Kevin's last day.
 | GitHub disables the cron after inactivity | Quotes become stale without an obvious code failure | Check Actions weekly and after breaks. Re-enable the workflow when needed |
 | Yahoo blocks or changes its endpoint | Current prices and history stop | Keep last good data, monitor timestamps, and move to a licensed provider |
 | Yahoo or TradingView terms do not allow the display | The club can publish data outside its rights | Get written approval or remove the affected public display |
-| A trade row is wrong or incomplete | The build fails or public figures are wrong | Use fill evidence, separate review, builds, and all tests before merge |
+| A trade row is wrong or incomplete | The build fails or public figures are wrong | Quote the written trade report, mark estimates, and pass builds and all tests before merge |
 | A new symbol misses a duplicated list | The Worker test fails or `board.html` omits the holding | Update both Worker and board lists in the per-trade runbook |
 | The full payload exposes more data than intended | Shares and dollar values remain publicly fetchable | Deploy the public payload and inspect its JSON when percent-only display is selected |
 | Calendar data expires | Holidays, early closes, and Worker refreshes become wrong after 2027 | Document the generator and schedule renewal before January 2028 |
@@ -670,7 +668,7 @@ The club can call the system independent only when all of these statements have 
 - GitHub Actions or the selected host deploys without Kevin's credentials.
 - No Kevin computer runs a refresh, deployment, or monitoring dependency.
 - Every TV and the Canvas link use a club-controlled address.
-- A named recorder and reviewer process trades without Kevin.
+- A named recorder processes trades without Kevin.
 - Public prices and dollar amounts match written club and Institute decisions.
 - A club-controlled backup restores into a tested working copy.
 - Routine monitoring, calendar renewal, licence review, and officer handoff have owners.

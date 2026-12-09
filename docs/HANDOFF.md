@@ -2,6 +2,9 @@
 
 Kevin Sykes built this site and runs it until he graduates on Feb 19, 2027. This page is for the
 next club manager. You do not need to write code. Most of the work happens on the GitHub website.
+You can also ask an AI coding tool (for example Claude Code) to do a task in this repository. It
+reads `AGENTS.md` and follows the same rules: it records only trades you give it, marks estimated
+prices, runs the checks and opens a pull request for you to merge.
 
 Read `README.md` for the technical detail. Read `docs/ARCHITECTURE.md` for the complete system and
 dependency inventory. Read `docs/INDEPENDENCE-PLAN.md` for the phased plan through February 2027.
@@ -225,9 +228,9 @@ Common red results:
 
 ### 4. Merge
 
-1. A second member reads the pull request and compares every number with the brokerage
-   confirmation. They click "Files changed", then "Review changes", then "Approve".
-2. When `checks` is green and the review is done, click "Merge pull request", then "Confirm merge".
+1. Read "Files changed" once and compare every number with the trade as reported. No second
+   review is required.
+2. When `checks` is green, click "Merge pull request", then "Confirm merge".
 3. Click "Delete branch".
 4. Open the Actions tab. Wait until the `pages` run for your merge is green (about one minute).
 5. Open `trades.html` on the live site and look for the trade.
@@ -296,8 +299,12 @@ syntax in the workflow file" (Events that trigger workflows, above). Today that 
 - **After a trade:** follow "Record a trade from the GitHub website". A new ticker needs the four
   edits in "A new ticker: four places".
 - **Stop-loss levels:** see "Stop-loss values" above.
-- **No fill price yet:** record the trade with `"estimated": true`. The pages mark it "EST". If the
-  club accepts the estimate and no fill will come, add `"fill_expected": false` and a `price_note`.
+- **No price given:** the portfolio manager usually reports shares and time, not an exact fill.
+  Use the market price at the trade time, set `"estimated": true`, `"fill_expected": false` and a
+  `price_note` that says where the price came from. The pages mark it "EST".
+- **Cash:** when the portfolio manager reports the account's cash balance, add a row to
+  `cash_reports` in `positions.json` (README, "When the portfolio changes"). The newest balance is
+  added to portfolio value.
 - **Each week:** open the Actions tab and look for red runs.
 
 ## Yearly work
@@ -315,7 +322,7 @@ syntax in the workflow file" (Events that trigger workflows, above). Today that 
 | Grey banner | The market is closed. Nothing is wrong. |
 | An open issue "Site update failing" | A `pages` run failed. Open the run linked in the issue and read the red step. Click "Run workflow" to try again. Close the issue when a run passes. |
 | An open issue "Price history stale" | The prices still update, but the charts and risk figures use old daily closes. Open the run linked in the issue and read the warning. Click "Run workflow" to try again. Close the issue when the history is current. |
-| A wrong share count or fill price for a trade | Compare it with the brokerage confirmation. If the trade row is wrong, fix it in `positions.json` through a pull request. Do not edit `opening_positions` or the statement CSV. |
+| A wrong share count or fill price for a trade | Compare it with the trade as reported (or the brokerage record). If the trade row is wrong, fix it in `positions.json` through a pull request. Do not edit `opening_positions` or the statement CSV. |
 | A wrong current market price | Do not edit any trade row. The price comes from the saved quote snapshot. Wait for the next refresh, or run the `pages` workflow by hand. If it stays wrong, open a "Display or site problem" issue. |
 | A TV shows an old page | The page reloads itself every 6 hours and when the site changes. Restart the screen in Yodeck. |
 | The `pages` workflow shows "disabled" | See "Start of each term". Click "Enable workflow" on the Actions tab. |
@@ -370,7 +377,7 @@ account or the right authority.
 
 | Item | Who decides or acts | By when |
 |---|---|---|
-| Name the next club officer and the faculty sponsor. Add both as collaborators now, so they can practice. | Faculty sponsor and Kevin | Now. The plan's Phase 0 target (November 2026) was missed. |
+| Name the faculty sponsor and add them as a collaborator. (The next portfolio manager and a student site maintainer were added as collaborators on 2026-12-09.) | Faculty sponsor and Kevin | Now. The plan's Phase 0 target (November 2026) was missed. |
 | Create or get the club or Institute GitHub organization and transfer the repository, early enough to change Yodeck and Canvas while Kevin is here. | Faculty sponsor, Institute staff, Kevin | Plan target January 2027, before Feb 19, 2027 |
 | Measure GitHub's schedule alone (stop kpc and fnxl for one market week), then choose the refresh: a club-owned trigger or end-of-day prices. | Kevin (measure); faculty sponsor and officer (choose) | Before Feb 19, 2027 |
 | Uninstall the backup on kpc and fnxl, and confirm the old `golisano-refresh` files are still gone (not found on 2026-12-01). | Kevin | Before the transfer |
@@ -380,7 +387,6 @@ account or the right authority.
 | Record which role holds the Cloudflare and Twelve Data accounts, if the club uses them (roles only, never keys). | Faculty sponsor and officer | When the feed is decided |
 | Decide who receives the brokerage statements and confirmations. | Officer and faculty sponsor | Before Feb 19, 2027 |
 | Choose a licence for the code (or a written assignment to the Institute). The repository has no LICENSE file. This is a legal question. | Kevin and the faculty sponsor | Before the transfer |
-| Merge, update or close the eight old pull requests, each with a one-line reason in plain words: #1 pin actions to commit SHAs, #2 trade-history CSV importer, #3 refresh health record, #4 feed application emails, #5 calendar coverage guard, #6 README corrections, #7 Worker failure-edge tests, #8 `build.py` unit tests. | Kevin | Before Feb 19, 2027 |
 | Remove Kevin's access after the final independence test. | Faculty sponsor and officer | After the final test (INDEPENDENCE-PLAN, Step 4.2) |
 
 ## Appendix: work on your own computer (optional)
