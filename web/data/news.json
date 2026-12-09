@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-09T00:16:50Z",
+ "checked_at_utc": "2026-12-09T00:35:20Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -27,6 +27,34 @@
  "symbols_empty": [],
  "items": [
   {
+   "symbol": "AMZN",
+   "title": "Amazon Tried to Stop SpaceX's 1 Million AI Satellites. The FCC Said Yes Anyway.",
+   "link": "https://www.fool.com/investing/2026/12/08/amazon-tried-to-stop-spacexs-1-million-ai-satellites-the-fcc-said-yes-anyway/?.tsrc=rss",
+   "published_utc": "2026-12-09T00:25:02Z",
+   "teaser": "SpaceX promised 1 million AI satellites. Amazon said it would take \"centuries.\" Elon Musk said he'll do it in 14 years."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Dow Jones Futures: Stocks Bounce But Watch These Levels With Fed Rate Hike, Nvidia 10-Q Ahead",
+   "link": "https://finance.yahoo.com/m/07fba4a0-6912-3eae-ac22-c1448333b503/dow-jones-futures%3A-stocks.html?.tsrc=rss",
+   "published_utc": "2026-12-09T00:23:35Z",
+   "teaser": "The major indexes face key support and resistance. A Fed rate hike and, probably, Nvidia's 10-Q filing are on tap."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Here’s Why You Should Buy Tesla (TSLA) Heading into 2027",
+   "link": "https://finance.yahoo.com/technology/ai/articles/why-buy-tesla-tsla-heading-002054328.html?.tsrc=rss",
+   "published_utc": "2026-12-09T00:20:54Z",
+   "teaser": "We just published the list of the 10 Most Popular Robotics and Automation Stocks Among Hedge Funds Heading into 2027 and Tesla, Inc. (NASDAQ:TSLA) ranked 7th on this list. Leopold Aschenbrenner, founder of artificial intelligence-focused investment firm Situational Awareness LP, believes robotics could be approaching a major technological breakthrough in 2027. In his firm’s third-quarter […]"
+  },
+  {
+   "symbol": "MSFT",
+   "title": "Anthony Pompliano Challenges Nvidia and Microsoft Investors Who See No Value in Bitcoin",
+   "link": "https://247wallst.com/investing/2026/12/08/anthony-pompliano-challenges-nvidia-and-microsoft-investors-who-see-no-value-in-bitcoin/?.tsrc=rss",
+   "published_utc": "2026-12-09T00:07:38Z",
+   "teaser": "Pompliano says anyone who dismisses Bitcoin should dump their AI stocks too, because both bets run on the same scarce resource. The comparison sounds airtight until you follow the money, and one side of it has a gap he never mentions."
+  },
+  {
    "symbol": "NVDA",
    "title": "A Historically Bad Month For Nvidia. It Was The Most Bought Stock.",
    "link": "https://finance.yahoo.com/m/2e0bb157-3334-3194-9163-8a306820527a/a-historically-bad-month-for.html?.tsrc=rss",
@@ -34,11 +62,11 @@
    "teaser": "Investors dumped the largest technology stocks in November, Schwab data showed. But they \"bought the dip\" in one big loser."
   },
   {
-   "symbol": "NVDA",
-   "title": "Dow Jones Futures: Stocks Bounce But Watch These Levels With Fed Rate Hike, Nvidia 10-Q Ahead",
-   "link": "https://finance.yahoo.com/m/07fba4a0-6912-3eae-ac22-c1448333b503/dow-jones-futures%3A-stocks.html?.tsrc=rss",
-   "published_utc": "2026-12-08T23:57:24Z",
-   "teaser": "The major indexes face key support and resistance. A Fed rate hike and, probably, Nvidia's 10-Q filing are on tap."
+   "symbol": "TSLA",
+   "title": "Elon Musk’s Tesla-SpaceX mega-merger was never going to add up",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/elon-musk-tesla-spacex-mega-235444239.html?.tsrc=rss",
+   "published_utc": "2026-12-08T23:54:44Z",
+   "teaser": "A whole list of reasons killed the merger. Even so, these companies will continue to get closer."
   },
   {
    "symbol": "NVDA",
@@ -130,13 +158,6 @@
    "link": "https://finance.yahoo.com/technology/ai/articles/microsoft-msft-urges-congress-pass-220827046.html?.tsrc=rss",
    "published_utc": "2026-12-08T22:08:27Z",
    "teaser": "Microsoft (NasdaqGS:MSFT) president Brad Smith urged US lawmakers to pass a bipartisan AI safety law requiring government testing of advanced models before release. Smith called for limits on AI capabilities that could weaken encryption, arguing for protections around cybersecurity and sensitive communications tools. Microsoft is working with UK officials as part of a wider push for coordinated international rules on high risk AI systems. Brad Smith's push for mandatory US AI safety testing..."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Update: US Equity Indexes Rise as Tech Shares Jump Ahead of Nvidia's Quarterly Filing Deadline",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-tech-220543141.html?.tsrc=rss",
-   "published_utc": "2026-12-08T22:05:43Z",
-   "teaser": "(Updates with index/price moves, macroeconomic data, and company news from the first paragraph.)"
   },
   {
    "symbol": "UPS",
@@ -263,13 +284,6 @@
    "link": "https://finance.yahoo.com/technology/ai/articles/machine-translation-market-forecast-grow-210000642.html?.tsrc=rss",
    "published_utc": "2026-12-08T21:00:00Z",
    "teaser": "Business globalization, growing volumes of multilingual digital content and advances in neural machine translation and real-time speech translation are driving adoption across e-commerce, customer service and media.Dublin, Dec. 08, 2026 (GLOBE NEWSWIRE) -- \"Machine Translation - Global Strategic Business Report 2026\" has been added to ResearchAndMarkets.com's offering. Global Machine Translation Market to Reach US$2.5 Billion by 2032 as AI-Powered Language Solutions Accelerate The global machine"
-  },
-  {
-   "symbol": "TSLA",
-   "title": "The Tesla-SpaceX Merger Is Delayed, Not Dead. What It Means for Both Stocks.",
-   "link": "https://finance.yahoo.com/m/650d98de-fcd2-3f6e-8f1d-83dccd226d0c/the-tesla-spacex-merger-is.html?.tsrc=rss",
-   "published_utc": "2026-12-08T20:53:00Z",
-   "teaser": "A SpaceX-Tesla merger will be hard to kill off in the minds of investors."
   },
   {
    "symbol": "AAPL",
@@ -662,13 +676,6 @@
    "link": "https://stocktwits.com/news-articles/markets/equity/netflix-ceo-reaffirms-tv-first-strategy-even-as-it-prepares-for-narnia-charlie-vs-the-chocolate-factory-theatrical-releases/cN50IgrR9u2?.tsrc=rss",
    "published_utc": "2026-12-08T01:22:57Z",
    "teaser": "Ted Sarandos, co-chief executive officer of Netflix, said Monday at the UBS Global Media and Communications Conference that even as the company is excited about its 2027 film releases, TV is its “bread and butter.”"
-  },
-  {
-   "symbol": "BRK/B",
-   "title": "Warren Buffett Sold All of Berkshire's Airline Stocks in 2020. Berkshire Now Owns About $5.4 Billion of Delta Air Lines.",
-   "link": "https://www.fool.com/investing/2026/12/07/warren-buffett-sold-all-of-berkshires-airline-stocks-in-2020-berkshire-now-owns-about-54-billion-of-delta-air-lines/?.tsrc=rss",
-   "published_utc": "2026-12-08T01:20:02Z",
-   "teaser": "The investment management company has returned to the once-beleaguered industry in a big way."
   },
   {
    "symbol": "NFLX",
