@@ -1,0 +1,375 @@
+{
+ "schema": "club-projections.v1",
+ "records": [
+  {
+   "date": "2026-12-09",
+   "as_of_utc": "2026-12-09T21:00:02Z",
+   "recorded_at_utc": "2026-12-09T22:12:29Z",
+   "horizon_days": 365,
+   "risk_free": {
+    "value": "0.047",
+    "date": "2026-12-09",
+    "series": "1-year Treasury constant maturity (par yield curve)",
+    "source": "U.S. Treasury, Daily Treasury Par Yield Curve Rates",
+    "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates"
+   },
+   "market_premium": {
+    "value": "0.0462",
+    "date": "2026-12-01",
+    "series": "Implied equity risk premium, US (trailing 12 months, adjusted payout)",
+    "source": "Aswath Damodaran, NYU Stern (home page, monthly update)",
+    "source_url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm"
+   },
+   "beta_method": "cov(r_i, r_m) / var(r_m) on daily simple returns over the past year, market SPY, dates where both have a close; at least 120 returns. Portfolio: market-value weighted, holdings without a beta excluded and the rest re-weighted.",
+   "notes": [
+    "Analyst targets are price targets: their implied return leaves out dividends.",
+    "CAPM gives an expected total return (price plus dividends) for the holding's market risk alone.",
+    "Weights are each holding's share of the holdings' market value at as_of_utc; cash is not included."
+   ],
+   "holdings": [
+    {
+     "symbol": "AAPL",
+     "price": "352.27",
+     "weight": "0.057149",
+     "beta": "0.5577",
+     "beta_returns": 250,
+     "target": {
+      "mean": "346.66",
+      "low": "261.0",
+      "high": "425.0",
+      "buy": 15,
+      "hold": 8,
+      "sell": 6,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/aapl/price-target"
+     },
+     "target_note": null,
+     "implied_return": "-0.015925",
+     "capm_return": "0.072764"
+    },
+    {
+     "symbol": "AMD",
+     "price": "437.85",
+     "weight": "0.044396",
+     "beta": "3.3287",
+     "beta_returns": 250,
+     "target": {
+      "mean": "669.46",
+      "low": "540.0",
+      "high": "1250.0",
+      "buy": 28,
+      "hold": 4,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/amd/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.528971",
+     "capm_return": "0.200788"
+    },
+    {
+     "symbol": "AMZN",
+     "price": "257.55",
+     "weight": "0.023503",
+     "beta": "1.2525",
+     "beta_returns": 250,
+     "target": {
+      "mean": "324.91",
+      "low": "230.0",
+      "high": "390.0",
+      "buy": 43,
+      "hold": 2,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/amzn/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.261541",
+     "capm_return": "0.104864"
+    },
+    {
+     "symbol": "BRK/B",
+     "price": "571.49",
+     "weight": "0.028973",
+     "beta": "0.0677",
+     "beta_returns": 250,
+     "target": null,
+     "target_note": "Nasdaq lists no analyst price target",
+     "implied_return": null,
+     "capm_return": "0.050130"
+    },
+    {
+     "symbol": "CEG",
+     "price": "242.32",
+     "weight": "0.019656",
+     "beta": "1.3566",
+     "beta_returns": 250,
+     "target": {
+      "mean": "345.71",
+      "low": "293.0",
+      "high": "393.0",
+      "buy": 13,
+      "hold": 1,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/ceg/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.426667",
+     "capm_return": "0.109675"
+    },
+    {
+     "symbol": "GOOGL",
+     "price": "282.54",
+     "weight": "0.048702",
+     "beta": "1.2577",
+     "beta_returns": 250,
+     "target": {
+      "mean": "396.29",
+      "low": "300.0",
+      "high": "490.0",
+      "buy": 31,
+      "hold": 4,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/googl/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.402598",
+     "capm_return": "0.105107"
+    },
+    {
+     "symbol": "LIN",
+     "price": "519.96",
+     "weight": "0.021089",
+     "beta": "0.1476",
+     "beta_returns": 250,
+     "target": {
+      "mean": "569.93",
+      "low": "525.0",
+      "high": "601.0",
+      "buy": 15,
+      "hold": 1,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/lin/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.096104",
+     "capm_return": "0.053820"
+    },
+    {
+     "symbol": "META",
+     "price": "651.17",
+     "weight": "0.059423",
+     "beta": "1.3725",
+     "beta_returns": 250,
+     "target": {
+      "mean": "850.47",
+      "low": "580.0",
+      "high": "1000.0",
+      "buy": 38,
+      "hold": 5,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/meta/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.306064",
+     "capm_return": "0.110408"
+    },
+    {
+     "symbol": "MKSI",
+     "price": "202.20",
+     "weight": "0.012301",
+     "beta": "2.8024",
+     "beta_returns": 250,
+     "target": {
+      "mean": "294.43",
+      "low": "195.0",
+      "high": "350.0",
+      "buy": 8,
+      "hold": 0,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/mksi/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.456133",
+     "capm_return": "0.176472"
+    },
+    {
+     "symbol": "MSFT",
+     "price": "457.89",
+     "weight": "0.023214",
+     "beta": "0.9389",
+     "beta_returns": 250,
+     "target": {
+      "mean": "632.89",
+      "low": "440.0",
+      "high": "750.0",
+      "buy": 35,
+      "hold": 4,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/msft/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.382188",
+     "capm_return": "0.090379"
+    },
+    {
+     "symbol": "NFLX",
+     "price": "59.94",
+     "weight": "0.020056",
+     "beta": "0.3712",
+     "beta_returns": 250,
+     "target": {
+      "mean": "83.67",
+      "low": "57.0",
+      "high": "125.0",
+      "buy": 24,
+      "hold": 10,
+      "sell": 2,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/nflx/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.395896",
+     "capm_return": "0.064151"
+    },
+    {
+     "symbol": "NVDA",
+     "price": "132.82",
+     "weight": "0.025588",
+     "beta": "2.4674",
+     "beta_returns": 250,
+     "target": {
+      "mean": "227.31",
+      "low": "130.0",
+      "high": "350.0",
+      "buy": 35,
+      "hold": 9,
+      "sell": 1,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/nvda/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.711414",
+     "capm_return": "0.160993"
+    },
+    {
+     "symbol": "SOFI",
+     "price": "13.33",
+     "weight": "0.035141",
+     "beta": "2.0996",
+     "beta_returns": 250,
+     "target": {
+      "mean": "20.16",
+      "low": "15.0",
+      "high": "30.0",
+      "buy": 6,
+      "hold": 7,
+      "sell": 3,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/sofi/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.512378",
+     "capm_return": "0.144001"
+    },
+    {
+     "symbol": "SPY",
+     "price": "724.75",
+     "weight": "0.418870",
+     "beta": "1.0000",
+     "beta_returns": 250,
+     "target": null,
+     "target_note": "Funds have no analyst price target",
+     "implied_return": null,
+     "capm_return": "0.093200"
+    },
+    {
+     "symbol": "TSLA",
+     "price": "349.02",
+     "weight": "0.024772",
+     "beta": "2.1481",
+     "beta_returns": 250,
+     "target": {
+      "mean": "413.92",
+      "low": "24.86",
+      "high": "550.0",
+      "buy": 16,
+      "hold": 12,
+      "sell": 3,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/tsla/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.185949",
+     "capm_return": "0.146243"
+    },
+    {
+     "symbol": "UPS",
+     "price": "113.80",
+     "weight": "0.038078",
+     "beta": "0.7031",
+     "beta_returns": 250,
+     "target": {
+      "mean": "115.44",
+      "low": "76.0",
+      "high": "135.0",
+      "buy": 8,
+      "hold": 6,
+      "sell": 2,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/ups/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.014411",
+     "capm_return": "0.079482"
+    },
+    {
+     "symbol": "MU",
+     "price": "739.08",
+     "weight": "0.052457",
+     "beta": "3.4940",
+     "beta_returns": 250,
+     "target": {
+      "mean": "1499.81",
+      "low": "760.0",
+      "high": "3000.0",
+      "buy": 26,
+      "hold": 2,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/mu/price-target"
+     },
+     "target_note": null,
+     "implied_return": "1.029293",
+     "capm_return": "0.208423"
+    },
+    {
+     "symbol": "CAT",
+     "price": "574.87",
+     "weight": "0.046631",
+     "beta": "1.8062",
+     "beta_returns": 250,
+     "target": {
+      "mean": "813.5",
+      "low": "664.0",
+      "high": "1027.0",
+      "buy": 8,
+      "hold": 7,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/cat/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.415103",
+     "capm_return": "0.130445"
+    }
+   ]
+  }
+ ]
+}

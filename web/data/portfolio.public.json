@@ -24,6 +24,23 @@
    "tv_symbol": "NASDAQ:AAPL",
    "beta": "0.5577",
    "avg_cost": "307.155000",
+   "lots": [
+    {
+     "id": "statement-AAPL",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "307.1550",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "307.1550"
+    }
+   ],
    "units": "0.000158679800"
   },
   {
@@ -36,6 +53,23 @@
    "tv_symbol": "NASDAQ:AMD",
    "beta": "3.3287",
    "avg_cost": "480.425000",
+   "lots": [
+    {
+     "id": "statement-AMD",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "480.4250",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "480.4250"
+    }
+   ],
    "units": "0.000099174875"
   },
   {
@@ -48,6 +82,23 @@
    "tv_symbol": "NASDAQ:AMZN",
    "beta": "1.2525",
    "avg_cost": "283.910000",
+   "lots": [
+    {
+     "id": "statement-AMZN",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "283.9100",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "283.9100"
+    }
+   ],
    "units": "0.000089257387"
   },
   {
@@ -60,6 +111,23 @@
    "tv_symbol": "NYSE:BRK.B",
    "beta": "0.0677",
    "avg_cost": "511.720000",
+   "lots": [
+    {
+     "id": "statement-BRK/B",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "511.7200",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "511.7200"
+    }
+   ],
    "units": "0.000049587437"
   },
   {
@@ -72,6 +140,23 @@
    "tv_symbol": "NASDAQ:CEG",
    "beta": "1.3566",
    "avg_cost": "274.585000",
+   "lots": [
+    {
+     "id": "statement-CEG",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "274.5850",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "274.5850"
+    }
+   ],
    "units": "0.000079339900"
   },
   {
@@ -84,6 +169,36 @@
    "tv_symbol": "NASDAQ:GOOGL",
    "beta": "1.2577",
    "avg_cost": "319.772353",
+   "lots": [
+    {
+     "id": "statement-GOOGL",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "374.9757",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    },
+    {
+     "id": "2026-12-09-buy-GOOGL",
+     "date": "2026-12-09",
+     "date_note": null,
+     "executed_at_utc": "2026-12-09T17:35:00Z",
+     "price": "281.1300",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "374.9757"
+    },
+    {
+     "at_utc": "2026-12-09T17:35:00Z",
+     "avg_cost": "319.7724"
+    }
+   ],
    "units": "0.000168597287"
   },
   {
@@ -96,6 +211,23 @@
    "tv_symbol": "NASDAQ:LIN",
    "beta": "0.1476",
    "avg_cost": "477.350000",
+   "lots": [
+    {
+     "id": "statement-LIN",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "477.3500",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "477.3500"
+    }
+   ],
    "units": "0.000039669950"
   },
   {
@@ -108,6 +240,23 @@
    "tv_symbol": "NASDAQ:META",
    "beta": "1.3725",
    "avg_cost": "593.880000",
+   "lots": [
+    {
+     "id": "statement-META",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "593.8800",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "593.8800"
+    }
+   ],
    "units": "0.000089257387"
   },
   {
@@ -120,6 +269,23 @@
    "tv_symbol": "NASDAQ:MKSI",
    "beta": "2.8024",
    "avg_cost": "308.680000",
+   "lots": [
+    {
+     "id": "statement-MKSI",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "308.6800",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "308.6800"
+    }
+   ],
    "units": "0.000059504925"
   },
   {
@@ -132,6 +298,23 @@
    "tv_symbol": "NASDAQ:MSFT",
    "beta": "0.9389",
    "avg_cost": "489.516000",
+   "lots": [
+    {
+     "id": "statement-MSFT",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "489.5160",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "489.5160"
+    }
+   ],
    "units": "0.000049587437"
   },
   {
@@ -144,6 +327,23 @@
    "tv_symbol": "NASDAQ:NFLX",
    "beta": "0.3712",
    "avg_cost": "74.205152",
+   "lots": [
+    {
+     "id": "statement-NFLX",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "74.2052",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "74.2052"
+    }
+   ],
    "units": "0.000327277087"
   },
   {
@@ -156,6 +356,36 @@
    "tv_symbol": "NASDAQ:NVDA",
    "beta": "2.4674",
    "avg_cost": "180.236842",
+   "lots": [
+    {
+     "id": "statement-NVDA",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "208.1650",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    },
+    {
+     "id": "2026-12-09-buy-NVDA",
+     "date": "2026-12-09",
+     "date_note": null,
+     "executed_at_utc": "2026-12-09T17:35:00Z",
+     "price": "132.3600",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "208.1650"
+    },
+    {
+     "at_utc": "2026-12-09T17:35:00Z",
+     "avg_cost": "180.2368"
+    }
+   ],
    "units": "0.000188432262"
   },
   {
@@ -168,6 +398,23 @@
    "tv_symbol": "NASDAQ:SOFI",
    "beta": "2.0996",
    "avg_cost": "15.196885",
+   "lots": [
+    {
+     "id": "statement-SOFI",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "15.1969",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "15.1969"
+    }
+   ],
    "units": "0.002578546749"
   },
   {
@@ -180,6 +427,27 @@
    "tv_symbol": "AMEX:SPY",
    "beta": "1.0000",
    "avg_cost": "698.820000",
+   "lots": [
+    {
+     "id": "statement-SPY",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "698.8200",
+     "estimated": false,
+     "remaining_frac": "0.802817"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "698.8200"
+    },
+    {
+     "at_utc": "2026-11-11T17:54:00Z",
+     "avg_cost": "698.8200"
+    }
+   ],
    "units": "0.000565296787"
   },
   {
@@ -192,6 +460,23 @@
    "tv_symbol": "NASDAQ:TSLA",
    "beta": "2.1481",
    "avg_cost": "321.665714",
+   "lots": [
+    {
+     "id": "statement-TSLA",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "321.6657",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "321.6657"
+    }
+   ],
    "units": "0.000069422412"
   },
   {
@@ -204,6 +489,23 @@
    "tv_symbol": "NYSE:UPS",
    "beta": "0.7031",
    "avg_cost": "104.585152",
+   "lots": [
+    {
+     "id": "statement-UPS",
+     "date": null,
+     "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
+     "executed_at_utc": null,
+     "price": "104.5852",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": null,
+     "avg_cost": "104.5852"
+    }
+   ],
    "units": "0.000327277087"
   },
   {
@@ -222,6 +524,23 @@
     "time_note": "about 12:54 PM ET",
     "price": "824.70"
    },
+   "lots": [
+    {
+     "id": "2026-11-11-buy-MU",
+     "date": "2026-11-11",
+     "date_note": null,
+     "executed_at_utc": "2026-11-11T17:54:00Z",
+     "price": "824.7000",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": "2026-11-11T17:54:00Z",
+     "avg_cost": "824.7000"
+    }
+   ],
    "units": "0.000069422412"
   },
   {
@@ -240,6 +559,23 @@
     "time_note": "about 12:54 PM ET",
     "price": "608.54"
    },
+   "lots": [
+    {
+     "id": "2026-11-11-buy-CAT",
+     "date": "2026-11-11",
+     "date_note": null,
+     "executed_at_utc": "2026-11-11T17:54:00Z",
+     "price": "608.5400",
+     "estimated": false,
+     "remaining_frac": "1.000000"
+    }
+   ],
+   "avg_cost_steps": [
+    {
+     "at_utc": "2026-11-11T17:54:00Z",
+     "avg_cost": "608.5400"
+    }
+   ],
    "units": "0.000079339900"
   }
  ],
@@ -401,14 +737,14 @@
   }
  ],
  "quotes": {
-  "collected_at_utc": "2026-12-09T21:17:00Z",
+  "collected_at_utc": "2026-12-09T22:12:51Z",
   "items": [
    {
     "symbol": "AAPL",
     "price": "352.27",
     "previous_close": "354.05",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AAPL/"
@@ -418,7 +754,7 @@
     "price": "437.85",
     "previous_close": "418.96",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AMD/"
@@ -428,7 +764,7 @@
     "price": "257.55",
     "previous_close": "259.43",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AMZN/"
@@ -438,7 +774,7 @@
     "price": "571.49",
     "previous_close": "577.37",
     "provider_update_at_utc": "2026-12-09T21:00:02Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/BRK-B/"
@@ -448,7 +784,7 @@
     "price": "242.32",
     "previous_close": "240.12",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/CEG/"
@@ -458,7 +794,7 @@
     "price": "282.54",
     "previous_close": "284.55",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/GOOGL/"
@@ -468,7 +804,7 @@
     "price": "519.96",
     "previous_close": "517.40",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/LIN/"
@@ -478,7 +814,7 @@
     "price": "651.17",
     "previous_close": "660.62",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/META/"
@@ -488,7 +824,7 @@
     "price": "202.20",
     "previous_close": "198.66",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MKSI/"
@@ -498,7 +834,7 @@
     "price": "457.89",
     "previous_close": "476.88",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MSFT/"
@@ -508,7 +844,7 @@
     "price": "59.94",
     "previous_close": "59.46",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/NFLX/"
@@ -518,7 +854,7 @@
     "price": "132.82",
     "previous_close": "129.86",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/NVDA/"
@@ -528,7 +864,7 @@
     "price": "13.33",
     "previous_close": "13.08",
     "provider_update_at_utc": "2026-12-09T21:00:00Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/SOFI/"
@@ -538,7 +874,7 @@
     "price": "724.75",
     "previous_close": "724.36",
     "provider_update_at_utc": "2026-12-09T21:00:00Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/SPY/"
@@ -548,7 +884,7 @@
     "price": "349.02",
     "previous_close": "364.70",
     "provider_update_at_utc": "2026-12-09T21:00:00Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/TSLA/"
@@ -557,8 +893,8 @@
     "symbol": "UPS",
     "price": "113.80",
     "previous_close": "114.55",
-    "provider_update_at_utc": "2026-12-09T21:00:00Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "provider_update_at_utc": "2026-12-09T21:03:15Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/UPS/"
@@ -568,7 +904,7 @@
     "price": "739.08",
     "previous_close": "665.05",
     "provider_update_at_utc": "2026-12-09T21:00:01Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MU/"
@@ -578,7 +914,7 @@
     "price": "574.87",
     "previous_close": "563.40",
     "provider_update_at_utc": "2026-12-09T21:00:02Z",
-    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "retrieved_at_utc": "2026-12-09T22:12:51Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/CAT/"
@@ -595,13 +931,15 @@
    "kind": "statement",
    "note": "Sept 22 statement market value (PDF as of 9:45 AM ET)",
    "twr": "0E-8",
+   "twr_total": "0E-8",
    "index": "100.000000",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-09-29",
@@ -610,13 +948,15 @@
    "kind": "after-hours composite",
    "note": "Sum of statement shares x Sept 29 after-hours last trades",
    "twr": "-0.02075348",
+   "twr_total": "-0.02075348",
    "index": "97.924652",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-07",
@@ -625,13 +965,15 @@
    "spy": "777.21",
    "note": "Shares held then x saved quotes",
    "twr": "-0.00161834",
+   "twr_total": "-0.00161834",
    "index": "99.838166",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-08",
@@ -640,13 +982,15 @@
    "spy": "773.93",
    "note": "Shares held then x saved quotes",
    "twr": "-0.00825669",
+   "twr_total": "-0.00825669",
    "index": "99.174331",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-09",
@@ -655,13 +999,15 @@
    "spy": "776.38",
    "note": "Shares held then x saved quotes",
    "twr": "-0.00355641",
+   "twr_total": "-0.00355641",
    "index": "99.644359",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-21",
@@ -670,13 +1016,15 @@
    "spy": "772.60",
    "note": "Shares held then x saved quotes",
    "twr": "-0.02281524",
+   "twr_total": "-0.02281524",
    "index": "97.718476",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-26",
@@ -685,13 +1033,15 @@
    "spy": "765.37",
    "note": "Shares held then x saved quotes",
    "twr": "-0.04474864",
+   "twr_total": "-0.04474864",
    "index": "95.525136",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-27",
@@ -700,13 +1050,15 @@
    "spy": "769.66",
    "note": "Shares held then x saved quotes",
    "twr": "-0.03036010",
+   "twr_total": "-0.03036010",
    "index": "96.963990",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-28",
@@ -715,13 +1067,15 @@
    "spy": "772.31",
    "note": "Shares held then x saved quotes",
    "twr": "-0.02715283",
+   "twr_total": "-0.02715283",
    "index": "97.284717",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-29",
@@ -730,13 +1084,15 @@
    "spy": "769.36",
    "note": "Shares held then x saved quotes",
    "twr": "-0.03208456",
+   "twr_total": "-0.03208456",
    "index": "96.791544",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-30",
@@ -745,13 +1101,15 @@
    "spy": "755.72",
    "note": "Shares held then x saved quotes",
    "twr": "-0.06034112",
+   "twr_total": "-0.06034112",
    "index": "93.965888",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-10-30",
@@ -760,13 +1118,15 @@
    "spy": "755.72",
    "note": "Shares held then x saved quotes",
    "twr": "-0.06034112",
+   "twr_total": "-0.06034112",
    "index": "93.965888",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-02",
@@ -775,13 +1135,15 @@
    "spy": "752.10",
    "note": "Shares held then x saved quotes",
    "twr": "-0.06786741",
+   "twr_total": "-0.06786741",
    "index": "93.213259",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-03",
@@ -790,13 +1152,15 @@
    "spy": "754.35",
    "note": "Shares held then x saved quotes",
    "twr": "-0.06113932",
+   "twr_total": "-0.06113932",
    "index": "93.886068",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-04",
@@ -805,13 +1169,15 @@
    "spy": "766.82",
    "note": "Shares held then x saved quotes",
    "twr": "-0.04423886",
+   "twr_total": "-0.04423886",
    "index": "95.576114",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-05",
@@ -820,13 +1186,15 @@
    "spy": "733.00",
    "note": "Shares held then x saved quotes",
    "twr": "-0.09306715",
+   "twr_total": "-0.09306715",
    "index": "90.693285",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-06",
@@ -835,13 +1203,15 @@
    "spy": "735.36",
    "note": "Shares held then x saved quotes",
    "twr": "-0.08521139",
+   "twr_total": "-0.08521139",
    "index": "91.478861",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-06",
@@ -850,13 +1220,15 @@
    "spy": "735.29",
    "note": "Shares held then x saved quotes",
    "twr": "-0.08526618",
+   "twr_total": "-0.08526618",
    "index": "91.473382",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-09",
@@ -865,13 +1237,15 @@
    "spy": "752.69",
    "note": "Shares held then x saved quotes",
    "twr": "-0.05536634",
+   "twr_total": "-0.05536634",
    "index": "94.463366",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-10",
@@ -880,13 +1254,15 @@
    "spy": "749.92",
    "note": "Shares held then x saved quotes",
    "twr": "-0.05938592",
+   "twr_total": "-0.05938592",
    "index": "94.061408",
    "cost_units": "1.000000000000",
    "spy_units": "0.000704141612",
    "spy_cost_units": "0.492068241438",
    "flow_units": "0E-12",
    "realized_units": "0E-12",
-   "sold_cost_units": "0E-12"
+   "sold_cost_units": "0E-12",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-11",
@@ -895,13 +1271,15 @@
    "spy": "760.10",
    "note": "Shares held then x saved quotes",
    "twr": "-0.04411674",
+   "twr_total": "-0.04411674",
    "index": "95.572491",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "-0.000169787386",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0E-12"
   },
   {
    "date": "2026-11-12",
@@ -910,13 +1288,15 @@
    "spy": "757.12",
    "note": "Shares held then x saved quotes",
    "twr": "-0.04768357",
+   "twr_total": "-0.04764424",
    "index": "95.215868",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000042843546"
   },
   {
    "date": "2026-11-13",
@@ -925,13 +1305,15 @@
    "spy": "754.21",
    "note": "Shares held then x saved quotes",
    "twr": "-0.05599997",
+   "twr_total": "-0.05596099",
    "index": "94.384365",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000042843546"
   },
   {
    "date": "2026-11-13",
@@ -940,13 +1322,15 @@
    "spy": "754.37",
    "note": "Shares held then x saved quotes",
    "twr": "-0.05590348",
+   "twr_total": "-0.05586449",
    "index": "94.394013",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000042843546"
   },
   {
    "date": "2026-11-16",
@@ -955,13 +1339,15 @@
    "spy": "739.95",
    "note": "Shares held then x saved quotes",
    "twr": "-0.08206521",
+   "twr_total": "-0.08150350",
    "index": "91.778273",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000613495776"
   },
   {
    "date": "2026-11-17",
@@ -970,13 +1356,15 @@
    "spy": "732.44",
    "note": "Shares held then x saved quotes",
    "twr": "-0.09091969",
+   "twr_total": "-0.09036340",
    "index": "90.892971",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000613495776"
   },
   {
    "date": "2026-11-18",
@@ -985,13 +1373,15 @@
    "spy": "730.20",
    "note": "Shares held then x saved quotes",
    "twr": "-0.09113480",
+   "twr_total": "-0.09057863",
    "index": "90.871465",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000613495776"
   },
   {
    "date": "2026-11-19",
@@ -1000,13 +1390,15 @@
    "spy": "715.87",
    "note": "Shares held then x saved quotes",
    "twr": "-0.11495269",
+   "twr_total": "-0.11436647",
    "index": "88.490070",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000662091465"
   },
   {
    "date": "2026-11-20",
@@ -1015,13 +1407,15 @@
    "spy": "689.81",
    "note": "Shares held then x saved quotes",
    "twr": "-0.16137869",
+   "twr_total": "-0.16082322",
    "index": "83.848239",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000662091465"
   },
   {
    "date": "2026-11-20",
@@ -1030,13 +1424,15 @@
    "spy": "689.81",
    "note": "Shares held then x saved quotes",
    "twr": "-0.16137869",
+   "twr_total": "-0.16082322",
    "index": "83.848239",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000662091465"
   },
   {
    "date": "2026-11-23",
@@ -1045,13 +1441,15 @@
    "spy": "722.51",
    "note": "Shares held then x saved quotes",
    "twr": "-0.11078770",
+   "twr_total": "-0.11019873",
    "index": "88.906499",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000662091465"
   },
   {
    "date": "2026-11-24",
@@ -1060,13 +1458,15 @@
    "spy": "718.78",
    "note": "Shares held then x saved quotes",
    "twr": "-0.12445412",
+   "twr_total": "-0.12387419",
    "index": "87.540084",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000662091465"
   },
   {
    "date": "2026-11-25",
@@ -1075,13 +1475,15 @@
    "spy": "716.70",
    "note": "Shares held then x saved quotes",
    "twr": "-0.12828293",
+   "twr_total": "-0.12769188",
    "index": "87.157266",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000676967696"
   },
   {
    "date": "2026-11-25",
@@ -1090,13 +1492,15 @@
    "spy": "716.70",
    "note": "Shares held then x saved quotes",
    "twr": "-0.12828293",
+   "twr_total": "-0.12769188",
    "index": "87.157266",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000676967696"
   },
   {
    "date": "2026-11-27",
@@ -1105,13 +1509,15 @@
    "spy": "728.32",
    "note": "Shares held then x saved quotes",
    "twr": "-0.10881572",
+   "twr_total": "-0.10821147",
    "index": "89.103665",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000676967696"
   },
   {
    "date": "2026-11-27",
@@ -1120,13 +1526,15 @@
    "spy": "728.32",
    "note": "Shares held then x saved quotes",
    "twr": "-0.10881572",
+   "twr_total": "-0.10821147",
    "index": "89.103665",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000676967696"
   },
   {
    "date": "2026-11-30",
@@ -1135,13 +1543,15 @@
    "spy": "731.66",
    "note": "Shares held then x saved quotes",
    "twr": "-0.09915472",
+   "twr_total": "-0.09854391",
    "index": "90.069605",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000676967696"
   },
   {
    "date": "2026-12-01",
@@ -1150,13 +1560,15 @@
    "spy": "738.95",
    "note": "Shares held then x saved quotes",
    "twr": "-0.08178620",
+   "twr_total": "-0.08116362",
    "index": "91.806169",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000676967696"
   },
   {
    "date": "2026-12-02",
@@ -1165,13 +1577,15 @@
    "spy": "738.82",
    "note": "Shares held then x saved quotes",
    "twr": "-0.08406559",
+   "twr_total": "-0.08341723",
    "index": "91.578268",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000706720159"
   },
   {
    "date": "2026-12-03",
@@ -1180,13 +1594,15 @@
    "spy": "739.27",
    "note": "Shares held then x saved quotes",
    "twr": "-0.07980576",
+   "twr_total": "-0.07909608",
    "index": "92.004181",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000770192079"
   },
   {
    "date": "2026-12-04",
@@ -1195,13 +1611,15 @@
    "spy": "728.08",
    "note": "Shares held then x saved quotes",
    "twr": "-0.09991099",
+   "twr_total": "-0.09921682",
    "index": "89.993990",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000770192079"
   },
   {
    "date": "2026-12-04",
@@ -1210,13 +1628,15 @@
    "spy": "728.08",
    "note": "Shares held then x saved quotes",
    "twr": "-0.09991099",
+   "twr_total": "-0.09921682",
    "index": "89.993990",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000770192079"
   },
   {
    "date": "2026-12-07",
@@ -1225,13 +1645,15 @@
    "spy": "721.19",
    "note": "Shares held then x saved quotes",
    "twr": "-0.11420242",
+   "twr_total": "-0.11350524",
    "index": "88.565084",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000785465010"
   },
   {
    "date": "2026-12-08",
@@ -1240,28 +1662,32 @@
    "spy": "724.36",
    "note": "Shares held then x saved quotes",
    "twr": "-0.11151194",
+   "twr_total": "-0.11081264",
    "index": "88.834088",
    "cost_units": "1.008506625725",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0E-12",
    "realized_units": "0.008676413111",
-   "sold_cost_units": "0.097027540565"
+   "sold_cost_units": "0.097027540565",
+   "div_units": "0.000785465010"
   },
   {
    "date": "2026-12-09",
-   "as_of_utc": "2026-12-09T21:00:02Z",
+   "as_of_utc": "2026-12-09T21:03:15Z",
    "kind": "close",
    "spy": "724.75",
    "note": "Shares held then x saved quotes",
    "twr": "-0.10612125",
+   "twr_total": "-0.10541771",
    "index": "89.762667",
    "cost_units": "0.991954041570",
    "spy_units": "0.000565296787",
    "spy_cost_units": "0.395040700873",
    "flow_units": "0.004219692580",
    "realized_units": "-0.012095863624",
-   "sold_cost_units": "0.150649907832"
+   "sold_cost_units": "0.150649907832",
+   "div_units": "0.000785465010"
   }
  ],
  "risk": {
@@ -1273,6 +1699,688 @@
   "excluded_weight": "0.0000",
   "excluded_symbols": []
  },
+ "dividends": [
+  {
+   "symbol": "AAPL",
+   "ex_date": "2026-11-12",
+   "pay_date": "2026-11-16",
+   "record_date": "2026-11-12",
+   "per_share": "0.27",
+   "status": "paid",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/AAPL/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/aapl/dividend-history"
+   ],
+   "amount_units": "0.000042843546"
+  },
+  {
+   "symbol": "CEG",
+   "ex_date": "2026-11-16",
+   "pay_date": "2026-12-04",
+   "record_date": "2026-11-16",
+   "per_share": "0.427",
+   "status": "paid",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/CEG/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/ceg/dividend-history"
+   ],
+   "amount_units": "0.000033917807"
+  },
+  {
+   "symbol": "UPS",
+   "ex_date": "2026-11-16",
+   "pay_date": null,
+   "record_date": null,
+   "per_share": "1.64",
+   "status": "pay date unknown",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay date not found on Nasdaq's dividend history.",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/UPS/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/ups/dividend-history"
+   ],
+   "amount_units": "0.000536734423"
+  },
+  {
+   "symbol": "MSFT",
+   "ex_date": "2026-11-19",
+   "pay_date": "2026-12-10",
+   "record_date": "2026-11-19",
+   "per_share": "0.98",
+   "status": "owed",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/MSFT/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/msft/dividend-history"
+   ],
+   "amount_units": "0.000048595689"
+  },
+  {
+   "symbol": "MKSI",
+   "ex_date": "2026-11-25",
+   "pay_date": "2026-12-07",
+   "record_date": "2026-11-25",
+   "per_share": "0.25",
+   "status": "paid",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/MKSI/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/mksi/dividend-history"
+   ],
+   "amount_units": "0.000014876231"
+  },
+  {
+   "symbol": "NVDA",
+   "ex_date": "2026-12-02",
+   "pay_date": "2026-12-23",
+   "record_date": "2026-12-02",
+   "per_share": "0.25",
+   "status": "owed",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/NVDA/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/nvda/dividend-history"
+   ],
+   "amount_units": "0.000029752462"
+  },
+  {
+   "symbol": "LIN",
+   "ex_date": "2026-12-03",
+   "pay_date": "2026-12-17",
+   "record_date": "2026-12-03",
+   "per_share": "1.6",
+   "status": "owed",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/LIN/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/lin/dividend-history"
+   ],
+   "amount_units": "0.000063471920"
+  },
+  {
+   "symbol": "GOOGL",
+   "ex_date": "2026-12-07",
+   "pay_date": "2026-12-14",
+   "record_date": "2026-12-07",
+   "per_share": "0.22",
+   "status": "owed",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/GOOGL/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/googl/dividend-history"
+   ],
+   "amount_units": "0.000015272931"
+  }
+ ],
+ "moves": [
+  {
+   "date": "2026-12-09",
+   "first_utc": "2026-12-09T17:35:00Z",
+   "last_utc": "2026-12-09T17:35:00Z",
+   "time_note": "about 12:35 PM ET",
+   "legs": [
+    {
+     "symbol": "GOOGL",
+     "name": "Alphabet Class A",
+     "kind": "add",
+     "avg_before": "374.9757",
+     "avg_after": "319.7724",
+     "trades": [
+      {
+       "id": "2026-12-09-buy-GOOGL",
+       "type": "buy",
+       "price": "281.13",
+       "estimated": false,
+       "time_note": "about 12:35 PM ET",
+       "executed_at_utc": "2026-12-09T17:35:00Z"
+      }
+     ],
+     "estimated": false,
+     "realized_pct": null
+    },
+    {
+     "symbol": "NVDA",
+     "name": "NVIDIA",
+     "kind": "add",
+     "avg_before": "208.1650",
+     "avg_after": "180.2368",
+     "trades": [
+      {
+       "id": "2026-12-09-buy-NVDA",
+       "type": "buy",
+       "price": "132.36",
+       "estimated": false,
+       "time_note": "about 12:35 PM ET",
+       "executed_at_utc": "2026-12-09T17:35:00Z"
+      }
+     ],
+     "estimated": false,
+     "realized_pct": null
+    },
+    {
+     "symbol": "RDDT",
+     "name": "Reddit Class A",
+     "kind": "exit",
+     "avg_before": "160.0250",
+     "avg_after": null,
+     "trades": [
+      {
+       "id": "2026-12-09-sell-RDDT",
+       "type": "sell",
+       "price": "96.03",
+       "estimated": true,
+       "time_note": "about 12:35 PM ET",
+       "executed_at_utc": "2026-12-09T17:35:00Z"
+      }
+     ],
+     "estimated": true,
+     "realized_pct": "-0.399906"
+    },
+    {
+     "symbol": "DOCN",
+     "name": "DigitalOcean",
+     "kind": "exit",
+     "avg_before": "126.3200",
+     "avg_after": null,
+     "trades": [
+      {
+       "id": "2026-12-09-sell-DOCN",
+       "type": "sell",
+       "price": "79.19",
+       "estimated": true,
+       "time_note": "about 12:35 PM ET",
+       "executed_at_utc": "2026-12-09T17:35:00Z"
+      }
+     ],
+     "estimated": true,
+     "realized_pct": "-0.373100"
+    }
+   ],
+   "estimated": true,
+   "why": null,
+   "sold_weights": {
+    "RDDT": "0.521849",
+    "DOCN": "0.478151"
+   },
+   "bought_weights": {
+    "GOOGL": "0.752123",
+    "NVDA": "0.247877"
+   },
+   "funded_by_sales": "0.886169"
+  },
+  {
+   "date": "2026-11-11",
+   "first_utc": "2026-11-11T17:54:00Z",
+   "last_utc": "2026-11-11T17:54:00Z",
+   "time_note": "about 12:54 PM ET",
+   "legs": [
+    {
+     "symbol": "MU",
+     "name": "Micron Technology",
+     "kind": "open",
+     "avg_before": null,
+     "avg_after": "824.7000",
+     "trades": [
+      {
+       "id": "2026-11-11-buy-MU",
+       "type": "buy",
+       "price": "824.70",
+       "estimated": false,
+       "time_note": "about 12:54 PM ET",
+       "executed_at_utc": "2026-11-11T17:54:00Z"
+      }
+     ],
+     "estimated": false,
+     "realized_pct": null
+    },
+    {
+     "symbol": "CAT",
+     "name": "Caterpillar",
+     "kind": "open",
+     "avg_before": null,
+     "avg_after": "608.5400",
+     "trades": [
+      {
+       "id": "2026-11-11-buy-CAT",
+       "type": "buy",
+       "price": "608.54",
+       "estimated": false,
+       "time_note": "about 12:54 PM ET",
+       "executed_at_utc": "2026-11-11T17:54:00Z"
+      }
+     ],
+     "estimated": false,
+     "realized_pct": null
+    },
+    {
+     "symbol": "SPY",
+     "name": "SPDR S&P 500 ETF Trust",
+     "kind": "trim",
+     "avg_before": "698.8200",
+     "avg_after": "698.8200",
+     "trades": [
+      {
+       "id": "2026-11-11-sell-SPY",
+       "type": "sell",
+       "price": "761.31",
+       "estimated": true,
+       "time_note": "about 12:54 PM ET",
+       "executed_at_utc": "2026-11-11T17:54:00Z"
+      }
+     ],
+     "estimated": true,
+     "realized_pct": "0.089422"
+    }
+   ],
+   "estimated": true,
+   "why": null,
+   "sold_weights": {
+    "SPY": "1.000000"
+   },
+   "bought_weights": {
+    "MU": "0.542504",
+    "CAT": "0.457496"
+   },
+   "funded_by_sales": "1.000000"
+  }
+ ],
+ "watch": [
+  {
+   "symbol": "RDDT",
+   "name": "Reddit Class A",
+   "exit_utc": "2026-12-09T17:35:00Z",
+   "exit_date": "2026-12-09",
+   "exit_price": "96.03",
+   "estimated": true,
+   "price": "96.29",
+   "previous_close": "96.70",
+   "provider_update_at_utc": "2026-12-09T21:00:40Z"
+  },
+  {
+   "symbol": "DOCN",
+   "name": "DigitalOcean",
+   "exit_utc": "2026-12-09T17:35:00Z",
+   "exit_date": "2026-12-09",
+   "exit_price": "79.19",
+   "estimated": true,
+   "price": "80.69",
+   "previous_close": "78.89",
+   "provider_update_at_utc": "2026-12-09T21:00:02Z"
+  }
+ ],
+ "projections": [
+  {
+   "date": "2026-12-09",
+   "as_of_utc": "2026-12-09T21:00:02Z",
+   "recorded_at_utc": "2026-12-09T22:12:29Z",
+   "horizon_days": 365,
+   "risk_free": {
+    "value": "0.047",
+    "date": "2026-12-09",
+    "series": "1-year Treasury constant maturity (par yield curve)",
+    "source": "U.S. Treasury, Daily Treasury Par Yield Curve Rates",
+    "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates"
+   },
+   "market_premium": {
+    "value": "0.0462",
+    "date": "2026-12-01",
+    "series": "Implied equity risk premium, US (trailing 12 months, adjusted payout)",
+    "source": "Aswath Damodaran, NYU Stern (home page, monthly update)",
+    "source_url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm"
+   },
+   "beta_method": "cov(r_i, r_m) / var(r_m) on daily simple returns over the past year, market SPY, dates where both have a close; at least 120 returns. Portfolio: market-value weighted, holdings without a beta excluded and the rest re-weighted.",
+   "notes": [
+    "Analyst targets are price targets: their implied return leaves out dividends.",
+    "CAPM gives an expected total return (price plus dividends) for the holding's market risk alone.",
+    "Weights are each holding's share of the holdings' market value at as_of_utc; cash is not included."
+   ],
+   "holdings": [
+    {
+     "symbol": "AAPL",
+     "price": "352.27",
+     "weight": "0.057149",
+     "beta": "0.5577",
+     "beta_returns": 250,
+     "target": {
+      "mean": "346.66",
+      "low": "261.0",
+      "high": "425.0",
+      "buy": 15,
+      "hold": 8,
+      "sell": 6,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/aapl/price-target"
+     },
+     "target_note": null,
+     "implied_return": "-0.015925",
+     "capm_return": "0.072764"
+    },
+    {
+     "symbol": "AMD",
+     "price": "437.85",
+     "weight": "0.044396",
+     "beta": "3.3287",
+     "beta_returns": 250,
+     "target": {
+      "mean": "669.46",
+      "low": "540.0",
+      "high": "1250.0",
+      "buy": 28,
+      "hold": 4,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/amd/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.528971",
+     "capm_return": "0.200788"
+    },
+    {
+     "symbol": "AMZN",
+     "price": "257.55",
+     "weight": "0.023503",
+     "beta": "1.2525",
+     "beta_returns": 250,
+     "target": {
+      "mean": "324.91",
+      "low": "230.0",
+      "high": "390.0",
+      "buy": 43,
+      "hold": 2,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/amzn/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.261541",
+     "capm_return": "0.104864"
+    },
+    {
+     "symbol": "BRK/B",
+     "price": "571.49",
+     "weight": "0.028973",
+     "beta": "0.0677",
+     "beta_returns": 250,
+     "target": null,
+     "target_note": "Nasdaq lists no analyst price target",
+     "implied_return": null,
+     "capm_return": "0.050130"
+    },
+    {
+     "symbol": "CEG",
+     "price": "242.32",
+     "weight": "0.019656",
+     "beta": "1.3566",
+     "beta_returns": 250,
+     "target": {
+      "mean": "345.71",
+      "low": "293.0",
+      "high": "393.0",
+      "buy": 13,
+      "hold": 1,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/ceg/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.426667",
+     "capm_return": "0.109675"
+    },
+    {
+     "symbol": "GOOGL",
+     "price": "282.54",
+     "weight": "0.048702",
+     "beta": "1.2577",
+     "beta_returns": 250,
+     "target": {
+      "mean": "396.29",
+      "low": "300.0",
+      "high": "490.0",
+      "buy": 31,
+      "hold": 4,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/googl/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.402598",
+     "capm_return": "0.105107"
+    },
+    {
+     "symbol": "LIN",
+     "price": "519.96",
+     "weight": "0.021089",
+     "beta": "0.1476",
+     "beta_returns": 250,
+     "target": {
+      "mean": "569.93",
+      "low": "525.0",
+      "high": "601.0",
+      "buy": 15,
+      "hold": 1,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/lin/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.096104",
+     "capm_return": "0.053820"
+    },
+    {
+     "symbol": "META",
+     "price": "651.17",
+     "weight": "0.059423",
+     "beta": "1.3725",
+     "beta_returns": 250,
+     "target": {
+      "mean": "850.47",
+      "low": "580.0",
+      "high": "1000.0",
+      "buy": 38,
+      "hold": 5,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/meta/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.306064",
+     "capm_return": "0.110408"
+    },
+    {
+     "symbol": "MKSI",
+     "price": "202.20",
+     "weight": "0.012301",
+     "beta": "2.8024",
+     "beta_returns": 250,
+     "target": {
+      "mean": "294.43",
+      "low": "195.0",
+      "high": "350.0",
+      "buy": 8,
+      "hold": 0,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/mksi/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.456133",
+     "capm_return": "0.176472"
+    },
+    {
+     "symbol": "MSFT",
+     "price": "457.89",
+     "weight": "0.023214",
+     "beta": "0.9389",
+     "beta_returns": 250,
+     "target": {
+      "mean": "632.89",
+      "low": "440.0",
+      "high": "750.0",
+      "buy": 35,
+      "hold": 4,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/msft/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.382188",
+     "capm_return": "0.090379"
+    },
+    {
+     "symbol": "NFLX",
+     "price": "59.94",
+     "weight": "0.020056",
+     "beta": "0.3712",
+     "beta_returns": 250,
+     "target": {
+      "mean": "83.67",
+      "low": "57.0",
+      "high": "125.0",
+      "buy": 24,
+      "hold": 10,
+      "sell": 2,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/nflx/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.395896",
+     "capm_return": "0.064151"
+    },
+    {
+     "symbol": "NVDA",
+     "price": "132.82",
+     "weight": "0.025588",
+     "beta": "2.4674",
+     "beta_returns": 250,
+     "target": {
+      "mean": "227.31",
+      "low": "130.0",
+      "high": "350.0",
+      "buy": 35,
+      "hold": 9,
+      "sell": 1,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/nvda/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.711414",
+     "capm_return": "0.160993"
+    },
+    {
+     "symbol": "SOFI",
+     "price": "13.33",
+     "weight": "0.035141",
+     "beta": "2.0996",
+     "beta_returns": 250,
+     "target": {
+      "mean": "20.16",
+      "low": "15.0",
+      "high": "30.0",
+      "buy": 6,
+      "hold": 7,
+      "sell": 3,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/sofi/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.512378",
+     "capm_return": "0.144001"
+    },
+    {
+     "symbol": "SPY",
+     "price": "724.75",
+     "weight": "0.418870",
+     "beta": "1.0000",
+     "beta_returns": 250,
+     "target": null,
+     "target_note": "Funds have no analyst price target",
+     "implied_return": null,
+     "capm_return": "0.093200"
+    },
+    {
+     "symbol": "TSLA",
+     "price": "349.02",
+     "weight": "0.024772",
+     "beta": "2.1481",
+     "beta_returns": 250,
+     "target": {
+      "mean": "413.92",
+      "low": "24.86",
+      "high": "550.0",
+      "buy": 16,
+      "hold": 12,
+      "sell": 3,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/tsla/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.185949",
+     "capm_return": "0.146243"
+    },
+    {
+     "symbol": "UPS",
+     "price": "113.80",
+     "weight": "0.038078",
+     "beta": "0.7031",
+     "beta_returns": 250,
+     "target": {
+      "mean": "115.44",
+      "low": "76.0",
+      "high": "135.0",
+      "buy": 8,
+      "hold": 6,
+      "sell": 2,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/ups/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.014411",
+     "capm_return": "0.079482"
+    },
+    {
+     "symbol": "MU",
+     "price": "739.08",
+     "weight": "0.052457",
+     "beta": "3.4940",
+     "beta_returns": 250,
+     "target": {
+      "mean": "1499.81",
+      "low": "760.0",
+      "high": "3000.0",
+      "buy": 26,
+      "hold": 2,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/mu/price-target"
+     },
+     "target_note": null,
+     "implied_return": "1.029293",
+     "capm_return": "0.208423"
+    },
+    {
+     "symbol": "CAT",
+     "price": "574.87",
+     "weight": "0.046631",
+     "beta": "1.8062",
+     "beta_returns": 250,
+     "target": {
+      "mean": "813.5",
+      "low": "664.0",
+      "high": "1027.0",
+      "buy": 8,
+      "hold": 7,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/cat/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.415103",
+     "capm_return": "0.130445"
+    }
+   ]
+  }
+ ],
  "calendar": {
   "source": "exchange_calendars 4.13.2 XNYS",
   "range": [

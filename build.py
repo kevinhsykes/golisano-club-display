@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 from holdings import holdings_at, transactions, trade_amount, flows_between, realized_gains  # noqa: E402
 import risk  # noqa: E402
+import extras  # noqa: E402
+from holdings import lots as lots_of, avg_cost_steps  # noqa: E402
 SRC = ROOT / "data" / "source"
 HISTORY = ROOT / "web" / "data" / "history"
 OUT = ROOT / "web" / "data" / "portfolio.json"
@@ -193,7 +195,11 @@ def main(public, out):
                         "note": "Shares held then x saved quotes"})
     # Per point: cost held then, SPY position then, the outside flow since the previous point,
     # and the time-weighted return since the statement (flows count at the start of a period).
-    twr, prev = Decimal(0), None
+    today_et = max(q["provider_update_at_utc"] for q in current["quotes"])[:10]
+    div_doc = load("dividends.json") if (SRC / "dividends.json").exists() else {"events": []}
+    divs = extras.dividends_received(positions, div_doc["events"], today_et)
+    # twr_total adds the dividends earned (ex-date passed) in each period to that period's end value.
+    twr, twr_t, prev = Decimal(0), Decimal(0), None
     for pt in history:
         held, cost = holdings_at(positions, pt["as_of_utc"])
         pt["cost"] = sum(cost.values())
@@ -203,9 +209,12 @@ def main(public, out):
         sold = realized_gains(positions, pt["as_of_utc"])
         pt["realized"] = sum((r["gain"] for r in sold), Decimal(0))      # gain locked in by sales so far
         pt["sold_cost"] = sum((r["cost"] for r in sold), Decimal(0))     # cost basis those sales removed
+        pt["div"] = extras.dividends_through(divs, pt["as_of_utc"])
         if prev:
             twr = (1 + twr) * pt["value"] / (prev["value"] + pt["flow"]) - 1
+            twr_t = (1 + twr_t) * (pt["value"] + pt["div"] - prev["div"]) / (prev["value"] + pt["flow"]) - 1
         pt["twr"] = str(twr.quantize(Decimal("1e-8"), ROUND_HALF_UP))
+        pt["twr_total"] = str(twr_t.quantize(Decimal("1e-8"), ROUND_HALF_UP))
         prev = pt
 
     total_basis = sum(basis.values())
@@ -221,6 +230,7 @@ def main(public, out):
             st = t.get("stop_loss")
             stops[t["symbol"]] = st if st and st.get("status", "adopted") == "adopted" else None
     betas, risk_block = betas_and_risk(shares, current["quotes"], load("xnys-calendar.json"))
+    all_lots, steps = lots_of(positions), avg_cost_steps(positions)
     holdings = []
     for sym in shares:
         prof = profiles.get(sym, {})
@@ -238,6 +248,14 @@ def main(public, out):
             st = stops[sym]
             h["stop"] = {"price": st["price"], "pct_below_buy": st.get("pct_below_buy"),
                          "rule": st.get("rule"), "kind": st.get("kind")}
+        # Every buy is a lot; statement positions are one lot each with no date on record.
+        h["lots"] = [{"id": l["id"], "date": l["date"], "date_note": l["date_note"], "executed_at_utc": l["executed_at_utc"],
+                      "price": str(l["price"].quantize(Decimal("1e-4"), ROUND_HALF_UP)), "estimated": bool(l.get("estimated")),
+                      "remaining_frac": str((l["remaining"] / l["shares"]).quantize(Decimal("1e-6"))),
+                      **({} if public else {"shares": str(l["shares"]), "remaining": str(l["remaining"]), "cost": money(l["cost"])})}
+                     for l in all_lots.get(sym, []) if l["remaining"] > 0]
+        h["avg_cost_steps"] = [{"at_utc": at, "avg_cost": None if a is None else str(a.quantize(Decimal("1e-4"), ROUND_HALF_UP))}
+                               for at, _, a in steps.get(sym, [])]
         if not public:
             h["shares"] = str(shares[sym])
             h["cost_basis"] = money(basis[sym])
@@ -275,26 +293,52 @@ def main(public, out):
         for h in holdings:
             h["units"] = u(shares[h["symbol"]])
         first = history[0]["value"]
-        history = [{k: v for k, v in pt.items() if k not in ("value", "cost", "spy_shares", "spy_cost", "flow", "realized", "sold_cost")} |
+        history = [{k: v for k, v in pt.items() if k not in ("value", "cost", "spy_shares", "spy_cost", "flow", "realized", "sold_cost", "div")} |
                    {"index": str((pt["value"] / first * 100).quantize(Decimal("0.000001"))),
                     "cost_units": u(pt["cost"]), "spy_units": u(pt["spy_shares"]), "spy_cost_units": u(pt["spy_cost"]),
-                    "flow_units": u(pt["flow"]), "realized_units": u(pt["realized"]), "sold_cost_units": u(pt["sold_cost"])}
+                    "flow_units": u(pt["flow"]), "realized_units": u(pt["realized"]), "sold_cost_units": u(pt["sold_cost"]),
+                    "div_units": u(pt["div"])}
                    for pt in history]
         flows = [{"effective_utc": f["effective_utc"], "amount_units": u(f["amount"])} for f in flows]
         realized = [{"symbol": r["symbol"], "executed_at_utc": r["executed_at_utc"], "estimated": r["estimated"],
                      "gain_units": u(r["gain"]), "cost_units": u(r["cost"])} for r in realized]
     else:
         for pt in history:
-            for k in ("value", "cost", "spy_cost", "flow", "realized", "sold_cost"):
+            for k in ("value", "cost", "spy_cost", "flow", "realized", "sold_cost", "div"):
                 pt[k] = money(pt[k])
             pt["spy_shares"] = str(pt["spy_shares"])
         flows = [{"effective_utc": f["effective_utc"], "amount": money(f["amount"])} for f in flows]
         realized = [{"symbol": r["symbol"], "executed_at_utc": r["executed_at_utc"], "estimated": r["estimated"],
                      "gain": money(r["gain"]), "cost": money(r["cost"]), "proceeds": money(r["proceeds"])} for r in realized]
 
+    # Sold symbols keep a quote for 90 days (tools/snapshot_quotes.py marks them "watch"); they are not holdings.
     quotes = [{k: q[k] for k in ("symbol", "price", "previous_close", "provider_update_at_utc",
                                  "retrieved_at_utc", "session", "provider", "source_url")}
-              for q in current["quotes"]]
+              for q in current["quotes"] if q["symbol"] in shares or (q["symbol"] == "SPY" and not q.get("watch"))]
+    watch = extras.watch_block(positions, names, current["quotes"], current["collected_at_utc"])
+    moves = extras.moves_by_day(positions, names, None if public else positions.get("cash_reports"))
+    dividends = divs
+    projections = load("projections.json")["records"] if (SRC / "projections.json").exists() else []
+    if public:
+        u = lambda x: str((dec(x) / open_total_basis).quantize(Decimal("1e-12")))
+        dividends = [{k: v for k, v in d.items() if k not in ("shares", "amount")} | {"amount_units": u(d["amount"])} for d in divs]
+        for m in moves:
+            m["sold_weights"] = {l["symbol"]: str((l["proceeds"] / m["proceeds"]).quantize(Decimal("1e-6"))) for l in m["legs"] if l["proceeds"] and m["proceeds"]}
+            m["bought_weights"] = {l["symbol"]: str((l["bought"] / m["bought"]).quantize(Decimal("1e-6"))) for l in m["legs"] if l["bought"] and m["bought"]}
+            m["funded_by_sales"] = str(min(Decimal(1), m["proceeds"] / m["bought"]).quantize(Decimal("1e-6"))) if m["bought"] else None
+            for l in m["legs"]:
+                l["realized_pct"] = str((l["realized"] / l["cost_sold"]).quantize(Decimal("1e-6"))) if l["cost_sold"] else None
+                for k in ("shares_before", "shares_after", "cost_before", "cost_after", "bought", "proceeds", "realized", "cost_sold"):
+                    l.pop(k)
+                l["trades"] = [{k: v for k, v in t.items() if k not in ("shares", "amount")} for t in l["trades"]]
+            for k in ("bought", "proceeds", "from_cash", "realized", "cash_after"):
+                m.pop(k)
+    else:
+        for m in moves:
+            m["sold_weights"] = {l["symbol"]: str((l["proceeds"] / m["proceeds"]).quantize(Decimal("1e-6"))) for l in m["legs"] if l["proceeds"] and m["proceeds"]}
+            m["bought_weights"] = {l["symbol"]: str((l["bought"] / m["bought"]).quantize(Decimal("1e-6"))) for l in m["legs"] if l["bought"] and m["bought"]}
+            for l in m["legs"]:
+                l["realized_pct"] = str((l["realized"] / l["cost_sold"]).quantize(Decimal("1e-6"))) if l["cost_sold"] else None
 
     cash = max(positions.get("cash_reports") or [], key=lambda c: c["as_of_utc"], default=None)
     payload = {
@@ -323,6 +367,11 @@ def main(public, out):
         "history": history,
         # Portfolio beta vs SPY: market-value weighted, from the same quotes as the holdings.
         "risk": risk_block,
+        # Lots, dividends, trade days, sold symbols and recorded projections (tools/extras.py).
+        "dividends": dividends,
+        "moves": moves,
+        "watch": watch,
+        "projections": projections,
         "calendar": load("xnys-calendar.json"),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
