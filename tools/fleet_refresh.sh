@@ -22,8 +22,10 @@ STATE_DIR=${GOLISANO_STATE_DIR:-$HOME/.local/share/golisano-refresh}
 CLONE="$STATE_DIR/repo"
 MAX_AGE_MIN=${GOLISANO_MAX_AGE_MIN:-16}
 # The deployed site. Its saved prices can be stale even when main is fresh, if GitHub's deploy
-# step fails (it did six times on 2026-11-11). Change this after the repository moves.
-SITE_URL=${GOLISANO_SITE_URL:-https://kevinhsykes.github.io/golisano-club-display}
+# step fails (it did six times on 2026-11-11). Derived from REPO_SLUG, because GitHub does not
+# forward the old Pages address after a transfer: set GOLISANO_REPO and both follow.
+REPO_OWNER=${REPO_SLUG%%/*}
+SITE_URL=${GOLISANO_SITE_URL:-https://${REPO_OWNER,,}.github.io/${REPO_SLUG#*/}}
 # Live-site check: on one computer only (GOLISANO_SERVED_CHECK=1), so two hosts never take turns
 # redeploying. GitHub Pages caches api/quotes for up to 10 minutes and a query string does not
 # bypass it, so the limit is 45 minutes (30 + cache + margin).
