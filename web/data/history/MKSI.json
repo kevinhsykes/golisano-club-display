@@ -3,12 +3,12 @@
  "name": "MKS Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-08T21:00:01Z",
- "price": 198.66,
- "previous_close": 164.4,
- "day_high": 204.03,
- "day_low": 198.027,
- "volume": 878079,
+ "as_of_utc": "2026-12-09T14:31:22Z",
+ "price": 197.16,
+ "previous_close": 165.19,
+ "day_high": 199.025,
+ "day_low": 196.0,
+ "volume": 21553,
  "week52_high": 447.62,
  "week52_low": 146.9,
  "closes": [
@@ -1015,8 +1015,12 @@
   {
    "date": "2026-12-08",
    "close": 198.66
+  },
+  {
+   "date": "2026-12-09",
+   "close": 197.16
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-09T05:27:19Z"
+ "retrieved_at_utc": "2026-12-09T14:32:22Z"
 }

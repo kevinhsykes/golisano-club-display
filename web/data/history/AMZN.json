@@ -3,12 +3,12 @@
  "name": "Amazon.com, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-08T21:00:01Z",
- "price": 259.43,
- "previous_close": 226.89,
- "day_high": 261.56,
- "day_low": 255.66,
- "volume": 30869670,
+ "as_of_utc": "2026-12-09T14:32:12Z",
+ "price": 260.2,
+ "previous_close": 227.92,
+ "day_high": 260.66,
+ "day_low": 259.77,
+ "volume": 1542741,
  "week52_high": 287.2,
  "week52_low": 196.0,
  "closes": [
@@ -1015,8 +1015,12 @@
   {
    "date": "2026-12-08",
    "close": 259.43
+  },
+  {
+   "date": "2026-12-09",
+   "close": 260.2
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-09T05:27:16Z"
+ "retrieved_at_utc": "2026-12-09T14:32:14Z"
 }
