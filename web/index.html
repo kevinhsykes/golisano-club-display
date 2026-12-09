@@ -258,7 +258,7 @@ dialog#detail::backdrop { background: rgba(4, 6, 10, .62); }
 <script type="module">
 import { selectNews, ago,
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, sinceSeries, compareChart, el, costBasisWalk,
-  sinceStatement, spySinceStatement, isNew, totalGain, priceChart,
+  sinceStatement, spySinceStatement, isNew, totalGain, priceChart, dividendEffect,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate, fmtYmd,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
 } from './core.js';
@@ -391,7 +391,7 @@ function render() {
   const newest = newestQuote(payload.quotes.items);
   renderNew(s, dollars);
   renderMoves();
-  renderDividends(dollars);
+  renderDividends(s, dollars);
   renderNews(s);
 
   $('chart-title').textContent = 'Since Sept 22: Club vs S&P 500';
@@ -422,13 +422,22 @@ function renderMoves() {
 
 // Dividends earned since the statement: shares held on each ex-date x the per-share amount.
 // The public payload carries no dollar amounts, so it shows the schedule and the per-share rate only.
-function renderDividends(dollars) {
+function renderDividends(s, dollars) {
   const d = payload.dividends, host = $('divs');
   if (!d || !d.rows || !d.rows.length) { host.hidden = true; return; }
   host.hidden = false;
   const kpi = (label, v, sub) => el('div', { class: 'kpi' }, el('div', { class: 's' }, label),
     el('div', { class: 'v' }, v), sub ? el('div', { class: 'v2 plain' }, sub) : null);
   const paid = d.rows.filter(r => r.status === 'paid'), pending = d.rows.filter(r => r.status !== 'paid');
+  // Dividends are cash the club received, so they belong in the return even though the headline
+  // figure leaves them out. Show the points they add and the return with them.
+  const effect = dividendEffect(payload);
+  const club = sinceStatement(payload, s);
+  const withDivs = effect === null || club === null ? null : club + effect;
+  const effectKpi = effect === null ? [] : [kpi('Adds to the return',
+    `${effect >= 0 ? '+' : ''}${(effect * 100).toFixed(2)} pts`,
+    withDivs === null ? 'paid dividends ÷ Sept 22 value'
+      : `${fmtPct(club)} → ${fmtPct(withDivs)} with dividends`)];
   $('div-kpis').replaceChildren(el('div', {}, ...(dollars ? [
     kpi('Paid', fmtUsd(Number(d.paid)), `${paid.length} payment${paid.length === 1 ? '' : 's'} received`),
     kpi('Declared', fmtUsd(Number(d.declared)), `${pending.length} still to pay`),
@@ -436,7 +445,7 @@ function renderDividends(dollars) {
   ] : [
     kpi('Payments', String(d.rows.length), `${paid.length} paid, ${pending.length} declared`),
     kpi('Holdings paying', String(new Set(d.rows.map(r => r.symbol)).size), 'since Sept 22'),
-  ])));
+  ]), ...effectKpi));
   const cols = dollars
     ? [['Symbol', 'l'], ['Ex-date', 'l'], ['Pay date', 'l'], ['Per share', 'n'], ['Shares', 'n'], ['Amount', 'n'], ['Status', 'l']]
     : [['Symbol', 'l'], ['Ex-date', 'l'], ['Pay date', 'l'], ['Per share', 'n'], ['Status', 'l']];
@@ -450,8 +459,8 @@ function renderDividends(dollars) {
       el('td', { class: 'n', 'data-label': 'Amount' }, fmtUsd(Number(r.amount), true))] : []),
     el('td', { class: 'l', 'data-label': 'Status' }, el('span', { class: `tag ${r.status === 'paid' ? 'buy' : 'est'}` }, r.status === 'paid' ? 'Paid' : 'Declared')))));
   $('div-note').textContent = (d.source ? `${d.source}. ` : '')
-    + (dollars ? 'Dividends are not in the return above; they are listed here on their own.'
-      : 'Dollar amounts are hidden in the public view.');
+    + (effect === null ? '' : 'Paid dividends are cash the club received, so they are added to the return above as points; declared dividends are not counted until they pay. ')
+    + (dollars ? '' : 'Dollar amounts are hidden in the public view.');
 }
 
 // Positions bought in the last two weeks, with the stop-loss rule recorded with the buy.

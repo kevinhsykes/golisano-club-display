@@ -233,6 +233,21 @@ export function spySinceStatement(payload) {
   return start > 0 && q && Number(q.price) > 0 ? Number(q.price) / start - 1 : null;
 }
 
+// Dividends paid since the statement, as a fraction of the statement's market value: the points they
+// would add to the return above. The public payload carries the same figure in units, so both builds
+// agree without either one revealing a dollar amount.
+export function dividendEffect(payload) {
+  const d = payload.dividends, st = payload.statement || {};
+  if (!d) return null;
+  const paid = d.paid !== undefined ? Number(d.paid) : null;
+  const value = Number(st.value);
+  if (paid !== null && Number.isFinite(paid) && value > 0) return paid / value;
+  const units = d.paid_units !== undefined ? Number(d.paid_units) : null;
+  const unitValue = Number(st.units_value);
+  if (units !== null && Number.isFinite(units) && unitValue > 0) return units / unitValue;
+  return null;
+}
+
 // "If $100 had followed us": the club's time-weighted return and SPY's price return over the same
 // period, as dollars per $100. Works in whole cents so the two values and the gap always agree.
 // Null when either return is unknown. The scale always holds both values: $100 plus and minus a

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago } from '../web/core.js';
+import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago, dividendEffect } from '../web/core.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../web/data/${f}`, import.meta.url), 'utf8'));
 const full = () => load('portfolio.json');
@@ -375,6 +375,19 @@ test('$100 story: the full and public payloads tell the same story, and the slid
   const tv = readFileSync(new URL('../web/tv.html', import.meta.url), 'utf8');
   assert.match(tv, /dividends are not counted/);
   assert.match(tv, /Past results do not predict future ones/);
+});
+
+test('dividends: the points they add to the return agree in the full and public payloads', () => {
+  const a = full(), b = load('portfolio.public.json');
+  const ea = dividendEffect(a), eb = dividendEffect(b);
+  assert.ok(ea > 0 && ea < 0.01, `effect ${ea}`);
+  // The public build carries the same figure in units, so the two builds agree to the cent of a point.
+  assert.equal((ea * 100).toFixed(4), (eb * 100).toFixed(4));
+  // Paid only: the declared rows are not counted until they pay.
+  assert.equal((ea * Number(a.statement.value)).toFixed(2), Number(a.dividends.paid).toFixed(2));
+  assert.ok(Number(a.dividends.declared) > Number(a.dividends.paid));
+  // No dividend block, no effect.
+  assert.equal(dividendEffect({ statement: { value: '100' } }), null);
 });
 
 test('cost basis walk: statement + bought - cost of shares sold = today, and the change is the reinvested gain', () => {
