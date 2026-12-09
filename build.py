@@ -66,7 +66,7 @@ def write_version(out_dir):
     (out_dir / "version.json").write_text(json.dumps({"build": build, "built_at_utc": built}) + "\n", encoding="utf-8")
 
 
-def disclosure(trades):
+def disclosure(trades, cash=None):
     base = "Holdings: the Sept 22, 2026 statement"
     if trades:
         last = max(t["trade_date"] for t in trades)
@@ -77,7 +77,13 @@ def disclosure(trades):
             base += " (some at estimated prices until the brokerage fills are recorded)"
         elif est:
             base += " (some at estimated market prices)"
-    return (base + ". Cash, dividends and unrecorded fees are not included. Return since Sept 22 is "
+    if cash:
+        d = datetime.date.fromisoformat(cash["as_of_utc"][:10])
+        base += f". Cash is the balance reported on {d.strftime('%b')} {d.day}"
+        not_counted = "Dividends and unrecorded fees are"
+    else:
+        not_counted = "Cash, dividends and unrecorded fees are"
+    return (base + f". {not_counted} not included. Return since Sept 22 is "
             "time-weighted, so money moved by a trade is not counted as gain or loss. "
             "Educational display, not investment advice.")
 
@@ -242,6 +248,7 @@ def main(public, out):
                                  "retrieved_at_utc", "session", "provider", "source_url")}
               for q in current["quotes"]]
 
+    cash = max(positions.get("cash_reports") or [], key=lambda c: c["as_of_utc"], default=None)
     payload = {
         "schema": "club-display.v1",
         "amounts": "hidden" if public else "shown",
@@ -251,7 +258,9 @@ def main(public, out):
                       "basis": None if public else money(open_total_basis),
                       "units_value": str((statement_value / open_total_basis).quantize(Decimal("1e-12")))
                       if public else None},
-        "disclosure": disclosure(trades),
+        "disclosure": disclosure(trades, None if public else cash),
+        # Latest cash balance a member reported (full payload only). Not gain or loss.
+        "cash": None if public or not cash else {"balance": money(cash["balance"]), "as_of_utc": cash["as_of_utc"]},
         "holdings": holdings,
         # Trades after the statement: money moved in (buy) or out (sell). The pages use these to
         # keep the time-weighted return honest between saved points.

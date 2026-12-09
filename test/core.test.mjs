@@ -42,6 +42,11 @@ test('public payload carries no shares, basis or dollar history but gives the sa
   let pub;
   try { pub = load('portfolio.public.json'); } catch { return; } // built with --public
   assert.equal(pub.amounts, 'hidden');
+  // cash is a dollar amount: the full payload carries the latest reported balance, the public one never does
+  assert.equal(pub.cash, null);
+  assert.match(pub.disclosure, /Cash, dividends and unrecorded fees are not included/);
+  assert.equal(full().cash.balance, '406.00');
+  assert.match(full().disclosure, /Cash is the balance reported on Dec 9\. Dividends/);
   for (const h of pub.holdings) { assert.equal(h.shares, undefined); assert.equal(h.cost_basis, undefined); }
   // Trade log, flows and realized gains carry no share counts or dollar amounts in the public build.
   assert.ok(pub.trades.length >= 3);
