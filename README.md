@@ -1,9 +1,10 @@
 # Golisano Investment Club — portfolio display
 
 A cafe TV view and a web page (linked from the club's Canvas course) showing the club's
-holdings (20 since the Nov 11, 2026 trades). Today the prices are a saved snapshot refreshed every 15 minutes while the market is
-open (see "Hosting today"); the Cloudflare Worker below refreshes every minute once a licensed feed
-is connected.
+holdings (18 since the Dec 9, 2026 trades). Today the prices are a saved snapshot (see "Hosting
+today"). GitHub's schedule asks for a refresh every 15 minutes while the market is open, but
+GitHub rarely starts those runs on time; `docs/HANDOFF.md`, "How fresh are the prices", has the
+measurements. The Cloudflare Worker below refreshes every minute once a licensed feed is connected.
 
 | Page | Path | Use |
 |---|---|---|
@@ -54,9 +55,9 @@ pages label it "not sourced from all markets" (`MARKET_SCOPE=partial`).
 
 ## Public vs full data
 
-`python build.py --public --out web/data/portfolio.public.json` writes a payload with no share
+`python3 build.py --public --out web/data/portfolio.public.json` writes a payload with no share
 counts, cost basis or dollar values: only relative units, so the pages show returns, weights and
-day change in percent. `python build.py` writes the full payload with dollar values. The deployed
+day change in percent. `python3 build.py` writes the full payload with dollar values. The deployed
 site uses the full payload: Kevin Sykes decided on 2026-10-26 that showing dollar amounts on the
 cafe TV is fine. To switch a screen to percent only, open `tv.html?amounts=hide`, or point
 `?data=data/portfolio.public.json` at the public payload.
@@ -65,8 +66,11 @@ cafe TV is fine. To switch a screen to percent only, open `tv.html?amounts=hide`
 
 The site is served from this repository by GitHub Pages: https://kevinhsykes.github.io/golisano-club-display/
 (`/tv.html` for the cafe TV, `/index.html` for phones and laptops). `.github/workflows/pages.yml`
-deploys `web/` on every push to `main` and, every 15 minutes during US market hours, refreshes the
-saved prices from a Yahoo Finance snapshot and commits them back. That snapshot is personal-use data,
+deploys `web/` on every push to `main`. On a schedule it refreshes the saved prices from a Yahoo
+Finance snapshot and commits them back. The schedule asks for every 15 minutes during US market
+hours, but measured on 2026-12-01 GitHub started almost none of those runs in market hours. Until
+the handoff, Kevin's backup refresh on his computers kpc and fnxl makes almost every market-hours
+refresh (`docs/HANDOFF.md`, "How fresh are the prices" and "Kevin's backup refresh"). That snapshot is personal-use data,
 so the pages say "Saved prices, not a live feed"; the licensed feed below replaces it for the public
 screen. The deployed `web/data/portfolio.json` is built in the workflow and carries dollar amounts;
 use `?amounts=hide` on either page to show percentages only.
@@ -81,7 +85,9 @@ use `?amounts=hide` on either page to show percentages only.
    (or a faculty sponsor's account). History, the workflow and the Pages site move with it; the site
    address becomes `https://<org>.github.io/golisano-club-display/`.
 2. In the new home: Settings > Pages > Source "GitHub Actions" (one click if it did not carry over),
-   and Settings > Actions > allow workflows. Push once or run the `pages` workflow by hand.
+   and Settings > Actions > allow workflows. Then open the Actions tab, click `pages`, and click
+   "Run workflow". An organization owner must first confirm the organization's Actions and Pages
+   policy (`docs/INDEPENDENCE-PLAN.md`, Step 1.1).
 3. Point the TV devices at the new `/tv.html` address and the Canvas link at `/index.html`.
 4. Add a second admin (faculty sponsor) so the site survives officer turnover.
 
@@ -92,7 +98,7 @@ npm install --save-dev wrangler
 npx wrangler login
 npx wrangler kv namespace create QUOTES           # put the id in wrangler.jsonc
 npx wrangler secret put TWELVEDATA_KEY            # or TIINGO_KEY with PROVIDER "tiingo"
-python build.py --public --out web/data/portfolio.json
+python3 build.py --public --out web/data/portfolio.json
 npm test
 npx wrangler deploy
 ```
@@ -116,16 +122,29 @@ the opening positions or the CSV for a trade. Add one row per fill instead:
 - `stop_loss.status` is `adopted` or `proposed`. Only an adopted stop shows on the TV and the
   portfolio page (level, distance, warnings). A proposed stop shows only on the trades page, marked
   "for club discussion". A missing status counts as adopted.
+- Cash: when a member reports the account's cash balance, add a row to `cash_reports` with
+  `balance`, `as_of_utc` and `source`. The newest row is added to portfolio value (full payload only);
+  it is not gain or loss.
 - `type` is `buy` or `sell`. A sell removes shares at average cost; its gain shows as realized.
 - Set `"estimated": true` when the price is not the brokerage fill yet; the footer says so.
   Replace it with the fill when it arrives. If no fill will come and the club accepts the
   estimate, also set `"fill_expected": false` and a `price_note`; the page keeps the EST mark but
   stops saying a fill is pending.
-- A new symbol also needs a row in `instruments` (with `tv_symbol`, e.g. `NASDAQ:MU`) and in
-  `instrument-profiles.json`, and must be added to `SYMBOLS` in `worker/index.js` (a test fails
-  until it is). `tools/snapshot_quotes.py` and `tools/snapshot_history.py` pick it up by themselves.
+- A new symbol needs edits in four places, in the same pull request:
+  1. A row in `instruments` in `positions.json`, with `tv_symbol`, e.g. `NASDAQ:MU` (the build
+     fails without it).
+  2. A row in `data/source/instrument-profiles.json` (no check fails without it, but the pages
+     show no profile).
+  3. `SYMBOLS` in `worker/index.js` (a test fails until it matches the holdings).
+  4. `SYMBOLS` in `web/board.html`, as `['EXCHANGE:SYMBOL', 'SYMBOL']` (no test checks it, so
+     `board.html` leaves the holding out if you forget).
+
+  `tools/snapshot_quotes.py` and `tools/snapshot_history.py` pick it up by themselves.
 - Then run `python3 tools/snapshot_quotes.py && python3 tools/snapshot_history.py`, both builds,
   and the tests, and commit.
+- To record a trade from the GitHub website with no local tools, follow `docs/HANDOFF.md`,
+  "Record a trade from the GitHub website". It maps each field of the "Record a trade" issue to
+  the row and converts Eastern Time to UTC.
 
 Each saved history point is valued with the holdings held at that moment, so a trade never moves
 earlier points. "Return since Sept 22" is time-weighted: money a trade moves is not gain or loss.
@@ -135,7 +154,11 @@ stop-loss level and its distance (amber within 5%, red at or below).
 ## Yearly
 
 `data/source/xnys-calendar.json` covers 2026-2027 (generated with `exchange_calendars`).
-Regenerate it before January 2028, or the Worker stops fetching once the calendar runs out.
+Regenerate it before January 2028. When the calendar runs out, nothing stops: the market clock in
+`web/core.js` then treats every weekday as a trading day with a normal 4 PM close, so 2028
+holidays show as open days and early closes are missed. The Worker keeps fetching on those days
+(`shouldFetch` in `worker/index.js` does not check the range). Only `tv.html` warns, with the banner
+"Exchange calendar needs updating". `index.html` and `trades.html` show no warning.
 
 ## Beta
 

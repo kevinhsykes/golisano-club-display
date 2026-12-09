@@ -3,43 +3,15 @@
  "name": "Microsoft Corporation",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-01T18:17:23Z",
- "price": 475.8,
- "previous_close": 486.74,
- "day_high": 484.8,
- "day_low": 471.96,
- "volume": 18308840,
+ "as_of_utc": "2026-12-09T21:00:01Z",
+ "price": 457.89,
+ "previous_close": 492.02,
+ "day_high": 470.88,
+ "day_low": 453.55,
+ "volume": 25780847,
  "week52_high": 559.15,
  "week52_low": 349.2,
  "closes": [
-  {
-   "date": "2025-12-01",
-   "close": 486.74
-  },
-  {
-   "date": "2025-12-02",
-   "close": 490.0
-  },
-  {
-   "date": "2025-12-03",
-   "close": 477.73
-  },
-  {
-   "date": "2025-12-04",
-   "close": 480.84
-  },
-  {
-   "date": "2025-12-05",
-   "close": 483.16
-  },
-  {
-   "date": "2025-12-08",
-   "close": 491.02
-  },
-  {
-   "date": "2025-12-09",
-   "close": 492.02
-  },
   {
    "date": "2025-12-10",
    "close": 478.56
@@ -1018,9 +990,33 @@
   },
   {
    "date": "2026-12-01",
-   "close": 475.8
+   "close": 475.46
+  },
+  {
+   "date": "2026-12-02",
+   "close": 476.54
+  },
+  {
+   "date": "2026-12-03",
+   "close": 467.11
+  },
+  {
+   "date": "2026-12-04",
+   "close": 450.0
+  },
+  {
+   "date": "2026-12-07",
+   "close": 458.57
+  },
+  {
+   "date": "2026-12-08",
+   "close": 476.88
+  },
+  {
+   "date": "2026-12-09",
+   "close": 457.89
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-01T18:17:25Z"
+ "retrieved_at_utc": "2026-12-09T21:17:20Z"
 }

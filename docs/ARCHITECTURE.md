@@ -170,13 +170,13 @@ Each run fetches `origin/main` and reads `collected_at_utc` from the saved quote
 
 The refresh resets the dedicated clone to `origin/main`. It then runs both quote scripts, both builds, and all tests. A successful change is committed with the host name and pushed to `main`. A rejected push causes one rebuild on the newer remote state. The script never force-pushes.
 
-`tools/fleet_refresh_install.sh` installs a user service and timer named `golisano-fleet-refresh`. The timer runs on New York market-hour schedules. Different offsets stagger the computers. `docs/HANDOFF.md` records offset 0 on KPC and offset 7 on fn.
+`tools/fleet_refresh_install.sh` installs a user service and timer named `golisano-fleet-refresh`. The timer runs on New York market-hour schedules. Different offsets stagger the computers. `docs/HANDOFF.md` records offset 0 on kpc and offset 7 on fnxl.
 
 The installer requires Git, Python 3, `flock`, `timeout`, systemd user services, and Node 22 or newer. `GOLISANO_NODE` can select a newer Node binary. `docs/HANDOFF.md` specifies Python 3.12 for these computers.
 
 The uninstall action disables the timer, stops an active service, removes the new unit files and installed binary, and reloads systemd. It leaves the dedicated clone for manual deletion.
 
-The older timer `golisano-refresh.timer` on KPC (script `~/.local/bin/golisano-refresh`, units in `~/.config/systemd/user/golisano-refresh.{service,timer}`) asked GitHub to run the workflow through the API, with a local fallback. It was disabled on 2026-11-11 when the new backup was installed. Its files are still on KPC. The new uninstall action does not remove them.
+The older timer `golisano-refresh.timer` on KPC (script `~/.local/bin/golisano-refresh`, units in `~/.config/systemd/user/golisano-refresh.{service,timer}`) asked GitHub to run the workflow through the API, with a local fallback. It was disabled on 2026-11-11 when the new backup was installed. On 2026-12-01 its files were not found on KPC or fnxl (`ls` of the three paths: "No such file or directory"; `systemctl --user is-enabled golisano-refresh.timer`: not-found). The new uninstall action would not remove them, so confirm they are still gone before the transfer.
 
 The backup pushes over HTTPS with the GitHub CLI's git credential helper (`gh auth git-credential`) on each computer, logged in as Kevin's GitHub account. No API token is used by the script itself, and the GitHub API rate limit does not apply to git pushes.
 
@@ -265,7 +265,7 @@ Cloudflare account ownership, deployment status beyond the task-supplied stateme
 
 ### After a trade
 
-1. Get the fill evidence from the club's trade source.
+1. Get the trade in writing from the portfolio manager (shares, price, time). If no price is given, use the market price at the trade time and mark it estimated.
 2. Add one transaction per fill to `data/source/positions.json`.
 3. Add the extra symbol records listed above when the symbol is new.
 4. Update `web/board.html` when that board must include the symbol.
@@ -306,9 +306,9 @@ The README and handoff checklist require regeneration before January 2028. The r
 | Python 3.12 | GitHub runner and Kevin's computers | Builds and Python quote scripts fail without a compatible interpreter | Install Python 3.12 on a club-controlled build host or update the tested workflow version |
 | Node 22 or newer | GitHub runner and Kevin's computers | Node tests fail or cannot import the Worker's JSON module | Install Node 22 or newer and set `GOLISANO_NODE` for the backup script |
 | Git, Bash, `flock`, `timeout`, and systemd user services | Kevin's computers for the backup | The backup timer cannot install or run | Remove the backup dependency or use an Institute-managed Linux host |
-| KPC and fn hardware, power, and network | Kevin personal | Backup refreshes stop when both computers or their networks are unavailable | GitHub remains primary. An optional Institute-managed host can replace the backup |
+| kpc and fnxl hardware, power, and network | Kevin personal | Market-hours refreshes mostly stop when both computers or their networks are unavailable (measured 2026-12-01: GitHub's schedule started no market-hours run since 2026-11-24) | A refresh trigger the club owns, or end-of-day prices (`docs/HANDOFF.md`, "How fresh are the prices") |
 | `golisano-fleet-refresh` timers | Kevin personal | Backup refreshes stop, or an old timer can keep pushing after transfer | Uninstall before transfer. Reinstall only on an authorized managed host |
-| Older `~/.local/bin/golisano-refresh` timer | Kevin personal | The old timer can duplicate refreshes or retain unwanted repository access | Inspect and remove the old service, timer, binary, and state after recording their exact names |
+| Older `~/.local/bin/golisano-refresh` timer | Kevin personal | The old timer can duplicate refreshes or retain unwanted repository access | Not found on KPC or fnxl on 2026-12-01. Confirm it is still gone before the transfer; if it is back, record the exact names, then remove the service, timer and binary |
 | Backup Git push credentials | UNKNOWN, on Kevin's computers | Backup pushes fail, or retained credentials can write after handoff | Remove old credentials after transfer. Use a scoped club credential only if a managed backup remains |
 | Yahoo Finance chart endpoint | Yahoo, a third party | Current quotes and per-symbol history stop refreshing | Use a licensed provider adapter through the Worker or stop showing portfolio prices |
 | Yahoo display rights | Yahoo terms and the club's usage | Public TV and Canvas display can violate the source terms | Get written display permission or replace the public pages with an allowed display such as the reviewed TradingView board |
@@ -317,7 +317,7 @@ The README and handoff checklist require regeneration before January 2028. The r
 | TV players and cafe network | Institute | Screens cannot load or refresh the site | Institute hardware and network support. A local fallback display is optional |
 | Canvas course and link | Institute instructor or course administrator | Members lose the portfolio entry point when Canvas or the link changes | Update the link in a course controlled by the instructor |
 | Public internet and GitHub DNS | Third parties and Institute network | Browsers and runners cannot reach GitHub or quote providers | Restore network service or use Institute hosting with an independent fallback |
-| Brokerage statement and fill evidence | Club and brokerage | Shares, cost, and realized gains cannot be reconciled accurately | Assign a trade recorder and reviewer. Preserve statement and fill records in club storage |
+| Brokerage statement and fill evidence | Club and brokerage | Shares, cost, and realized gains cannot be reconciled accurately | Assign a trade recorder. Preserve statement and fill records in club storage |
 | Hand recording in `positions.json` | Kevin currently performs undocumented coordination work | New trades never reach the site, or bad rows stop builds | Assign a maintainer and use the documented per-trade checks |
 | Duplicated symbol lists | Repository maintainers | The Worker test fails, or `board.html` omits a new holding | Update `worker/index.js` and `web/board.html` with each symbol change |
 | NYSE calendar data | Repository maintainer and `exchange_calendars` upstream | Holiday, early-close, and Worker fetch decisions become wrong after 2027 | Regenerate and test the file before January 2028 |
@@ -339,6 +339,6 @@ The following items need live evidence or a named owner:
 - The live availability of every external page and API was not tested.
 - The exact calendar regeneration command and environment are UNKNOWN.
 - The recurring brokerage reconciliation process and the next statement date are UNKNOWN.
-- The club's long-term trade recorder and independent reviewer are UNKNOWN.
+- The club's long-term trade recorder is UNKNOWN.
 - Current legal approval for Yahoo or TradingView public display is UNKNOWN beyond the repository warnings.
 - The production Worker account, URL, namespace, feed key, and licence are UNKNOWN because the Worker is not deployed.

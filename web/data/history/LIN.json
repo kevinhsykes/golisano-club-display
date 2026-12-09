@@ -3,43 +3,15 @@
  "name": "Linde plc",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-01T18:17:02Z",
- "price": 523.01,
- "previous_close": 407.14,
- "day_high": 530.17,
- "day_low": 519.61,
- "volume": 1115541,
+ "as_of_utc": "2026-12-09T21:00:01Z",
+ "price": 519.96,
+ "previous_close": 390.38,
+ "day_high": 522.285,
+ "day_low": 514.42,
+ "volume": 1424476,
  "week52_high": 548.2,
- "week52_low": 387.78,
+ "week52_low": 389.0,
  "closes": [
-  {
-   "date": "2025-12-01",
-   "close": 407.14
-  },
-  {
-   "date": "2025-12-02",
-   "close": 408.79
-  },
-  {
-   "date": "2025-12-03",
-   "close": 409.15
-  },
-  {
-   "date": "2025-12-04",
-   "close": 403.73
-  },
-  {
-   "date": "2025-12-05",
-   "close": 399.57
-  },
-  {
-   "date": "2025-12-08",
-   "close": 389.38
-  },
-  {
-   "date": "2025-12-09",
-   "close": 390.38
-  },
   {
    "date": "2025-12-10",
    "close": 392.68
@@ -1018,9 +990,33 @@
   },
   {
    "date": "2026-12-01",
-   "close": 523.01
+   "close": 523.75
+  },
+  {
+   "date": "2026-12-02",
+   "close": 523.16
+  },
+  {
+   "date": "2026-12-03",
+   "close": 528.14
+  },
+  {
+   "date": "2026-12-04",
+   "close": 528.92
+  },
+  {
+   "date": "2026-12-07",
+   "close": 522.16
+  },
+  {
+   "date": "2026-12-08",
+   "close": 517.4
+  },
+  {
+   "date": "2026-12-09",
+   "close": 519.96
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-01T18:17:22Z"
+ "retrieved_at_utc": "2026-12-09T21:17:18Z"
 }

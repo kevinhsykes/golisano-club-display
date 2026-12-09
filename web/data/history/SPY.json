@@ -3,43 +3,15 @@
  "name": "State Street SPDR S&P 500 ETF Trust",
  "exchange": "NYSEArca",
  "currency": "USD",
- "as_of_utc": "2026-12-01T18:17:24Z",
- "price": 738.49,
- "previous_close": 680.27,
- "day_high": 739.61,
- "day_low": 733.44,
- "volume": 18607813,
+ "as_of_utc": "2026-12-09T21:00:00Z",
+ "price": 724.75,
+ "previous_close": 683.04,
+ "day_high": 727.615,
+ "day_low": 714.55,
+ "volume": 43337080,
  "week52_high": 781.62,
  "week52_low": 629.28,
  "closes": [
-  {
-   "date": "2025-12-01",
-   "close": 680.27
-  },
-  {
-   "date": "2025-12-02",
-   "close": 681.53
-  },
-  {
-   "date": "2025-12-03",
-   "close": 683.89
-  },
-  {
-   "date": "2025-12-04",
-   "close": 684.39
-  },
-  {
-   "date": "2025-12-05",
-   "close": 685.69
-  },
-  {
-   "date": "2025-12-08",
-   "close": 683.63
-  },
-  {
-   "date": "2025-12-09",
-   "close": 683.04
-  },
   {
    "date": "2025-12-10",
    "close": 687.57
@@ -1018,9 +990,33 @@
   },
   {
    "date": "2026-12-01",
-   "close": 738.49
+   "close": 739.05
+  },
+  {
+   "date": "2026-12-02",
+   "close": 738.86
+  },
+  {
+   "date": "2026-12-03",
+   "close": 739.18
+  },
+  {
+   "date": "2026-12-04",
+   "close": 728.08
+  },
+  {
+   "date": "2026-12-07",
+   "close": 721.14
+  },
+  {
+   "date": "2026-12-08",
+   "close": 724.36
+  },
+  {
+   "date": "2026-12-09",
+   "close": 724.75
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-01T18:17:28Z"
+ "retrieved_at_utc": "2026-12-09T21:17:24Z"
 }

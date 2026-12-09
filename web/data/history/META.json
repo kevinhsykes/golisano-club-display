@@ -3,43 +3,15 @@
  "name": "Meta Platforms, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-01T18:17:19Z",
- "price": 651.11,
- "previous_close": 640.87,
- "day_high": 652.33,
- "day_low": 631.79,
- "volume": 7076435,
+ "as_of_utc": "2026-12-09T21:00:01Z",
+ "price": 651.17,
+ "previous_close": 656.96,
+ "day_high": 662.64,
+ "day_low": 639.751,
+ "volume": 12139462,
  "week52_high": 779.82,
  "week52_low": 520.26,
  "closes": [
-  {
-   "date": "2025-12-01",
-   "close": 640.87
-  },
-  {
-   "date": "2025-12-02",
-   "close": 647.1
-  },
-  {
-   "date": "2025-12-03",
-   "close": 639.6
-  },
-  {
-   "date": "2025-12-04",
-   "close": 661.53
-  },
-  {
-   "date": "2025-12-05",
-   "close": 673.42
-  },
-  {
-   "date": "2025-12-08",
-   "close": 666.8
-  },
-  {
-   "date": "2025-12-09",
-   "close": 656.96
-  },
   {
    "date": "2025-12-10",
    "close": 650.13
@@ -1018,9 +990,33 @@
   },
   {
    "date": "2026-12-01",
-   "close": 651.11
+   "close": 647.97
+  },
+  {
+   "date": "2026-12-02",
+   "close": 646.3
+  },
+  {
+   "date": "2026-12-03",
+   "close": 627.51
+  },
+  {
+   "date": "2026-12-04",
+   "close": 625.7
+  },
+  {
+   "date": "2026-12-07",
+   "close": 650.6
+  },
+  {
+   "date": "2026-12-08",
+   "close": 660.62
+  },
+  {
+   "date": "2026-12-09",
+   "close": 651.17
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-01T18:17:23Z"
+ "retrieved_at_utc": "2026-12-09T21:17:18Z"
 }
