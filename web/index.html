@@ -209,8 +209,8 @@ dialog#detail::backdrop { background: rgba(6, 26, 40, .55); }
   .views button { flex: 1; padding: 9px 0; font: 600 14px var(--sans); background: none; color: var(--muted); border: 0; border-left: 1px solid var(--line); }
   .views button:first-child { border-left: 0; }
   .views button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: inset 0 -2px 0 var(--gold); }
-  .ph-today, .ph-gain, .ph-weight { display: none; }
-  table[data-view="today"] .ph-today, table[data-view="gain"] .ph-gain, table[data-view="weight"] .ph-weight { display: table-cell; }
+  .ph-today, .ph-gain, .ph-weight, .ph-beta { display: none; }
+  table[data-view="today"] .ph-today, table[data-view="gain"] .ph-gain, table[data-view="weight"] .ph-weight, table[data-view="beta"] .ph-beta { display: table-cell; }
 }
 /* Narrow phones: tighter cells so symbol, price and the chosen pair fit without sideways scrolling. */
 @media (max-width: 400px) { th, td { padding: 8px 5px; } table { font-size: 14px; } .badge { margin-left: 3px; padding: 3px 4px; } }
@@ -229,6 +229,7 @@ tfoot td .sub { font: 500 11px var(--sans); color: var(--muted); }
 .table-note { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
 .kpi .v2.plain { color: var(--muted); font-weight: 500; font-size: 12px; }
 .kpi .v2.plain a { color: inherit; }
+@media (max-width: 640px) { .kpis .sec .kpi.beta { grid-column: 1 / -1; } }
 
 /* New positions and stop-loss rules */
 .newpos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin: 0 0 14px; }
@@ -426,8 +427,24 @@ function renderKpis(s, dollars) {
     kpi(when, `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, s.dayPct),
     kpi('Return, all saved history', fmtPct(since), since),
   ];
-  const sec = [spyDay, ...(dollars ? [costKpi(s), kpi('Club, all saved history', fmtPct(since), since, 'time-weighted; purchases are not gain', true)] : []), ...spyKpi];
+  const sec = [spyDay, ...(dollars ? [costKpi(s), kpi('Club, all saved history', fmtPct(since), since, 'time-weighted; purchases are not gain', true)] : []), ...spyKpi, ...betaKpi(kpi)];
   $('kpis').replaceChildren(el('div', { class: 'pri' }, pri), el('div', { class: 'sec' }, sec));
+}
+
+// Beta vs SPY from build.py (payload.risk, holdings[].beta). An older payload without it shows no card.
+const fmtBeta = b => (b === null || b === undefined || b === '' ? '—' : Number(b).toFixed(2));
+function betaKpi(kpi) {
+  const r = payload.risk;
+  if (!r) return [];
+  const b = fmtBeta(r.portfolio_beta);
+  const excl = Number(r.excluded_weight || 0);
+  const plain = r.portfolio_beta == null ? 'not enough price history yet'
+    : `when the S&P 500 moves 1%, our holdings have tended to move about ${b}% (past year, daily)`
+      + (excl > 0 ? `; leaves out ${fmtWeight(excl)} of holdings (${r.excluded_symbols.map(x => x.replace('/', '.')).join(', ')}) with under a half-year of prices` : '');
+  const card = kpi('Portfolio beta', b, undefined, plain, true);
+  card.classList.add('beta');
+  card.title = `Beta vs ${r.market}, ${r.window_start} to ${r.window_end}: ${r.method}`;
+  return [card];
 }
 
 function render() {
@@ -718,6 +735,8 @@ function renderTable(s, dollars) {
       ['gainValue', 'Gain $', r => fmtSignedUsd(r.gainValue, true), r => dir(r.gainValue), 'ph-gain']] : []),
     ['costPct', 'Gain %', r => fmtPct(r.costPct, 1), r => dir(r.costPct), 'ph-gain'],
     ['weight', 'Weight', r => fmtWeight(r.weight), null, 'ph-weight'],
+    ...(payload.risk ? [['beta', 'Beta', r => fmtBeta(r.beta), null, 'ph-beta',
+      'How much the stock has tended to move when the S&P 500 (SPY) moves 1%: past year of daily closes. 1.00 moves with the market; a dash means under a half-year of prices.']] : []),
   ];
   // Position weight, not look-through exposure: SPY itself holds hundreds of stocks.
   const spyW = s.rows.filter(r => r.symbol === 'SPY').reduce((a, r) => a + r.weight, 0), picks = s.rows.filter(r => r.symbol !== 'SPY').length;
@@ -729,7 +748,8 @@ function renderTable(s, dollars) {
   ] : []));
   // Phone only: one pair of columns at a time beside symbol and price. Choosing a view also sorts by it,
   // so the column that sets the order is always one of the columns on screen.
-  $('views').replaceChildren(...[['today', 'Today', 'dayPct'], ['gain', 'Gain', 'costPct'], ['weight', 'Weight', 'weight']].map(([v, label, key]) => {
+  $('views').replaceChildren(...[['today', 'Today', 'dayPct'], ['gain', 'Gain', 'costPct'], ['weight', 'Weight', 'weight'],
+    ...(payload.risk ? [['beta', 'Beta', 'beta']] : [])].map(([v, label, key]) => {
     const b = el('button', { type: 'button', 'aria-pressed': String(phoneView === v) }, label);
     b.addEventListener('click', () => { phoneView = v; sortKey = key; sortDir = -1; renderTable(s, dollars); $('views').querySelector('[aria-pressed="true"]').focus(); });
     return b;
@@ -741,6 +761,7 @@ function renderTable(s, dollars) {
     symbol: 'Total', dayValue: fmtSignedUsd(s.dayChange, true),
     dayPct: `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, cost: fmtUsd(s.cost, true), value: fmtUsd(s.total, true),
     gainValue: fmtSignedUsd(s.gain, true), costPct: fmtPct(s.gainPct, 1), weight: '100.0%',
+    beta: payload.risk ? fmtBeta(payload.risk.portfolio_beta) : '',
   };
   const tdir = { dayValue: s.dayChange, dayPct: s.dayPct, gainValue: s.gain, costPct: s.gainPct };
   const unrealized = new Set(['gainValue', 'costPct']);
@@ -760,7 +781,8 @@ function renderTable(s, dollars) {
     });
     return th;
   }));
-  const val = r => (sortKey === 'shares' || sortKey === 'avg_cost' ? Number(r[sortKey]) : sortKey === 'stopPrice' ? (r.stopPrice ?? -1) : r[sortKey]);
+  const val = r => (sortKey === 'shares' || sortKey === 'avg_cost' ? Number(r[sortKey]) : sortKey === 'stopPrice' ? (r.stopPrice ?? -1)
+    : sortKey === 'beta' ? (r.beta == null ? -Infinity : Number(r.beta)) : r[sortKey]);
   const rows = [...s.rows].sort((a, b) => {
     const x = val(a), y = val(b);
     return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sortDir;
