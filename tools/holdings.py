@@ -90,6 +90,34 @@ def current_symbols(positions):
     return list(holdings_at(positions)[0])
 
 
+EXIT_PRICE_DAYS = 90
+
+
+def exited_symbols(positions, days=EXIT_PRICE_DAYS, as_of=None):
+    """Symbols the club sold out of within `days` before `as_of` (ISO UTC; None = the newest trade).
+
+    build.py keeps a price for these so "since we sold" can say what the stock did afterwards
+    instead of showing a dash. A symbol still held is never here.
+    """
+    trades = transactions(positions)
+    if not trades:
+        return []
+    end = as_of or max(t["executed_at_utc"] for t in trades)
+    import datetime
+    cutoff = (datetime.datetime.fromisoformat(end.replace("Z", "+00:00"))
+              - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    shares = {p["symbol"]: dec(p["shares"]) for p in positions["opening_positions"]}
+    last_sell = {}
+    for t in trades:
+        s, n = t["symbol"], dec(t["shares"])
+        if t["type"] == "buy":
+            shares[s] = shares.get(s, Decimal(0)) + n
+        else:
+            shares[s] = shares.get(s, Decimal(0)) - n
+            last_sell[s] = t["executed_at_utc"]
+    return sorted(s for s, n in shares.items() if n <= 0 and s in last_sell and last_sell[s] >= cutoff)
+
+
 def flows_between(positions, t0, t1):
     """Net outside flow (dollars) from trades effective after t0 and at or before t1."""
     return sum((trade_amount(t) for t in transactions(positions) if t0 < t["executed_at_utc"] <= t1), Decimal(0))

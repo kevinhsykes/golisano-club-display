@@ -1,14 +1,30 @@
-"""Refresh data/source/quotes-current.json and web/api/quotes from a public quote page.
+"""Refresh data/source/quotes-current.json, data/source/exit-quotes.json and web/api/quotes.
 
 This is a SNAPSHOT for internal club review and demos. It is not a licensed live feed for a
 public screen; the licensed path is the Cloudflare Worker (worker/index.js) on Twelve Data or
-Tiingo. Run:  python3 tools/snapshot_quotes.py   then   python3 build.py && python3 build.py --public --out web/data/portfolio.public.json
+Tiingo.
+
+Two files, because they answer different questions:
+
+  quotes-current.json   one quote per holding. Everything the portfolio is valued from.
+  exit-quotes.json      one quote per symbol the club sold out of in the last 90 days, so
+                        "since we sold" can say what the stock did afterwards instead of
+                        showing a dash. Never valued: no portfolio figure uses these.
+
+Run:  python3 tools/snapshot_quotes.py            both files
+      python3 tools/snapshot_quotes.py --exits-only   only exit-quotes.json (leaves the
+                                                       holdings snapshot and its history alone)
+then   python3 build.py && python3 build.py --public --out web/data/portfolio.public.json
 """
-import json, sys, time, datetime, urllib.request
+import datetime
+import json
+import sys
+import time
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from holdings import current_symbols  # noqa: E402
+from holdings import current_symbols, exited_symbols  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "source"
@@ -22,12 +38,8 @@ def yahoo(sym):
     return json.load(urllib.request.urlopen(req, timeout=15))["chart"]["result"][0]["meta"]
 
 
-def main():
-    positions = json.loads((SRC / "positions.json").read_text(encoding="utf-8"))
-    symbols = current_symbols(positions)  # statement holdings plus recorded trades
-    if "SPY" not in symbols:
-        symbols.append("SPY")  # the benchmark is quoted even if the club sells all of it
-    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+def quote_rows(symbols, now):
+    """`now` is the ISO UTC collection time; each row carries it as retrieved_at_utc."""
     f = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
     rows = []
     for s in symbols:
@@ -37,15 +49,41 @@ def main():
             sys.exit(f"{s}: quote fetch failed ({e}); nothing written")
         t = datetime.datetime.fromtimestamp(m["regularMarketTime"], datetime.timezone.utc)
         rows.append({
-            "symbol": s, "price": f"{m['regularMarketPrice']:.2f}", "previous_close": f"{(m.get('regularMarketPreviousClose') or m.get('previousClose') or m['chartPreviousClose']):.2f}",
-            "currency": m.get("currency", "USD"), "provider_update_at_utc": f(t), "retrieved_at_utc": f(now),
+            "symbol": s, "price": f"{m['regularMarketPrice']:.2f}",
+            "previous_close": f"{(m.get('regularMarketPreviousClose') or m.get('previousClose') or m['chartPreviousClose']):.2f}",
+            "currency": m.get("currency", "USD"), "provider_update_at_utc": f(t), "retrieved_at_utc": now,
             "session": "regular" if m.get("currentTradingPeriod") and m["currentTradingPeriod"]["regular"]["start"] <= m["regularMarketTime"] < m["currentTradingPeriod"]["regular"]["end"] else "closed",
             "provider": "Yahoo Finance (snapshot)", "source_url": f"https://finance.yahoo.com/quote/{s.replace('/', '-')}/",
             "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display",
         })
         time.sleep(0.3)
-    if len(rows) != len(symbols):
-        sys.exit(f"got {len(rows)} of {len(symbols)} quotes; nothing written")
+    return rows
+
+
+def main(exits_only=False):
+    positions = json.loads((SRC / "positions.json").read_text(encoding="utf-8"))
+    held = current_symbols(positions)  # statement holdings plus recorded trades
+    if "SPY" not in held:
+        held.append("SPY")  # the benchmark is quoted even if the club sells all of it
+    exits = [s for s in exited_symbols(positions) if s not in held]
+    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
+    note = "Snapshot for internal club review and demos; not a licensed feed for public display."
+
+    exit_rows = quote_rows(exits, now) if exits else []
+    if exits:
+        (SRC / "exit-quotes.json").write_text(json.dumps({
+            "schema": "portfolio-exit-quotes.v1", "collected_at_utc": now, "quotes": exit_rows,
+            "window_days": 90, "note": note + " Priced so a sale can show what the stock did afterwards.",
+        }, indent=1), encoding="utf-8")
+        print(f"wrote {len(exit_rows)} exit quotes ({', '.join(exits)}), collected {now}")
+    elif not exits_only:
+        print("no sold-out symbols inside the 90-day window; exit-quotes.json not written")
+
+    if exits_only:
+        return
+    rows = quote_rows(held, now)
+    if len(rows) != len(held):
+        sys.exit(f"got {len(rows)} of {len(held)} quotes; nothing written")
     # An unusable previous snapshot must not block a fresh one: skip archiving it and say so.
     try:
         old = json.loads((SRC / "quotes-current.json").read_text(encoding="utf-8"))
@@ -58,21 +96,19 @@ def main():
     hist_path = SRC / "historical-quotes.json"
     hist = json.loads(hist_path.read_text(encoding="utf-8"))
     # Keep one saved snapshot per day in history (the last one for that day wins).
-    if old and old_at[:10] != f(now)[:10] and old_at not in [h["collected_at_utc"] for h in hist]:
+    if old and old_at[:10] != now[:10] and old_at not in [h["collected_at_utc"] for h in hist]:
         hist.append(old)
         hist_path.write_text(json.dumps(hist, indent=1), encoding="utf-8")
-    snap = {"schema": "portfolio-quotes.v1", "collected_at_utc": f(now), "quotes": rows,
-            "note": "Snapshot for internal club review and demos; not a licensed feed for public display."}
-    (SRC / "quotes-current.json").write_text(json.dumps(snap, indent=1), encoding="utf-8")
+    (SRC / "quotes-current.json").write_text(json.dumps(
+        {"schema": "portfolio-quotes.v1", "collected_at_utc": now, "quotes": rows, "note": note}, indent=1), encoding="utf-8")
     # Static stand-in for the Worker's /api/quotes so the pages work without Cloudflare.
-    api = {"schema": "portfolio-quotes.v1", "collected_at_utc": f(now),
+    api = {"schema": "portfolio-quotes.v1", "collected_at_utc": now,
            "quotes": [{k: q[k] for k in ("symbol", "price", "previous_close", "provider_update_at_utc", "retrieved_at_utc", "session", "provider", "source_url")} for q in rows],
-           "meta": None, "health": {"attempted_at_utc": f(now), "provider": "yahoo-snapshot", "ok": True}}
+           "meta": None, "health": {"attempted_at_utc": now, "provider": "yahoo-snapshot", "ok": True}}
     API.parent.mkdir(parents=True, exist_ok=True)
     API.write_text(json.dumps(api, indent=1), encoding="utf-8")
-    newest = max(q["provider_update_at_utc"] for q in rows)
-    print(f"wrote {len(rows)} quotes, collected {f(now)}, newest quote {newest}")
+    print(f"wrote {len(rows)} quotes, collected {now}, newest quote {max(q['provider_update_at_utc'] for q in rows)}")
 
 
 if __name__ == "__main__":
-    main()
+    main(exits_only="--exits-only" in sys.argv)

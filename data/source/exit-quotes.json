@@ -1,0 +1,32 @@
+{
+ "schema": "portfolio-exit-quotes.v1",
+ "collected_at_utc": "2026-12-09T22:21:38Z",
+ "quotes": [
+  {
+   "symbol": "DOCN",
+   "price": "80.69",
+   "previous_close": "78.89",
+   "currency": "USD",
+   "provider_update_at_utc": "2026-12-09T21:00:02Z",
+   "retrieved_at_utc": "2026-12-09T22:21:38Z",
+   "session": "closed",
+   "provider": "Yahoo Finance (snapshot)",
+   "source_url": "https://finance.yahoo.com/quote/DOCN/",
+   "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+  },
+  {
+   "symbol": "RDDT",
+   "price": "96.29",
+   "previous_close": "96.70",
+   "currency": "USD",
+   "provider_update_at_utc": "2026-12-09T21:00:40Z",
+   "retrieved_at_utc": "2026-12-09T22:21:38Z",
+   "session": "closed",
+   "provider": "Yahoo Finance (snapshot)",
+   "source_url": "https://finance.yahoo.com/quote/RDDT/",
+   "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+  }
+ ],
+ "window_days": 90,
+ "note": "Snapshot for internal club review and demos; not a licensed feed for public display. Priced so a sale can show what the stock did afterwards."
+}
