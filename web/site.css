@@ -517,3 +517,6 @@ footer.site .flinks { margin-top: 10px; }
 .movers { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin-top: 16px; font-size: 13px; }
 .movers a { display: flex; justify-content: space-between; gap: 8px; text-decoration: none; padding: 3px 0; border-bottom: 1px dashed var(--line); }
 .movers a b { font-weight: 700; }
+:root { --tm-mid: #6b7b90; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tm-mid: #34465c; } }
+:root[data-theme="dark"] { --tm-mid: #34465c; }

@@ -330,7 +330,7 @@ palette.extra.push({ group: 'Actions', label: 'Filter holdings', sub: 'focus the
 // ---------- headlines ----------
 function renderNews() { renderNewsInner(X.S); }
 function renderNewsInner(s) {
-  const sel = newsDoc ? selectNews(newsDoc, Date.now(), { held: new Set(s.rows.map(r => r.symbol)), days: 7, perSymbol: 1, max: 8 }) : null;
+  const sel = newsDoc ? selectNews(newsDoc, Date.now(), { held: new Set(s.rows.map(r => r.symbol)), days: 7, perSymbol: 2, max: 9 }) : null;
   $('news').hidden = !sel || !sel.items.length;
   if (!sel) return;
   $('news-list').replaceChildren(...sel.items.map(i => el('li', {},

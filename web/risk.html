@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk · Investment Club</title>
+<meta property="og:title" content="How much risk the Investment Club takes">
+<meta property="og:description" content="Beta, drawdown, volatility, correlation between holdings, and what a market move would mean.">
+<meta property="og:image" content="og/risk.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+.whatif { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .whatif { grid-template-columns: 1fr; } }
+.wi-out { font: 750 44px/1 var(--sans); letter-spacing: -.03em; margin-top: 8px; }
+.wi-move { display: flex; align-items: baseline; justify-content: space-between; font-weight: 650; margin-top: 4px; }
+.wi-move output { font: 750 22px var(--sans); }
+.ticks { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--faint); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="notice-line" id="notice-line"></div>
+  <div class="alarm" id="alarm" role="alert" hidden></div>
+  <div class="ph"><div><div class="kicker">Risk</div><h1>How bumpy is the ride</h1>
+    <p>How much the club moves with the market, how far it has fallen from its high, how much it swings, and which holdings move together.</p></div></div>
+  <div class="controls"><span class="ctl-lab">History</span><div id="c-basis"></div></div>
+  <div class="card kpis" id="kpis"></div>
+
+  <section class="card pad whatif" id="whatif-sec">
+    <div>
+      <div class="kicker">What if</div><h3 style="margin-top:6px;font-size:20px">If the S&amp;P 500 moves…</h3>
+      <div class="wi-move"><label for="wi">S&amp;P 500 move</label><output id="wi-v">−5%</output></div>
+      <input type="range" id="wi" min="-20" max="20" step="1" value="-5" aria-describedby="wi-res">
+      <div class="ticks"><span>−20%</span><span>−10%</span><span>0</span><span>+10%</span><span>+20%</span></div>
+      <div class="lab" style="margin-top:18px">Beta says the club moves about</div>
+      <div class="wi-out" id="wi-res"></div>
+      <p class="note" id="wi-note"></p>
+    </div>
+    <div><div class="lab">By holding (weight × beta × the move)</div><div id="wi-bars" style="margin-top:10px"></div></div>
+  </section>
+
+  <section class="g2">
+    <div class="card chart-card"><div class="head"><h3><span data-learn="drawdown">Drawdown</span>: distance below the high</h3><span class="chart-hint">hover for values</span></div><div id="dd" style="margin-top:8px"></div><p class="note" id="dd-note"></p></div>
+    <div class="card chart-card"><div class="head"><h3>Rolling <span data-learn="vol">volatility</span></h3><div id="c-win"></div></div><div id="vol" style="margin-top:8px"></div><p class="note" id="vol-note"></p></div>
+  </section>
+
+  <section class="g2">
+    <div class="card pad"><div class="head"><h3><span data-learn="beta">Beta</span> by holding</h3><div id="c-beta"></div></div><div id="betas" style="margin-top:12px"></div><p class="note" id="beta-note"></p></div>
+    <div class="card pad"><div class="head"><h3><span data-learn="corr">Correlation</span> between holdings</h3><div id="c-corr"></div></div>
+      <div class="heat-wrap" style="margin-top:12px"><div id="heat"></div></div>
+      <div class="scale"><span>−1</span><i id="heat-scale"></i><span>+1</span><span>· daily returns, ordered so similar holdings sit together</span></div>
+      <p class="note" id="corr-note"></p></div>
+  </section>
+</main>
+<script type="module">
+import { fmtPct, fmtUsd, fmtSignedUsd, dir, fmtWeight } from './core.js';
+import { esc } from './ui.js';
+import { drawdown, rollingVol, annualVol, betaOf, correlation, closeMaps, alignedReturns, corrMatrix, corrOrder, basketReturns, whatIf, returnsOf, DAY } from './analytics.js';
+import { timeChart, hbars, heatmap, fillTip, divColor } from './charts.js';
+import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term, histories } from './site.js';
+import { summary, sym, ymdLabel } from './club.js';
+
+topbar('risk.html');
+const P = await loadPayload();
+const X = summary(P);
+renderStatus(P);
+const D = X.daily;
+let basis = state.get('basis', 'club'), win = Number(state.get('win', '20')), betaMode = state.get('beta', 'beta'), corrWin = state.get('cw', '1y');
+const held = X.S.rows.map(r => r.symbol);
+const files = await histories([...new Set([...held, 'SPY'])]);
+const maps = closeMaps(files);
+const weights = Object.fromEntries(X.S.rows.map(r => [r.symbol, r.weight]));
+// Club since Sept 22: daily returns from the build (closes only, no live point). SPY on the same dates.
+const n = D ? D.t.length - (D.live ? 1 : 0) : 0;
+const clubRet = D ? D.ret.slice(2, n) : [];   // skip the statement point and the statement->first close step
+const clubDates = D ? D.dates.slice(2, n) : [];
+const spyMap = maps.get('SPY');
+const spyRet = clubDates.map((d, i) => { const prev = i ? clubDates[i - 1] : D.dates[1]; return spyMap.get(d) / spyMap.get(prev) - 1; });
+// Look-through: today's holdings at today's weights over the past year of closes.
+const yearAgo = new Date(Date.now() - 366 * DAY).toISOString().slice(0, 10);
+const AR = alignedReturns(maps, [...new Set([...held, 'SPY'])], yearAgo);
+const lookRet = basketReturns(AR.rets, weights);
+
+function series() {
+  if (basis === 'club') return { dates: clubDates, club: clubRet, spy: spyRet, label: 'Club since Sept 22' };
+  return { dates: AR.dates, club: lookRet, spy: AR.rets.SPY, label: "Today's holdings, past year" };
+}
+const lev = rets => { const out = [1]; for (const r of rets) out.push(out.at(-1) * (1 + r)); return out; };
+
+function render() {
+  segmented($('c-basis'), [{ v: 'club', label: 'Club since Sept 22' }, { v: 'look', label: "Today's holdings, past year" }], basis, v => { basis = v; state.set({ basis }); render(); }, 'History');
+  const s = series();
+  const ts = [Date.parse(`${basis === 'club' ? D.dates[1] : AR.dates[0]}T21:00:00Z`) - (basis === 'club' ? 0 : DAY), ...s.dates.map(d => Date.parse(`${d}T21:00:00Z`))];
+  const cl = lev(s.club), sl = lev(s.spy);
+  const ddc = drawdown(cl), dds = drawdown(sl);
+  const vc = annualVol(s.club), vs = annualVol(s.spy);
+  const rb = betaOf(s.spy, s.club), rc = correlation(s.spy, s.club);
+  const pb = X.beta;
+  const k = (l, v, cls, sub) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${sub}</div></div>`;
+  $('kpis').innerHTML = [
+    k(term('beta', 'Beta, holdings'), pb === null ? '—' : pb.toFixed(2), '', 'each holding\'s 1-year beta, weighted by value'),
+    k(basis === 'club' ? 'Beta, as it happened' : 'Beta, look-through', Number.isFinite(rb) ? rb.toFixed(2) : '—', '', `${s.club.length} daily returns vs SPY · correlation ${Number.isFinite(rc) ? rc.toFixed(2) : '—'}`),
+    k(term('vol', 'Volatility'), `${(vc * 100).toFixed(1)}%`, '', `a year · S&amp;P 500 ${(vs * 100).toFixed(1)}%`),
+    k(term('drawdown', 'Worst drawdown'), fmtPct(ddc.max, 1), 'down', `S&amp;P 500 ${fmtPct(dds.max, 1)}`),
+    k('Below the high now', ddc.current < -1e-9 ? fmtPct(ddc.current, 1) : 'At a high', ddc.current < 0 ? 'down' : 'up', `S&amp;P 500 ${dds.current < -1e-9 ? fmtPct(dds.current, 1) : 'at a high'}`),
+  ].join('');
+  // drawdown chart
+  timeChart($('dd'), { series: [{ id: 'c', name: 'Club', cls: 's-club', area: true, width: 2.2, points: ts.map((t, i) => ({ t, y: ddc.dd[i] })) }, { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ts.map((t, i) => ({ t, y: dds.dd[i] })) }],
+    base: 0, yFmt: v => `${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: w => (w < 560 ? 220 : 260) });
+  const dPeak = s.dates[ddc.peakI - 1] ? ymdLabel(s.dates[ddc.peakI - 1]) : 'the start', dTrough = ymdLabel(s.dates[ddc.troughI - 1]);
+  $('dd-note').innerHTML = `${s.label}. The worst fall was ${fmtPct(ddc.max, 1)}, from ${esc(dPeak)} to ${esc(dTrough)}${ddc.recoveredI > 0 ? `, made back by ${esc(ymdLabel(s.dates[ddc.recoveredI - 1]))}` : ', and it has not been made back yet'}. Price only, from daily closes${basis === 'look' ? '; look-through uses today\'s weights for the whole year, so it shows what these holdings did, not what the club did' : ''}.`;
+  // rolling vol
+  segmented($('c-win'), [{ v: '10', label: '10d' }, { v: '20', label: '20d' }, { v: '60', label: '60d' }], String(win), v => { win = Number(v); state.set({ win: String(win) }); render(); }, 'Window');
+  const rvc = rollingVol(s.club, win), rvs = rollingVol(s.spy, win);
+  const tv = s.dates.map(d => Date.parse(`${d}T21:00:00Z`));
+  const ok = (arr) => tv.map((t, i) => ({ t, y: arr[i] })).filter(p => p.y !== null);
+  if (ok(rvc).length < 2) $('vol').innerHTML = `<p class="note">Needs more than ${win} daily returns: switch the window or use "Today's holdings, past year".</p>`;
+  else timeChart($('vol'), { series: [{ id: 'c', name: 'Club', cls: 's-club', width: 2.2, points: ok(rvc) }, { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ok(rvs) }],
+    yFmt: v => `${Math.round(v * 100)}%`, tipFmt: v => `${(v * 100).toFixed(1)}% a year`, endFmt: v => `${(v * 100).toFixed(0)}%`, height: w => (w < 560 ? 220 : 260), base: null });
+  $('vol-note').textContent = `Standard deviation of the last ${win} daily returns, × √252 to put it in yearly terms. ${s.label}.`;
+  // beta by holding
+  segmented($('c-beta'), [{ v: 'beta', label: 'Beta' }, { v: 'contrib', label: 'Weight × beta' }], betaMode, v => { betaMode = v; state.set({ beta: v }); render(); }, 'Show');
+  const br = X.S.rows.filter(r => r.beta).map(r => ({ s: r.symbol, b: Number(r.beta), w: r.weight })).sort((a, b) => (betaMode === 'beta' ? b.b - a.b : b.b * b.w - a.b * a.w));
+  hbars($('betas'), br.map(r => ({ label: sym(r.s), value: betaMode === 'beta' ? r.b : r.b * r.w, cls: r.s === 'SPY' ? 'spy' : r.b > 1 ? 'club' : 'muted',
+    tip: t => fillTip(t, sym(r.s), [{ label: 'beta', value: r.b.toFixed(2) }, { label: 'weight', value: fmtWeight(r.w) }, { label: 'adds to portfolio beta', value: (r.b * r.w).toFixed(3) }], `A 1% S&P 500 move has meant about ${r.b.toFixed(1)}% for ${sym(r.s)}.`) })),
+  { fmt: v => v.toFixed(2), diverging: false, labelW: 64, height: 22 });
+  $('beta-note').innerHTML = `${betaMode === 'beta' ? 'Above 1 (gold) moves more than the market; below 1 (grey) moves less.' : 'Each bar is weight × beta; the bars add up to the portfolio beta of ' + (pb ?? 0).toFixed(2) + '.'} ${esc(P.risk?.method || '')}`;
+  drawCorr();
+  drawWhatIf();
+  applyLearn(document);
+}
+function drawCorr() {
+  segmented($('c-corr'), [{ v: '3m', label: '3M' }, { v: '1y', label: '1Y' }], corrWin, v => { corrWin = v; state.set({ cw: v }); drawCorr(); }, 'Window');
+  const from = new Date(Date.now() - (corrWin === '3m' ? 92 : 366) * DAY).toISOString().slice(0, 10);
+  const A = alignedReturns(maps, held, from);
+  const M = corrMatrix(A.rets, held);
+  const order = corrOrder(held, M);
+  const labels = order.map(i => sym(held[i])), Mo = order.map(i => order.map(j => M[i][j]));
+  heatmap($('heat'), labels, Mo, { colorOf: v => divColor(v, 1, { pos: 'var(--s-spy)', neg: 'var(--s-rsp)' }), fmt: v => v.toFixed(1).replace('0.', '.').replace('-.', '−.'),
+    tip: (t, i, j, v) => fillTip(t, `${labels[i]} and ${labels[j]}`, [{ label: 'correlation of daily returns', value: Number.isFinite(v) ? v.toFixed(2) : '—' }], `${A.dates.length} common trading days`) });
+  $('heat-scale').style.background = `linear-gradient(90deg, ${divColor(-1, 1, { pos: 'var(--s-spy)', neg: 'var(--s-rsp)' })}, var(--surface2), ${divColor(1, 1, { pos: 'var(--s-spy)', neg: 'var(--s-rsp)' })})`;
+  const pairs = [];
+  for (let i = 0; i < held.length; i++) for (let j = i + 1; j < held.length; j++) if (held[i] !== 'SPY' && held[j] !== 'SPY') pairs.push([held[i], held[j], M[i][j]]);
+  pairs.sort((a, b) => b[2] - a[2]);
+  const avg = pairs.reduce((a, p) => a + p[2], 0) / pairs.length;
+  $('corr-note').innerHTML = `Most alike: ${pairs.slice(0, 3).map(p => `${sym(p[0])}–${sym(p[1])} ${p[2].toFixed(2)}`).join(', ')}. Least alike: ${pairs.slice(-2).map(p => `${sym(p[0])}–${sym(p[1])} ${p[2].toFixed(2)}`).join(', ')}. Average among the stock picks ${avg.toFixed(2)}: the lower it is, the more the picks spread risk. ${A.dates.length} trading days.`;
+}
+function drawWhatIf() {
+  const m = Number($('wi').value) / 100;
+  $('wi-v').textContent = `${m > 0 ? '+' : m < 0 ? '−' : ''}${Math.abs(m * 100)}%`;
+  const s = series();
+  const w = whatIf(X.beta, m, s.club, s.spy, 0.004);
+  const total = X.S.total;
+  $('wi-res').innerHTML = w.est === null ? '—' : `<span class="${dir(w.est)}">${fmtPct(w.est, 1)}</span>${X.d ? ` <span style="font-size:22px" class="${dir(w.est)}">${fmtSignedUsd(w.est * total)}</span>` : ''}`;
+  $('wi-note').innerHTML = `${term('beta', 'Beta')} ${X.beta?.toFixed(2)} × ${fmtPct(m, 0)}. ${w.n ? `On the ${w.n} ${w.n === 1 ? 'day' : 'days'} when the S&amp;P 500 moved within 0.4 points of ${fmtPct(m, 0)} (${s.label.toLowerCase()}), the club moved ${w.n === 1 ? fmtPct(w.lo, 1) : `between ${fmtPct(w.lo, 1)} and ${fmtPct(w.hi, 1)}`}.` : `No day in this history had an S&amp;P 500 move that size, so there is nothing to check it against.`} Beta is an average from the past year: single days scatter around it, and big market falls often pull correlations up. Not a forecast.`;
+  const rows = X.S.rows.filter(r => r.beta).map(r => ({ s: r.symbol, v: r.weight * Number(r.beta) * m, b: Number(r.beta), w: r.weight })).sort((a, b) => a.v - b.v);
+  hbars($('wi-bars'), rows.map(r => ({ label: sym(r.s), value: r.v, tip: t => fillTip(t, sym(r.s), [{ label: 'its move by beta', value: fmtPct(r.b * m, 1) }, { label: 'share of the club\'s move', value: fmtPct(r.v, 2) }, ...(X.d ? [{ label: 'in dollars', value: fmtSignedUsd(r.v * total) }] : [])]) })),
+    { fmt: v => fmtPct(v, 2), labelW: 64, height: 20 });
+}
+$('wi').addEventListener('input', () => { state.set({ wi: $('wi').value }); drawWhatIf(); applyLearn($('whatif-sec')); });
+$('wi').value = state.get('wi', '-5');
+render();
+footer(P, [document.createRange().createContextualFragment(`<p>Method: beta = cov(daily returns, SPY) ÷ var(SPY) over a year of saved closes; volatility = standard deviation of daily returns × √252; drawdown = value ÷ its running high − 1; correlation = Pearson, daily returns on common trading days. "Club since Sept 22" uses the build's daily series (shares held at each close × saved closes). "Today's holdings, past year" holds today's weights fixed. <a href="${link('methods.html#risk')}">More on methods</a>.</p>`)]);
+</script>
+</body>
+</html>
