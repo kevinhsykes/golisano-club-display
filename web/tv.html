@@ -4,189 +4,247 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club Portfolio TV</title>
+<link rel="stylesheet" href="theme.css">
 <style>
-/* 10-foot layout for a 16:9 TV. Sizes use vh so 1080p and 4K render the same. */
+/* 10-foot layout for a 16:9 TV. Every size is in vh, so 1080p and 4K render the same.
+   The page is one column: header, hero band, panel, tape, footer. The hero is a band across
+   the full width, not a card beside the panel, so the panel gets the whole screen. */
 :root {
-  --bg: #061a28;
-  --panel: #0c2537;
-  --panel-2: #112f45;
-  --line: #1f4560;
-  --text: #f3eee3;
-  --muted: #a9b8c4;
-  --gold: #d5ba7e;
-  --gold-soft: #eed7a4;
-  --up: #3ccf86;
-  --down: #ff6b5e;
-  --flat: #a9b8c4;
-  --warn-bg: #4a3500;
-  --warn: #ffd27a;
-  --serif: Georgia, "DejaVu Serif", "Liberation Serif", serif;
-  --sans: "Segoe UI", Roboto, "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+  --bg: var(--ink);
+  --panel: var(--surface);
+  --panel-2: var(--surface-2);
+  --gold: var(--accent);
+  --gold-soft: var(--accent-soft);
+  --warn: var(--accent);
+  --warn-bg: #2a2005;
+  --serif: var(--sans);
 }
-* { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
-body { font: 400 2.4vh/1.25 var(--sans); font-variant-numeric: tabular-nums; cursor: none; }
-.tv { height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto auto; gap: 1.6vh; padding: 2.4vh 2.6vw 1.6vh; transition: transform 2s ease; }
-/* Fixed rows, so the hidden banner leaves an empty row instead of shifting the layout. */
-.tv > header { grid-row: 1; } .tv > .delay { grid-row: 2; } .tv > .banner { grid-row: 3; }
-.tv > main { grid-row: 4; } .tv > .tape { grid-row: 5; } .tv > footer { grid-row: 6; }
+body { font: 400 2.4vh/1.3 var(--sans); cursor: none; }
 
-header { display: flex; align-items: center; gap: 2vw; padding-bottom: 1.4vh; border-bottom: 2px solid var(--line); }
-.brand { display: flex; align-items: baseline; gap: 1.2vw; margin-right: auto; }
-.brand .org { font: 600 2.1vh var(--sans); letter-spacing: .32em; color: var(--gold); text-transform: uppercase; }
-.brand .club { font: 500 4.2vh var(--serif); }
-.status { display: flex; align-items: center; gap: .8vw; font-size: 2.6vh; }
-.pill { padding: .5vh 1.1vw; border-radius: 99px; border: 2px solid var(--line); font-weight: 600; }
-.pill.open { border-color: var(--up); color: var(--up); }
-.pill.open::before { content: "● "; animation: pulse 2s infinite; }
-@keyframes pulse { 50% { opacity: .35; } }
-.clock { font: 600 3.4vh var(--sans); min-width: 11vw; text-align: right; }
-.delay { font-size: 2.5vh; color: var(--gold-soft); margin-top: -.6vh; }
-.brand, .status, .pill { white-space: nowrap; }
-.tape .notice { color: var(--gold-soft); }
+.tv {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  gap: 1.5vh;
+  padding: 2.2vh 2.4vw 1.4vh;
+  transition: transform 2s ease;
+}
+/* Pin every band to its row. The alarm is display:none most of the time; without this, auto-placement
+   would slide main onto an auto row and leave the tape holding the 1fr, so short panels float up. */
+.tv > header { grid-row: 1; }
+.tv > .alarm { grid-row: 2; }
+.tv > .hero { grid-row: 3; }
+.tv > main { grid-row: 4; }
+.tv > .tape { grid-row: 5; }
+.tv > footer { grid-row: 6; }
 
-.banner { display: none; padding: 1vh 1.4vw; border-radius: 1vh; font-size: 2.5vh; }
-.banner.show { display: block; }
-.banner.stale { background: var(--warn-bg); color: var(--warn); border: 2px solid var(--warn); }
-.banner.closed { background: var(--panel); color: var(--muted); border: 2px solid var(--line); }
+/* ---------- header ---------- */
+header { display: flex; align-items: center; gap: 1.6vw; padding-bottom: 1.2vh; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: baseline; gap: 1vw; margin-right: auto; min-width: 0; }
+.brand .org { font: 600 1.9vh var(--sans); letter-spacing: .3em; color: var(--gold); text-transform: uppercase; white-space: nowrap; }
+.brand .club { font: 600 3.6vh/1 var(--sans); letter-spacing: -.01em; white-space: nowrap; }
+.status { display: flex; align-items: center; gap: 1vw; font-size: 2.3vh; }
+.status .pill { font-size: 2.2vh; }
+.status .chip { font-size: 2.1vh; }
+.clock { font: 600 3.2vh var(--sans); min-width: 9vw; text-align: right; font-variant-numeric: tabular-nums; }
 
-main { display: grid; grid-template-columns: 31fr 69fr; gap: 1.4vw; min-height: 0; }
-.left { display: grid; min-height: 0; min-width: 0; }
-.left .card { display: flex; flex-direction: column; justify-content: space-between; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 1.4vh; padding: 2vh 1.4vw; min-height: 0; }
-.label { font-size: 2.5vh; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.big { font: 600 7.6vh/1.05 var(--sans); margin: .4vh 0 1vh; letter-spacing: -.01em; }
-.hero2 { font-size: 2.3vh; color: var(--muted); margin: -.6vh 0 1vh; }
-.hero2:empty { display: none; }
-.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6vh 1.2vw; }
-.kpi .s { font-size: 2.5vh; color: var(--muted); }
-.kpi .v { font: 600 3.8vh/1.15 var(--sans); }
-.kpi .v2 { font: 600 2.6vh var(--sans); }
-.split .track { height: 2.6vh; border-radius: 99px; background: #b9a0f0; overflow: hidden; }
-.split .track i { display: block; height: 100%; background: #7fb0ec; border-right: .3vw solid var(--panel); }
-.split .legend { display: grid; gap: .2vh; margin-top: 1vh; font-size: 2.6vh; color: var(--muted); }
-.split .legend i { display: inline-block; width: 1.6vh; height: 1.6vh; border-radius: 50%; margin-right: .6vw; }
-.split .legend b { font: 700 3.2vh var(--sans); color: var(--text); }
-.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--flat); }
-.panel.chart.on { grid-template-rows: 1fr auto; background: var(--panel); border: 1px solid var(--line); border-radius: 1.4vh; padding: 2vh 1.4vw; }
-.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.chart .grid { stroke: var(--line); stroke-width: .14vh; }
-.chart .axis { fill: var(--muted); font: 500 2.5vh var(--sans); }
-.chart .line { fill: none; stroke: var(--gold); stroke-width: .37vh; stroke-linejoin: round; }
-.chart .dot { fill: var(--bg); stroke: var(--gold-soft); stroke-width: .37vh; }
-.chart .dot.live { fill: var(--gold); }
-.chart .zero { stroke: var(--muted); stroke-width: .14vh; stroke-dasharray: .5vh .5vh; }
-.chart .line.spy { stroke: #7fb0ec; stroke-dasharray: 1vh .6vh; } .chart .dot.spy { stroke: #7fb0ec; }
-.chart .line.picks { stroke: #b9a0f0; } .chart .dot.picks { stroke: #b9a0f0; }
-.chart .endlabel { font: 600 2.9vh var(--sans); fill: var(--gold-soft); }
-.chart .endlabel.spy { fill: #7fb0ec; } .chart .endlabel.picks { fill: #b9a0f0; }
-.chart .note { font-size: 2.4vh; color: var(--muted); }
+/* A full-width alarm, only when prices really stop updating during the session. */
+.alarm { display: none; padding: 1vh 1.4vw; border-radius: 8px; font-size: 2.4vh; font-weight: 600;
+  background: var(--alarm-bg); border: 1px solid var(--alarm); color: #ffc2c2; }
+.alarm.show { display: block; }
 
-/* If $100 had followed us: two values, one number line, one verdict. */
-.panel.hundred.on { grid-template-rows: 1fr auto; gap: 1.2vh; background: var(--panel); border: 1px solid var(--line); border-radius: 1.4vh; padding: 2.4vh 1.6vw; }
-.hundred .hbody { display: grid; grid-template-rows: auto 1fr auto; gap: 1vh; min-height: 0; overflow: hidden; }
-.hcards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vw; }
-.hcard { background: var(--panel-2); border-radius: 1.4vh; padding: 1.2vh 1.4vw; border-left: .7vw solid var(--gold); }
-.hcard.spy { border-left-color: #7fb0ec; }
-.hcard .s { font-size: 2.8vh; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.hcard .v { font: 700 8vh/1.05 var(--sans); color: var(--gold-soft); }
-.hcard.spy .v { color: #7fb0ec; }
-.hcard .p { font: 600 3.2vh var(--sans); }
-.nline { position: relative; align-self: center; height: 11.5vh; margin: 0 3vw; }
-.nline .track { position: absolute; left: 0; right: 0; top: 5.2vh; height: 1.2vh; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); }
-.nline .track u { position: absolute; top: 0; bottom: 0; background: currentColor; opacity: .55; }
-.nline .tick { position: absolute; top: 8.2vh; transform: translateX(-50%); font-size: 2.5vh; color: var(--muted); }
-.nline .tick.mid::before { content: ""; position: absolute; left: 50%; top: -4.2vh; height: 3.4vh; border-left: .2vh dashed var(--muted); }
-.nline i { position: absolute; top: 4.3vh; width: 3vh; height: 3vh; margin-left: -1.5vh; border-radius: 50%; background: var(--gold); border: .4vh solid var(--bg); }
-.nline i.spy { background: #7fb0ec; }
-.nline i b { position: absolute; left: 50%; bottom: 3.4vh; transform: translateX(-50%); font: 700 2.8vh var(--sans); font-style: normal; color: var(--gold-soft); white-space: nowrap; }
-.nline i.spy b { color: #7fb0ec; }
-.nline i.below b { bottom: auto; top: 6.6vh; }
-.hundred .verdict { font: 700 4.2vh/1.2 var(--sans); text-align: center; }
-.hundred .cap { font-size: 2.5vh; color: var(--muted); }
+/* ---------- hero band ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1.25fr;
+  align-items: stretch;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.hb { padding: 1.6vh 1.5vw; display: flex; flex-direction: column; justify-content: center; gap: .5vh; min-width: 0; }
+.hb + .hb { border-left: 1px solid var(--line); }
+.hb .label { font-size: 1.9vh; }
+.big { font: 600 7.4vh/1 var(--sans); letter-spacing: -.02em; }
+.kpi-v { font: 600 4.4vh/1.05 var(--sans); letter-spacing: -.01em; }
+.kpi-s { font: 500 2.2vh var(--sans); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-s b { font-weight: 600; }
 
-.right { position: relative; min-height: 0; display: grid; grid-template-rows: auto 1fr; gap: 1.2vh; }
-.panel-head { display: flex; justify-content: space-between; align-items: baseline; }
-.panel-head h2 { margin: 0; font: 500 3.2vh var(--serif); }
-.dots { display: flex; gap: .6vw; }
-.dots i { width: 1.8vh; height: 1.8vh; border-radius: 50%; background: #3d6380; }
+/* Where the money is: one bar, two segments, a legend that names both. */
+.split .track { display: flex; height: 1.5vh; border-radius: 99px; overflow: hidden; background: var(--panel-2); margin: .4vh 0 .8vh; }
+.split .track i { display: block; height: 100%; }
+.split .track i.spy { background: #6f9fe0; }
+.split .track i.picks { background: var(--gold); }
+.split .legend { display: flex; justify-content: space-between; gap: 1vw; font-size: 2vh; color: var(--muted); }
+.split .legend b { color: var(--text); font-weight: 600; }
+.split .legend i { display: inline-block; width: 1.1vh; height: 1.1vh; border-radius: 2px; margin-right: .4vw; vertical-align: .1vh; }
+
+/* ---------- panel area ---------- */
+main { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.2vh; min-height: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 2vw; }
+.panel-head h2 { margin: 0; font: 600 2.9vh var(--sans); letter-spacing: -.01em; }
+.dots { display: flex; gap: .5vw; }
+.dots i { width: 1.1vh; height: 1.1vh; border-radius: 50%; background: var(--line-2); transition: background .3s; }
 .dots i.on { background: var(--gold); }
 .panel { display: none; min-height: 0; }
 .panel.on { display: grid; }
 
-/* Holdings as rows of a 2 x 5 grid, ten per page (10-foot guidance: few items, text >= 27 px at 1080p).
-   One line per holding: symbol, price, today's move, gain vs cost. The tint is only a side bar,
-   so the numbers keep full contrast on any day. */
-.rows10 { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, 1fr); grid-auto-flow: column; gap: 1.1vh 1vw; }
-.tile { position: relative; border-radius: 1.2vh; padding: 0 1.1vw 0 1.6vw; background: var(--panel); border: 1px solid var(--line); overflow: hidden;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; column-gap: 1vw; }
-.tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .7vw; background: var(--bar, var(--line)); }
-.tile .sym { font: 700 4.6vh/1.05 var(--sans); letter-spacing: .02em; display: flex; align-items: center; gap: .7vw; min-width: 0; }
-.tile .px { font: 500 2.9vh var(--sans); color: var(--muted); }
+/* ---------- latest moves ---------- */
+.moves { grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 1.6vh; }
+.moves .headline { font: 600 4.6vh/1.18 var(--sans); letter-spacing: -.015em; max-width: 74vw; }
+.moves .sub { font-size: 2.3vh; color: var(--muted); }
+.moves .body { display: grid; grid-template-columns: 1fr 1fr 24vh; gap: 1.6vw; min-height: 0; }
+.moves .col { display: flex; flex-direction: column; gap: 1vh; min-width: 0; }
+.moves .col h3 { margin: 0; font: 600 1.9vh var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.moves .col h3.add { color: var(--up); }
+.moves .col h3.sell { color: var(--down); }
+.mrow2 { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--line-2); border-radius: 10px;
+  padding: 1.2vh 1.2vw; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3vh 1vw; align-content: center; }
+.mrow2.add { border-left-color: var(--up); }
+.mrow2.sell { border-left-color: var(--down); }
+.mrow2 .who { display: flex; align-items: baseline; gap: .8vw; min-width: 0; }
+.mrow2 .sym { font: 700 3.4vh/1 var(--sans); }
+.mrow2 .nm { font: 500 2.2vh var(--sans); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow2 .since { font: 700 3vh var(--sans); text-align: right; white-space: nowrap; }
+.mrow2 .since small { display: block; font: 500 1.8vh var(--sans); color: var(--muted); }
+.mrow2 .detail { grid-column: 1 / -1; font: 500 2.2vh var(--sans); color: var(--muted); }
+.mrow2 .detail b { color: var(--text); font-weight: 600; }
+.mrow2 .detail .arrow { color: var(--dim); margin: 0 .3vw; }
+.moves .qr { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; }
+.moves .qr .card-qr { background: #fff; border-radius: 12px; padding: 1.2vh; line-height: 0; }
+.moves .qr img { width: 19vh; height: 19vh; display: block; }
+.moves .qr .cap { font-size: 1.9vh; color: var(--muted); text-align: center; line-height: 1.3; }
+.moves .money { display: flex; align-items: center; gap: 1.2vw; font-size: 2.3vh; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 1.2vh; flex-wrap: wrap; }
+.moves .money b { color: var(--text); font-weight: 600; }
+.moves .money .flow { color: var(--dim); }
+
+/* ---------- holdings ---------- */
+.rows { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr));
+  grid-auto-flow: column; gap: .9vh 1vw; }
+.tile { position: relative; border-radius: 10px; padding: 0 1vw 0 1.2vw; background: var(--panel);
+  border: 1px solid var(--line); overflow: hidden; display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; column-gap: .8vw; }
+.tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--bar, var(--line-2)); }
+.tile .sym { font: 700 3.6vh/1.05 var(--sans); letter-spacing: .01em; display: flex; align-items: center; gap: .5vw; min-width: 0; }
+.tile .px { font: 500 2.3vh var(--sans); color: var(--muted); white-space: nowrap; }
 .tile .px b { color: var(--text); font-weight: 600; }
-.tile .day { font: 700 4.4vh/1.05 var(--sans); white-space: nowrap; text-align: right; }
-.tile .meta { font: 500 2.7vh var(--sans); color: var(--muted); white-space: nowrap; text-align: right; }
+.tile .day { font: 700 3.4vh/1.05 var(--sans); white-space: nowrap; text-align: right; }
+.tile .meta { font: 500 2.2vh var(--sans); color: var(--muted); white-space: nowrap; text-align: right; }
 .tile .meta b { font-weight: 700; }
 .tile.stop-near { border-color: var(--warn); }
 .tile.stop-hit { border-color: var(--down); box-shadow: inset 0 0 0 2px var(--down); }
-.badge { font: 700 1.9vh/1 var(--sans); letter-spacing: .1em; padding: .55vh .5vw; border-radius: .6vh; background: var(--gold); color: var(--bg); white-space: nowrap; }
+.badge { font: 700 1.6vh/1 var(--sans); letter-spacing: .1em; padding: .5vh .45vw; border-radius: 4px;
+  background: var(--gold); color: var(--accent-ink); white-space: nowrap; }
 
-/* New positions: one large card each, with the stop-loss rule drawn as a distance bar. */
-.newpos { grid-auto-flow: row; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 1.4vw; }
-.np { background: var(--panel); border: 2px solid var(--gold); border-radius: 1.6vh; padding: 2.2vh 1.6vw; display: flex; flex-direction: column; gap: 1.2vh; min-height: 0; overflow: hidden; }
-.np .head { display: flex; align-items: baseline; gap: 1vw; flex-wrap: wrap; }
-.np .sym { font: 700 7vh/1 var(--sans); }
-.np .nm { font: 500 3.2vh var(--serif); color: var(--text); }
-.np .what { font-size: 2.5vh; color: var(--muted); line-height: 1.3; }
-.np .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vh 1.2vw; }
-.np .nums .s { font-size: 2.5vh; color: var(--muted); }
-.np .nums .v { font: 700 4.6vh/1.1 var(--sans); }
-.np .stop { margin-top: auto; border-top: 2px solid var(--line); padding-top: 1.6vh; }
-.np .stop .line { font: 600 3vh var(--sans); }
+/* ---------- new positions ---------- */
+.newpos { grid-auto-flow: row; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 1.4vw; }
+.np { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 12px;
+  padding: 2vh 1.4vw; display: flex; flex-direction: column; gap: 1.2vh; min-height: 0; overflow: hidden; }
+.np .head { display: flex; align-items: baseline; gap: .9vw; flex-wrap: wrap; }
+.np .sym { font: 700 5.6vh/1 var(--sans); }
+.np .nm { font: 500 2.6vh var(--sans); color: var(--text); }
+.np .what { font-size: 2.2vh; color: var(--muted); line-height: 1.35; }
+.np .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vh 1.2vw; }
+.np .nums .s { font-size: 2vh; color: var(--muted); }
+.np .nums .v { font: 700 3.8vh/1.1 var(--sans); }
+.np .stop { margin-top: auto; border-top: 1px solid var(--line); padding-top: 1.4vh; }
+.np .stop .line { font: 600 2.6vh var(--sans); }
 .np .stop .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; }
-.np .stop .facts .s { font-size: 2.5vh; color: var(--muted); }
-.np .stop .facts .f { font: 700 4.2vh var(--sans); margin-top: .4vh; }
-.np .stop .rule { font-size: 2.4vh; color: var(--muted); margin-top: .6vh; }
-.stopbar { position: relative; height: 2.4vh; border-radius: 99px; background: var(--panel-2); margin-top: 1.2vh; overflow: hidden; }
+.np .stop .facts .s { font-size: 2vh; color: var(--muted); }
+.np .stop .facts .f { font: 700 3.4vh var(--sans); margin-top: .3vh; }
+.np .stop .rule { font-size: 2vh; color: var(--muted); margin-top: .5vh; }
+.stopbar { position: relative; height: 1.6vh; border-radius: 99px; background: var(--panel-2); margin-top: 1vh; overflow: hidden; }
 .stopbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--up); }
 .stopbar.near i { background: var(--warn); } .stopbar.hit i { background: var(--down); }
 .warn { color: var(--warn); }
 
-.movers { grid-template-columns: 1fr 1fr; gap: 1.6vw; }
-.movers h3 { margin: 0 0 1vh; font: 600 2.4vh var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.mrow { display: grid; grid-template-columns: 8vw 1fr auto; align-items: baseline; padding: 1.8vh 0; border-bottom: 1px solid var(--line); font-size: 3vh; }
-.mrow .sym { font-weight: 700; font-size: 3.4vh; }
-.mrow .nm { color: var(--muted); font-size: 2.6vh; padding-right: 1vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.alloc { margin-top: 2.6vh; }
-.bar { display: grid; grid-template-columns: 15vw 1fr 6vw; align-items: center; gap: 1vw; margin: 1.1vh 0; font-size: 2.6vh; }
-.bar .track { height: 2.2vh; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
-.bar .track i { display: block; height: 100%; background: var(--gold); }
-.bar .pct { text-align: right; font-weight: 600; }
+/* ---------- movers ---------- */
+.movers { grid-template-columns: 1fr 1fr; gap: 2vw; }
+.movers h3 { margin: 0 0 .8vh; font: 600 1.9vh var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.mrow { display: grid; grid-template-columns: 6vw minmax(0, 1fr) auto; align-items: baseline; padding: 1.5vh 0;
+  border-bottom: 1px solid var(--line); font-size: 2.6vh; }
+.mrow .sym { font-weight: 700; font-size: 3vh; }
+.mrow .nm { color: var(--muted); font-size: 2.2vh; padding-right: 1vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mrow .mv { font-weight: 700; }
+.alloc { margin-top: 2.2vh; }
+.bar-row { display: grid; grid-template-columns: 13vw minmax(0, 1fr) 5vw; align-items: center; gap: 1vw; margin: 1vh 0; font-size: 2.2vh; }
+.bar-row .track { height: 1.4vh; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
+.bar-row .track i { display: block; height: 100%; background: var(--gold); }
+.bar-row .pct { text-align: right; font-weight: 600; }
 
-/* Recent trades: one row per order, newest first. */
-.trades { grid-template-rows: repeat(var(--rows, 6), minmax(0, 1fr)) auto; gap: 1vh; }
-.trow { display: grid; grid-template-columns: 5.6vw 6.5vw minmax(0, 1fr) 15vw 10.6vw; align-items: center; column-gap: 1.2vw;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 1.2vh; padding: 0 1.4vw; min-height: 0; }
-.trow .d { font: 600 2.8vh var(--sans); color: var(--muted); }
-.trow .side { font: 700 2.2vh/1 var(--sans); letter-spacing: .1em; padding: .8vh 0; border-radius: .6vh; text-align: center; color: var(--bg); }
+/* ---------- trades ---------- */
+.trades { grid-template-rows: repeat(var(--rows, 6), minmax(0, 1fr)) auto; gap: .8vh; }
+.trow { display: grid; grid-template-columns: 4.6vw 5.4vw minmax(0, 1fr) 13vw 9vw; align-items: center; column-gap: 1vw;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0 1.2vw; min-height: 0; }
+.trow .d { font: 600 2.4vh var(--sans); color: var(--muted); }
+.trow .side { font: 700 1.9vh/1 var(--sans); letter-spacing: .1em; padding: .7vh 0; border-radius: 4px; text-align: center; color: var(--ink); }
 .trow .side.buy { background: var(--up); } .trow .side.sell { background: var(--down); }
-.trow .who { min-width: 0; display: flex; flex-direction: column; overflow: hidden; } .trow .who b { font: 700 4.2vh/1.05 var(--sans); }
-.trow .who span { font: 500 2.6vh var(--serif); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.trow .fill { font: 600 3.2vh var(--sans); white-space: nowrap; min-width: 0; } .trow .fill small { display: block; font: 500 2.4vh var(--sans); color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
-.trow .since { text-align: right; font: 700 3.6vh var(--sans); white-space: nowrap; } .trow .since small { display: block; font: 500 2.4vh var(--sans); color: var(--muted); }
-.trades .tnote { font-size: 2.4vh; color: var(--muted); }
+.trow .who { min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.trow .who b { font: 700 3.4vh/1.05 var(--sans); }
+.trow .who span { font: 500 2.2vh var(--sans); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.trow .fill { font: 600 2.8vh var(--sans); white-space: nowrap; min-width: 0; }
+.trow .fill small { display: block; font: 500 2vh var(--sans); color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.trow .since { text-align: right; font: 700 3vh var(--sans); white-space: nowrap; }
+.trow .since small { display: block; font: 500 2vh var(--sans); color: var(--muted); }
+.trades .tnote { font-size: 2.1vh; color: var(--muted); }
 
-.tape { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); padding: 1vh 0; white-space: nowrap; }
+/* ---------- $100 ---------- */
+.hundred { grid-template-rows: minmax(0, 1fr) auto; gap: 1.2vh; }
+.hundred .hbody { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1vh; min-height: 0; overflow: hidden; }
+.hcards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vw; }
+.hcard { background: var(--panel); border-radius: 12px; padding: 1.2vh 1.4vw; border-left: 3px solid var(--gold); }
+.hcard.spy { border-left-color: #6f9fe0; }
+.hcard .s { font-size: 2.2vh; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hcard .v { font: 700 6.4vh/1.05 var(--sans); color: var(--gold-soft); }
+.hcard.spy .v { color: #8fb8ee; }
+.hcard .p { font: 600 2.6vh var(--sans); }
+.nline { position: relative; align-self: center; height: 10vh; margin: 0 3vw; }
+.nline .track { position: absolute; left: 0; right: 0; top: 4.4vh; height: 1vh; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); }
+.nline .track u { position: absolute; top: 0; bottom: 0; background: currentColor; opacity: .55; }
+.nline .tick { position: absolute; top: 7vh; transform: translateX(-50%); font-size: 2.1vh; color: var(--muted); }
+.nline .tick.mid::before { content: ""; position: absolute; left: 50%; top: -3.6vh; height: 3vh; border-left: 1px dashed var(--muted); }
+.nline i { position: absolute; top: 3.6vh; width: 2.6vh; height: 2.6vh; margin-left: -1.3vh; border-radius: 50%; background: var(--gold); border: 3px solid var(--bg); }
+.nline i.spy { background: #6f9fe0; }
+.nline i b { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); font: 700 2.4vh var(--sans); font-style: normal; color: var(--gold-soft); white-space: nowrap; }
+.nline i.spy b { color: #8fb8ee; }
+.nline i.below b { bottom: auto; top: 5.8vh; }
+.hundred .verdict { font: 700 3.6vh/1.2 var(--sans); text-align: center; }
+.hundred .cap { font-size: 2.1vh; color: var(--muted); }
+
+/* ---------- chart ---------- */
+.chart { grid-template-rows: minmax(0, 1fr) auto; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 1.6vh 1.2vw; }
+.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis { fill: var(--muted); font: 500 2.1vh var(--sans); }
+.chart .line { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linejoin: round; }
+.chart .dot { fill: var(--bg); stroke: var(--gold-soft); stroke-width: 3; }
+.chart .dot.live { fill: var(--gold); }
+.chart .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart .line.spy { stroke: #6f9fe0; stroke-dasharray: 8 5; } .chart .dot.spy { stroke: #6f9fe0; }
+.chart .line.picks { stroke: #b9a0f0; } .chart .dot.picks { stroke: #b9a0f0; }
+.chart .endlabel { font: 600 2.4vh var(--sans); fill: var(--gold-soft); }
+.chart .endlabel.spy { fill: #8fb8ee; } .chart .endlabel.picks { fill: #b9a0f0; }
+.chart .note { font-size: 2.1vh; color: var(--muted); }
+
+/* ---------- tape ---------- */
+.tape { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: .9vh 0; white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
 .tape .track { display: inline-block; animation: scroll var(--tape-duration, 80s) linear infinite; }
-.tape span { margin-right: 3.2vw; font-size: 3.2vh; }
-.tape b { margin-right: .6vw; }
-.tape .badge { font-size: 1.9vh; margin-right: .6vw; vertical-align: .3vh; }
+.tape span { margin-right: 2.8vw; font-size: 2.8vh; }
+.tape b { margin-right: .5vw; }
+.tape .badge { font-size: 1.6vh; margin-right: .5vw; vertical-align: .3vh; }
+.tape .notice { color: var(--gold-soft); }
 @keyframes scroll { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .tape .track { animation: none; } .pill.open::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tape .track { animation: none; } }
 
-footer { display: flex; justify-content: space-between; gap: 2vw; font-size: 2.2vh; color: var(--muted); }
+footer { display: flex; justify-content: space-between; gap: 2vw; font-size: 2vh; color: var(--muted); }
 footer #disclosure { white-space: nowrap; flex: none; }
-footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a long attribution wraps here; it is never cut off */
+footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .error { display: grid; place-items: center; height: 100vh; font-size: 3vh; color: var(--muted); }
 </style>
 </head>
@@ -194,38 +252,52 @@ footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a
 <div class="tv" id="tv">
   <header>
     <div class="brand"><span class="org">Golisano Institute</span><span class="club">Investment Club</span></div>
-    <div class="status"><span class="pill" id="pill">…</span><span id="session-note"></span></div>
-    <div class="clock" id="clock"></div>
+    <div class="status">
+      <span class="pill" id="pill">…</span>
+      <span class="chip" id="asof"></span>
+      <span class="clock" id="clock"></span>
+    </div>
   </header>
-  <div class="delay" id="delay"></div>
-  <div class="banner" id="banner" role="status"></div>
+  <div class="alarm" id="alarm" role="alert"></div>
+  <section class="hero" id="hero-band">
+    <div class="hb">
+      <div class="label" id="hero-label">Portfolio value</div>
+      <div class="big" id="hero">—</div>
+      <div class="kpi-s" id="hero2"></div>
+    </div>
+    <div class="hb">
+      <div class="label" id="day-label">Today</div>
+      <div class="kpi-v" id="day">—</div>
+      <div class="kpi-s" id="day2"></div>
+    </div>
+    <div class="hb">
+      <div class="label">Since Sept 22</div>
+      <div class="kpi-v" id="since">—</div>
+      <div class="kpi-s" id="since2"></div>
+    </div>
+    <div class="hb">
+      <div class="label" id="gain-label">Total gain</div>
+      <div class="kpi-v" id="gain">—</div>
+      <div class="kpi-s" id="gain2"></div>
+    </div>
+    <div class="hb split">
+      <div class="label">Where the money is</div>
+      <div class="track" id="split-track"></div>
+      <div class="legend" id="split-legend"></div>
+    </div>
+  </section>
   <main>
-    <section class="left">
-      <div class="card">
-        <div class="label" id="hero-label">Portfolio value</div>
-        <div class="big" id="hero">—</div>
-        <div class="hero2" id="hero2"></div>
-        <div class="kpis">
-          <div class="kpi"><div class="s" id="day-label">Today</div><div class="v" id="day">—</div><div class="v2" id="day2"></div></div>
-          <div class="kpi"><div class="s" id="spy-label">SPY today</div><div class="v" id="spy">—</div></div>
-          <div class="kpi"><div class="s" id="gain-label">Gain vs cost</div><div class="v" id="gain">—</div><div class="v2" id="gain2"></div></div>
-          <div class="kpi"><div class="s">Since Sept 22</div><div class="v" id="since">—</div></div>
-        </div>
-        <div class="split" id="split"></div>
-      </div>
-    </section>
-    <section class="right">
-      <div class="panel-head"><h2 id="panel-title">Holdings</h2><div class="dots" id="dots"></div></div>
-      <div class="panel newpos" id="p-new" data-title="New positions"></div>
-      <div id="holding-pages" style="display:contents"></div>
-      <div class="panel trades" id="p-trades" data-title="Recent trades"></div>
-      <div class="panel movers" id="p-movers" data-title="Stock moves today"></div>
-      <div class="panel hundred" id="p-hundred" data-title="If $100 had followed us"></div>
-      <div class="panel chart" id="p-chart" data-title="Since Sept 22: Club vs S&P 500">
-        <div id="chart" style="position:relative; min-height:0"></div>
-        <div class="note">Club: our return since Sept 22; buying or selling is not counted as gain or loss. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs. S&amp;P 500: SPY price, dividends not counted.</div>
-      </div>
-    </section>
+    <div class="panel-head"><h2 id="panel-title">Holdings</h2><div class="dots" id="dots"></div></div>
+    <div class="panel moves" id="p-moves" data-title="Latest moves"></div>
+    <div class="panel newpos" id="p-new" data-title="New positions"></div>
+    <div id="holding-pages" style="display:contents"></div>
+    <div class="panel trades" id="p-trades" data-title="Recent trades"></div>
+    <div class="panel movers" id="p-movers" data-title="Stock moves today"></div>
+    <div class="panel hundred" id="p-hundred" data-title="If $100 had followed us"></div>
+    <div class="panel chart" id="p-chart" data-title="Since Sept 22: Club vs S&P 500">
+      <div id="chart" style="position:relative; min-height:0"></div>
+      <div class="note">Club: our return since Sept 22; buying or selling is not counted as gain or loss. &ldquo;Total gain&rdquo; counts from earlier purchase prices, so it differs. S&amp;P 500: SPY price, dividends are not counted.</div>
+    </div>
   </main>
   <div class="tape" aria-hidden="true"><div class="track" id="tape"></div></div>
   <footer><div id="disclosure"></div><div class="src" id="source"></div></footer>
@@ -246,8 +318,7 @@ const CONFIG = {
   quotes: samePath(params.get('quotes')),                  // default: payload.live_quotes_url (api/quotes)
   hideAmounts: params.get('amounts') === 'hide',
   rotateSeconds: Number(params.get('rotate') || 20),
-  panel: params.get('panel'),                     // new | trades | h1 | h2 | h3 | movers | hundred | chart pins one panel
-
+  panel: params.get('panel'),   // moves | new | trades | h1 | movers | hundred | chart pins one panel
   pollSeconds: 60,
   reloadHours: 6,
   now: params.get('now') ? new Date(params.get('now')) : null, // test hook
@@ -291,7 +362,7 @@ async function poll() {
         render();
       }
     }
-  } catch { /* keep last good prices; the banner reports their age */ }
+  } catch { /* keep last good prices; the chip reports their age */ }
   renderStatus();
 }
 
@@ -305,6 +376,7 @@ function render() {
   const base = forceHide ? { ...payload, amounts: 'shown' } : payload;
   const s = compute(base);
   const showDollars = s.dollars && !forceHide;
+  renderMoves(showDollars);
   renderNew(s, showDollars);
   renderHoldings(s);
   renderMovers(s);     // before renderStatus: its title includes the stock-move breadth
@@ -323,32 +395,35 @@ function render() {
   if (!document.querySelector('.panel.on')) rotate();
 }
 
+// The header carries the price age as a quiet chip. A full alarm bar appears only when prices
+// really stop updating during the session; a routine "saved before the close" is not an alarm.
 function renderStatus() {
   const st = marketStatus(now(), payload.calendar);
   const fr = freshness(payload.quotes.items, st, now(), payload.quotes.meta?.delay_minutes || 0);
   const pill = $('pill');
   pill.className = `pill ${st.state}`;
   pill.textContent = st.holiday ? 'Market holiday' : STATUS_LABEL[st.state];
-  $('session-note').textContent = st.earlyClose && (st.state === 'pre' || st.state === 'open') ? `Closes ${st.earlyClose.replace(/^13:00$/, '1:00 PM')} ET today` : '';
-  const b = $('banner');
   const newest = fmtTime(fr.newest) + ', ' + fmtDay(fr.newest);
+  const alarm = $('alarm');
+  const asof = $('asof');
   if (!st.calendarKnown) {
-    b.className = 'banner stale show';
-    b.textContent = 'Exchange calendar needs updating (data/source/xnys-calendar.json); holidays and early closes are unknown.';
-  } else if (fr.level === 'stale') {
-    b.className = 'banner stale show';
-    b.textContent = `${fr.reason}. Last saved price: ${newest}. Numbers below are from then, not now.`;
-  } else if (fr.level === 'closed') {
-    // Not a warning, so it does not take a row of its own: it joins the notice line under the header.
-    b.className = 'banner';
-    b.textContent = '';
+    alarm.className = 'alarm show';
+    alarm.textContent = 'Exchange calendar needs updating (data/source/xnys-calendar.json); holidays and early closes are unknown.';
+    asof.className = 'chip warn';
+    asof.textContent = 'Calendar unknown';
+  } else if (fr.level === 'stale' && st.state === 'open') {
+    alarm.className = 'alarm show';
+    alarm.textContent = `${fr.reason}. Last saved price: ${newest}. The numbers below are from then, not now.`;
+    asof.className = 'chip alarm';
+    asof.textContent = `Prices ${fmtTime(fr.newest)}`;
   } else {
-    b.className = 'banner';
-    b.textContent = '';
+    alarm.className = 'alarm';
+    alarm.textContent = '';
+    // Routine: the market is closed, or the saved prices are the last close. Say when, quietly.
+    asof.className = 'chip';
+    asof.textContent = fr.level === 'live' ? `Prices ${fmtTime(fr.newest)}` : `Last close ${fmtShortDate(fr.newest)}`;
   }
-  $('delay').textContent = delayNotice(payload) + (st.calendarKnown && fr.level === 'closed' ? ` · Market closed: prices from ${newest}` : '');
   $('day-label').textContent = fr.level === 'live' ? 'Today' : `Day change, ${fmtShortDate(fr.newest)}`;
-  $('spy-label').textContent = fr.level === 'live' ? 'SPY today' : `SPY, ${fmtShortDate(fr.newest)}`;
   const when = fr.level === 'live' ? 'today' : fmtShortDate(fr.newest);
   holdingPages.forEach((id, i) => {
     const n = $(id).childElementCount, from = i * PER_PAGE + 1;
@@ -363,40 +438,107 @@ function base() {
 }
 
 function renderHero(s, showDollars) {
-  const set = (id, text, d, cls = 'v') => { const n = $(id); n.textContent = text; n.className = `${cls} ${d ? dir(d) : ''}`; };
+  const set = (id, text, d, cls = 'kpi-v') => { const n = $(id); n.textContent = text; n.className = `${cls} ${d ? dir(d) : ''}`; };
   const since = sinceStatement(base(), s);
+  const spy = spySinceStatement(base());
   const tg = totalGain(base(), s);   // unrealized + gains locked in by sales
+  const cash = payload.cash ? Number(payload.cash.balance) : null;
   if (showDollars) {
     $('hero-label').textContent = 'Portfolio value';
-    const cash = payload.cash ? Number(payload.cash.balance) : null;
     $('hero').textContent = fmtUsd(s.total + (cash ?? 0));
     $('hero').className = 'big';
-    $('hero2').textContent = cash === null ? '' : `incl. ${fmtUsd(cash)} cash (${fmtShortDate(new Date(payload.cash.as_of_utc))})`;
+    $('hero2').textContent = [cash === null ? null : `incl. ${fmtUsd(cash)} cash`,
+      `${s.rows.length} holdings`].filter(Boolean).join(' · ');
     set('day', `${arrow(s.dayChange)} ${fmtSignedUsd(s.dayChange)}`, s.dayChange);
-    set('day2', fmtPct(s.dayPct), s.dayChange, 'v2');
+    set('day2', fmtPct(s.dayPct), s.dayChange, 'kpi-s');
     set('gain', fmtSignedUsd(tg.gain), tg.gain);
-    set('gain2', tg.realized ? `${fmtPct(tg.pct)} · ${fmtSignedUsd(tg.realized)} from sales` : fmtPct(tg.pct), tg.gain, 'v2');
+    set('gain2', tg.realized ? `${fmtPct(tg.pct)} · ${fmtSignedUsd(tg.realized)} from sales` : fmtPct(tg.pct), tg.gain, 'kpi-s');
   } else {
-    $('hero-label').textContent = 'Gain vs cost';
+    $('hero-label').textContent = 'Total gain';
     $('hero').textContent = fmtPct(tg.pct);
     $('hero').className = `big ${dir(tg.pct)}`;
-    $('hero2').textContent = '';
+    $('hero2').textContent = `${s.rows.length} holdings`;
     set('day', `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, s.dayPct);
-    set('day2', '', 0, 'v2');
+    set('day2', '', 0, 'kpi-s');
     set('gain', fmtPct(tg.pct), tg.pct);
-    set('gain2', '', 0, 'v2');
+    set('gain2', '', 0, 'kpi-s');
   }
   set('since', fmtPct(since), since);
-  set('spy', s.spyDayPct === null ? '—' : `${arrow(s.spyDayPct)} ${fmtPct(s.spyDayPct)}`, s.spyDayPct);
+  $('since2').textContent = spy === null ? '' : `S&P 500 ${fmtPct(spy)}`;
+  $('since2').className = 'kpi-s';
   // Where the money is, always on screen: the index fund against everything the club picked.
   const spyW = s.rows.filter(r => r.symbol === 'SPY').reduce((a, r) => a + r.weight, 0);
   const picks = s.rows.filter(r => r.symbol !== 'SPY').length;
-  $('split').replaceChildren(...(spyW > 0 && picks ? [
-    el('div', { class: 'track' }, el('i', { style: `width:${spyW * 100}%` })),
-    el('div', { class: 'legend' },
-      el('span', {}, el('i', { style: 'background:#7fb0ec' }), el('b', {}, fmtWeight(spyW)), ' S&P 500 fund (SPY)'),
-      el('span', {}, el('i', { style: 'background:#b9a0f0' }), el('b', {}, fmtWeight(1 - spyW)), ` ${picks} stock pick${picks === 1 ? '' : 's'}`)),
-  ] : []));
+  if (spyW > 0 && picks) {
+    $('split-track').replaceChildren(el('i', { class: 'spy', style: `width:${spyW * 100}%` }),
+      el('i', { class: 'picks', style: `width:${(1 - spyW) * 100}%` }));
+    $('split-legend').replaceChildren(
+      el('span', {}, el('i', { style: 'background:#6f9fe0' }), el('b', {}, fmtWeight(spyW)), ' SPY'),
+      el('span', {}, el('i', { style: 'background:var(--gold)' }), el('b', {}, fmtWeight(1 - spyW)), ` ${picks} picks`));
+  } else {
+    $('split-track').replaceChildren();
+    $('split-legend').replaceChildren();
+  }
+}
+
+// The newest trade day, as one announcement: a sentence, what was added and sold, and a QR code
+// that opens the memo page. The panel leaves the rotation when no trade is recorded.
+function renderMoves(showDollars) {
+  const m = payload.moves;
+  movesOk = Boolean(m);
+  if (!m) { if (movesOk !== PANELS.includes('p-moves')) setPanels(); return; }
+  const d = new Date(`${m.date}T12:00:00Z`);
+  const day = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(d);
+  $('p-moves').dataset.title = `Latest moves · ${day}`;
+  if (PANELS[panelIdx] === 'p-moves') $('panel-title').textContent = $('p-moves').dataset.title;
+
+  const addRow = a => el('div', { class: 'mrow2 add' },
+    el('div', { class: 'who' }, el('span', { class: 'sym' }, a.symbol.replace('/', '.')), el('span', { class: 'nm' }, a.name)),
+    el('div', { class: `since ${a.since_buy === null ? '' : dir(Number(a.since_buy))}` },
+      a.since_buy === null ? '—' : `${arrow(Number(a.since_buy))} ${fmtPct(Number(a.since_buy), 1)}`,
+      el('small', {}, 'since the buy')),
+    el('div', { class: 'detail' },
+      showDollars
+        ? [el('b', {}, `${a.before.shares} → ${a.after.shares} shares`), el('span', { class: 'arrow' }, ' · '),
+           'avg cost ', el('b', {}, `$${fmtPrice(Number(a.before.avg_cost))}`), el('span', { class: 'arrow' }, ' → '),
+           el('b', {}, `$${fmtPrice(Number(a.after.avg_cost))}`), el('span', { class: 'arrow' }, ' · '),
+           `bought ${a.bought.shares} at $${fmtPrice(Number(a.bought.price))}`]
+        : [el('b', {}, 'added to the position'), el('span', { class: 'arrow' }, ' · '),
+           `bought at $${fmtPrice(Number(a.bought.price))}`]));
+
+  const sellRow = x => el('div', { class: 'mrow2 sell' },
+    el('div', { class: 'who' }, el('span', { class: 'sym' }, x.symbol.replace('/', '.')), el('span', { class: 'nm' }, x.name)),
+    el('div', { class: `since ${x.since_exit === null ? '' : dir(-Number(x.since_exit))}` },
+      x.since_exit === null ? '—' : `${arrow(Number(x.since_exit))} ${fmtPct(Number(x.since_exit), 1)}`,
+      el('small', {}, 'since the sale')),
+    el('div', { class: 'detail' },
+      showDollars
+        ? [el('b', {}, `${x.shares} shares`), el('span', { class: 'arrow' }, ' @ '),
+           el('b', {}, `$${fmtPrice(Number(x.price))}`), el('span', { class: 'arrow' }, ' · '),
+           'realized ', el('b', { class: dir(Number(x.realized)) }, fmtSignedUsd(Number(x.realized))),
+           x.all ? el('span', { class: 'arrow' }, ' · ') : null, x.all ? 'whole position' : null]
+        : [el('b', {}, x.all ? 'sold the whole position' : 'sold part of the position'),
+           el('span', { class: 'arrow' }, ' @ '), el('b', {}, `$${fmtPrice(Number(x.price))}`)]));
+
+  const money = m.money;
+  const flow = showDollars
+    ? [el('b', {}, fmtUsd(Number(money.from_sales))), ' from the sales',
+       Number(money.from_cash) > 0 ? [' + ', el('b', {}, fmtUsd(Number(money.from_cash))), ' of cash'] : null,
+       el('span', { class: 'flow' }, '→'), el('b', {}, fmtUsd(Number(money.into_buys))), ' into the buys',
+       money.cash_after ? [el('span', { class: 'flow' }, '·'), el('b', {}, fmtUsd(Number(money.cash_after))), ' cash left'] : null]
+    : [el('b', {}, 'the sales'), ' paid for the buys', el('span', { class: 'flow' }, '·'), 'cash left unchanged'];
+
+  $('p-moves').replaceChildren(
+    el('div', { class: 'headline' }, m.headline),
+    el('div', { class: 'sub' }, m.sub),
+    el('div', { class: 'body' },
+      el('div', { class: 'col' }, el('h3', { class: 'add' }, 'Added'), m.adds.map(addRow)),
+      el('div', { class: 'col' }, el('h3', { class: 'sell' }, 'Sold'), m.sells.map(sellRow)),
+      el('div', { class: 'qr' },
+        el('div', { class: 'card-qr' }, el('img', { src: m.qr, alt: 'QR code for the trade memo' })),
+        el('div', { class: 'cap' }, 'Scan for the memo', el('br'), 'moves.html'))),
+    el('div', { class: 'money' }, flow));
+  if (!PANELS.includes('p-moves')) setPanels();
 }
 
 // The club against the S&P 500 over the same period, as dollars per $100. No fund dollars appear,
@@ -445,15 +587,15 @@ function renderChart(base, s) {
   box.dataset.size = `${w}x${h}`;
 }
 
-// Redraw when the chart box changes size (banner appearing, delay line, window resize).
+// Redraw when the chart box changes size (alarm appearing, window resize).
 new ResizeObserver(() => {
   const box = $('chart');
   if (payload && box.dataset.size !== `${box.clientWidth}x${box.clientHeight}`) render();
 }).observe(document.getElementById('chart'));
 
-const barColor = pct => (pct > 0 ? 'var(--up)' : pct < 0 ? 'var(--down)' : 'var(--line)');
+const barColor = pct => (pct > 0 ? 'var(--up)' : pct < 0 ? 'var(--down)' : 'var(--line-2)');
 const sym = r => r.symbol.replace('/', '.');
-const PER_PAGE = 10;
+const PER_PAGE = 18;   // three columns of six: every holding on one slide
 let holdingPages = [], holdingCount = 0;
 let breadth = { up: 0, down: 0 };
 
@@ -463,7 +605,7 @@ function stopText(r) {
   return `Stop $${fmtPrice(r.stopPrice)} · ${(r.stopGap * 100).toFixed(1)}% below`;
 }
 
-// Holdings in pages of ten (two columns of five), largest first. Each tile shows the stock's
+// Holdings in pages of eighteen (three columns of six), largest first. Each tile shows the stock's
 // own move today, not the club's trade-adjusted day, with the club's result below.
 function renderHoldings(s) {
   const rows = [...s.rows].sort((a, b) => b.weight - a.weight);
@@ -483,7 +625,7 @@ function renderHoldings(s) {
   holdingCount = rows.length;
   const ids = pages.map((_, i) => `p-h${i + 1}`);
   if (ids.join() !== holdingPages.join()) {
-    $('holding-pages').replaceChildren(...ids.map(id => el('div', { class: 'panel rows10', id })));
+    $('holding-pages').replaceChildren(...ids.map(id => el('div', { class: 'panel rows', id })));
     holdingPages = ids;
     setPanels();
   }
@@ -544,21 +686,21 @@ function renderMovers(s) {
   $('p-movers').replaceChildren(
     el('div', {}, el('h3', {}, 'Leading'), byMove.slice(0, 4).map(row),
       el('div', { class: 'alloc' }, el('h3', {}, 'Where the money is'),
-        groups.map(([name, x]) => el('div', { class: 'bar' }, el('span', {}, name),
+        groups.map(([name, x]) => el('div', { class: 'bar-row' }, el('span', {}, name),
           el('span', { class: 'track' }, el('i', { style: `width:${x * 100}%` })), el('span', { class: 'pct' }, fmtWeight(x)))))),
     el('div', {}, el('h3', {}, 'Lagging'), byMove.slice(-4).reverse().map(row),
       el('div', { class: 'alloc' }, el('h3', {}, 'Largest positions'),
-        [...s.rows].sort((a, b) => b.weight - a.weight).slice(0, 3).map(r => el('div', { class: 'bar' }, el('span', {}, r.symbol.replace('/', '.')),
-          el('span', { class: 'track' }, el('i', { style: `width:${r.weight * 100}%` })), el('span', { class: 'pct' }, fmtWeight(r.weight)))))),
-  );
+        [...s.rows].sort((a, b) => b.weight - a.weight).slice(0, 3).map(r => el('div', { class: 'bar-row' }, el('span', {}, r.symbol.replace('/', '.')),
+          el('span', { class: 'track' }, el('i', { style: `width:${r.weight * 100}%` })), el('span', { class: 'pct' }, fmtWeight(r.weight)))))));
 }
 
-// Recent trades, newest first. "Since" is what the price did after the trade: for a buy it is our
-// gain on those shares; for a sale it is what we avoided or missed, so its colour is reversed.
 const TRADE_ROWS = 6;
 let tradeCount = 0;
 function renderTrades(s, showDollars) {
   const prices = new Map(s.rows.map(r => [r.symbol, r.price]));
+  // Sold symbols leave the holdings, so their last close comes from the exit record: a sale still
+  // shows what the stock did after we left it.
+  for (const x of payload.exits || []) if (!prices.has(x.symbol) && x.last_close) prices.set(x.symbol, Number(x.last_close));
   const list = [...(payload.trades || [])].sort((a, b) => b.executed_at_utc.localeCompare(a.executed_at_utc) || a.symbol.localeCompare(b.symbol));
   tradeCount = list.length;
   const row = t => {
@@ -575,9 +717,11 @@ function renderTrades(s, showDollars) {
   };
   const shown = list.slice(0, TRADE_ROWS);
   $('p-trades').style.setProperty('--rows', Math.max(shown.length, 4));
+  const earlier = list.length - shown.length;
   $('p-trades').replaceChildren(...shown.map(row),
-    el('div', { class: 'tnote' }, list.length > shown.length ? `${list.length - shown.length} earlier trades on the trades page. ` : '',
-      'Every trade since the Sept 22 statement is on the trades page.'));
+    el('div', { class: 'tnote' }, earlier > 0
+      ? `${earlier} earlier trade${earlier === 1 ? '' : 's'} on the trades page.`
+      : 'Every trade since the Sept 22 statement is on the trades page.'));
   $('p-trades').dataset.title = list.length ? `Recent trades · ${list.length} since Sept 22` : 'Recent trades';
   if (Boolean(list.length) !== PANELS.includes('p-trades')) setPanels();
 }
@@ -599,12 +743,14 @@ function renderTape(s) {
 }
 
 let PANELS = [];
-let hundredOk = false;
+let hundredOk = false, movesOk = false;
 let panelIdx = -1, newCount = 0;
-// Rotation: new positions (while any are new), recent trades, each holdings page, movers, chart.
+// Rotation: latest moves, new positions (while any are new), recent trades, each holdings page,
+// movers, $100, chart.
 function setPanels() {
   const current = PANELS[panelIdx];
-  PANELS = [...(newCount ? ['p-new'] : []), ...(tradeCount ? ['p-trades'] : []), ...holdingPages, 'p-movers', ...(hundredOk ? ['p-hundred'] : []), 'p-chart'];
+  PANELS = [...(movesOk ? ['p-moves'] : []), ...(newCount ? ['p-new'] : []), ...(tradeCount ? ['p-trades'] : []),
+    ...holdingPages, 'p-movers', ...(hundredOk ? ['p-hundred'] : []), 'p-chart'];
   panelIdx = PANELS.indexOf(current);
   // A pinned panel (?panel=) may only exist once its page is built: switch to it then.
   if (panelIdx < 0 || (PANELS.includes(`p-${CONFIG.panel}`) && current !== `p-${CONFIG.panel}`)) { panelIdx = -1; rotate(); return; }
@@ -616,7 +762,7 @@ function rotate() {
   const pinned = PANELS.indexOf(`p-${CONFIG.panel}`);
   if (pinned >= 0 && panelIdx === pinned) return;
   panelIdx = pinned >= 0 ? pinned : (panelIdx + 1) % PANELS.length;
-  document.querySelectorAll('.right .panel').forEach(n => n.classList.toggle('on', n.id === PANELS[panelIdx]));
+  document.querySelectorAll('main .panel').forEach(n => n.classList.toggle('on', n.id === PANELS[panelIdx]));
   $('panel-title').textContent = $(PANELS[panelIdx]).dataset.title;
   $('dots').replaceChildren(...PANELS.map((_, i) => el('i', { class: i === panelIdx ? 'on' : '' })));
 }

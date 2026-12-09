@@ -388,7 +388,7 @@ export function el(tag, attrs = {}, ...kids) {
     else if (k === 'style') n.style.cssText = v;
     else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v);
   }
-  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) n.append(kid);
+  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) n.append(kid);
   return n;
 }
 
