@@ -1,0 +1,11 @@
+# Opens a pull request once a month when an action used in .github/workflows has a newer version.
+# The "checks" job tests a new version of checkout, setup-python or setup-node.
+# It does not test upload-pages-artifact or deploy-pages: only pages.yml uses them, and pages.yml
+# does not run on pull requests. After you merge a bump of either one, open the Actions tab and check that
+# the next "pages" run passes. If it fails, revert the pull request.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

@@ -7,6 +7,9 @@ Tiingo. Run:  python3 tools/snapshot_quotes.py   then   python3 build.py && pyth
 import json, sys, time, datetime, urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from holdings import current_symbols  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "source"
 API = ROOT / "web" / "api" / "quotes"
@@ -21,12 +24,17 @@ def yahoo(sym):
 
 def main():
     positions = json.loads((SRC / "positions.json").read_text(encoding="utf-8"))
-    symbols = [p["symbol"] for p in positions["opening_positions"]]
+    symbols = current_symbols(positions)  # statement holdings plus recorded trades
+    if "SPY" not in symbols:
+        symbols.append("SPY")  # the benchmark is quoted even if the club sells all of it
     now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
     f = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
     rows = []
     for s in symbols:
-        m = yahoo(s)
+        try:
+            m = yahoo(s)
+        except Exception as e:  # name the symbol; nothing is written
+            sys.exit(f"{s}: quote fetch failed ({e}); nothing written")
         t = datetime.datetime.fromtimestamp(m["regularMarketTime"], datetime.timezone.utc)
         rows.append({
             "symbol": s, "price": f"{m['regularMarketPrice']:.2f}", "previous_close": f"{(m.get('regularMarketPreviousClose') or m.get('previousClose') or m['chartPreviousClose']):.2f}",
@@ -38,11 +46,19 @@ def main():
         time.sleep(0.3)
     if len(rows) != len(symbols):
         sys.exit(f"got {len(rows)} of {len(symbols)} quotes; nothing written")
-    old = json.loads((SRC / "quotes-current.json").read_text(encoding="utf-8"))
+    # An unusable previous snapshot must not block a fresh one: skip archiving it and say so.
+    try:
+        old = json.loads((SRC / "quotes-current.json").read_text(encoding="utf-8"))
+        old_at = old["collected_at_utc"]
+        if not isinstance(old_at, str) or not old.get("quotes"):
+            raise ValueError("no collected_at_utc or quotes")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"previous quotes-current.json unusable ({type(e).__name__}: {e}); not archived", file=sys.stderr)
+        old, old_at = None, None
     hist_path = SRC / "historical-quotes.json"
     hist = json.loads(hist_path.read_text(encoding="utf-8"))
     # Keep one saved snapshot per day in history (the last one for that day wins).
-    if old["collected_at_utc"][:10] != f(now)[:10] and old["collected_at_utc"] not in [h["collected_at_utc"] for h in hist]:
+    if old and old_at[:10] != f(now)[:10] and old_at not in [h["collected_at_utc"] for h in hist]:
         hist.append(old)
         hist_path.write_text(json.dumps(hist, indent=1), encoding="utf-8")
     snap = {"schema": "portfolio-quotes.v1", "collected_at_utc": f(now), "quotes": rows,

@@ -1,0 +1,32 @@
+# Runs the builds and all tests on every pull request, without deploying or writing anything.
+# Branch protection on main can require this "checks" job (docs/INDEPENDENCE-PLAN.md, Step 1.1).
+name: checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build payloads
+        run: |
+          # Same fallback as pages.yml. A trade PR made on the GitHub website cannot run
+          # tools/snapshot_quotes.py, so its saved quotes may lack a new ticker, or end before a
+          # same-day trade; build.py then refuses. Fetch a fresh snapshot into this runner's copy
+          # and build again. This job has read-only permission and never commits or pushes, so
+          # the snapshot is thrown away; the scheduled pages run saves real snapshots on main.
+          python3 build.py || { python3 tools/snapshot_quotes.py && python3 build.py; }
+          python3 build.py --public --out web/data/portfolio.public.json
+      - name: Test
+        run: |
+          node --test test/core.test.mjs test/worker.test.mjs
+          python3 -m unittest discover -s test -p 'test_*.py'
