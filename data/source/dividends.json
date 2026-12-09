@@ -1,0 +1,146 @@
+{
+ "schema": "club-dividends.v1",
+ "since": "2026-09-22",
+ "retrieved_at_utc": "2026-12-09T22:11:53Z",
+ "method": "Ex-date and amount per share from the Yahoo Finance chart API (events=div); pay and record dates from the symbol's stockanalysis.com dividend page. Shares held on each ex-date are computed by build.py from positions.json. Public data is the source of record: the club holds no dividend statements.",
+ "rows": [
+  {
+   "symbol": "MU",
+   "ex_date": "2026-10-14",
+   "amount_per_share": "0.15",
+   "record_date": "2026-10-14",
+   "pay_date": "2026-10-29",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/MU?period1=1790035200&period2=1796940744&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/mu/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": null
+  },
+  {
+   "symbol": "CAT",
+   "ex_date": "2026-10-26",
+   "amount_per_share": "1.63",
+   "record_date": "2026-10-26",
+   "pay_date": "2026-11-19",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/CAT?period1=1790035200&period2=1796940742&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/cat/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": null
+  },
+  {
+   "symbol": "AAPL",
+   "ex_date": "2026-11-12",
+   "amount_per_share": "0.27",
+   "record_date": "2026-11-12",
+   "pay_date": "2026-11-16",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?period1=1790035200&period2=1796940713&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/aapl/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": null
+  },
+  {
+   "symbol": "CEG",
+   "ex_date": "2026-11-16",
+   "amount_per_share": "0.427",
+   "record_date": "2026-11-16",
+   "pay_date": "2026-12-04",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/CEG?period1=1790035200&period2=1796940719&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/ceg/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": "stockanalysis.com lists $0.426 for this ex-date; Yahoo's $0.427 is used"
+  },
+  {
+   "symbol": "UPS",
+   "ex_date": "2026-11-16",
+   "amount_per_share": "1.64",
+   "record_date": "2026-11-16",
+   "pay_date": "2026-12-03",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/UPS?period1=1790035200&period2=1796940739&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/ups/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": null
+  },
+  {
+   "symbol": "MSFT",
+   "ex_date": "2026-11-19",
+   "amount_per_share": "0.98",
+   "record_date": "2026-11-19",
+   "pay_date": "2026-12-10",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1790035200&period2=1796940728&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/msft/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": null
+  },
+  {
+   "symbol": "MKSI",
+   "ex_date": "2026-11-25",
+   "amount_per_share": "0.25",
+   "record_date": "2026-11-25",
+   "pay_date": "2026-12-07",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/MKSI?period1=1790035200&period2=1796940727&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/mksi/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": null
+  },
+  {
+   "symbol": "NVDA",
+   "ex_date": "2026-12-02",
+   "amount_per_share": "0.25",
+   "record_date": "2026-12-02",
+   "pay_date": "2026-12-23",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?period1=1790035200&period2=1796940731&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/nvda/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": null
+  },
+  {
+   "symbol": "LIN",
+   "ex_date": "2026-12-03",
+   "amount_per_share": "1.6",
+   "record_date": "2026-12-03",
+   "pay_date": "2026-12-17",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/LIN?period1=1790035200&period2=1796940723&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/lin/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": null
+  },
+  {
+   "symbol": "GOOGL",
+   "ex_date": "2026-12-07",
+   "amount_per_share": "0.22",
+   "record_date": "2026-12-07",
+   "pay_date": "2026-12-14",
+   "source": "Yahoo Finance chart API, events=div",
+   "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1790035200&period2=1796940722&interval=1d&events=div",
+   "pay_date_source": "stockanalysis.com dividend page",
+   "pay_date_source_url": "https://stockanalysis.com/stocks/googl/dividend/",
+   "retrieved_at_utc": "2026-12-09T22:11:53Z",
+   "note": null
+  }
+ ],
+ "disagreements": [
+  {
+   "symbol": "CEG",
+   "ex_date": "2026-11-16",
+   "yahoo": 0.427,
+   "stockanalysis": 0.4265
+  }
+ ]
+}
