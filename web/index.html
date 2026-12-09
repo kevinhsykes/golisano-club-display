@@ -35,7 +35,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--sans); font-variant-numeric: tabular-nums; }
-.wrap { max-width: 1320px; margin: 0 auto; padding: 16px; }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 16px; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid var(--gold); padding-bottom: 10px; }
 header h1 { margin: 0; font: 500 24px var(--serif); margin-right: auto; }
 header .links { flex-basis: 100%; font: 13px var(--sans); } header .links a { color: inherit; }
@@ -47,7 +47,12 @@ header .org { display: block; font: 600 11px var(--sans); letter-spacing: .28em;
 .banner.show { display: block; }
 .banner.stale { background: var(--warn-bg); color: var(--warn); border: 1px solid currentColor; }
 .banner.closed { background: var(--panel); color: var(--muted); }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.kpis { margin: 14px 0; display: grid; gap: 10px; }
+.kpis > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kpis .pri { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.kpis .pri .kpi .v { font-size: 30px; }
+.kpis .sec .kpi { padding: 8px 12px; } .kpis .sec .kpi .v { font-size: 18px; }
+@media (max-width: 640px) { .kpis > div, .kpis .pri { grid-template-columns: 1fr 1fr; } .kpis .pri .kpi:first-child { grid-column: 1 / -1; } .kpis .pri .kpi .v { font-size: 24px; } .kpis .pri .kpi:first-child .v { font-size: 32px; } }
 .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .kpi .s { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .kpi .v { font: 600 22px var(--sans); margin-top: 2px; }
@@ -105,7 +110,63 @@ dialog#detail::backdrop { background: rgba(6, 26, 40, .55); }
 .d-chart { height: 460px; }
 .d-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
 @media (max-width: 760px) { .d-grid { grid-template-columns: 1fr; } .d-chart { height: 360px; } }
-@media (max-width: 560px) { td.name, th.name { display: none; } }
+/* Column visibility. hide-md: lower-value columns below 1400px so Gain % and Weight stay on screen at laptop width.
+   hide-ph: hidden at phone width. ph-today / ph-gain / ph-weight: at phone width only the pair chosen with the
+   Today / Gain / Weight buttons shows, beside symbol and price. */
+@media (max-width: 1399px) { .hide-md { display: none; } }
+@media (max-width: 1099px) { td.name, th.name { display: none; } }
+@media (max-width: 640px) {
+  .hide-ph { display: none; }
+  th, td { padding: 8px 8px; }
+  table { font-size: 15px; }
+}
+.split { margin: 0 0 12px; }
+.split .track { height: 14px; border-radius: 99px; background: var(--picks, #7a5fc0); overflow: hidden; }
+.split .track i { display: block; height: 100%; background: var(--spy, #3f7fd0); border-right: 3px solid var(--bg); }
+.split .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.split .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.split .legend b { color: var(--text); }
+.views { display: none; }
+@media (max-width: 640px) {
+  .views { display: flex; margin: 0 0 8px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .views button:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+  .views button { flex: 1; padding: 9px 0; font: 600 14px var(--sans); background: none; color: var(--muted); border: 0; border-left: 1px solid var(--line); }
+  .views button:first-child { border-left: 0; }
+  .views button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: inset 0 -2px 0 var(--gold); }
+  .ph-today, .ph-gain, .ph-weight { display: none; }
+  table[data-view="today"] .ph-today, table[data-view="gain"] .ph-gain, table[data-view="weight"] .ph-weight { display: table-cell; }
+}
+/* Narrow phones: tighter cells so symbol, price and the chosen pair fit without sideways scrolling. */
+@media (max-width: 400px) { th, td { padding: 8px 5px; } table { font-size: 14px; } .badge { margin-left: 3px; padding: 3px 4px; } }
+.news { margin-top: 18px; }
+.news h2 { margin: 0 0 6px; font: 500 17px var(--serif); }
+.news ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.news li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 2px 12px; align-items: baseline; padding: 10px 12px; border-top: 1px solid var(--line); }
+.news li:first-child { border-top: 0; }
+.news li.none { display: block; color: var(--muted); }
+.news .chip { justify-self: start; font: 700 12px/1 var(--sans); letter-spacing: .04em; padding: 4px 7px; border-radius: 5px; background: var(--panel); border: 1px solid var(--line); }
+.news .title { color: inherit; overflow-wrap: anywhere; }
+.news .teaser { grid-column: 2; color: var(--muted); font-size: 14px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.news .meta { grid-column: 2; color: var(--muted); font-size: 13px; }
+.news .credit { color: var(--muted); }
+tfoot td .sub { font: 500 11px var(--sans); color: var(--muted); }
+.table-note { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+.kpi .v2.plain { color: var(--muted); font-weight: 500; font-size: 12px; }
+.kpi .v2.plain a { color: inherit; }
+
+/* New positions and stop-loss rules */
+.newpos { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.np { border: 2px solid var(--gold); border-radius: 10px; padding: 12px 14px; background: var(--panel); }
+.np h3 { margin: 0; font: 600 20px var(--sans); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.np h3 .nm { font: 400 15px var(--serif); color: var(--muted); }
+.np .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; margin-top: 8px; }
+.np .s { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.np .v { font: 600 18px var(--sans); }
+.np .stop { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; }
+.np .stop .rule { color: var(--muted); font-size: 12px; }
+.badge { font: 700 10px/1 var(--sans); letter-spacing: .08em; padding: 3px 6px; border-radius: 4px; background: var(--gold); color: var(--bg); vertical-align: middle; margin-left: 6px; }
+th button[title] { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.warn-text { color: var(--warn); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -114,22 +175,32 @@ dialog#detail::backdrop { background: rgba(6, 26, 40, .55); }
     <h1><span class="org">Golisano Institute</span>Investment Club portfolio</h1>
     <span class="pill" id="pill">…</span>
     <span class="asof" id="asof"></span>
-    <nav class="links"><a href="screens.html">TV screens</a> · <a href="board.html">Live board</a></nav>
+    <nav class="links"><b>Portfolio</b> · <a href="trades.html">Trades</a> · <a href="screens.html">TV screens</a> · <a href="board.html">Live board</a></nav>
   </header>
   <div class="banner" id="banner" role="status"></div>
   <section class="kpis" id="kpis"></section>
+  <section class="newpos" id="newpos" aria-label="New positions"></section>
   <section class="chart">
-    <h2 id="chart-title">Saved observations since Sept 22</h2>
+    <h2 id="chart-title">Since Sept 22: Club vs S&P 500</h2>
     <div id="chart"></div>
-    <div class="note">Each dot is how far above cost the holdings were on that date; 0% is break-even. Dots are saved prices only, no days filled in. SPY is about half the portfolio, so "stock picks" shows the other 17 holdings on their own. Purchase dates are not on record yet, so this compares gains on what we paid, not returns over the same period.</div>
+    <div class="note">Club: our return since Sept 22; buying or selling is not counted as gain or loss. &ldquo;Gain vs cost&rdquo; counts from earlier purchase prices, so it differs. S&amp;P 500: SPY price, dividends not counted.</div>
+    <details class="note"><summary>How to read this chart</summary>Both lines start at 0% on the Sept 22 statement. Dots are saved prices only, no days filled in. "Gain vs cost" above compares with what we paid, which for the Sept 22 holdings was earlier and is not on record.</details>
   </section>
   <section class="holdings">
     <h2>Holdings</h2>
-    <div class="table-wrap"><table>
+    <div class="split" id="split"></div>
+    <div class="views" id="views" role="group" aria-label="Columns to show"></div>
+    <div class="table-wrap"><table id="tbl" data-view="today">
       <thead><tr id="head"></tr></thead>
       <tbody id="rows"></tbody>
       <tfoot id="foot"></tfoot>
     </table></div>
+    <p class="table-note" id="table-note"></p>
+  </section>
+  <section class="news" id="news" hidden>
+    <h2>Recent headlines</h2>
+    <ul id="news-list"></ul>
+    <p class="table-note" id="news-note"></p>
   </section>
   <dialog id="detail" aria-labelledby="d-title">
     <div class="d-head"><h2 id="d-title"></h2><span class="sub" id="d-sub"></span><button type="button" id="d-close" aria-label="Close">×</button></div>
@@ -150,8 +221,9 @@ dialog#detail::backdrop { background: rgba(6, 26, 40, .55); }
   </footer>
 </div>
 <script type="module">
-import {
-  fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, comparisonSeries, compareChart, el,
+import { selectNews, ago,
+  fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, sinceSeries, compareChart, el, costBasisWalk,
+  sinceStatement, spySinceStatement, isNew, totalGain,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
 } from './core.js';
@@ -184,22 +256,29 @@ async function boot() {
   render();
   poll();
   setInterval(poll, 60000);
+  // Market status, "Today" labels and the stale banner depend on the clock, not only on new quotes.
+  setInterval(refreshStatus, 60000);
 }
 
 async function poll() {
-  if (buildChanged(bootVersion, await fetchVersion())) { location.reload(); return; }
   try {
+    if (buildChanged(bootVersion, await fetchVersion())) { location.reload(); return; }
     if (CONFIG.quotes && mergeQuotes(payload, await fetchJson(CONFIG.quotes))) render();
     else if (!CONFIG.quotes) {
       const fresh = await fetchJson(CONFIG.data);
       if (newestQuote(fresh.quotes.items) > newestQuote(payload.quotes.items)) { payload = fresh; render(); }
     }
   } catch { /* keep last good data */ }
+  finally { refreshStatus(); }   // also after a failed poll: the data aged even if nothing arrived
 }
 
-function render() {
-  const s = compute(payload);
-  const dollars = s.dollars && !CONFIG.hideAmounts;
+// Redraws only what depends on the clock: pill, as-of line, banner and the KPI labels.
+function refreshStatus() {
+  if (!payload) return;
+  try { const s = compute(payload); renderStatus(); renderKpis(s, s.dollars && !CONFIG.hideAmounts); } catch { /* keep what is shown */ }
+}
+
+function renderStatus() {
   const st = marketStatus(now(), payload.calendar);
   const fr = freshness(payload.quotes.items, st, now(), payload.quotes.meta?.delay_minutes || 0);
   const newest = newestQuote(payload.quotes.items);
@@ -210,57 +289,174 @@ function render() {
   if (fr.level === 'stale') { b.className = 'banner stale show'; b.textContent = `${fr.reason}. These numbers are from ${fmtTime(newest)}, ${fmtDay(newest)}.`; }
   else if (fr.level === 'closed') { b.className = 'banner closed show'; b.textContent = 'Market closed. Showing the last saved prices.'; }
   else { b.className = 'banner'; b.textContent = ''; }
+  return { fr, newest };
+}
 
+// Cost basis card: today's figure, where it started, and a link to the trades page explanation.
+function costKpi(s) {
+  const w = costBasisWalk(payload);
+  const card = el('div', { class: 'kpi' }, el('div', { class: 's' }, 'Cost basis'), el('div', { class: 'v' }, fmtUsd(s.cost)));
+  // Whole dollars here: show the line only when the rounded figures still add up to the rounded total.
+  const whole = v => Math.sign(v) * Math.round(Math.abs(v));   // the way the formatter rounds: half away from zero
+  const adds = w && whole(w.start) + whole(w.change) === whole(s.cost);
+  if (w && adds && Math.abs(whole(w.change)) >= 1 && Math.abs(w.end - s.cost) < 0.005) {
+    card.append(el('div', { class: 'v2 plain' }, `Sept 22: ${fmtUsd(w.start)} · ${fmtSignedUsd(w.change)} `,
+      el('a', { href: 'trades.html#cost-basis', 'aria-label': 'Why the cost basis changed' }, 'why')));
+  }
+  return card;
+}
+
+function renderKpis(s, dollars) {
+  const { fr, newest } = renderStatus();
   const when = fr.level === 'live' ? 'Today' : `Day change, ${fmtShortDate(newest)}`;
-  const since = payload.statement.units_value ? s.total / Number(payload.statement.units_value) - 1 : s.total / Number(payload.statement.value) - 1;
-  const kpi = (label, v, d, v2) => el('div', { class: 'kpi' }, el('div', { class: 's' }, label),
-    el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v), v2 ? el('div', { class: `v2 ${dir(d)}` }, v2) : null);
-  $('kpis').replaceChildren(
-    dollars ? kpi('Value (listed holdings)', fmtUsd(s.total)) : kpi('Return vs cost', fmtPct(s.gainPct), s.gainPct),
-    dollars ? kpi(when, `${arrow(s.dayChange)} ${fmtSignedUsd(s.dayChange)}`, s.dayChange, fmtPct(s.dayPct)) : kpi(when, `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, s.dayPct),
-    kpi(fr.level === 'live' ? 'S&P 500 (SPY) today' : `SPY, ${fmtShortDate(newest)}`, `${arrow(s.spyDayPct)} ${fmtPct(s.spyDayPct)}`, s.spyDayPct),
-    dollars ? kpi('Gain vs cost', fmtSignedUsd(s.gain), s.gain, fmtPct(s.gainPct)) : kpi('Since Sept 22 statement', fmtPct(since), since),
-    ...(dollars ? [kpi('Cost basis', fmtUsd(s.cost)), kpi('Since Sept 22 statement', fmtPct(since), since, `statement ${fmtUsd(Number(payload.statement.value))}`)] : []),
-  );
+  const since = sinceStatement(payload, s);
+  const spySince = spySinceStatement(payload);
+  const tg = totalGain(payload, s);
+  const kpi = (label, v, d, v2, plain) => el('div', { class: 'kpi' }, el('div', { class: 's' }, label),
+    el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v), v2 ? el('div', { class: plain ? 'v2 plain' : `v2 ${dir(d)}` }, v2) : null);
+  const spyKpi = spySince === null ? [] : [kpi('S&P 500 since Sept 22', fmtPct(spySince), spySince, 'price return, no dividends', true)];
+  const spyDay = kpi(fr.level === 'live' ? 'S&P 500 (SPY) today' : `SPY, ${fmtShortDate(newest)}`, `${arrow(s.spyDayPct)} ${fmtPct(s.spyDayPct)}`, s.spyDayPct);
+  // The three figures a member looks for first, then the context for them.
+  const pri = dollars ? [
+    payload.cash
+      ? kpi('Portfolio value', fmtUsd(s.total + Number(payload.cash.balance)), undefined,
+          `holdings ${fmtUsd(s.total)} + cash ${fmtUsd(Number(payload.cash.balance))} (${fmtShortDate(new Date(payload.cash.as_of_utc))})`, true)
+      : kpi('Holdings value', fmtUsd(s.total), undefined, 'cash not counted', true),
+    kpi(when, `${arrow(s.dayChange)} ${fmtSignedUsd(s.dayChange)}`, s.dayChange, fmtPct(s.dayPct)),
+    kpi('Gain vs cost', fmtSignedUsd(tg.gain), tg.gain, tg.realized ? `${fmtPct(tg.pct)} · incl. ${fmtSignedUsd(tg.realized)} realized` : fmtPct(tg.pct)),
+  ] : [
+    kpi('Gain vs cost', fmtPct(tg.pct), tg.pct),
+    kpi(when, `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, s.dayPct),
+    kpi('Return since Sept 22', fmtPct(since), since),
+  ];
+  const sec = [spyDay, ...(dollars ? [costKpi(s), kpi('Club since Sept 22', fmtPct(since), since, 'time-weighted; purchases are not gain', true)] : []), ...spyKpi];
+  $('kpis').replaceChildren(el('div', { class: 'pri' }, pri), el('div', { class: 'sec' }, sec));
+}
 
-  $('chart-title').textContent = 'Gain over cost basis: portfolio vs our SPY position (the IPS benchmark)';
+function render() {
+  const s = compute(payload);
+  const dollars = s.dollars && !CONFIG.hideAmounts;
+  renderKpis(s, dollars);
+  const newest = newestQuote(payload.quotes.items);
+  renderNew(s, dollars);
+
+  $('chart-title').textContent = 'Since Sept 22: Club vs S&P 500';
   const box = $('chart');
   const w = Math.max(320, box.clientWidth || 700);
-  box.replaceChildren(compareChart(comparisonSeries(payload, s), { width: w, height: 260, left: 56, right: Math.min(210, w * 0.4) }));
+  box.replaceChildren(compareChart(sinceSeries(payload, s), { width: w, height: 260, left: 56, right: Math.min(160, w * 0.35),
+    ariaNote: 'return since the Sept 22 statement' }));
 
   renderTable(s, dollars);
+  renderNews(s);
   $('disclosure').textContent = payload.disclosure;
   const src = payload.quotes.meta?.attribution || [...new Set(payload.quotes.items.map(q => q.provider))].join(', ');
   $('source').replaceChildren(`${src}. Quotes from ${fmtTime(oldestQuote(payload.quotes.items))} to ${fmtTime(newest)}. `,
     el('a', { href: 'tv.html', target: '_blank', rel: 'noopener' }, 'Open the full-screen TV view'));
 }
 
+// Positions bought in the last two weeks, with the stop-loss rule recorded with the buy.
+function renderNew(s, dollars) {
+  const t = now().getTime();
+  const fresh = s.rows.filter(r => isNew(r, t)).sort((a, b) => b.openedAt - a.openedAt || a.symbol.localeCompare(b.symbol));
+  const stat = (label, v, d) => el('div', {}, el('div', { class: 's' }, label), el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v));
+  $('newpos').replaceChildren(...fresh.map(r => el('article', { class: 'np' },
+    el('h3', {}, r.symbol.replace('/', '.'), el('span', { class: 'nm' }, r.name), el('span', { class: 'badge' }, `NEW · BOUGHT ${fmtShortDate(r.openedAt).toUpperCase()}`)),
+    el('div', { class: 'grid' },
+      stat('Bought at', `$${fmtPrice(r.buyPrice)}`), stat('Now', `$${fmtPrice(r.price)}`),
+      stat('Since we bought', `${arrow(r.sinceBuy)} ${fmtPct(r.sinceBuy, 1)}`, r.sinceBuy),
+      dollars ? stat(`${r.shares} shares, worth`, fmtUsd(r.value)) : stat('Weight', fmtWeight(r.weight))),
+    r.stopPrice === undefined ? null : el('div', { class: 'stop' }, [
+      el('div', { class: r.stopLevel === 'hit' ? 'down' : r.stopLevel === 'near' ? 'warn-text' : '' },
+        r.stopLevel === 'hit' ? `At or below the stop, $${fmtPrice(r.stopPrice)}` : `Stop $${fmtPrice(r.stopPrice)}: ${(r.stopGap * 100).toFixed(1)}% below the price`),
+      el('div', { class: 'rule' }, r.stopRule || '')]))));
+}
+
+// Recent headlines for the holdings, from Yahoo Finance's per-ticker feed. Titles are shown exactly as the
+// feed gave them, each linked to its article, with Yahoo credited (Yahoo's RSS terms). Separate from prices:
+// a missing file hides the section; a check older than 3 days says headlines are unavailable, never old ones.
+let newsDoc;
+fetchJson('data/news.json').then(d => { newsDoc = d; if (lastSummary) renderNews(lastSummary); }).catch(() => {});
+function renderNews(s) {
+  try { renderNewsInner(s); } catch (e) { const sec = document.getElementById('news'); if (sec) sec.hidden = true; }
+}
+function renderNewsInner(s) {
+  if (newsDoc === undefined) return;
+  const t = Date.now();
+  const n = selectNews(newsDoc, t, { held: new Set(s.rows.map(r => r.symbol)) });
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  $('news-list').replaceChildren(...(!n ? [el('li', { class: 'none' }, 'Headlines are unavailable right now.')]
+    : !n.items.length ? [el('li', { class: 'none' }, 'No headlines about our holdings in the last 7 days.')]
+    : n.items.map(i => el('li', {},
+      el('span', { class: 'chip' }, i.symbol.replace('/', '.')),
+      el('a', { class: 'title', href: i.link, target: '_blank', rel: 'noopener' }, i.title),
+      typeof i.teaser === 'string' && i.teaser ? el('span', { class: 'teaser' }, i.teaser) : null,
+      el('span', { class: 'meta' }, [i.publisher || host(i.link), ago(Date.parse(i.published_utc), t)].filter(Boolean).join(' \u00b7 '))))));
+  $('news-note').replaceChildren(el('span', { class: 'credit' }, 'Headlines via ', el('a', { href: 'https://finance.yahoo.com/', target: '_blank', rel: 'noopener' }, 'Yahoo Finance')),
+    n ? ` \u00b7 Checked ${fmtTime(n.checked)}, ${fmtDay(n.checked)}.${n.failed ? ` ${n.failed} holding${n.failed === 1 ? '' : 's'} could not be checked.` : ''}` : '',
+    ' Funds such as SPY are not included. A headline does not explain a price change.');
+  $('news').hidden = false;
+}
+
+let phoneView = 'today';
 function renderTable(s, dollars) {
+  const t = now().getTime();
+  const tg = totalGain(payload, s);
+  // [key, label, cell text, class (string or function of the row), visibility class, header tooltip]
+  // Body, header and footer all read this one list, so their cells always line up.
   const cols = [
-    ['symbol', 'Symbol', r => r.symbol.replace('/', '.'), 'sym'],
-    ['name', 'Name', r => r.name, 'name'],
-    ...(dollars ? [['shares', 'Shares', r => String(r.shares)]] : []),
-    ['price', 'Price', r => `$${fmtPrice(r.price)}`],
-    ['prev', 'Prev close', r => `$${fmtPrice(r.prev)}`],
-    ...(dollars ? [['dayValue', 'Day $', r => fmtSignedUsd(r.dayValue, true), r => dir(r.dayValue)]] : []),
-    ['dayPct', 'Day %', r => `${arrow(r.dayPct)} ${fmtPct(r.dayPct)}`, r => dir(r.dayPct)],
-    ['avg_cost', 'Avg cost', r => `$${fmtPrice(Number(r.avg_cost))}`],
-    ...(dollars ? [['cost', 'Cost basis', r => fmtUsd(r.cost, true)], ['value', 'Value', r => fmtUsd(r.value, true)],
-      ['gainValue', 'Gain $', r => fmtSignedUsd(r.gainValue, true), r => dir(r.gainValue)]] : []),
-    ['costPct', 'Gain %', r => fmtPct(r.costPct, 1), r => dir(r.costPct)],
-    ['weight', 'Weight', r => fmtWeight(r.weight)],
+    ['symbol', 'Symbol', r => r.symbol.replace('/', '.'), 'sym', ''],
+    ['name', 'Name', r => r.name, 'name', 'hide-ph'],
+    ...(dollars ? [['shares', 'Shares', r => String(r.shares), null, 'hide-ph']] : []),
+    ['price', 'Price', r => `$${fmtPrice(r.price)}`, null, ''],
+    ['prev', 'Prev close', r => `$${fmtPrice(r.prev)}`, null, 'hide-ph hide-md'],
+    ...(dollars ? [['dayValue', 'Our day $', r => fmtSignedUsd(r.dayValue, true), r => dir(r.dayValue), 'ph-today',
+      'The club\'s own day on this holding. A position bought today counts from the buy price.']] : []),
+    ['dayPct', 'Our day %', r => `${arrow(r.dayPct)} ${fmtPct(r.dayPct)}`, r => dir(r.dayPct), 'ph-today',
+      'The club\'s own day on this holding. A position bought today counts from the buy price, so it can differ from the stock\'s move.'],
+    ['stockDayPct', 'Stock day %', r => `${arrow(r.stockDayPct)} ${fmtPct(r.stockDayPct)}`, r => dir(r.stockDayPct), 'hide-ph',
+      'The stock\'s own move since the previous close, whatever we paid.'],
+    ['avg_cost', 'Avg cost', r => `$${fmtPrice(Number(r.avg_cost))}`, null, 'hide-ph hide-md'],
+    // Only adopted stop-losses reach the holdings; the column appears only when one exists.
+    ...(s.rows.some(r => r.stopPrice !== undefined) ? [['stopPrice', 'Stop', r => (r.stopPrice === undefined ? '' : `$${fmtPrice(r.stopPrice)}`),
+      r => (r.stopLevel === 'hit' ? 'down' : r.stopLevel === 'near' ? 'warn-text' : null), 'hide-ph']] : []),
+    ...(dollars ? [['cost', 'Cost basis', r => fmtUsd(r.cost, true), null, 'hide-ph hide-md'], ['value', 'Value', r => fmtUsd(r.value, true), null, 'ph-weight'],
+      ['gainValue', 'Gain $', r => fmtSignedUsd(r.gainValue, true), r => dir(r.gainValue), 'ph-gain']] : []),
+    ['costPct', 'Gain %', r => fmtPct(r.costPct, 1), r => dir(r.costPct), 'ph-gain'],
+    ['weight', 'Weight', r => fmtWeight(r.weight), null, 'ph-weight'],
   ];
-  // Totals row: sums for dollar columns, portfolio-level percents.
+  // Position weight, not look-through exposure: SPY itself holds hundreds of stocks.
+  const spyW = s.rows.filter(r => r.symbol === 'SPY').reduce((a, r) => a + r.weight, 0), picks = s.rows.filter(r => r.symbol !== 'SPY').length;
+  $('split').replaceChildren(...(spyW > 0 && picks ? [
+    el('div', { class: 'track', role: 'img', 'aria-label': `S&P 500 fund ${fmtWeight(spyW)} of holdings, ${picks} stock pick${picks === 1 ? '' : 's'} ${fmtWeight(1 - spyW)}` }, el('i', { style: `width:${spyW * 100}%` })),
+    el('div', { class: 'legend' },
+      el('span', {}, el('i', { style: 'background:var(--spy, #3f7fd0)' }), el('b', {}, fmtWeight(spyW)), ' S&P 500 fund (SPY)'),
+      el('span', {}, el('i', { style: 'background:var(--picks, #7a5fc0)' }), el('b', {}, fmtWeight(1 - spyW)), ` ${picks} stock pick${picks === 1 ? '' : 's'}`)),
+  ] : []));
+  // Phone only: one pair of columns at a time beside symbol and price. Choosing a view also sorts by it,
+  // so the column that sets the order is always one of the columns on screen.
+  $('views').replaceChildren(...[['today', 'Today', 'dayPct'], ['gain', 'Gain', 'costPct'], ['weight', 'Weight', 'weight']].map(([v, label, key]) => {
+    const b = el('button', { type: 'button', 'aria-pressed': String(phoneView === v) }, label);
+    b.addEventListener('click', () => { phoneView = v; sortKey = key; sortDir = -1; renderTable(s, dollars); $('views').querySelector('[aria-pressed="true"]').focus(); });
+    return b;
+  }));
+  $('tbl').dataset.view = phoneView;
+  const cellClass = (cls, vis, r) => [typeof cls === 'function' ? cls(r) : cls, vis].filter(Boolean).join(' ') || null;
+  // Totals row: sums for dollar columns, portfolio-level percents. Gain cells are unrealized only.
   const totals = {
-    symbol: 'Total', name: `${s.rows.length} holdings`, dayValue: fmtSignedUsd(s.dayChange, true),
+    symbol: 'Total', dayValue: fmtSignedUsd(s.dayChange, true),
     dayPct: `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, cost: fmtUsd(s.cost, true), value: fmtUsd(s.total, true),
     gainValue: fmtSignedUsd(s.gain, true), costPct: fmtPct(s.gainPct, 1), weight: '100.0%',
   };
   const tdir = { dayValue: s.dayChange, dayPct: s.dayPct, gainValue: s.gain, costPct: s.gainPct };
-  $('foot').replaceChildren(el('tr', {}, ...cols.map(([key]) => el('td', { class: tdir[key] !== undefined ? dir(tdir[key]) : null }, totals[key] ?? ''))));
-  $('head').replaceChildren(...cols.map(([key, label, , cls]) => {
-    const th = el('th', { class: typeof cls === 'string' ? cls : null, scope: 'col', 'aria-sort': sortKey === key ? (sortDir > 0 ? 'ascending' : 'descending') : null },
-      el('button', { type: 'button' }, label + (sortKey === key ? (sortDir > 0 ? ' ↑' : ' ↓') : '')));
+  const unrealized = new Set(['gainValue', 'costPct']);
+  $('foot').replaceChildren(el('tr', {}, ...cols.map(([key, , , , vis]) => el('td', { class: [tdir[key] !== undefined ? dir(tdir[key]) : null, vis].filter(Boolean).join(' ') || null },
+    totals[key] ?? '', unrealized.has(key) ? el('div', { class: 'sub' }, 'unrealized') : null))));
+  $('table-note').textContent = `${s.rows.length} holdings.` + (tg.realized && dollars
+    ? ` The Total row is unrealized gain only; ${fmtSignedUsd(tg.realized, true)} more was realized from sales.` : '')
+    + ' "Our day" counts shares bought today from the buy price; "Stock day" is the stock’s own move.';
+  $('head').replaceChildren(...cols.map(([key, label, , cls, vis, tip]) => {
+    const th = el('th', { class: [typeof cls === 'string' ? cls : null, vis].filter(Boolean).join(' ') || null, scope: 'col', 'aria-sort': sortKey === key ? (sortDir > 0 ? 'ascending' : 'descending') : null },
+      el('button', { type: 'button', title: tip || null }, label + (sortKey === key ? (sortDir > 0 ? ' ↑' : ' ↓') : '')));
     th.querySelector('button').addEventListener('click', () => {
       sortDir = sortKey === key ? -sortDir : (key === 'symbol' || key === 'name' ? 1 : -1);
       sortKey = key;
@@ -269,15 +465,15 @@ function renderTable(s, dollars) {
     });
     return th;
   }));
-  const val = r => (sortKey === 'shares' || sortKey === 'avg_cost' ? Number(r[sortKey]) : r[sortKey]);
+  const val = r => (sortKey === 'shares' || sortKey === 'avg_cost' ? Number(r[sortKey]) : sortKey === 'stopPrice' ? (r.stopPrice ?? -1) : r[sortKey]);
   const rows = [...s.rows].sort((a, b) => {
     const x = val(a), y = val(b);
     return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sortDir;
   });
   lastSummary = s; lastDollars = dollars;
-  $('rows').replaceChildren(...rows.map(r => el('tr', { 'data-symbol': r.symbol, title: `Details for ${r.symbol.replace('/', '.')}` }, ...cols.map(([key, , f, cls]) =>
-    el('td', { class: typeof cls === 'function' ? cls(r) : cls || null },
-      key === 'symbol' ? el('button', { type: 'button', 'aria-haspopup': 'dialog' }, f(r)) : f(r))))));
+  $('rows').replaceChildren(...rows.map(r => el('tr', { 'data-symbol': r.symbol, title: `Details for ${r.symbol.replace('/', '.')}` }, ...cols.map(([key, , f, cls, vis]) =>
+    el('td', { class: cellClass(cls, vis, r) },
+      key === 'symbol' ? [el('button', { type: 'button', 'aria-haspopup': 'dialog' }, f(r)), isNew(r, t) ? el('span', { class: 'badge' }, 'NEW') : null] : f(r))))));
 }
 
 
@@ -309,12 +505,15 @@ function openDetail(symbol) {
   const stat = (label, v, d) => el('div', {}, el('div', { class: 's' }, label), el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v));
   $('d-stats').replaceChildren(
     stat('Price', `$${fmtPrice(r.price)}`),
-    stat('Day', `${arrow(r.dayPct)} ${fmtPct(r.dayPct)}`, r.dayPct),
-    ...(lastDollars ? [stat('Day $', fmtSignedUsd(r.dayValue, true), r.dayValue), stat('Shares', String(r.shares)),
+    stat('Our day', `${arrow(r.dayPct)} ${fmtPct(r.dayPct)}`, r.dayPct),
+    stat('Stock day', `${arrow(r.stockDayPct)} ${fmtPct(r.stockDayPct)}`, r.stockDayPct),
+    ...(lastDollars ? [stat('Our day $', fmtSignedUsd(r.dayValue, true), r.dayValue), stat('Shares', String(r.shares)),
       stat('Cost basis', fmtUsd(r.cost, true)), stat('Value', fmtUsd(r.value, true)), stat('Gain $', fmtSignedUsd(r.gainValue, true), r.gainValue)] : []),
     stat('Avg cost', `$${fmtPrice(Number(r.avg_cost))}`),
     stat('Gain %', fmtPct(r.costPct, 1), r.costPct),
     stat('Weight', fmtWeight(r.weight)),
+    ...(r.openedAt !== undefined ? [stat('Bought', `${fmtShortDate(r.openedAt)} at $${fmtPrice(r.buyPrice)}`), stat('Since we bought', fmtPct(r.sinceBuy, 1), r.sinceBuy)] : []),
+    ...(r.stopPrice !== undefined ? [stat('Stop-loss', `$${fmtPrice(r.stopPrice)} (${(r.stopGap * 100).toFixed(1)}% below)`)] : []),
   );
   $('d-about').replaceChildren(r.description || '', ' ',
     r.ir_url ? el('a', { href: r.ir_url, target: '_blank', rel: 'noopener' }, r.type === 'etf' ? 'Fund objective and holdings' : 'Investor relations') : '');

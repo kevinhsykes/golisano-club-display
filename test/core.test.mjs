@@ -2,14 +2,30 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries } from '../web/core.js';
+import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago } from '../web/core.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../web/data/${f}`, import.meta.url), 'utf8'));
 const full = () => load('portfolio.json');
 // Tests pin the Oct 9 snapshot (now in history) so they don't change with each refresh.
 const OCT9 = JSON.parse(readFileSync(new URL('../data/source/historical-quotes.json', import.meta.url), 'utf8'))
   .find(h => h.collected_at_utc === '2026-10-09T14:44:50Z');
-const oct9 = () => { const p = full(); p.quotes = { collected_at_utc: OCT9.collected_at_utc, items: OCT9.quotes }; return p; };
+// Holdings as of Oct 9: the statement positions, read from positions.json, so trades recorded
+// later (including a position sold in full) do not change these figures.
+const OPENING = JSON.parse(readFileSync(new URL('../data/source/positions.json', import.meta.url), 'utf8'))
+  .opening_positions;
+const oct9 = () => {
+  const p = full();
+  const syms = new Set(OCT9.quotes.map(q => q.symbol));
+  const meta = new Map(p.holdings.map(h => [h.symbol, h]));
+  p.holdings = OPENING.filter(o => syms.has(o.symbol)).map(o => {
+    const { opened, stop, ...rest } = meta.get(o.symbol) ?? { symbol: o.symbol, type: 'stock' };
+    return { ...rest, shares: o.shares, cost_basis: o.cost_basis,
+      avg_cost: (Number(o.cost_basis) / Number(o.shares)).toFixed(6) };
+  });
+  p.realized = [];
+  p.quotes = { collected_at_utc: OCT9.collected_at_utc, items: OCT9.quotes };
+  return p;
+};
 const at = iso => new Date(iso);
 
 test('Oct 9 snapshot matches the published Oct 9 figures to the cent', () => {
@@ -26,7 +42,18 @@ test('public payload carries no shares, basis or dollar history but gives the sa
   let pub;
   try { pub = load('portfolio.public.json'); } catch { return; } // built with --public
   assert.equal(pub.amounts, 'hidden');
+  // cash is a dollar amount: the full payload carries the latest reported balance, the public one never does
+  assert.equal(pub.cash, null);
+  assert.match(pub.disclosure, /Cash, dividends and unrecorded fees are not included/);
+  assert.equal(full().cash.balance, '406.00');
+  assert.match(full().disclosure, /Cash is the balance reported on Dec 9\. Dividends/);
   for (const h of pub.holdings) { assert.equal(h.shares, undefined); assert.equal(h.cost_basis, undefined); }
+  // Trade log, flows and realized gains carry no share counts or dollar amounts in the public build.
+  assert.ok(pub.trades.length >= 3);
+  for (const t of pub.trades) for (const k of ['shares', 'amount', 'fees', 'realized_gain', 'cost_removed']) assert.equal(t[k], undefined, k);
+  for (const f of pub.flows) assert.equal(f.amount, undefined);
+  for (const r of pub.realized) { assert.equal(r.gain, undefined); assert.equal(r.proceeds, undefined); }
+  for (const h of pub.history) for (const k of ['cost', 'spy_shares', 'spy_cost', 'flow', 'realized', 'sold_cost']) assert.equal(h[k], undefined, k);
   assert.equal(pub.statement.value, null);
   assert.ok(pub.history.every(p => p.value === undefined));
   const a = compute(full()), b = compute(pub);
@@ -89,4 +116,427 @@ test('comparison chart starts from the statement gain over cost, not zero', () =
     assert.equal((spy.points[0].y * 100).toFixed(2), '10.81');   // SPY statement gain / its cost
     assert.equal((picks.points[0].y * 100).toFixed(2), '7.18');
   }
+});
+
+// ---------- recorded trades (MU and CAT bought 2026-11-11) ----------
+
+test('a recorded buy adds the position now but leaves earlier history points unchanged', () => {
+  const p = full();
+  const mu = p.holdings.find(h => h.symbol === 'MU');
+  assert.equal(mu.shares, '7');
+  assert.equal(mu.cost_basis, '5772.90');
+  assert.equal(mu.opened.price, '824.70');
+  // MU's stop is a proposal (status "proposed"), so it stays off the holdings; the trade log keeps it.
+  assert.equal(mu.stop, undefined);
+  assert.equal(p.trades.find(t => t.id === '2026-11-11-buy-MU').stop.status, 'proposed');
+  assert.equal(p.holdings.find(h => h.symbol === 'CAT').stop, undefined);
+  const before = p.history.filter(h => h.as_of_utc < '2026-11-11T17:54:00Z');
+  assert.ok(before.length > 5);
+  for (const h of before) { assert.equal(h.cost, '100831.99'); assert.equal(h.flow, '0.00'); }
+  const after = p.history.filter(h => h.as_of_utc >= '2026-11-11T17:54:00Z' && h.as_of_utc < '2026-12-09T17:35:00Z');
+  // Reallocation: 14 SPY sold (estimated 761.31 at 12:54 PM ET) funds the buys.
+  // cost = 100,831.99 + 5,772.90 + 4,868.32 - 9,783.48 (SPY average cost removed)
+  for (const h of after) { assert.equal(h.cost, '101689.73'); assert.equal(h.spy_shares, '57'); assert.equal(h.realized, '874.86'); }
+  assert.equal(after[0].flow, '-17.12');                                // 10,641.22 bought - 10,658.34 sold
+  assert.equal(p.holdings.find(h => h.symbol === 'SPY').shares, '57');
+  assert.equal(p.realized[0].estimated, true);
+  // Dec 9: RDDT and DOCN sold in full, GOOGL and NVDA added to (not new positions)
+  for (const s of ['RDDT', 'DOCN']) assert.equal(p.holdings.find(h => h.symbol === s), undefined);
+  for (const s of ['GOOGL', 'NVDA']) assert.equal(p.holdings.find(h => h.symbol === s).opened, undefined);
+});
+
+test('a sale is not a loss: gain vs cost includes realized gain, in both payloads', () => {
+  for (const p of [full(), load('portfolio.public.json')]) {
+    const s = compute(p), tg = totalGain(p, s);
+    assert.notEqual(tg.realized, 0);
+    assert.ok(Math.abs(tg.gain - s.gain - tg.realized) < 1e-9);
+    const [port] = comparisonSeries(p, s);
+    const live = port.points[port.points.length - 1].y;
+    assert.equal(live.toFixed(6), tg.pct.toFixed(6));
+  }
+  const a = full(), b = load('portfolio.public.json');
+  assert.equal(totalGain(a, compute(a)).pct.toFixed(6), totalGain(b, compute(b)).pct.toFixed(6));
+});
+
+test('return since the statement is time-weighted: a purchase is not counted as gain', () => {
+  for (const p of [full(), load('portfolio.public.json')]) {
+    const s = compute(p);
+    const twr = sinceStatement(p, s);
+    const naive = p.statement.units_value ? s.total / Number(p.statement.units_value) - 1 : s.total / Number(p.statement.value) - 1;
+    assert.ok(Math.abs(twr) < 0.25);
+    // Net flow is -$17.12 (reallocation), so TWR and value/statement now differ only by that.
+    assert.ok(Math.abs(naive - twr) < 0.01, `naive ${naive} vs twr ${twr}`);
+  }
+  // Same answer in both payloads.
+  const a = sinceStatement(full(), compute(full())), b = sinceStatement(load('portfolio.public.json'), compute(load('portfolio.public.json')));
+  assert.equal(a.toFixed(6), b.toFixed(6));
+});
+
+test('live link: a trade after the last saved point is a flow, not a jump', () => {
+  // Synthetic: last saved point worth 100 with TWR +10%; then 50 is added (a buy) and nothing moves.
+  const p = { statement: { value: '90.91' }, history: [{ as_of_utc: '2026-11-12T15:00:00Z', value: '100', twr: '0.10' }],
+    flows: [{ effective_utc: '2026-11-12T15:30:00Z', amount: '50' }],
+    quotes: { items: [{ provider_update_at_utc: '2026-11-12T16:00:00Z' }] } };
+  assert.equal(sinceStatement(p, { dollars: true, total: 150 }).toFixed(6), '0.100000');
+  assert.equal(sinceStatement(p, { dollars: true, total: 165 }).toFixed(6), '0.210000');   // +10% on top
+  // Without the flow the same total would be a fake +65%: the guard must fail without it.
+  assert.equal(sinceStatement({ ...p, flows: [] }, { dollars: true, total: 150 }).toFixed(6), '0.650000');
+  // A flow dated after the newest quote is not applied yet.
+  const early = { ...p, quotes: { items: [{ provider_update_at_utc: '2026-11-12T15:10:00Z' }] } };
+  assert.equal(sinceStatement(early, { dollars: true, total: 100 }).toFixed(6), '0.100000');
+});
+
+test('stop-loss distance: ok, near (within 5%), hit', () => {
+  const h = { stop: { price: '659.76' }, opened: { price: '824.70', executed_at_utc: '2026-11-11T17:54:00Z' } };
+  assert.equal(positionNotes(h, 824.70).stopLevel, 'ok');
+  assert.equal(positionNotes(h, 824.70).stopGap.toFixed(4), '0.2000');
+  assert.equal(positionNotes(h, 690).stopLevel, 'near');
+  assert.equal(positionNotes(h, 659.76).stopLevel, 'hit');
+  assert.equal(positionNotes(h, 600).stopLevel, 'hit');
+  assert.equal(positionNotes(h, 907.17).sinceBuy.toFixed(4), '0.1000');
+  assert.deepEqual(positionNotes({}, 10), {});
+  const r = { openedAt: Date.parse('2026-11-11T17:54:00Z') };
+  assert.equal(isNew(r, Date.parse('2026-11-12T00:00:00Z')), true);
+  assert.equal(isNew(r, Date.parse('2026-11-26T00:00:00Z')), false);
+  assert.equal(isNew({}, Date.parse('2026-11-12T00:00:00Z')), false);
+});
+
+test('comparison chart: the buy does not move earlier points; latest point uses the new cost', () => {
+  const p = full();
+  const [port] = comparisonSeries(p, compute(p));
+  const nov10 = p.history.findIndex(h => h.date === '2026-11-10');
+  assert.equal(port.points[nov10].y.toFixed(6), (Number(p.history[nov10].value) / 100831.99 - 1).toFixed(6));
+});
+
+test("today's change for a position bought today starts from the buy price, not yesterday's close", () => {
+  const p = full();
+  const mu = p.holdings.find(h => h.symbol === 'MU');
+  const q = p.quotes.items.find(x => x.symbol === 'MU');
+  // A quote in the buy session after the fill: day value counts from $824.70.
+  q.provider_update_at_utc = '2026-11-11T19:00:00Z'; q.price = '830.00'; q.previous_close = '725.11';
+  let r = compute(p).rows.find(x => x.symbol === 'MU');
+  assert.equal(r.boughtToday, true);
+  assert.equal(r.dayValue.toFixed(2), ((830 - 824.70) * 7).toFixed(2));
+  assert.ok(r.stockDayPct > 0.14);                     // the stock's own move (tape) is kept separately
+  assert.equal(r.dayPct.toFixed(6), (((830 - 824.70) * 7) / (824.70 * 7)).toFixed(6)); // Day % uses the same base as Day $
+  // Next session: yesterday's close is the baseline again.
+  q.provider_update_at_utc = '2026-11-12T15:00:00Z'; q.previous_close = '830.00'; q.price = '840.00';
+  r = compute(p).rows.find(x => x.symbol === 'MU');
+  assert.equal(r.boughtToday, false);
+  assert.equal(r.dayValue.toFixed(2), (10 * 7).toFixed(2));
+  assert.equal(mu.opened.date, '2026-11-11');
+});
+
+test("shares sold today count their move from yesterday's close up to the sale", () => {
+  const p = full();
+  const q = p.quotes.items.find(x => x.symbol === 'SPY');
+  q.provider_update_at_utc = '2026-11-11T19:00:00Z'; q.price = '762.00'; q.previous_close = '750.00';
+  const r = compute(p).rows.find(x => x.symbol === 'SPY');
+  // 57 held now + 14 sold at 761.31: (57 x 762 + 14 x 761.31) - 71 x 750
+  assert.equal(r.dayValue.toFixed(2), (57 * 762 + 14 * 761.31 - 71 * 750).toFixed(2));
+  assert.equal(r.stockDayPct.toFixed(6), (762 / 750 - 1).toFixed(6));
+  // Same in the public payload (units), as a percent.
+  const pub = load('portfolio.public.json');
+  const qp = pub.quotes.items.find(x => x.symbol === 'SPY');
+  Object.assign(qp, { provider_update_at_utc: '2026-11-11T19:00:00Z', price: '762.00', previous_close: '750.00' });
+  assert.equal(compute(pub).rows.find(x => x.symbol === 'SPY').dayPct.toFixed(6), r.dayPct.toFixed(6));
+});
+
+test('a reallocation at unchanged prices leaves gain % unchanged', () => {
+  // Before: 100 X, cost 10,000, price 110. After: all X sold at 110 (realized +1,000), 11,000 of Y bought at 110.
+  const q = (sym, price) => ({ symbol: sym, price: String(price), previous_close: String(price), provider_update_at_utc: '2026-11-12T15:00:00Z' });
+  const before = { amounts: 'shown', holdings: [{ symbol: 'X', shares: '100', cost_basis: '10000', avg_cost: '100' }], quotes: { items: [q('X', 110)] } };
+  const after = { amounts: 'shown', holdings: [{ symbol: 'Y', shares: '100', cost_basis: '11000', avg_cost: '110' }], quotes: { items: [q('Y', 110)] },
+    realized: [{ executed_at_utc: '2026-11-12T14:00:00Z', gain: '1000', cost: '10000' }] };
+  const a = totalGain(before, compute(before)), b = totalGain(after, compute(after));
+  assert.equal(a.gain, 1000); assert.equal(b.gain, 1000);
+  assert.equal(a.pct.toFixed(6), '0.100000');
+  assert.equal(b.pct.toFixed(6), '0.100000');
+  // The reviewed bug divided by cost + sold cost: 1000 / 21000.
+  assert.notEqual(b.pct.toFixed(6), (1000 / 21000).toFixed(6));
+});
+
+test('day % does not count money moved from a sale into a same-day buy twice', () => {
+  // 100 X at 100 yesterday. Today X is 101 (+1%): sell 50 X at 101, put the 5,050 into 101 Y at 50 (flat).
+  // The portfolio made 100 on 10,000 = 1%. The reviewed bug divided by 10,000 + 5,050.
+  const t = '2026-11-12T15:00:00Z', q = '2026-11-12T16:00:00Z';
+  const p = { amounts: 'shown',
+    holdings: [{ symbol: 'X', shares: '50', cost_basis: '5000', avg_cost: '100' }, { symbol: 'Y', shares: '101', cost_basis: '5050', avg_cost: '50' }],
+    quotes: { items: [{ symbol: 'X', price: '101', previous_close: '100', provider_update_at_utc: q },
+                      { symbol: 'Y', price: '50', previous_close: '50', provider_update_at_utc: q }] },
+    trades: [{ type: 'sell', symbol: 'X', shares: '50', price: '101', executed_at_utc: t },
+             { type: 'buy', symbol: 'Y', shares: '101', price: '50', executed_at_utc: t }] };
+  const s = compute(p);
+  assert.equal(s.dayChange.toFixed(2), '100.00');
+  assert.equal(s.dayPct.toFixed(6), '0.010000');
+  assert.notEqual(s.dayPct.toFixed(6), (100 / 15050).toFixed(6));
+  // New money (a buy with no sale) is still part of the base.
+  p.trades = [p.trades[1]]; p.holdings[0].shares = '100';
+  const s2 = compute(p);
+  assert.equal(s2.dayBase.toFixed(2), (100 * 100 + 5050).toFixed(2));
+});
+
+test('S&P 500 since the statement: SPY price now over its Sept 22 statement price, same in both payloads', () => {
+  const p = full();
+  const spy = Number(p.quotes.items.find(q => q.symbol === 'SPY').price);
+  assert.equal(p.history[0].spy, '774.35');
+  assert.equal(spySinceStatement(p).toFixed(6), (spy / 774.35 - 1).toFixed(6));
+  assert.equal(spySinceStatement(load('portfolio.public.json')).toFixed(6), (spy / 774.35 - 1).toFixed(6));
+  p.quotes.items = p.quotes.items.filter(q => q.symbol !== 'SPY');
+  assert.equal(spySinceStatement(p), null);
+});
+
+test('comparison chart with no SPY position draws only the portfolio line', () => {
+  const p = full();
+  p.holdings = p.holdings.filter(h => h.symbol !== 'SPY');
+  const series = comparisonSeries(p, compute(p));
+  assert.equal(series.length, 1);
+  assert.ok(series[0].points.every(pt => Number.isFinite(pt.y)));
+});
+
+test('since-Sept-22 chart: both lines start at 0 and end at the headline figures', () => {
+  for (const f of ['portfolio.json', 'portfolio.public.json']) {
+    const p = load(f), s = compute(p);
+    const [club, spy] = sinceSeries(p, s);
+    assert.equal(club.name, 'Club'); assert.equal(spy.name, 'S&P 500');
+    assert.equal(club.points[0].y, 0); assert.equal(spy.points[0].y, 0);
+    assert.equal(club.points.at(-1).y.toFixed(4), sinceStatement(p, s).toFixed(4));
+    assert.equal(spy.points.at(-1).y.toFixed(4), spySinceStatement(p).toFixed(4));
+  }
+});
+
+test('since-Sept-22 chart tolerates a payload without history or twr', () => {
+  const p = full(), s = compute(p);
+  assert.deepEqual(sinceSeries({ ...p, history: undefined }, s).map(x => x.points.length), [1]);   // one 0% point, so the chart still draws
+  const noTwr = { ...p, history: p.history.map(({ twr, ...h }) => h) };
+  assert.ok(sinceSeries(noTwr, s)[0].points.every(pt => Number.isFinite(pt.y)));
+});
+
+test('every page script parses (a stray quote once broke screens.html)', async () => {
+  const { readdirSync, writeFileSync, mkdtempSync, rmSync } = await import('node:fs');
+  const { execFileSync } = await import('node:child_process');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const web = new URL('../web/', import.meta.url);
+  const dir = mkdtempSync(join(tmpdir(), 'club-pages-'));
+  try {
+    const pages = readdirSync(web).filter(f => f.endsWith('.html'));
+    assert.ok(pages.length >= 5);
+    for (const page of pages) {
+      const html = readFileSync(new URL(page, web), 'utf8');
+      const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+      scripts.forEach((code, i) => {
+        const f = join(dir, `${page}.${i}.mjs`);
+        writeFileSync(f, code);
+        try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); }
+        catch (e) { assert.fail(`${page} script ${i}: ${String(e.stderr).split('\n').find(l => /Error/.test(l))}`); }
+      });
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('$100 story: club and SPY per $100 in whole cents, with a gap that matches the two values shown', () => {
+  let h = hundredStory(-0.0454, -0.0188);
+  assert.deepEqual([h.clubC, h.spyC, h.gapC, h.verdict], [9546, 9812, -266, 'behind']);
+  assert.equal(hundredStory(-0.0188, -0.0454).verdict, 'ahead');
+  assert.equal(hundredStory(0.00004, -0.00004).verdict, 'level');
+  // independent rounding of the gap would give 1 cent here; the shown values differ by 2
+  h = hundredStory(0.000051, -0.000051);
+  assert.deepEqual([h.clubC, h.spyC, h.gapC], [10001, 9999, 2]);
+  for (const bad of [null, NaN, Infinity]) { assert.equal(hundredStory(bad, 0.01), null); assert.equal(hundredStory(0.01, bad), null); }
+  assert.notEqual(hundredStory(0, 0), null);
+  // the scale is symmetric around $100, holds both points and grows in steps
+  assert.deepEqual([h.lo, h.hi], [95, 105]);
+  assert.deepEqual([hundredStory(-0.05, 0).lo, hundredStory(0.1, 0).lo, hundredStory(-0.3, 0.3).lo], [90, 80, 50]);
+  // far moves: the scale grows to hold both values, never below $0, and unequal values never share a point
+  h = hundredStory(-0.9, 0.9);
+  assert.deepEqual([h.lo, h.hi], [0, 300]);
+  assert.ok(Math.abs(h.clubPos - 10 / 300) < 1e-9 && Math.abs(h.spyPos - 190 / 300) < 1e-9 && Math.abs(h.midPos - 1 / 3) < 1e-9);
+  for (const [c, sp] of [[3, 2], [-0.99, -0.8], [40, 0.01], [0.5, -0.5]]) {
+    const x = hundredStory(c, sp);
+    assert.ok(x.clubPos >= 0 && x.clubPos <= 1 && x.spyPos >= 0 && x.spyPos <= 1 && x.clubPos > x.spyPos === c > sp, `${c} vs ${sp}`);
+    assert.ok(x.lo <= Math.min(x.clubC, x.spyC) / 100 && x.hi >= Math.max(x.clubC, x.spyC) / 100);
+  }
+  assert.equal(hundredStory(-0.0454, -0.0188).midPos, 0.5);
+  // the scale follows whichever value is further from $100, and steps exactly at its thresholds
+  h = hundredStory(0, 0.15);
+  assert.deepEqual([h.lo, h.hi, h.spyPos], [80, 120, 0.875]);
+  assert.deepEqual([hundredStory(0.04, 0).hi, hundredStory(0.0401, 0).hi], [105, 110]);
+  h = hundredStory(-0.0454, -0.0188);
+  assert.ok(h.clubPos > 0 && h.clubPos < h.spyPos && h.spyPos < 0.5);
+});
+
+test('$100 story: the full and public payloads tell the same story, and the slide says dividends are not counted', () => {
+  const a = full(), b = load('portfolio.public.json');
+  const ha = hundredStory(sinceStatement(a, compute(a)), spySinceStatement(a));
+  const hb = hundredStory(sinceStatement(b, compute(b)), spySinceStatement(b));
+  assert.deepEqual([ha.clubC, ha.spyC, ha.gapC], [hb.clubC, hb.spyC, hb.gapC]);
+  assert.equal(ha.verdict, ha.gapC > 0 ? 'ahead' : ha.gapC < 0 ? 'behind' : 'level');
+  const tv = readFileSync(new URL('../web/tv.html', import.meta.url), 'utf8');
+  assert.match(tv, /dividends are not counted/);
+  assert.match(tv, /Past results do not predict future ones/);
+});
+
+test('cost basis walk: statement + bought - cost of shares sold = today, and the change is the reinvested gain', () => {
+  const p = full(), s = compute(p), w = costBasisWalk(p);
+  assert.equal(w.start, 100831.99);
+  // totals known from the Nov 11 and Dec 9 trades, so a walk that ignores the trades fails here
+  assert.equal(w.bought.toFixed(2), '14379.04');
+  assert.equal(w.removed.toFixed(2), '15190.33');
+  assert.equal(w.proceeds.toFixed(2), '13970.68');
+  assert.equal(w.realized.toFixed(2), '-1219.65');
+  assert.equal(w.end.toFixed(2), '100020.70');
+  assert.equal(w.end.toFixed(2), s.cost.toFixed(2));
+  assert.equal(w.change.toFixed(2), (w.realized - w.cashKept).toFixed(2));
+  assert.equal(costBasisWalk(load('portfolio.public.json')), null);
+});
+
+test('cost basis story: each sentence is true for a gain, a loss, a buy with other money, a buy only and a sale only', () => {
+  const mk = (bought, removed, proceeds) => ({ start: 1000, bought, removed, proceeds, realized: proceeds - removed,
+    end: 1000 + bought - removed, change: bought - removed, cashKept: proceeds - bought });
+  const text = (w, est) => costBasisStory(w, est).join(' ');
+  // today's shape (Nov 11 SPY gain, then the Dec 9 RDDT and DOCN losses): a net loss, and the
+  // buys cost more than the sales brought in
+  let t = text(costBasisWalk(full()), true);
+  assert.match(t, /realized loss is \$1,219\.65 \(estimated\)/);
+  assert.match(t, /brought in \$13,970\.68 \(estimated\)/);
+  assert.match(t, /cost basis fell by \$811\.29/);
+  assert.match(t, /purchases cost \$408\.36 more than the sales brought in/);
+  // the Nov 11 shape: gain, nearly all reinvested
+  t = text({ ...mk(10641.22, 9783.48, 10658.34), realized: 874.86 }, true);
+  assert.match(t, /realized gain is \$874\.86 \(estimated\)/);
+  assert.match(t, /brought in \$10,658\.34 \(estimated\)/);
+  assert.match(t, /cost basis rose by \$857\.74/);
+  assert.match(t, /\$874\.86 minus the \$17\.12 not reinvested/);
+  assert.match(t, /\$17\.12 of the sale proceeds was not reinvested/);
+  assert.doesNotMatch(t, /more than the sales brought in/);
+  // zero gain, all proceeds reinvested: nothing moved, and an estimate stays marked
+  t = text(mk(500, 500, 500), true);
+  assert.match(t, /no realized gain or loss \(estimated\)/);
+  assert.match(t, /cost basis did not change\. All of the sale proceeds were reinvested\./);
+  assert.doesNotMatch(t, /rose|fell/);
+  // loss with the basis unchanged: the buy cost more than the sale brought in
+  t = text(mk(500, 500, 400));
+  assert.match(t, /realized loss is \$100\.00/);
+  assert.match(t, /cost basis did not change\. The purchases cost \$100\.00 more/);
+  // float residue is not a rise: 100.01 + 200.02 - 300.03 is 5.7e-14, not zero
+  t = text({ start: 1000, bought: 100.01 + 200.02, removed: 300.03, proceeds: 400.03, realized: 100, end: 1000, change: 100.01 + 200.02 - 300.03, cashKept: 400.03 - 300.03 });
+  assert.match(t, /did not change/);
+  assert.doesNotMatch(t, /The rise/);
+  // gain with every dollar reinvested
+  t = text(mk(600, 500, 600));
+  assert.match(t, /The rise is the realized gain, reinvested\. It is not money added by members\./);
+  // sale only: the fall is the original cost, not the proceeds
+  assert.match(text(mk(0, 500, 600)), /fell by \$500\.00: the original cost of the shares sold\./);
+  // an estimated buy is marked whether or not something was sold; an exact buy is not
+  assert.match(costBasisStory(mk(700, 500, 600), false, true).join(' '), /bought \$700\.00 \(estimated\)/);
+  assert.doesNotMatch(text(mk(700, 500, 600)) + text(mk(500, 0, 0)), /estimated/);
+  // an estimated buy is marked
+  assert.match(costBasisStory(mk(500, 0, 0), false, true).join(' '), /bought \$500\.00 \(estimated\)/);
+  // gain plus other money: the rise is not "the gain minus" anything
+  t = text(mk(700, 500, 600));
+  assert.match(t, /rose by \$200\.00/);
+  assert.match(t, /cost \$100\.00 more than the sales brought in/);
+  assert.doesNotMatch(t, /minus the \$|not money added/);
+  // loss, fully reinvested
+  t = text(mk(400, 500, 400));
+  assert.match(t, /realized loss is \$100\.00/);
+  assert.match(t, /fell by \$100\.00/);
+  assert.doesNotMatch(t, /gain|rose|-\$|−/);
+  // buy only
+  t = text(mk(500, 0, 0));
+  assert.match(t, /sold nothing, so the cost basis rose by \$500\.00/);
+  assert.doesNotMatch(t, /realized|sale removes/);
+  // sale only
+  t = text(mk(0, 500, 600));
+  assert.match(t, /Nothing was bought, so the cost basis fell by \$500\.00/);
+  assert.doesNotMatch(t, /reinvest|rose/);
+  // per-sale rounding that does not add up says so
+  t = text({ ...mk(0, 33.33, 50.01), realized: 16.67 });
+  assert.match(t, /rounded to the cent/);
+});
+
+test('trades page: the cost basis section needs dollar amounts on', () => {
+  const src = readFileSync(new URL('../web/trades.html', import.meta.url), 'utf8');
+  assert.match(src, /if \(dollars && ties && /);
+});
+
+test('since-Sept-22 chart with no history still yields a drawable Club line', () => {
+  const p = full(), s = compute(p);
+  const [club] = sinceSeries({ ...p, history: [] }, s);
+  assert.equal(club.points.length, 1);
+  assert.equal(club.points[0].y, 0);
+});
+
+test('since-Sept-22 chart omits unmeasured Club returns but keeps S&P history', () => {
+  const p = full();
+  const newest = Math.max(...p.quotes.items.map(q => Date.parse(q.provider_update_at_utc)));
+  p.history = [
+    { as_of_utc: new Date(newest - 86400000).toISOString(), spy: '100' },
+    { as_of_utc: new Date(newest).toISOString(), spy: '110', twr: 'unavailable' },
+  ];
+  const [club, spy] = sinceSeries(p, compute(p));
+  assert.deepEqual(club.points, []);
+  assert.equal(spy.name, 'S&P 500');
+  assert.deepEqual(spy.points.map(pt => pt.y), [0, 110 / 100 - 1]);
+});
+
+test('headlines: recent, complete, https, held, 2 per holding, 10 in all, newest first', () => {
+  const now = Date.parse('2026-11-12T14:00:00Z');
+  const hr = h => new Date(now - h * 3600e3).toISOString();
+  const row = (symbol, link, h, title = `${symbol} ${link}`) => ({ symbol, title, link: `https://x.test/${link}`, published_utc: hr(h) });
+  const doc = { checked_at_utc: hr(2), symbols_failed: ['AMD'], items: [
+    row('MU', 'a', 5), row('MU', 'b', 3), row('MU', 'c', 1), row('CAT', 'd', 2), row('CAT', 'old', 24 * 8),
+    { ...row('CAT', 'http', 1), link: 'http://x.test/http' }, row('ZZZ', 'z', 1), row('AAPL', 'dup', 4, 'MU b'),
+    { ...row('AAPL', 'nodate', 1), published_utc: 'x' }, { ...row('AAPL', 'blank', 1), title: '  ' }] };
+  const r = selectNews(doc, now, { held: new Set(['MU', 'CAT', 'AAPL']) });
+  assert.deepEqual(r.items.map(i => i.link.slice(15)), ['c', 'd', 'b']);   // MU capped at 2 (a dropped); dup title dropped
+  assert.equal(r.failed, 1);
+  const many = { checked_at_utc: hr(1), items: 'ABCDEFGHIJKLMNO'.split('').map((s, n) => row(s, s, n + 1)) };
+  assert.equal(selectNews(many, now).items.length, 10);
+});
+
+test('headlines: a check older than 3 days, or a broken file, gives null (the page says unavailable)', () => {
+  const now = Date.parse('2026-11-12T14:00:00Z');
+  const item = { symbol: 'MU', title: 't', link: 'https://x.test/a', published_utc: '2026-11-12T10:00:00Z' };
+  assert.equal(selectNews({ checked_at_utc: '2026-11-09T13:00:00Z', items: [item] }, now), null);
+  assert.notEqual(selectNews({ checked_at_utc: '2026-11-09T15:00:00Z', items: [item] }, now), null);
+  for (const bad of [null, {}, { items: [] }, { checked_at_utc: 'x', items: [] }, { checked_at_utc: '2026-11-12T10:00:00Z' }]) assert.equal(selectNews(bad, now), null);
+});
+
+test('ago: relative time in words', () => {
+  const now = Date.parse('2026-11-12T14:00:00Z');
+  const at2 = ms => ago(now - ms, now);
+  assert.equal(at2(30e3), 'just now');
+  assert.equal(at2(25 * 60e3), '25 minutes ago');
+  assert.equal(at2(3600e3), '1 hour ago');
+  assert.equal(at2(5 * 3600e3), '5 hours ago');
+  assert.equal(at2(30 * 3600e3), 'yesterday');
+  assert.equal(at2(4 * 86400e3), '4 days ago');
+});
+
+test('selectNews preserves full teaser and renderer appends it as text', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const { el } = await import('../web/core.js');
+  const teaser = 'Full <img src=x onerror=alert(1)> & teaser.  Second sentence.';
+  const now = Date.now();
+  const item = { symbol: 'MU', title: 'Micron news', link: 'https://example.com/a', published_utc: new Date(now).toISOString(), teaser };
+  const doc = { checked_at_utc: item.published_utc, items: [item, { ...item, title: 'Legacy headline', link: 'https://example.com/b', teaser: undefined }] };
+  assert.equal(selectNews(doc, now).items[0].teaser, teaser);
+  const node = tag => ({ tag, children: [], attrs: {}, append(kid) { this.children.push(kid); }, setAttribute(k, v) { this.attrs[k] = v; }, replaceChildren(...kids) { this.children = kids; } });
+  const nodes = Object.fromEntries(['news', 'news-list', 'news-note'].map(id => [id, node('div')]));
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: node };
+  try {
+    const html = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
+    const render = html.slice(html.indexOf('function renderNewsInner(s) {'), html.indexOf('\n}', html.indexOf('function renderNewsInner(s) {')) + 2);
+    runInNewContext(render + '\nrenderNewsInner({ rows: [{symbol: "MU"}] });', {
+      newsDoc: doc, selectNews, el, Date, URL, $: id => nodes[id], ago: () => 'now', fmtTime: () => 'now', fmtDay: () => 'today'
+    });
+    const [current, legacy] = nodes['news-list'].children;
+    const rendered = current.children.find(n => n.className === 'teaser');
+    assert.deepEqual(rendered.children, [teaser]);
+    assert.equal(legacy.children.some(n => n.className === 'teaser'), false);
+    assert.equal(current.children[1].attrs.href, item.link);
+  } finally { globalThis.document = oldDocument; }
 });
