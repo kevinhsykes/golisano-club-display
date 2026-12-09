@@ -18,6 +18,7 @@ for a page anyone can open.
 """
 import csv, subprocess, datetime
 import json
+import os
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -66,7 +67,57 @@ def write_version(out_dir):
     (out_dir / "version.json").write_text(json.dumps({"build": build, "built_at_utc": built}) + "\n", encoding="utf-8")
 
 
-def disclosure(trades):
+HISTORY_DIR = ROOT / "web" / "data" / "history"
+HISTORY_MAX_SESSIONS = 5    # warn when SPY daily closes are more than this many NYSE sessions old
+
+
+def sessions_after(last, today, calendar):
+    """NYSE sessions after `last` and before `today` (ISO dates): closes that should exist by now.
+    Today is left out, because its close may not have happened yet. Outside the calendar range a
+    weekday counts as a session, so a stale file still warns after the calendar runs out."""
+    holidays = set(calendar.get("weekday_holidays") or [])
+    d = datetime.date.fromisoformat(last) + datetime.timedelta(days=1)
+    end = datetime.date.fromisoformat(today)
+    n = 0
+    while d < end:
+        if d.weekday() < 5 and d.isoformat() not in holidays:
+            n += 1
+        d += datetime.timedelta(days=1)
+    return n
+
+
+def price_history_status(calendar, today=None):
+    """{"spy_last_close_date": date or None} for the payload, plus a warning or None.
+    A warning never stops the build: a failed build would also stop the price deploys."""
+    if today is None:
+        from zoneinfo import ZoneInfo
+        today = datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    try:
+        closes = json.loads((HISTORY_DIR / "SPY.json").read_text(encoding="utf-8"))["closes"]
+        last = max(c["date"] for c in closes)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return {"spy_last_close_date": None}, f"cannot read SPY price history ({type(e).__name__}); charts and risk figures may be out of date"
+    behind = sessions_after(last, today, calendar)
+    warning = None
+    if behind > HISTORY_MAX_SESSIONS:
+        warning = (f"SPY price history ends {last}, {behind} NYSE sessions ago (limit {HISTORY_MAX_SESSIONS}); "
+                   "charts and risk figures are out of date. Run python3 tools/snapshot_history.py")
+    return {"spy_last_close_date": last}, warning
+
+
+def report_stale_history(warning):
+    """Print the warning. In GitHub Actions, also add a run annotation and set the step output
+    history_stale=true; the pages workflow then opens a "Price history stale" issue."""
+    print(f"WARNING: {warning}", file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning title=Price history stale::{warning}")
+        out = os.environ.get("GITHUB_OUTPUT")
+        if out:
+            with open(out, "a", encoding="utf-8") as f:
+                f.write("history_stale=true\n")
+
+
+def disclosure(trades, cash=None):
     base = "Holdings: the Sept 22, 2026 statement"
     if trades:
         last = max(t["trade_date"] for t in trades)
@@ -77,7 +128,13 @@ def disclosure(trades):
             base += " (some at estimated prices until the brokerage fills are recorded)"
         elif est:
             base += " (some at estimated market prices)"
-    return (base + ". Cash, dividends and unrecorded fees are not included. The all-saved-history "
+    if cash:
+        d = datetime.date.fromisoformat(cash["as_of_utc"][:10])
+        base += f". Cash is the balance reported on {d.strftime('%b')} {d.day}"
+        not_counted = "Dividends and unrecorded fees are"
+    else:
+        not_counted = "Cash, dividends and unrecorded fees are"
+    return (base + f". {not_counted} not included. The all-saved-history "
             "return is time-weighted, so money moved by a trade is not counted as gain or loss. "
             "Educational display, not investment advice.")
 
@@ -238,10 +295,16 @@ def main(public, out):
         realized = [{"symbol": r["symbol"], "executed_at_utc": r["executed_at_utc"], "estimated": r["estimated"],
                      "gain": money(r["gain"]), "cost": money(r["cost"]), "proceeds": money(r["proceeds"])} for r in realized]
 
+    calendar = load("xnys-calendar.json")
+    price_history, history_warning = price_history_status(calendar)
+    if history_warning:
+        report_stale_history(history_warning)
+
     quotes = [{k: q[k] for k in ("symbol", "price", "previous_close", "provider_update_at_utc",
                                  "retrieved_at_utc", "session", "provider", "source_url")}
               for q in current["quotes"]]
 
+    cash = max(positions.get("cash_reports") or [], key=lambda c: c["as_of_utc"], default=None)
     payload = {
         "schema": "club-display.v1",
         "amounts": "hidden" if public else "shown",
@@ -251,7 +314,9 @@ def main(public, out):
                       "basis": None if public else money(open_total_basis),
                       "units_value": str((statement_value / open_total_basis).quantize(Decimal("1e-12")))
                       if public else None},
-        "disclosure": disclosure(trades),
+        "disclosure": disclosure(trades, None if public else cash),
+        # Latest cash balance a member reported (full payload only). Not gain or loss.
+        "cash": None if public or not cash else {"balance": money(cash["balance"]), "as_of_utc": cash["as_of_utc"]},
         "holdings": holdings,
         # Trades after the statement: money moved in (buy) or out (sell). The pages use these to
         # keep the time-weighted return honest between saved points.
@@ -264,7 +329,9 @@ def main(public, out):
         # The pages poll this (served by worker/index.js) and fall back to the saved quotes.
         "live_quotes_url": "api/quotes",
         "history": history,
-        "calendar": load("xnys-calendar.json"),
+        "calendar": calendar,
+        # Newest daily close in web/data/history/SPY.json (the chart and risk figures use these files).
+        "price_history": price_history,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=1, default=str), encoding="utf-8")

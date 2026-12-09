@@ -148,7 +148,10 @@ class Main(unittest.TestCase):
         self.run_main(lambda url: seen.append(url) or b"<rss><channel></channel></rss>")
         self.assertFalse(any("s=SPY" in u for u in seen))
         self.assertTrue(any("s=BRK-B" in u for u in seen))
-        self.assertIn("golisano-club-display", sn.UA)
+        # Names the club, and no account or site address, so it stays true after the repository moves.
+        self.assertIn("GolisanoInvestmentClubDisplay", sn.UA)
+        self.assertNotIn("github.io", sn.UA)
+        self.assertNotIn("kevinhsykes", sn.UA)
 
 
 

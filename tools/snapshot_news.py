@@ -36,7 +36,8 @@ from holdings import current_symbols  # noqa: E402
 
 OUT = ROOT / "web" / "data" / "news.json"
 FEED = "https://feeds.finance.yahoo.com/rss/2.0/headline?s={s}&region=US&lang=en-US"
-UA = "GolisanoInvestmentClubDisplay/1.0 (+https://kevinhsykes.github.io/golisano-club-display/; club portfolio headlines)"
+# Says who is asking, with no personal account or site address, so it stays true after the repository moves.
+UA = "GolisanoInvestmentClubDisplay/1.0 (student investment club display; headlines for club holdings)"
 SOURCE = "Yahoo Finance"
 KEEP_DAYS = 7
 PAUSE = 1.0             # seconds between requests
