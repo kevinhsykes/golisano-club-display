@@ -450,6 +450,78 @@ export function lineChart(points, { width, height, pad = 40, left: leftPad, unit
   return svg;
 }
 
+// Price history for one holding, with the club's own buys and sells marked and the average cost drawn
+// across the window. The closes are the saved daily series in data/history/<SYM>.json; a marker sits at
+// the trade's own price on its trade date, so a fill above or below that day's close is visible.
+export function priceChart(closes, { width, height, pad = 16, left = 58, right = 14, unit = 1,
+  lots = [], trades = [], avgCost = null, symbol = '' }) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('role', 'img');
+  const pts = (closes || []).filter(p => p && Number.isFinite(p.close) && p.date);
+  if (pts.length < 2) return svg;
+  const add = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    svg.append(n);
+    return n;
+  };
+  // A bare YYYY-MM-DD is a calendar day, not UTC midnight: read it at noon ET so the label keeps its day.
+  const ts = d => Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T16:00:00Z` : d);
+  const t0 = ts(pts[0].date), t1 = ts(pts[pts.length - 1].date);
+  const ys = pts.map(p => p.close);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  if (Number.isFinite(avgCost)) { lo = Math.min(lo, avgCost); hi = Math.max(hi, avgCost); }
+  const span = hi - lo || hi * 0.02;
+  lo -= span * 0.14; hi += span * 0.14;
+  const top = pad, bottom = pad * 2.4;
+  const x = t => left + ((t - t0) / (t1 - t0 || 1)) * (width - left - right);
+  const y = v => top + (1 - (v - lo) / (hi - lo)) * (height - top - bottom);
+  for (let i = 0; i <= 3; i++) {
+    const v = lo + ((hi - lo) * i) / 3;
+    add('line', { x1: left, x2: width - right, y1: y(v), y2: y(v), class: 'grid' });
+    add('text', { x: left - 8 * unit, y: y(v) + 4 * unit, class: 'axis', 'text-anchor': 'end' }, `$${fmtPrice(v)}`);
+  }
+  const line = pts.map(p => `${x(ts(p.date))},${y(p.close)}`).join(' L');
+  add('path', { d: `M${x(t0)},${y(lo)} L${line} L${x(t1)},${y(lo)} Z`, class: 'area' });
+  add('polyline', { points: line.replace(/ L/g, ' '), class: 'line' });
+  if (Number.isFinite(avgCost)) {
+    add('line', { x1: left, x2: width - right, y1: y(avgCost), y2: y(avgCost), class: 'avg' });
+    add('text', { x: width - right - 2, y: y(avgCost) - 6 * unit, class: 'avglabel', 'text-anchor': 'end' },
+      `avg cost $${fmtPrice(avgCost)}`);
+  }
+  // One marker per recorded buy lot and per recorded trade, at the price the club paid or took.
+  const marks = [
+    ...lots.filter(l => l.date && Number.isFinite(Number(l.price))).map(l => ({ t: ts(l.date), price: Number(l.price), kind: 'buy' })),
+    ...trades.filter(t => Number.isFinite(Number(t.price))).map(t => ({ t: ts(t.trade_date), price: Number(t.price), kind: t.type === 'sell' ? 'sell' : 'buy' })),
+  ].filter(m => Number.isFinite(m.t) && m.t >= t0 && m.t <= t1);
+  const seen = new Set();
+  let buys = 0, sells = 0;
+  for (const m of marks) {
+    const key = `${m.t}|${m.price}|${m.kind}`;
+    if (seen.has(key)) continue;   // a lot and its trade are the same fill
+    seen.add(key);
+    if (m.kind === 'sell') sells++; else buys++;
+    const cx = x(m.t), cy = y(m.price), r = 5 * unit;
+    const d = m.kind === 'sell'
+      ? `M${cx - r},${cy - r * 1.5} L${cx + r},${cy - r * 1.5} L${cx},${cy - r * 0.2} Z`
+      : `M${cx - r},${cy + r * 1.5} L${cx + r},${cy + r * 1.5} L${cx},${cy + r * 0.2} Z`;
+    add('path', { d, class: `mark ${m.kind}` });
+  }
+  const labelIdx = pickDateLabels(pts.map(p => x(ts(p.date))), pts.map(p => fmtShortDate(ts(p.date))), 9 * unit, 14 * unit);
+  pts.forEach((p, i) => {
+    if (!labelIdx.has(i)) return;
+    add('text', { x: x(ts(p.date)), y: height - bottom * 0.3, class: 'axis',
+      'text-anchor': i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle' }, fmtShortDate(ts(p.date)));
+  });
+  svg.setAttribute('aria-label', `${symbol ? symbol.replace('/', '.') + ' ' : ''}price from ${fmtShortDate(t0)} to ${fmtShortDate(t1)}, `
+    + `${buys} buy${buys === 1 ? '' : 's'}${sells ? ` and ${sells} sell${sells === 1 ? '' : 's'}` : ''} marked`
+    + (Number.isFinite(avgCost) ? `, average cost $${fmtPrice(avgCost)}` : ''));
+  return svg;
+}
+
 // ---------- portfolio vs market ----------
 // Gain over cost basis at each saved observation, for: the whole portfolio, the club's own
 // SPY position (the IPS benchmark), and the stock picks without SPY. Each point uses the cost

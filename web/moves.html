@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade memo · Golisano Investment Club</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+/* One trade day, as a memo: the sentence, what moved, and where the money came from. */
+.memo-head { margin: 22px 0 0; }
+.memo-head .date { font: 600 12px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.headline { font: 600 clamp(24px, 4.2vw, 40px)/1.14 var(--sans); letter-spacing: -.025em; margin: 8px 0 8px; }
+.sub { color: var(--muted); font-size: 15px; max-width: 60ch; }
+.why { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 8px 8px 0; font-size: 14px; }
+
+/* Headline on the left, the four money figures on the right, so the top of the memo is not half empty. */
+.hero { display: grid; grid-template-columns: 1.45fr 1fr; gap: 26px; align-items: start; margin: 22px 0; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 16px; } }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 8px 0 22px; }
+@media (max-width: 780px) { .cols { grid-template-columns: 1fr; } }
+.col h2 { margin: 0 0 10px; font: 600 12px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.col.add h2 { color: var(--up); }
+.col.sell h2 { color: var(--down); }
+
+.mrow { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+.mrow .top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.mrow .sym { font: 700 20px var(--sans); letter-spacing: -.01em; }
+.mrow .nm { color: var(--muted); font-size: 14px; }
+.mrow .since { margin-left: auto; font: 600 15px var(--sans); }
+.mrow .since small { display: block; font: 400 11px var(--sans); color: var(--muted); text-align: right; }
+.mrow .detail { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.mrow .detail b { color: var(--text); font-weight: 600; }
+.mrow .detail .arrow { color: var(--dim); }
+
+.flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: 15px; color: var(--muted); }
+.flow b { color: var(--text); font-weight: 600; }
+.flow .sep { color: var(--dim); }
+
+h2.sec { margin: 26px 0 10px; font: 600 12px var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.lots td.sym { font-weight: 700; }
+.lots td.src { color: var(--muted); font-size: 12px; white-space: normal; max-width: 340px; }
+.lots td.n { font-variant-numeric: tabular-nums; }
+
+.empty { padding: 40px 0; color: var(--muted); }
+.empty a { color: var(--accent); }
+
+/* Narrow screens: the lots table becomes one card per lot, so nothing scrolls sideways. */
+@media (max-width: 560px) {
+  .lots thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lots, .lots tbody, .lots tr, .lots td { display: block; width: auto; }
+  .lots tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .lots tr:last-child { border-bottom: 0; }
+  .lots td { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; text-align: right; }
+  .lots td::before { content: attr(data-label); color: var(--muted); font-size: 12px; text-align: left; }
+  .lots td.sym { font-size: 16px; }
+  .lots td.src { max-width: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <h1><span class="org">Golisano Institute</span>Trade memo</h1>
+    <span class="note" id="asof"></span>
+    <nav class="nav"><a href="index.html">Portfolio</a> · <a href="trades.html">Trades</a> · <b>Memo</b> · <a href="screens.html">TV screens</a></nav>
+  </header>
+  <main id="memo"></main>
+  <footer class="foot">
+    <p id="disclosure"></p>
+    <p id="source"></p>
+  </footer>
+</div>
+<script type="module">
+import { fetchJson, el, fmtUsd, fmtSignedUsd, fmtPct, fmtPrice, arrow, dir, fmtTime, fmtDay, newestQuote, delayNotice } from './core.js';
+
+const params = new URLSearchParams(location.search);
+const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
+const DATA = samePath(params.get('data')) || 'data/portfolio.json';
+if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
+const $ = id => document.getElementById(id);
+const fmtDate = ymd => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${ymd}T12:00:00Z`));
+const fmtShort = ymd => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(`${ymd}T12:00:00Z`));
+// A lot's provenance is a long quote; the table shows a short label and keeps the full text in a tooltip.
+const lotSource = l => l.kind === 'statement' ? 'Sept 22 statement'
+  : l.kind === 'buy' && l.date ? `Chat, ${fmtShort(l.date)}`
+  : (l.source || '').split(/[.;]/)[0];
+
+let payload;
+async function boot() {
+  try { payload = await fetchJson(DATA); } catch {
+    $('memo').replaceChildren(el('p', { class: 'empty' }, 'The memo is unavailable right now. Try reloading the page.'));
+    return;
+  }
+  render();
+}
+
+function render() {
+  const m = payload.moves;
+  const want = params.get('d');
+  const newest = newestQuote(payload.quotes.items);
+  $('asof').textContent = `${delayNotice(payload)} · as of ${fmtTime(newest)}, ${fmtDay(newest)}`;
+  $('disclosure').textContent = payload.disclosure;
+  const src = payload.quotes.meta?.attribution || [...new Set(payload.quotes.items.map(q => q.provider))].join(', ');
+  $('source').textContent = `Prices: ${src}. Trade prices and share counts come from the club's records; an estimated fill is marked.`;
+
+  if (!m) {
+    $('memo').replaceChildren(el('p', { class: 'empty' }, 'No trade memo yet. The club has not recorded a trade since the Sept 22 statement.'));
+    return;
+  }
+  if (want && want !== m.date) {
+    $('memo').replaceChildren(el('p', { class: 'empty' },
+      `No trade memo for ${want}. `, el('a', { href: `moves.html?d=${m.date}` }, `Open the latest memo, ${fmtDate(m.date)}.`)));
+    return;
+  }
+
+  const dollars = payload.amounts === 'shown';
+  const money = m.money;
+  const kpi = (label, v, d, v2) => el('div', { class: 'kpi' }, el('div', { class: 's' }, label),
+    el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v), v2 ? el('div', { class: 'v2' }, v2) : null);
+
+  const addRow = a => el('div', { class: 'mrow' },
+    el('div', { class: 'top' },
+      el('span', { class: 'sym' }, a.symbol.replace('/', '.')), el('span', { class: 'nm' }, a.name),
+      el('span', { class: `since ${a.since_buy === null ? '' : dir(Number(a.since_buy))}` },
+        a.since_buy === null ? '—' : `${arrow(Number(a.since_buy))} ${fmtPct(Number(a.since_buy), 1)}`,
+        el('small', {}, 'since the buy'))),
+    el('div', { class: 'detail' }, dollars && a.before
+      ? [el('b', {}, `${a.before.shares} → ${a.after.shares} shares`), el('span', { class: 'arrow' }, ' · '),
+         'avg cost ', el('b', {}, `$${fmtPrice(Number(a.before.avg_cost))}`), el('span', { class: 'arrow' }, ' → '),
+         el('b', {}, `$${fmtPrice(Number(a.after.avg_cost))}`), el('span', { class: 'arrow' }, ' · '),
+         `bought ${a.bought.shares} at $${fmtPrice(Number(a.bought.price))}`]
+      : [el('b', {}, 'added to the position')]));
+
+  const sellRow = x => el('div', { class: 'mrow' },
+    el('div', { class: 'top' },
+      el('span', { class: 'sym' }, x.symbol.replace('/', '.')), el('span', { class: 'nm' }, x.name),
+      el('span', { class: `since ${x.since_exit === null ? '' : dir(-Number(x.since_exit))}` },
+        x.since_exit === null ? '—' : `${arrow(Number(x.since_exit))} ${fmtPct(Number(x.since_exit), 1)}`,
+        el('small', {}, 'since the sale'))),
+    el('div', { class: 'detail' }, dollars
+      ? [el('b', {}, `${x.shares} shares`), el('span', { class: 'arrow' }, ' @ '),
+         el('b', {}, `$${fmtPrice(Number(x.price))}`), el('span', { class: 'arrow' }, ' · '),
+         'realized ', el('b', { class: dir(Number(x.realized)) }, fmtSignedUsd(Number(x.realized))),
+         x.all ? el('span', { class: 'arrow' }, ' · ') : null, x.all ? 'whole position' : null]
+      : [el('b', {}, x.all ? 'sold the whole position' : 'sold part of the position')]));
+
+  const flow = dollars && money
+    ? el('div', { class: 'flow' },
+        el('b', {}, fmtUsd(Number(money.from_sales))), ' from the sales',
+        Number(money.from_cash) > 0 ? [' + ', el('b', {}, fmtUsd(Number(money.from_cash))), ' of cash'] : null,
+        el('span', { class: 'sep' }, '→'), el('b', {}, fmtUsd(Number(money.into_buys))), ' into the buys',
+        money.cash_after ? [el('span', { class: 'sep' }, '·'), el('b', {}, fmtUsd(Number(money.cash_after))), ' cash left'] : null)
+    : el('div', { class: 'flow' }, el('b', {}, 'The sales'), ' paid for the buys', el('span', { class: 'sep' }, '·'), 'cash left unchanged');
+
+  // Lots for the holdings we added to: every buy is its own lot, the statement is one lot with no date.
+  const added = new Set(m.adds.map(a => a.symbol));
+  const lotRows = [];
+  for (const h of payload.holdings || []) {
+    if (!added.has(h.symbol) || !h.lots) continue;
+    for (const l of h.lots) lotRows.push({ symbol: h.symbol, ...l });
+  }
+  const lots = dollars && lotRows.length
+    ? el('section', {},
+        el('h2', { class: 'sec' }, 'Lots behind the added positions'),
+        el('div', { class: 'table-wrap' }, el('table', { class: 'lots' },
+          el('thead', {}, el('tr', {},
+            el('th', { class: 'l' }, 'Symbol'), el('th', { class: 'l' }, 'Bought'), el('th', {}, 'Shares'),
+            el('th', {}, 'Price'), el('th', {}, 'Cost'), el('th', { class: 'l' }, 'Source'))),
+          el('tbody', {}, ...lotRows.map(l => el('tr', {},
+            el('td', { class: 'l sym', 'data-label': 'Symbol' }, l.symbol.replace('/', '.')),
+            el('td', { class: 'l', 'data-label': 'Bought' }, l.date ? fmtShort(l.date) : 'Not on record'),
+            el('td', { class: 'n', 'data-label': 'Shares' }, String(Number(l.shares))),
+            el('td', { class: 'n', 'data-label': 'Price' }, `$${fmtPrice(Number(l.price))}`),
+            el('td', { class: 'n', 'data-label': 'Cost' }, fmtUsd(Number(l.cost), true)),
+            el('td', { class: 'l src', 'data-label': 'Source', title: l.source || '' }, lotSource(l))))))))
+    : null;
+
+  $('memo').replaceChildren(...[
+    el('div', { class: 'hero' },
+      el('div', { class: 'memo-head' },
+        el('div', { class: 'date' }, fmtDate(m.date)),
+        el('h1', { class: 'headline' }, m.headline),
+        el('p', { class: 'sub' }, m.sub),
+        m.why ? el('p', { class: 'why' }, m.why) : null),
+      el('section', { class: 'kpis' },
+        ...(dollars && money ? [
+          kpi('Sold', fmtUsd(Number(money.from_sales)), undefined, 'from the sales'),
+          kpi('Bought', fmtUsd(Number(money.into_buys)), undefined, 'into the buys'),
+          kpi('Cash used', fmtUsd(Number(money.from_cash)), undefined, 'from the balance'),
+          kpi('Realized', fmtSignedUsd(m.sells.reduce((a, x) => a + Number(x.realized || 0), 0)), m.sells.reduce((a, x) => a + Number(x.realized || 0), 0), 'on the sales'),
+        ] : [
+          kpi('Trades', String(m.adds.length + m.sells.length), undefined, `${m.adds.length} added, ${m.sells.length} sold`),
+          kpi('Added', String(m.adds.length), undefined, 'positions'),
+          kpi('Sold', String(m.sells.length), undefined, 'positions'),
+        ]))),
+    el('div', { class: 'cols' },
+      el('div', { class: 'col add' }, el('h2', {}, 'Added'), ...m.adds.map(addRow)),
+      el('div', { class: 'col sell' }, el('h2', {}, 'Sold'), ...m.sells.map(sellRow))),
+    flow,
+    lots,
+  ].filter(Boolean));
+}
+
+boot();
+</script>
+</body>
+</html>
