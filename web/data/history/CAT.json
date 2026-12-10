@@ -5,13 +5,17 @@
  "currency": "USD",
  "as_of_utc": "2026-12-09T21:00:02Z",
  "price": 574.87,
- "previous_close": 594.36,
- "day_high": 575.48,
+ "previous_close": 596.5,
+ "day_high": 575.57,
  "day_low": 561.41,
  "volume": 2152307,
  "week52_high": 1073.46,
  "week52_low": 508.11,
  "closes": [
+  {
+   "date": "2025-12-09",
+   "close": 594.36
+  },
   {
    "date": "2025-12-10",
    "close": 615.35
@@ -1018,5 +1022,5 @@
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T03:03:33Z"
+ "retrieved_at_utc": "2026-12-10T04:29:58Z"
 }
