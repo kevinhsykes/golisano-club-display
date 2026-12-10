@@ -52,7 +52,7 @@
     <p class="note" id="o-note"></p></section>
 </main>
 <script type="module">
-import { projectionStatus, newestQuote, fmtPct, fmtPrice, fmtUsd, fmtWeight, dir, fmtYmd, fmtShortDate } from './core.js';
+import { projectionStatus, newestQuote, fmtPct, fmtPrice, fmtUsd, fmtWeight, dir, fmtYmd, fmtShortDate, ratingsCount } from './core.js';
 import { esc, outlookSvg } from './ui.js';
 import { coneSeries, cone, probBelow, closeMaps, alignedReturns, basketReturns, annualVol, betaOf, DAY } from './analytics.js';
 import { timeChart } from './charts.js';
@@ -82,10 +82,10 @@ function render() {
   const k = (l, v, cls, s) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s}</div></div>`;
   $('kpis').innerHTML = [
     k(term('target', 'Analysts imply'), fmtPct(port.implied.value, 1), '', `12-month price return on the ${fmtWeight(port.implied.coverage)} with a target`),
-    k(term('capm', 'CAPM expects'), fmtPct(port.capm.value, 1), '', `${(rf * 100).toFixed(2)}% + beta ${port.beta.value.toFixed(2)} × ${(mrp * 100).toFixed(2)}%`),
+    k(term('capm', 'CAPM expects'), fmtPct(port.capm.value, 1), '', `${(rf * 100).toFixed(2)}% + beta ${port.beta.value === null ? '—' : port.beta.value.toFixed(2)} × ${(mrp * 100).toFixed(2)}%`),
     k(term('riskfree', 'Risk-free rate'), `${(rf * 100).toFixed(2)}%`, '', `1-year Treasury, ${fmtShortDate(Date.parse(rec.risk_free.date + 'T16:00:00Z'))}`),
     k(term('premium', 'Market premium'), `${(mrp * 100).toFixed(2)}%`, '', `Damodaran implied ERP, ${fmtShortDate(Date.parse(rec.market_premium.date + 'T16:00:00Z'))}`),
-    k(term('vol', 'Volatility'), `${(sigma * 100).toFixed(1)}%`, '', `today's holdings, past year (${AR.dates.length} days)`),
+    k(term('vol', 'Volatility'), Number.isFinite(sigma) ? `${(sigma * 100).toFixed(1)}%` : '—', '', Number.isFinite(sigma) ? `today's holdings, past year (${AR.dates.length} days)` : 'not enough saved daily closes'),
   ].join('');
   drawCone();
   drawScore();
@@ -100,6 +100,12 @@ function drawCone() {
   segmented($('c-basis'), [{ v: 'capm', label: `CAPM ${fmtPct(port.capm.value, 1)}` }, { v: 'analysts', label: `Analysts ${fmtPct(port.implied.value, 1)}` }, { v: 'rf', label: `Risk-free only ${fmtPct(Number(ps.rec.risk_free.value), 1)}` }], basis, v => { basis = v; state.set({ basis }); drawCone(); }, 'Expected return');
   const months = Number($('hz').value);
   $('hz-v').textContent = `${months} month${months === 1 ? '' : 's'}`;
+  // no volatility (a holding without saved closes, or fewer than 2 common returns): no cone to draw
+  if (!Number.isFinite(sigma)) {
+    $('cone').innerHTML = '<p class="note">Not enough saved daily closes for every holding to measure volatility, so there is no range to project.</p>';
+    $('cone-read').innerHTML = ''; $('cone-note').innerHTML = '';
+    return;
+  }
   const start = X.tNow, base = X.d ? X.S.total : 0;
   const tf = years => start + years * 365.25 * DAY;
   const toY = g => (X.d ? base * (1 + g) : g);
@@ -164,7 +170,7 @@ async function drawBack() {
     <tr><td>What beta expected<div class="note" style="margin:2px 0 0">beta ${b0.toFixed(2)} (year to Sept 22, statement weights) × S&amp;P 500 ${fmtPct(spy, 2)}</div></td><td style="font:720 20px var(--sans)">${fmtPct(exp, 2)}</td></tr>
     <tr class="total"><td>Difference: the stocks themselves</td><td class="${dir(gap)}">${fmtPct(gap, 2).replace('%', ' pts')}</td></tr>
     ${ps0 ? `<tr><td>Holdings, actual, at the Sept 22 weights<div class="note" style="margin:2px 0 0">price plus dividends since the Sept 22 record</div></td><td class="${dir(ps0.port.actual.value ?? 0)}" style="font:720 20px var(--sans)">${ps0.port.actual.value === null ? '—' : fmtPct(ps0.port.actual.value, 2)}</td></tr>
-    <tr><td>CAPM pace from Sept 22<div class="note" style="margin:2px 0 0">${(rf0 * 100).toFixed(2)}% + beta ${ps0.port.beta.value.toFixed(2)} × ${(erp0 * 100).toFixed(2)}% = ${fmtPct(ps0.port.capm.value, 1)} a year, scaled to ${Math.floor(days0)} days</div></td><td style="font:720 20px var(--sans)">${fmtPct(ps0.port.capmPace, 2)}</td></tr>
+    <tr><td>CAPM pace from Sept 22<div class="note" style="margin:2px 0 0">${(rf0 * 100).toFixed(2)}% + beta ${ps0.port.beta.value === null ? '—' : ps0.port.beta.value.toFixed(2)} × ${(erp0 * 100).toFixed(2)}% = ${fmtPct(ps0.port.capm.value, 1)} a year, scaled to ${Math.floor(days0)} days</div></td><td style="font:720 20px var(--sans)">${fmtPct(ps0.port.capmPace, 2)}</td></tr>
     <tr><td>Analysts' pace from Sept 22<div class="note" style="margin:2px 0 0">${fmtPct(ps0.port.implied.value, 1)} a year on the ${fmtWeight(ps0.port.implied.coverage)} with a Sept 22 target, scaled to ${Math.floor(days0)} days</div></td><td style="font:720 20px var(--sans)">${ps0.port.analystPace === null ? '—' : fmtPct(ps0.port.analystPace, 2)}</td></tr>`
       : '<tr><td colspan="2" class="note">No Sept 22 projection is recorded in this build, so there is no CAPM or analyst line for this period.</td></tr>'}</table>`;
   $('back-note').innerHTML = `Uses only data on record on Sept 22: the statement's holdings and weights, and each holding's beta over the year before (${cov.length} of ${rows.length} holdings had at least 120 daily returns; the rest are left out and the weights rescaled). The beta line leaves out the risk-free rate (market part only). ${rec0 ? `The CAPM and analyst lines use the recorded Sept 22 projection: ${esc(rec0.risk_free.source || 'risk-free rate')} (${esc(rec0.risk_free.date || '')}), ${esc(rec0.market_premium.source || 'market premium')} (${esc(rec0.market_premium.date || '')}), and analyst targets from dated copies of each page (<a href="${link('#otbl')}">table below</a> shows today's record).` : ''} See also <a href="${link('risk.html?split=since')}">the market or the stock</a>.`;
@@ -175,14 +181,14 @@ function drawTable() {
   const w = Math.max(300, $('odots').clientWidth || 700);
   $('odots').innerHTML = outlookSvg(rows, { w, rowH: w < 500 ? 24 : 28, labelW: w < 500 ? 56 : 120 });
   const cols = [['symbol', 'Holding'], ['w', 'Weight'], ['price', 'Price at record'], ['target', 'Target'], ['implied', 'Analysts'], ['ratings', 'Ratings'], ['beta', 'Beta'], ['capm', 'CAPM'], ['gap', 'Analysts − CAPM'], ['actual', 'Since record']];
-  const val = (r, k) => k === 'target' ? Number(r.target?.mean ?? -1) : k === 'gap' ? (r.implied ?? -9) - (r.capm ?? 0) : k === 'ratings' ? (r.target ? r.target.buy / (r.target.buy + r.target.hold + r.target.sell) : -1) : k === 'price' ? Number(r.price) : r[k] ?? -9;
+  const val = (r, k) => k === 'target' ? Number(r.target?.mean ?? -1) : k === 'gap' ? (r.implied ?? -9) - (r.capm ?? 0) : k === 'ratings' ? (ratingsCount(r.target) ? Number(r.target.buy || 0) / ratingsCount(r.target) : -1) : k === 'price' ? Number(r.price) : r[k] ?? -9;
   const sorted = [...rows].sort((a, b) => (sortK === 'symbol' ? a.symbol.localeCompare(b.symbol) : val(a, sortK) - val(b, sortK)) * sortD);
   $('otbl').innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th class="${k === 'symbol' ? 'l' : ''}" ${sortK === k ? `aria-sort="${sortD > 0 ? 'ascending' : 'descending'}"` : ''}><button data-k="${k}">${l}${sortK === k ? (sortD > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>
-    ${sorted.map(r => { const t = r.target, n = t ? t.buy + t.hold + t.sell : 0, gap = r.implied === null || r.capm === null ? null : r.implied - r.capm;
+    ${sorted.map(r => { const t = r.target, n = ratingsCount(t) || 0, gap = r.implied === null || r.capm === null ? null : r.implied - r.capm;
       return `<tr><td><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}"><b>${sym(r.symbol)}</b></a></td><td>${fmtWeight(r.w)}</td><td>$${fmtPrice(Number(r.price))}</td>
         <td>${t ? `$${fmtPrice(Number(t.mean))} <span class="muted">(${fmtPrice(Number(t.low))}–${fmtPrice(Number(t.high))})</span>` : `<span class="muted">${esc(r.target_note || 'none listed')}</span>`}</td>
         <td class="${r.implied === null ? 'muted' : dir(r.implied)}">${r.implied === null ? '—' : fmtPct(r.implied, 1)}</td>
-        <td>${t ? `<span class="rat" title="${t.buy} buy, ${t.hold} hold, ${t.sell} sell"><i class="b" style="width:${100 * t.buy / n}%"></i><i class="h" style="width:${100 * t.hold / n}%"></i><i class="s" style="width:${100 * t.sell / n}%"></i></span> <span class="muted">${t.buy}/${t.hold}/${t.sell}</span>` : '—'}</td>
+        <td>${t && n > 0 ? `<span class="rat" title="${t.buy} buy, ${t.hold} hold, ${t.sell} sell"><i class="b" style="width:${100 * t.buy / n}%"></i><i class="h" style="width:${100 * t.hold / n}%"></i><i class="s" style="width:${100 * t.sell / n}%"></i></span> <span class="muted">${t.buy}/${t.hold}/${t.sell}</span>` : '—'}</td>
         <td>${r.beta === null ? '—' : r.beta.toFixed(2)}</td><td>${r.capm === null ? '—' : fmtPct(r.capm, 1)}</td>
         <td class="${gap === null ? 'muted' : dir(gap)}">${gap === null ? '—' : fmtPct(gap, 1).replace('%', ' pts')}</td>
         <td class="${r.actual === null ? 'muted' : dir(r.actual)}">${r.actual === null ? '—' : fmtPct(r.actual, 1)}</td></tr>`; }).join('')}</tbody>`;

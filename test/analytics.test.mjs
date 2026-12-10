@@ -202,3 +202,22 @@ test('contribution since Sept 22 includes dividends and adds up to the club retu
   near(c[payer], L.bySymbol[payer] + L.dividends[payer]);
   assert.deepEqual(sinceContrib(null), {});
 });
+
+test('corrOrder: NaN correlations (no variance, too few closes) rank last instead of throwing', () => {
+  const syms = ['A', 'B', 'C', 'D'];
+  const M = syms.map((a, i) => syms.map((b, j) => (i === j ? 1 : NaN)));
+  const order = corrOrder(syms, M);
+  assert.deepEqual([...order].sort(), [0, 1, 2, 3]);
+  const M2 = [[1, 0.9, NaN, 0.1], [0.9, 1, NaN, 0.2], [NaN, NaN, 1, NaN], [0.1, 0.2, NaN, 1]];
+  const o2 = corrOrder(syms, M2);
+  assert.deepEqual([...o2].sort(), [0, 1, 2, 3]);
+  assert.equal(o2.at(-1), 2, 'the symbol with no correlations comes last');
+});
+
+test('alignedReturns: a window with no close in it is empty, not the whole history', () => {
+  const maps = closeMaps({ A: { closes: [{ date: '2026-01-02', close: 10 }, { date: '2026-01-05', close: 11 }] }, B: { closes: [{ date: '2026-01-02', close: 5 }, { date: '2026-01-05', close: 5.5 }] } });
+  const r = alignedReturns(maps, ['A', 'B'], '2026-06-01');
+  assert.deepEqual(r.dates, []);
+  assert.deepEqual(r.rets, { A: [], B: [] });
+  assert.equal(alignedReturns(maps, ['A', 'B'], '2026-01-01').dates.length, 1);
+});
