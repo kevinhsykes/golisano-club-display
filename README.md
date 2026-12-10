@@ -11,9 +11,12 @@ measurements. The Cloudflare Worker below refreshes every minute once a licensed
 | Page | Path | Use |
 |---|---|---|
 | Live board (interim) | `/board.html` | TV view that works today with no account or key: TradingView's free widget shows 15-minute-delayed prices for the holdings. No portfolio value. Also works opened as a local file. |
-| TV view | `/tv.html` | Full-screen 16:9 display for the cafe once a licensed feed runs: value, day change, gain, four rotating panels. |
+| TV view | `/tv.html` | Full-screen 16:9 display for the cafe: value, day change, return with dividends, eleven rotating panels (`docs/addresses.md` lists each `?panel=`). |
 | Web view | `/` (`index.html`) | Phones and laptops. The Canvas page links here. Sortable holdings table. |
 | Trades | `/trades.html` | Every buy and sale since the Sept 22 statement, with realized gains and stop-loss rules. |
+| Trade memo | `/moves.html` | One trade day: what was sold and bought, before and after, cash, results. The TV's QR code opens it. |
+| More pages | `/holding.html`, `/performance.html`, `/allocation.html`, `/risk.html`, `/outlook.html`, `/dividends.html`, `/calendar.html`, `/report.html`, `/methods.html` | One holding; what moved the return; where the money is; risk; forecasts and the Sept 22 scorecard; dividends; dates; a printable monthly report; how each number is made. Every address is in `docs/addresses.md`. |
+| Feed | `/feed.xml` | Atom feed of trade days (symbols and trade prices only). |
 | Quotes API | `/api/quotes` | Latest complete set of quotes, one per holding (last good set if a refresh fails). |
 | History API | `/api/history` | One closing snapshot per trading day. |
 | Health | `/api/health` | Last refresh attempt, error text if it failed, newest quote time. |

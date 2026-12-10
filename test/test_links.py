@@ -79,6 +79,17 @@ def tv_panels():
     return static, names
 
 
+class NoSiteAddress(unittest.TestCase):
+    def test_pages_never_name_the_personal_pages_address(self):
+        # The site moves to the club organization (O1) and GitHub does not redirect Pages (D11), so pages,
+        # scripts, the feed and share cards use relative addresses only.
+        bad = []
+        for f in sorted(WEB.rglob("*")):
+            if f.suffix in (".html", ".js", ".xml", ".css") and "kevinhsykes.github.io" in f.read_text(encoding="utf-8", errors="replace"):
+                bad.append(str(f.relative_to(WEB)))
+        self.assertEqual(bad, [])
+
+
 class Links(unittest.TestCase):
     def test_pages_and_scripts_were_found(self):
         self.assertGreaterEqual(len(pages()), 4)

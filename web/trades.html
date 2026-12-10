@@ -3,221 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Club Trades</title>
+<title>Trades · Investment Club</title>
+<meta property="og:title" content="Every trade the Investment Club made">
+<meta property="og:description" content="Each trade day since the Sept 22 statement, what we sold and bought, realized results and what the stocks did after.">
+<meta property="og:image" content="og/trades.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/atom+xml" title="Trade days" href="feed.xml">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
 <style>
-/* Trade history for phones and laptops. Same look as index.html. */
-:root {
-  --bg: #ffffff; --panel: #f6f4ef; --line: #e2ddd2; --text: #0b1f2e; --muted: #5b6874;
-  --gold: #9a7a35; --up: #11804a; --down: #c0392b; --warn-bg: #fff4d6; --warn: #7a5200;
-  --buy: #11804a; --sell: #b5532a; --badge-text: #fff;
-  --serif: Georgia, "DejaVu Serif", serif;
-  --sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b1620; --panel: #12212e; --line: #22384a; --text: #eef2f5; --muted: #9fb0bd;
-    --gold: #d5ba7e; --up: #3ccf86; --down: #ff7a6e; --warn-bg: #3d2d00; --warn: #ffd27a; --buy: #3ccf86; --sell: #ff9f6e; --badge-text: #0b1f2e;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0b1620; --panel: #12212e; --line: #22384a; --text: #eef2f5; --muted: #9fb0bd;
-  --gold: #d5ba7e; --up: #3ccf86; --down: #ff7a6e; --warn-bg: #3d2d00; --warn: #ffd27a; --buy: #3ccf86; --sell: #ff9f6e; --badge-text: #0b1f2e;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--sans); font-variant-numeric: tabular-nums; }
-.wrap { max-width: 1320px; margin: 0 auto; padding: 16px; }
-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid var(--gold); padding-bottom: 10px; }
-header h1 { margin: 0; font: 500 24px var(--serif); margin-right: auto; }
-header .org { display: block; font: 600 11px var(--sans); letter-spacing: .28em; color: var(--gold); text-transform: uppercase; }
-header .links { flex-basis: 100%; font: 13px var(--sans); } header .links a { color: inherit; }
-header .links b { font-weight: 700; }
-.asof { color: var(--muted); font-size: 13px; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 14px 0; }
-.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.kpi .s { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-.kpi .v { font: 600 22px var(--sans); margin-top: 2px; }
-.kpi .v2 { font-size: 13px; color: var(--muted); }
-.up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
-h2 { margin: 18px 0 8px; font: 500 18px var(--serif); }
-.day { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.day > .dh { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 10px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
-.day > .dh h3 { margin: 0; font: 600 16px var(--sans); margin-right: auto; }
-.day > .dh span { color: var(--muted); font-size: 13px; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
-th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
-th.l, td.l { text-align: left; }
-tr:last-child td { border-bottom: 0; }
-td.sym { font-weight: 700; }
-td.name { color: var(--muted); max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
-.act { display: inline-block; min-width: 42px; text-align: center; font: 700 11px/1 var(--sans); letter-spacing: .08em; padding: 4px 6px; border-radius: 4px; color: var(--badge-text); }
-.act.buy { background: var(--buy); } .act.sell { background: var(--sell); }
-.est { display: inline-block; font: 700 10px/1 var(--sans); letter-spacing: .06em; padding: 3px 5px; border-radius: 4px; background: var(--warn-bg); color: var(--warn); border: 1px solid currentColor; margin-left: 6px; }
-.notes { padding: 8px 12px 12px; font-size: 13px; color: var(--muted); }
-.notes p { margin: 4px 0; }
-.start { background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 12px; font-size: 14px; }
-.start b { font-weight: 600; }
-.walk { width: auto; border-collapse: collapse; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
-.walk td { padding: 3px 14px 3px 0; border: 0; text-align: left; white-space: nowrap; }
-.walk td.n { text-align: right; }
-.walk tr.total td { border-top: 1px solid var(--line); font-weight: 700; padding-top: 6px; }
-.empty { color: var(--muted); }
-footer { margin-top: 14px; font-size: 12px; color: var(--muted); }
-footer a { color: var(--gold); }
-
-.banner { margin-top: 12px; padding: 8px 12px; border-radius: 8px; }
-.banner:empty { display: none; }
-.banner.closed { background: var(--panel); color: var(--muted); }
-.banner.stale { background: var(--warn-bg); color: var(--warn); }
-@media (max-width: 560px) {
-  .table-wrap { overflow: visible; }
-  table, tbody, tr, td { display: block; width: 100%; }
-  thead { display: none; }
-  tbody tr { padding: 12px; border-bottom: 1px solid var(--line); }
-  td, td.l { text-align: left; padding: 3px 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
-  td.name { max-width: none; overflow: visible; }
-  td::before { content: attr(data-label); color: var(--muted); margin-right: 8px; font: 400 15px var(--sans); }
-  td.blank { display: none; }
-  /* Card heading: the BUY/SELL badge and the symbol on one line, without labels. */
-  td.side, td.sym { display: inline-block; width: auto; margin-right: 10px; vertical-align: middle; }
-  td.side::before, td.sym::before { content: none; }
-  td.sym { font-size: 20px; font-weight: 700; }
-}
-
+.tday { overflow: hidden; }
+.tday .dh { padding: 16px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; border-bottom: 1px solid var(--line); }
+.tday .dh h3 { margin: 4px 0 0; font: 700 19px/1.3 var(--sans); letter-spacing: -.01em; text-wrap: balance; }
+.tday .dh .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.tday .notes { padding: 10px 20px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+.tday .notes p { margin: 4px 0; }
+.tday tr.hide { display: none; }
+@media (max-width: 640px) { .tday .dh { grid-template-columns: 1fr; } }
+select.sel { font: 600 13px var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; height: 34px; padding: 0 10px; }
+.start { border: 1px dashed var(--line2); border-radius: 14px; padding: 14px 18px; font-size: 14px; color: var(--muted); }
+.start b { color: var(--text); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1><span class="org">Golisano Institute</span>Investment Club trades</h1>
-    <span class="asof" id="asof"></span>
-    <nav class="links"><a href="index.html">Portfolio</a> · <b>Trades</b> · <a href="screens.html">TV screens</a> · <a href="board.html">Live board</a></nav>
-  </header>
-  <div class="banner" id="banner" role="status"></div>
-  <section class="kpis" id="kpis"></section>
-  <h2>Trade history, newest first</h2>
-  <div id="days"></div>
-  <section id="cost-basis" hidden>
-    <h2>How the cost basis moved</h2>
-    <div class="start" id="basis"></div>
-  </section>
-  <h2>Starting point</h2>
-  <div class="start" id="start"></div>
-  <footer>
-    <p id="disclosure"></p>
-    <p>"Price since" compares today's price with the trade price: for a buy it is our gain on those shares; for a sale it is what the shares did after we sold them. Amounts exclude fees unless a fee is shown.</p>
-  </footer>
-</div>
+<main class="wrap">
+  <div class="notice-line" id="notice-line"></div>
+  <div class="alarm" id="alarm" role="alert" hidden></div>
+  <div class="ph"><div><div class="kicker">Trades</div><h1>Every trade since the Sept 22 statement</h1>
+    <p>Each trade day links to its memo. Prices marked EST are the market price at the time of the trade: the club does not get exact fills (decision D4), so the estimate stays the record.</p></div>
+    <a class="btn ghost" href="feed.xml">Follow trade days (Atom feed)</a></div>
+  <div class="card kpis" id="kpis"></div>
+
+  <div class="controls">
+    <span class="ctl-lab">Side</span><div id="c-side"></div>
+    <label class="ctl-lab" for="f-sym">Symbol</label><select id="f-sym" class="sel"></select>
+    <span class="ctl-lab">Order</span><div id="c-order"></div>
+  </div>
+  <section class="tl" id="days" style="margin-top:16px"></section>
+
+  <section id="since-sec" hidden><div class="sec-h"><h2>Since we sold</h2><span class="aside">sold out in the last 90 days and still priced</span></div>
+    <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl" id="since"></table></div></div>
+    <p class="note">Positive means the stock rose after we sold it: the sale missed that move. Negative means the sale avoided a fall. Price only, from the sale price to the newest saved price.</p></section>
+
+  <section id="real-sec" hidden><div class="sec-h"><h2>Realized results</h2><span class="aside" id="real-aside"></span></div>
+    <div class="card pad"><div id="real"></div><p class="note">Each sale against the average cost of the shares sold. A sale removes cost at the average, so the gain or loss is locked in at that moment.</p></div></section>
+
+  <section id="cost-basis" hidden><div class="sec-h"><h2>How the <span data-learn="basis">cost basis</span> moved</h2></div><div class="card pad" id="basis"></div></section>
+
+  <section><div class="start" id="start"></div></section>
+</main>
 <script type="module">
-import { costBasisWalk, costBasisStory, fetchJson, mergeQuotes, compute, totalGain, el, fmtUsd, fmtSignedUsd, fmtPct, fmtPrice, arrow, dir, fmtTime, fmtDay, newestQuote, marketStatus, freshness } from './core.js';
+import { costBasisWalk, costBasisStory, compute, totalGain, moveHeadline, kindLabel, swapCheck, el, fmtUsd, fmtSignedUsd, fmtPct, fmtPrice, arrow, dir, fmtTime, fmtYmd, fmtShortDate } from './core.js';
+import { esc, sparkline } from './ui.js';
+import { hbars, fillTip } from './charts.js';
+import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term } from './site.js';
+import { summary, sym, ymdLabel } from './club.js';
 
-const params = new URLSearchParams(location.search);
-const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
-const DATA = samePath(params.get('data')) || 'data/portfolio.json';
-const hideAmounts = params.get('amounts') === 'hide';
-if (params.get('theme')) document.documentElement.dataset.theme = params.get('theme');
-const $ = id => document.getElementById(id);
-const fmtDate = ymd => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${ymd}T12:00:00Z`));
-
-let payload;
-async function boot() {
-  try { payload = await fetchJson(DATA); } catch {
-    $('days').replaceChildren(el('p', { class: 'empty' }, 'Trade data is unavailable right now. Try reloading the page.'));
-    return;
-  }
-  render();
-  void refreshQuotes();
-  setInterval(refreshQuotes, 60000);
-}
-let refreshing = false;
-async function refreshQuotes() {
-  if (refreshing) return;
-  refreshing = true;
-  try {
-    if (payload.live_quotes_url) mergeQuotes(payload, await fetchJson(payload.live_quotes_url));
-  } catch { /* Keep saved prices and update their age status. */ }
-  finally { refreshing = false; render(); }
-}
-
+topbar('trades.html');
+const payload = await loadPayload();
+const X = summary(payload);
+renderStatus(payload);
+let side = state.get('side', 'all'), fsym = state.get('s', ''), order = state.get('order', 'new');
 let jumped = false;
+
 function render() {
-  const dollars = payload.amounts === 'shown' && !hideAmounts;
-  const trades = [...(payload.trades || [])].sort((a, b) => b.executed_at_utc.localeCompare(a.executed_at_utc));
-  const prices = new Map(payload.quotes.items.map(q => [q.symbol, Number(q.price)]));
-  const newest = newestQuote(payload.quotes.items);
-  $('asof').textContent = `Prices as of ${fmtTime(newest)}, ${fmtDay(newest)}`;
-
-  const now = Date.now();
-  const st = marketStatus(now, payload.calendar);
-  const fr = freshness(payload.quotes.items, st, now, payload.quotes.meta?.delay_minutes || 0);
-  $('banner').className = 'banner ' + fr.level;
-  $('banner').textContent = fr.level === 'stale'
-    ? `${fr.reason}. These numbers are from ${fmtTime(newest)}, ${fmtDay(newest)}.`
-    : fr.level === 'closed' ? 'Market closed. Showing the last saved prices.' : '';
-
-  const s = compute(payload);
-  const tg = totalGain(payload, s);
+  const dollars = X.d;
+  const trades = [...(payload.trades || [])];
+  const prices = new Map(X.S.rows.map(r => [r.symbol, r.price]));
+  for (const w of payload.watch || []) if (w.price) prices.set(w.symbol, Number(w.price));
+  const tg = totalGain(X.b, X.S);
   const sum = (type, k) => trades.filter(t => t.type === type).reduce((a, t) => a + Number(t[k] || 0), 0);
-  const kpi = (label, v, d, v2) => el('div', { class: 'kpi' }, el('div', { class: 's' }, label),
-    el('div', { class: `v ${d === undefined ? '' : dir(d)}` }, v), v2 ? el('div', { class: 'v2' }, v2) : null);
   const buys = trades.filter(t => t.type === 'buy').length, sells = trades.filter(t => t.type === 'sell').length;
-  $('kpis').replaceChildren(
-    kpi('Trades recorded', String(trades.length), undefined, `${buys} buy${buys === 1 ? '' : 's'}, ${sells} sale${sells === 1 ? '' : 's'}`),
-    ...(dollars ? [
-      kpi('Bought', fmtUsd(sum('buy', 'amount'), true)),
-      kpi('Sold', fmtUsd(sum('sell', 'amount'), true)),
-      kpi('Realized gain from sales', fmtSignedUsd(sum('sell', 'realized_gain'), true), sum('sell', 'realized_gain')),
-    ] : s.approx
-      ? [kpi('Gain from sales', tg.realizedShare === null ? '—' : `≈${fmtPct(tg.realizedShare, 1)}`, tg.realizedShare || 0, 'share of total cost, approximate')]
-      : [kpi('Gain from sales', tg.realized ? fmtPct(tg.realized / (s.cost + tg.soldCost)) : '—', tg.realized, 'share of total cost')]),
-  );
-
-  if (!trades.length) {
-    $('days').replaceChildren(el('p', { class: 'empty' }, 'No trades recorded since our first saved statement (Sept 22, 2026).'));
-  } else {
-    const byDay = new Map();
-    for (const t of trades) { if (!byDay.has(t.trade_date)) byDay.set(t.trade_date, []); byDay.get(t.trade_date).push(t); }
-    $('days').replaceChildren(...[...byDay].map(([ymd, list]) => {
-      const bought = list.filter(t => t.type === 'buy').reduce((a, t) => a + Number(t.amount || 0), 0);
-      const sold = list.filter(t => t.type === 'sell').reduce((a, t) => a + Number(t.amount || 0), 0);
-      const cols = [
-        ['Time', t => t.time_note || fmtTime(Date.parse(t.executed_at_utc)), 'l narrow-hide'],
-        ['', t => el('span', { class: `act ${t.type}` }, t.type === 'buy' ? 'BUY' : 'SELL'), 'l side'],
-        ['Symbol', t => t.symbol.replace('/', '.'), 'l sym'],
-        ['Name', t => t.name, 'l name narrow-hide'],
-        ...(dollars ? [['Shares', t => t.shares]] : []),
-        ['Price', t => [`$${fmtPrice(Number(t.price))}`, t.estimated ? el('span', { class: 'est', title: t.price_note || '' }, 'EST') : null]],
-        ...(dollars ? [['Amount', t => fmtUsd(Number(t.amount), true)]] : []),
-        ['Now', t => (prices.has(t.symbol) ? `$${fmtPrice(prices.get(t.symbol))}` : '—'), 'narrow-hide'],
-        ['Price since', t => {
-          const p = prices.get(t.symbol);
-          if (!p) return '—';
-          const x = p / Number(t.price) - 1;
-          return el('span', { class: dir(t.type === 'buy' ? x : -x) }, `${arrow(x)} ${fmtPct(x, 1)}`);
-        }],
-        ...(dollars ? [['Realized', t => (t.realized_gain ? el('span', { class: dir(Number(t.realized_gain)) }, fmtSignedUsd(Number(t.realized_gain), true)) : '')]] : []),
-      ];
-      const notes = [
-        ...list.filter(t => t.stop).map(t => el('p', {}, t.stop.status === 'proposed'
-          ? [el('b', {}, `${t.symbol} stop-loss idea, for club discussion: $${fmtPrice(Number(t.stop.price))}. `), `${t.stop.rule || ''} Proposed in the pitch notes; the club has not adopted it, and no sell order is placed.`]
-          : [el('b', {}, `${t.symbol} stop-loss: $${fmtPrice(Number(t.stop.price))}. `), `${t.stop.rule || ''} Checked at the close; no automatic sell order.`])),
-        ...(list.some(t => t.estimated) ? [el('p', {}, 'EST: estimated price. ', list.find(t => t.estimated).price_note || '')] : []),
-      ];
-      return el('section', { class: 'day' },
-        el('div', { class: 'dh' }, el('h3', {}, fmtDate(ymd)),
-          dollars ? el('span', {}, `Bought ${fmtUsd(bought, true)} · Sold ${fmtUsd(sold, true)} · Net ${fmtSignedUsd(sold - bought, true)} cash`) : null),
-        el('div', { class: 'table-wrap' }, el('table', {},
-          el('thead', {}, el('tr', {}, ...cols.map(([h, , c]) => el('th', { class: c || null, scope: 'col' }, h)))),
-          el('tbody', {}, ...list.map(t => el('tr', {}, ...cols.map(([h, f, c]) => { const v = f(t); return el('td', { class: [c, v === '' || v === null ? 'blank' : null].filter(Boolean).join(' ') || null, 'data-label': h }, v); })))))),
-        notes.length ? el('div', { class: 'notes' }, notes) : null);
-    }));
+  const days = (payload.moves || []).length;
+  const k = (l, v, cls, s) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s}</div></div>`;
+  $('kpis').innerHTML = [
+    k('Trades recorded', String(trades.length), '', `${buys} buy${buys === 1 ? '' : 's'}, ${sells} sale${sells === 1 ? '' : 's'} on ${days} trade day${days === 1 ? '' : 's'}`),
+    ...(dollars ? [k('Bought', fmtUsd(sum('buy', 'amount')), '', 'shares × price + fees'), k('Sold', fmtUsd(sum('sell', 'amount')), '', 'proceeds after fees'),
+      k(term('realized', 'Realized gain'), fmtSignedUsd(sum('sell', 'realized_gain'), true), dir(sum('sell', 'realized_gain')), tg.estimated ? 'some at estimated prices' : 'from sales')]
+      : [k(term('realized', 'Gain from sales'), tg.realized ? fmtPct(tg.realized / (X.S.cost + tg.soldCost)) : '—', dir(tg.realized), 'share of total cost')]),
+  ].join('');
+  // filters
+  segmented($('c-side'), [{ v: 'all', label: 'All' }, { v: 'buy', label: 'Buys' }, { v: 'sell', label: 'Sales' }], side, v => { side = v; state.set({ side }); render(); }, 'Side');
+  segmented($('c-order'), [{ v: 'new', label: 'Newest' }, { v: 'old', label: 'Oldest' }], order, v => { order = v; state.set({ order }); render(); }, 'Order');
+  const syms = [...new Set(trades.map(t => t.symbol))].sort();
+  $('f-sym').innerHTML = `<option value="">All symbols</option>${syms.map(s => `<option value="${esc(s)}" ${s === fsym ? 'selected' : ''}>${esc(sym(s))}</option>`).join('')}`;
+  const keep = t => (side === 'all' || t.type === side) && (!fsym || t.symbol === fsym);
+  const moves = [...(payload.moves || [])].sort((a, b) => (order === 'new' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
+  const cards = moves.map(m => {
+    const list = trades.filter(t => t.trade_date === m.date).sort((a, b) => a.executed_at_utc.localeCompare(b.executed_at_utc));
+    const shown = list.filter(keep);
+    if (!shown.length) return '';
+    const bought = list.filter(t => t.type === 'buy').reduce((a, t) => a + Number(t.amount || 0), 0);
+    const sold = list.filter(t => t.type === 'sell').reduce((a, t) => a + Number(t.amount || 0), 0);
+    const sc = swapCheck(m, prices);
+    const rowsHtml = shown.map(t => {
+      const p = prices.get(t.symbol), x = p ? p / Number(t.price) - 1 : null;
+      return `<tr><td class="l">${esc(t.time_note || fmtTime(Date.parse(t.executed_at_utc)))}</td>
+        <td class="l"><span class="side ${t.type}">${t.type === 'buy' ? 'BUY' : 'SELL'}</span></td>
+        <td class="l"><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(t.symbol)}`)}"><b>${esc(sym(t.symbol))}</b></a> <span class="muted hide-md">${esc(t.name)}</span></td>
+        ${dollars ? `<td>${esc(t.shares)}</td>` : ''}
+        <td>$${fmtPrice(Number(t.price))}${t.estimated ? `<span class="est" title="${esc(t.price_note || '')}">EST</span>` : ''}</td>
+        ${dollars ? `<td>${fmtUsd(Number(t.amount), true)}</td>` : ''}
+        <td>${p ? `$${fmtPrice(p)}` : '—'}</td>
+        <td>${x === null ? '—' : `<span class="${dir(t.type === 'buy' ? x : -x)}">${arrow(x)} ${fmtPct(x, 1)}</span>`}</td>
+        ${dollars ? `<td>${t.realized_gain ? `<span class="${dir(Number(t.realized_gain))}">${fmtSignedUsd(Number(t.realized_gain), true)}</span>` : ''}</td>` : ''}</tr>`;
+    }).join('');
+    const notes = [
+      ...list.filter(t => t.stop).map(t => t.stop.status === 'proposed'
+        ? `<p><b>${esc(t.symbol)} stop-loss idea, for club discussion: $${fmtPrice(Number(t.stop.price))}.</b> ${esc(t.stop.rule || '')} Proposed in the pitch notes; the club has not adopted it, and no sell order is placed.</p>`
+        : `<p><b>${esc(t.symbol)} stop-loss: $${fmtPrice(Number(t.stop.price))}.</b> ${esc(t.stop.rule || '')} Checked at the close; no automatic sell order.</p>`),
+      ...(list.some(t => t.estimated) ? [`<p>EST: estimated price. ${esc(list.find(t => t.estimated).price_note || '')}</p>`] : []),
+    ];
+    return `<article class="tl-item"><div class="card tday"><div class="dh"><div><div class="kicker">${esc(fmtYmd(m.date))}${m.time_note ? ` · ${esc(m.time_note)}` : ''}</div>
+        <h3>${esc(moveHeadline(m))}</h3>
+        <div class="meta">${dollars ? `Bought ${fmtUsd(bought, true)} · Sold ${fmtUsd(sold, true)} · Net ${fmtSignedUsd(sold - bought, true)} cash` : `${list.length} trade${list.length === 1 ? '' : 's'}`}${sc.edge !== null ? ` · switch check: <b class="${dir(sc.edge)}">${sc.edge >= 0 ? 'ahead' : 'behind'} ${Math.abs(sc.edge * 100).toFixed(1)} pts</b>` : ''}</div></div>
+        <a class="btn" href="${link(`moves.html?d=${m.date}`)}">Memo →</a></div>
+      <div class="tbl-wrap"><table class="tbl trades"><thead><tr><th class="l">Time</th><th class="l"></th><th class="l">Symbol</th>${dollars ? '<th>Shares</th>' : ''}<th>Price</th>${dollars ? '<th>Amount</th>' : ''}<th>Now</th><th>Since</th>${dollars ? '<th>Realized</th>' : ''}</tr></thead><tbody>${rowsHtml}</tbody></table></div>
+      ${notes.length ? `<div class="notes">${notes.join('')}</div>` : ''}</div></article>`;
+  }).filter(Boolean);
+  $('days').innerHTML = cards.join('') || '<p class="empty-note">No trades match these filters.</p>';
+  // since we sold
+  const W = payload.watch || [];
+  $('since-sec').hidden = !W.length;
+  if (W.length) {
+    $('since').innerHTML = `<thead><tr><th class="l">Sold</th><th>On</th><th>At</th><th>Now</th><th>Since</th><th class="hide-md">Three months</th></tr></thead><tbody>${W.map(w => {
+      const x = Number(w.price) / Number(w.exit_price) - 1;
+      return `<tr><td class="l"><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(w.symbol)}`)}"><b>${esc(sym(w.symbol))}</b></a> <span class="muted">${esc(w.name)}</span></td><td>${esc(ymdLabel(w.exit_date))}</td>
+        <td>${w.estimated ? '~' : ''}$${fmtPrice(Number(w.exit_price))}</td><td>$${fmtPrice(Number(w.price))}</td><td class="${dir(-x)}">${arrow(x)} ${fmtPct(x, 1)}</td>
+        <td class="hide-md">${sparkline((w.spark || []).concat([Number(w.price)]), { w: 110, h: 28, stroke: 1.6, base: Number(w.exit_price) })}</td></tr>`;
+    }).join('')}</tbody>`;
   }
-
+  // realized results
+  const sales = trades.filter(t => t.type === 'sell');
+  $('real-sec').hidden = !sales.length;
+  if (sales.length) {
+    const legs = (payload.moves || []).flatMap(m => m.legs.filter(l => l.realized_pct !== null && l.realized_pct !== undefined).map(l => ({ m, l })));
+    $('real-aside').textContent = dollars ? `${fmtSignedUsd(sum('sell', 'realized_gain'), true)} in all` : 'as a share of the cost of the shares sold';
+    hbars($('real'), legs.map(({ m, l }) => ({ label: sym(l.symbol), sub: ymdLabel(m.date), value: Number(l.realized_pct),
+      tip: t => fillTip(t, `${sym(l.symbol)} · ${kindLabel(l.kind)} on ${fmtShortDate(Date.parse(m.date + 'T16:00:00Z'))}`, [{ label: 'against average cost', value: fmtPct(Number(l.realized_pct), 1), cls: dir(Number(l.realized_pct)) }, ...(dollars && l.realized !== undefined ? [{ label: 'realized', value: fmtSignedUsd(Number(l.realized), true) }] : [])], l.estimated ? 'Estimated sale price' : null) })),
+    { fmt: v => fmtPct(v, 1), labelW: 120, height: 28 });
+  }
   // How the cost basis moved: statement + bought - original cost of shares sold = now.
-  const w = costBasisWalk(payload);
+  const w = costBasisWalk(X.b);
   // A wrong explanation is worse than none: show it only when it adds up to today's basis to the cent.
-  const ties = w && Math.abs(w.end - compute(payload).cost) < 0.005;
+  const ties = w && Math.abs(w.end - compute(X.b).cost) < 0.005;
   const est = type => (payload.trades || []).some(t => t.type === type && t.estimated);
   $('cost-basis').hidden = true;
   if (dollars && ties && (w.bought || w.removed)) {   // dollar figures: never with ?amounts=hide
@@ -226,25 +156,19 @@ function render() {
       el('table', { class: 'walk' }, el('tbody', {},
         row('Sept 22 statement', fmtUsd(w.start, true)),
         row('+ Bought', fmtSignedUsd(w.bought, true)),
-        row('\u2212 Original cost of shares sold', fmtSignedUsd(-w.removed, true)),
+        row('− Original cost of shares sold', fmtSignedUsd(-w.removed, true)),
         row('= Cost basis now', fmtUsd(w.end, true), 'total'))),
       ...costBasisStory(w, est('sell'), est('buy')).map(t => el('p', {}, t)),
-      el('p', {}, 'Cost basis is what we paid for what we hold now. It does not move with prices. It rises when shares are bought and falls by the original cost of shares that are sold.'),
-      el('p', {}, '"Gain vs cost" on the portfolio page counts the realized gain once and divides by the money the club put in, so a reinvested gain does not inflate the percentage.'));
+      el('p', { class: 'note' }, 'Cost basis is what we paid for what we hold now. It does not move with prices. It rises when shares are bought and falls by the original cost of shares that are sold. "Gain, all in" on the overview counts the realized gain once and divides by the money the club put in, so a reinvested gain does not inflate the percentage.'));
     $('cost-basis').hidden = false;
-    // The section appears after the data loads, so a link to it has to be followed by hand, once.
     if (location.hash === '#cost-basis' && !jumped) { jumped = true; $('cost-basis').scrollIntoView(); }
   }
-  $('start').replaceChildren(
-    el('b', {}, 'Sept 22, 2026 brokerage statement. '),
-    dollars && payload.statement.value
-      ? `The club held 18 positions worth ${fmtUsd(Number(payload.statement.value), true)} at a cost of ${fmtUsd(Number(payload.statement.basis), true)}. `
-      : 'The club held 18 positions. ',
-    'Purchase dates for those positions are not on record, so this history starts there. Every trade above is applied on top of that statement.');
-  $('disclosure').textContent = payload.disclosure;
+  $('start').innerHTML = `<b>Sept 22, 2026 brokerage statement.</b> ${dollars && payload.statement.value ? `The club held 18 positions worth ${fmtUsd(Number(payload.statement.value), true)} at a cost of ${fmtUsd(Number(payload.statement.basis), true)}. ` : 'The club held 18 positions. '}Purchase dates for those positions are not on record, so this history starts there. Every trade above is applied on top of that statement.`;
+  applyLearn(document);
 }
-
-boot();
+$('f-sym').addEventListener('change', () => { fsym = $('f-sym').value; state.set({ s: fsym }); render(); });
+render();
+footer(payload);
 </script>
 </body>
 </html>

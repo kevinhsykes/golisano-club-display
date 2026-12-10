@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share card</title>
+<!-- Template for the 1200x630 Open Graph images in this folder (tools/og_images.py renders it).
+     No portfolio numbers: a shared link's preview stays true however old it is. -->
+<style>
+@font-face { font-family: Inter; src: url(../fonts/InterVariable.woff2) format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+body { background: #070e18; color: #eef3f8; font-family: Inter, sans-serif; position: relative; }
+main { position: absolute; left: 80px; top: 76px; width: 1000px; display: flex; flex-direction: column; gap: 30px; }
+.k { font: 700 22px Inter; letter-spacing: .28em; color: #e3bd72; text-transform: uppercase; }
+h1 { margin: 0; font: 760 80px/1.04 Inter; letter-spacing: -.035em; max-width: 980px; }
+p { margin: 0; font: 500 31px/1.35 Inter; color: #9aabc0; max-width: 860px; }
+.bar { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: linear-gradient(#e3bd72, #c49440); }
+.f { position: absolute; left: 80px; bottom: 60px; right: 80px; display: flex; justify-content: space-between; font: 600 21px Inter; color: #6c7e95; border-top: 1px solid #1c2c40; padding-top: 24px; }
+.f b { color: #e3bd72; font-weight: 650; }
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main><div class="k">Golisano Institute · Investment Club</div>
+<h1 id="t">Portfolio</h1>
+<p id="s"></p></main>
+<div class="f"><span>Student-run portfolio · <b>Educational display, not investment advice</b></span><span>Saved prices, not a live feed</span></div>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById('t').textContent = q.get('t') || 'Portfolio';
+document.getElementById('s').textContent = q.get('s') || '';
+</script>
+</body>
+</html>

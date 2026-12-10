@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar · Investment Club</title>
+<meta property="og:title" content="Investment Club calendar">
+<meta property="og:description" content="Earnings, ex-dividend and pay dates for our holdings, trade days and market holidays.">
+<meta property="og:image" content="og/calendar.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+.mnav { display: flex; align-items: center; gap: 10px; }
+.mnav button { all: unset; cursor: pointer; width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 9px; border: 1px solid var(--line2); }
+.mnav button:hover { background: var(--surface2); } .mnav b { min-width: 140px; text-align: center; }
+.tagk { display: inline-block; min-width: 64px; text-align: center; font: 750 10px/1 var(--sans); letter-spacing: .08em; padding: 5px 6px; border-radius: 6px; text-transform: uppercase; }
+.tagk.ex { background: var(--gold-soft); color: var(--gold); } .tagk.pay { background: var(--up-bg); color: var(--up); } .tagk.earn { background: color-mix(in srgb, var(--s-iwm) 16%, var(--surface)); color: var(--s-iwm); } .tagk.mkt { background: var(--surface2); color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="notice-line" id="notice-line"></div>
+  <div class="alarm" id="alarm" role="alert" hidden></div>
+  <div class="ph"><div><div class="kicker">Calendar</div><h1>What is coming up</h1>
+    <p>Earnings and dividend dates for what we hold, our trade days, and the days the market is closed or closes early.</p></div>
+    <button class="btn ghost" id="ics" type="button">Add upcoming dates to your calendar (.ics)</button></div>
+  <div class="controls"><span class="ctl-lab">Show</span><div id="c-kinds"></div></div>
+  <section class="g21" style="margin-top:14px">
+    <div class="card pad"><div class="head"><h3>Month</h3><div class="mnav"><button id="m-prev" type="button" aria-label="Previous month">‹</button><b id="m-lab"></b><button id="m-next" type="button" aria-label="Next month">›</button></div></div>
+      <div id="cal" style="margin-top:12px"></div>
+      <div class="legend"><span><span class="tagk earn">earnings</span></span><span><span class="tagk ex">ex-dividend</span></span><span><span class="tagk pay">pay date</span></span><span><span class="tagk mkt">trade day</span></span></div></div>
+    <div class="card pad"><h3>Next 60 days</h3><ul class="agenda" id="agenda" style="margin-top:8px"></ul></div>
+  </section>
+  <p class="note" id="src-note"></p>
+</main>
+<script type="module">
+import { fmtYmd } from './core.js';
+import { esc } from './ui.js';
+import { $, topbar, loadPayload, renderStatus, footer, link, state, chips, now } from './site.js';
+import { summary, sym, renderMonth, shiftMonth, calendarEvents } from './club.js';
+import { etParts } from './core.js';
+
+topbar('calendar.html');
+const P = await loadPayload();
+const X = summary(P);
+renderStatus(P);
+let ym = state.get('m', new Date(now()).toISOString().slice(0, 7));
+let kinds = state.list('k', ['earn', 'ex', 'pay', 'trade', 'mkt']);
+const cal = calendarEvents(P);
+const holdings = new Set(X.S.rows.map(r => r.symbol));
+const all = [
+  ...cal.filter(e => e.type === 'earnings').map(e => ({ date: e.date, kind: 'earn', label: `${sym(e.symbol)} earnings`, sym: e.symbol,
+    detail: `${e.time ? esc(e.time) + ' · ' : ''}${e.confirmed === false ? 'expected, not confirmed' : 'confirmed'}`, src: e.source_url, href: link(`holding.html?s=${encodeURIComponent(e.symbol)}`) })),
+  ...cal.filter(e => e.type === 'ex_dividend').map(e => ({ date: e.date, kind: 'ex', label: `${sym(e.symbol)} ex-div`, sym: e.symbol, detail: e.amount ? `$${esc(e.amount)} a share · own it the day before` : 'own it the day before', src: e.source_url, href: link(`holding.html?s=${encodeURIComponent(e.symbol)}`) })),
+  ...(P.dividends || []).filter(r => !cal.some(e => e.type === 'ex_dividend' && e.symbol === r.symbol && e.date === r.ex_date)).map(r => ({ date: r.ex_date, kind: 'ex', label: `${sym(r.symbol)} ex-div`, sym: r.symbol, detail: `$${r.per_share} a share`, src: r.source_urls?.[0], href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`) })),
+  ...(P.dividends || []).filter(r => r.pay_date).map(r => ({ date: r.pay_date, kind: 'pay', label: `${sym(r.symbol)} pays`, sym: r.symbol, detail: `$${r.per_share} a share${X.d ? ` · $${Number(r.amount).toFixed(2)} for us` : ''}`, src: r.source_urls?.[1], href: link('dividends.html') })),
+  ...(P.moves || []).map(m => ({ date: m.date, kind: 'trade', label: 'Trade day', detail: m.legs.map(l => `${l.kind === 'exit' || l.kind === 'trim' ? 'sold' : 'bought'} ${sym(l.symbol)}`).join(', '), href: link(`moves.html?d=${m.date}`) })),
+  ...(P.calendar?.weekday_holidays || []).map(dd => ({ date: dd, kind: 'mkt', label: 'Market closed', detail: 'NYSE holiday' })),
+  ...Object.entries(P.calendar?.early_closes || {}).map(([dd, t]) => ({ date: dd, kind: 'mkt', label: `Closes ${t}`, detail: `NYSE early close, ${t} ET` })),
+];
+function render() {
+  chips($('c-kinds'), [{ v: 'earn', label: 'Earnings' }, { v: 'ex', label: 'Ex-dividend' }, { v: 'pay', label: 'Pay dates' }, { v: 'trade', label: 'Trade days' }, { v: 'mkt', label: 'Market hours' }], kinds, v => { kinds = v; state.set({ k: v }); render(); }, 'Show');
+  const shown = all.filter(e => kinds.includes(e.kind));
+  $('m-lab').textContent = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${ym}-15T12:00:00Z`));
+  renderMonth($('cal'), ym, shown.map(e => ({ ...e, kind: e.kind === 'mkt' ? 'trade' : e.kind })), P.calendar);
+  const today = etParts(now()).ymd, end = new Date(`${today}T12:00:00Z`); end.setUTCDate(end.getUTCDate() + 60);
+  const up = shown.filter(e => e.date >= today && e.date <= end.toISOString().slice(0, 10)).sort((a, b) => a.date.localeCompare(b.date));
+  $('agenda').innerHTML = up.map(e => `<li><span class="when">${esc(fmtYmd(e.date).replace(/^\w+, /, ''))}<br><small class="muted" style="font-weight:500">${esc(fmtYmd(e.date).split(',')[0])}</small></span>
+      <span class="what">${e.href ? `<a href="${esc(e.href)}">${esc(e.label)}</a>` : esc(e.label)}<small>${e.detail}${e.src ? ` · <a href="${esc(e.src)}" target="_blank" rel="noopener">source</a>` : ''}</small></span><span class="tagk ${e.kind}">${e.kind === 'earn' ? 'earnings' : e.kind === 'ex' ? 'ex-div' : e.kind === 'pay' ? 'pay' : e.kind === 'trade' ? 'trade' : 'market'}</span></li>`).join('')
+    || '<li><span></span><span class="what muted">Nothing in the next 60 days with these filters.</span><span></span></li>';
+  $('src-note').innerHTML = `${cal.length ? `Earnings and declared ex-dividend dates: ${esc(P.calendar_events?.collected_at_utc ? `collected ${P.calendar_events.collected_at_utc.slice(0, 10)}` : 'calendar file')}; each links to its source. Earnings dates are often expected, not confirmed, until the company announces them.`
+    : 'Upcoming earnings and declared ex-dividend dates appear here once tools/snapshot_calendar.py (issue #42) adds them to the build; until then the calendar shows past dividends, pay dates, trade days and market hours.'}
+    Past dividends: Yahoo Finance and Nasdaq. Market holidays and early closes: the NYSE calendar in the repository (exchange_calendars).`;
+}
+$('m-prev').onclick = () => { ym = shiftMonth(ym, -1); state.set({ m: ym }); render(); };
+$('m-next').onclick = () => { ym = shiftMonth(ym, 1); state.set({ m: ym }); render(); };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowLeft' && !e.target.closest('.ichart')) $('m-prev').click(); if (e.key === 'ArrowRight' && !e.target.closest('.ichart')) $('m-next').click(); });
+// .ics of upcoming dates (built in the browser; nothing is sent anywhere)
+$('ics').onclick = () => {
+  const today = etParts(now()).ymd;
+  const evs = all.filter(e => e.date >= today && e.kind !== 'trade');
+  const d8 = s => s.replace(/-/g, '');
+  const next = s => { const x = new Date(`${s}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Golisano Investment Club//Calendar//EN', 'CALSCALE:GREGORIAN',
+    ...evs.flatMap((e, i) => ['BEGIN:VEVENT', `UID:${d8(e.date)}-${e.kind}-${e.sym || i}@club-calendar`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+      `DTSTART;VALUE=DATE:${d8(e.date)}`, `DTEND;VALUE=DATE:${d8(next(e.date))}`, `SUMMARY:${e.label.replace(/[,;]/g, ' ')}`, `DESCRIPTION:${String(e.detail).replace(/<[^>]+>/g, '').replace(/[,;]/g, ' ')}`, 'END:VEVENT']),
+    'END:VCALENDAR'];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+  a.download = 'investment-club-calendar.ics';
+  a.click();
+};
+render();
+footer(P);
+</script>
+</body>
+</html>
