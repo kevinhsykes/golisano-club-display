@@ -8,17 +8,22 @@ code. You work with Claude, and Claude already knows the club's rules: it reads 
 
 1. **Accept the GitHub invite** (email, or the bell icon on github.com) and turn on two-factor
    authentication: GitHub > Settings > Password and authentication.
-2. **Install GitHub Desktop** from <https://desktop.github.com> and sign in with your GitHub account.
-3. In GitHub Desktop: **File > Clone repository**, pick `golisano-club-display`, and keep the
+2. **Install Git for Windows** from <https://git-scm.com/download/win> (keep every default).
+   Claude needs it to open pull requests for you; GitHub Desktop's own copy is hidden from other
+   apps. If the laptop asks for an administrator password, use the "Portable" download on the
+   same page, or ask IT. The first time Claude pushes, a GitHub sign-in window opens: sign in.
+3. **Install GitHub Desktop** from <https://desktop.github.com> and sign in with your GitHub account.
+4. In GitHub Desktop: **File > Clone repository**, pick `golisano-club-display`, and keep the
    suggested folder (`Documents\GitHub\golisano-club-display`).
-4. Open the **Claude desktop app**, sign in with your Golisano account, and click the **Code** tab.
-5. Under the prompt box, choose **Local**, then **Open folder…**, and pick that folder.
-6. Type: `What does this repository do, and what changed this week?`
-7. When Claude asks to run a command, read what it wants to run. Common safe ones (build, tests,
+5. Open the **Claude desktop app**, sign in with your Golisano account, and click the **Code** tab.
+6. Under the prompt box, choose **Local**, then **Open folder…**, and pick that folder.
+7. Type: `What does this repository do, and what changed this week?`
+8. When Claude asks to run a command, read what it wants to run. Common safe ones (build, tests,
    reading files) are already allowed for this folder.
 
-If Claude says Git, Python or Node is missing, ask it what to install. Without Python and Node it
-can still make the change: the pull request's `checks` run the build and tests on GitHub.
+If Claude says Python or Node is missing, that is fine (they are optional; it can tell you how to
+install them). Without them it can still make the change: the pull request's `checks` run the
+build and tests on GitHub.
 
 ## Every time
 
