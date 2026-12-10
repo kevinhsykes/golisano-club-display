@@ -240,6 +240,12 @@ pointer leaves, and numbers that disagree with the label next to the target. It 
 (`--out`). Options: `--base URL` (a site you already serve), `--page allocation`, `--size 390`. It
 is a triage tool, not part of the `checks` job. `test/test_ui_audit.py` covers its flag rules.
 
+`python3 tools/page_check.py` opens every page (and every TV panel) in the three data modes (full,
+`?amounts=hide`, and percent-only `?data=data/portfolio.public.json`) and lists script errors and any
+"NaN", "undefined" or "Infinity" a reader would see. `test/test_page_check.py` uses it with changed
+copies of the payload (a trade day with no trade rows, a field left out) to check that a missing
+figure prints as a dash and never blanks a section. Same browser needs as `tools/screens.py`.
+
 ## TV setup
 
 The school's screens run **Yodeck**. Add each page as a Web Page media item (Media > Web Pages >

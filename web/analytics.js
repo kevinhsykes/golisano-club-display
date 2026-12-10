@@ -175,6 +175,19 @@ export function linkedContrib(ret, contrib, i0, i1, divContrib = {}) {
   return { bySymbol: out, dividends: divs, total: g - 1 };
 }
 
+// Each holding's contribution to the club's return since Sept 22, dividends included, to the last close
+// (the live point has no per-holding split). One figure for every page that shows it (overview table,
+// allocation, holding page), matching performance.html's default ("Dividends" on) and the monthly
+// report; the parts add up to the club's return with dividends. {} when there is no daily series.
+export function sinceContrib(D) {
+  if (!D) return {};
+  const iEnd = D.ret.length - 1 - (D.live ? 1 : 0);
+  const L = linkedContrib(D.ret, D.contrib, 0, iEnd, D.divContrib || {});
+  const out = {};
+  for (const s of new Set([...Object.keys(L.bySymbol), ...Object.keys(L.dividends)])) out[s] = (L.bySymbol[s] || 0) + (L.dividends[s] || 0);
+  return out;
+}
+
 // ---------- what-if ----------
 // "If the S&P 500 moves m, beta says we move about beta x m." Also the spread of what actually happened
 // on similar days, when given the club's and SPY's daily returns: days where SPY moved within `band` of m.

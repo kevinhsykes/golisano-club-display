@@ -428,17 +428,29 @@ export function historySeries(payload, summary) {
 
 const usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 const usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const fmtUsd = (x, cents = false) => (cents ? usd2 : usd0).format(x);
-export const fmtSignedUsd = (x, cents = false) => `${x >= 0 ? '+' : '−'}${(cents ? usd2 : usd0).format(Math.abs(x))}`;
-export const fmtPct = (x, digits = 2) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(digits)}%`;
-export const fmtWeight = x => `${(x * 100).toFixed(1)}%`;
-export const fmtPrice = x => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// A figure the payload does not carry (null, undefined, NaN, Infinity) prints as a dash, never as
+// "NaN", "−NaN%" or a confident "+0.00%" (null >= 0 is true). MISSING is the dash every page uses.
+export const MISSING = '—';
+const num = x => (x === null || x === undefined || x === '' ? NaN : Number(x));
+const ok = x => Number.isFinite(num(x));
+export const fmtUsd = (x, cents = false) => (ok(x) ? (cents ? usd2 : usd0).format(num(x)) : MISSING);
+export const fmtSignedUsd = (x, cents = false) => (ok(x) ? `${num(x) >= 0 ? '+' : '−'}${(cents ? usd2 : usd0).format(Math.abs(num(x)))}` : MISSING);
+export const fmtPct = (x, digits = 2) => (ok(x) ? `${num(x) >= 0 ? '+' : '−'}${Math.abs(num(x) * 100).toFixed(digits)}%` : MISSING);
+export const fmtWeight = x => (ok(x) ? `${(num(x) * 100).toFixed(1)}%` : MISSING);
+export const fmtPrice = x => (ok(x) ? num(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : MISSING);
+// "$12.35", or the dash when there is no price (so a page never prints "$NaN" or "$—").
+export const fmtDollarPrice = x => (ok(x) ? `$${fmtPrice(x)}` : MISSING);
+// A dividend per share as the tables print it: 3 decimals under $1 ("$0.169"), else 2.
+export const fmtPerShare = x => (ok(x) && num(x) > 0 ? `$${num(x).toFixed(num(x) < 1 ? 3 : 2)}` : MISSING);
 export const arrow = x => (x > 0 ? '▲' : x < 0 ? '▼' : '■');
 export const dir = x => (x > 0 ? 'up' : x < 0 ? 'down' : 'flat');
 
-export const fmtTime = t => new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' }).format(t) + ' ET';
-export const fmtDay = t => new Intl.DateTimeFormat('en-US', { timeZone: ET, weekday: 'short', month: 'short', day: 'numeric' }).format(t);
-export const fmtShortDate = t => new Intl.DateTimeFormat('en-US', { timeZone: ET, month: 'short', day: 'numeric' }).format(t);
+// A date that is not on record prints as the dash instead of throwing (Intl throws RangeError on NaN,
+// which blanked whole sections: report.html, risk.html).
+const okT = t => Number.isFinite(t instanceof Date ? t.getTime() : t);
+export const fmtTime = t => (okT(t) ? new Intl.DateTimeFormat('en-US', { timeZone: ET, hour: 'numeric', minute: '2-digit' }).format(t) + ' ET' : MISSING);
+export const fmtDay = t => (okT(t) ? new Intl.DateTimeFormat('en-US', { timeZone: ET, weekday: 'short', month: 'short', day: 'numeric' }).format(t) : MISSING);
+export const fmtShortDate = t => (okT(t) ? new Intl.DateTimeFormat('en-US', { timeZone: ET, month: 'short', day: 'numeric' }).format(t) : MISSING);
 // "3 hours ago", "yesterday", "Nov 9": how long since a headline, in words.
 export function ago(thenMs, nowMs) {
   const m = Math.max(0, Math.round((nowMs - thenMs) / 60000));
@@ -684,6 +696,7 @@ export function moveHeadline(m) {
   const nm = l => shortName(l.symbol, l.name);
   const exits = legs.filter(l => l.kind === 'exit').map(nm), trims = legs.filter(l => l.kind === 'trim').map(nm);
   const opens = legs.filter(l => l.kind === 'open').map(nm), adds = legs.filter(l => l.kind === 'add').map(nm);
+  const mixed = legs.filter(l => l.kind === 'mixed').map(nm);   // bought and sold one symbol the same day
   const sold = [exits.length ? `sold ${joinNames(exits)}` : '', trims.length ? `${exits.length ? 'trimmed' : 'sold some of'} ${joinNames(trims)}` : ''].filter(Boolean).join(' and ');
   const into = [opens.length ? `new position${opens.length > 1 ? 's' : ''} in ${joinNames(opens)}` : '', adds.length ? joinNames(adds) : ''].filter(Boolean).join(' and ');
   let s;
@@ -692,9 +705,10 @@ export function moveHeadline(m) {
   else if (opens.length && adds.length) s = `We opened ${into.replace(/ and .*$/, '')} and added to ${joinNames(adds)}.`;
   else if (opens.length) s = `We opened ${opens.length > 1 ? 'new positions' : 'a new position'} in ${joinNames(opens)}.`;
   else if (adds.length) s = `We added to ${joinNames(adds)}.`;
-  else s = 'We made no trades.';
+  else s = mixed.length ? '' : 'We made no trades.';
+  if (mixed.length) s = s ? `${s.slice(0, -1)}, and bought and sold ${joinNames(mixed)}.` : `We bought and sold ${joinNames(mixed)}.`;
   if (s.split(/\s+/).length > 20) {
-    const nSold = exits.length + trims.length, nBought = opens.length + adds.length;
+    const nSold = exits.length + trims.length + mixed.length, nBought = opens.length + adds.length + mixed.length;
     s = `We sold ${nSold} holding${nSold === 1 ? '' : 's'} and bought ${nBought}.`;
   }
   return s;
@@ -710,6 +724,24 @@ export function fundedBySales(m) {
 
 const KIND_LABEL = { exit: 'Sold all', trim: 'Trimmed', open: 'New position', add: 'Added to', mixed: 'Bought and sold' };
 export const kindLabel = k => KIND_LABEL[k] || k;
+// The two sides of a trade day, the same on the TV and the memo: sales (exit, trim) and buys (open,
+// add, and a symbol bought and sold the same day, "mixed", which the TV used to drop).
+export function legSides(m) {
+  const legs = m?.legs || [];
+  return { sold: legs.filter(l => l.kind === 'exit' || l.kind === 'trim'), bought: legs.filter(l => l.kind === 'open' || l.kind === 'add' || l.kind === 'mixed') };
+}
+// The first n and last n of a list sorted best first, with no row in both: a list shorter than 2n
+// used to show the same holding as a gainer and a loser. bottom is worst first.
+export function topAndBottom(sorted, n = 3) {
+  const top = sorted.slice(0, n);
+  return { top, bottom: sorted.slice(Math.max(top.length, sorted.length - n)).reverse() };
+}
+// Analyst ratings behind a target (buy + hold + sell), or null when the record has no split (the
+// Sept 22 baseline records carry an analyst count instead), so no page prints "NaN ratings" or a 0.
+export function ratingsCount(t) {
+  if (!t || [t.buy, t.hold, t.sell].every(x => x === undefined || x === null)) return null;
+  return [t.buy, t.hold, t.sell].reduce((a, x) => a + (Number(x) || 0), 0);
+}
 
 // What happened after a trade day: the shares sold, valued now, against the shares bought with the
 // money. Percent returns since the trade, weighted by each leg's share of the money; null when a price
@@ -753,9 +785,10 @@ export function projectionStatus(payload, prices, nowMs) {
     const p = prices.get(h.symbol);
     const actual = p > 0 ? (p + divAfter(h.symbol)) / Number(h.price) - 1 : null;
     const med = h.target_sa?.median_implied_return;
-    return { ...h, w: Number(h.weight ?? rounded.get(h.symbol) ?? 0), implied: h.implied_return === null ? null : Number(h.implied_return),
-      medianImplied: med === undefined || med === null ? null : Number(med),
-      capm: h.capm_return === null ? null : Number(h.capm_return), beta: h.beta === null ? null : Number(h.beta),
+    // A field the record does not carry is the same as null (never NaN, which printed "β NaN").
+    const opt = x => (x === null || x === undefined || !Number.isFinite(Number(x)) ? null : Number(x));
+    return { ...h, w: Number(h.weight ?? rounded.get(h.symbol) ?? 0), implied: opt(h.implied_return),
+      medianImplied: opt(med), capm: opt(h.capm_return), beta: opt(h.beta),
       actual, analystPace: pace(h.implied_return), capmPace: pace(h.capm_return) };
   });
   const wavg = k => {

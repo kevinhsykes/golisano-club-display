@@ -79,17 +79,41 @@ export function placeTip(tip, host, x, y) {
   if (left + tw > W) left = x - tw - 14;
   if (left < 0) left = Math.max(0, Math.min(W - tw, x - tw / 2));
   if (top < 0) top = y + 16;
+  // and the bottom: a tall tooltip near the foot of the chart stays inside the chart box
+  const H = host.clientHeight;
+  if (H && top + th > H) top = Math.max(0, H - th);
   tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+}
+// Enter or Space on a focused mark does what a click does (follow its link, toggle it): SVG marks are
+// not buttons, so the keyboard got the tooltip but could not act on it.
+export function keyActivate(node) {
+  if (node._keyAct) return;
+  node._keyAct = true;
+  node.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    node.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+}
+// A mark that links somewhere: reachable with Tab, named, and opened with Enter or Space.
+export function markLink(node, href, label) {
+  node.setAttribute('tabindex', '0');
+  node.setAttribute('role', 'link');
+  if (label && !node.getAttribute('aria-label')) node.setAttribute('aria-label', label);
+  node.addEventListener('click', () => { location.href = href; });
+  keyActivate(node);
 }
 // Attach a per-mark tooltip: hover, focus and tap show it.
 export function markTip(host, node, build) {
   const tip = tipFor(host);
   node.setAttribute('tabindex', '0');
+  keyActivate(node);
   const show = e => {
     build(tip);
     const hb = host.getBoundingClientRect();
     let x, y;
-    if (e && 'clientX' in e && e.clientX) { x = e.clientX - hb.left; y = e.clientY - hb.top; }
+    // A pointer event always has a position (0 at the window's left edge is a real one); focus has none.
+    if (e && typeof e.clientX === 'number') { x = e.clientX - hb.left; y = e.clientY - hb.top; }
     else { const b = node.getBoundingClientRect(); x = b.left + b.width / 2 - hb.left; y = b.top - hb.top; }
     placeTip(tip, host, x, y);
     node.classList.add('hot');
@@ -362,7 +386,7 @@ export function hbars(host, rows, { fmt, height = 26, labelW = 120, diverging = 
         g.append(svgEl('rect', { class: `bar ${r.cls || (r.value >= 0 ? 'pos' : 'neg')}`, x: r1(a), y: r1(cy - bh / 2), width: r1(Math.max(1.5, b - a)), height: bh, rx: 3 }));
         g.append(svgEl('text', { class: 'bval', x: W, y: cy + 4.5, 'text-anchor': 'end' }, fmt(r.value)));
       } else g.append(svgEl('text', { class: 'bval muted', x: W, y: cy + 4.5, 'text-anchor': 'end' }, '—'));
-      if (r.href) g.addEventListener('click', () => { location.href = r.href; });
+      if (r.href) markLink(g, r.href, r.label);
       svg.append(g);
       if (r.tip) markTip(host, g, r.tip);
     });
@@ -482,7 +506,7 @@ export function scatter(host, pts, { xFmt, yFmt, xLabel = '', yLabel = '', line 
       for (const q of placed) if (Math.abs(q.x - cx) < 34 && Math.abs(q.y - ly) < 12) ly = q.y - 12;
       placed.push({ x: cx, y: ly });
       g.append(svgEl('text', { class: 'slabel', x: r1(cx), y: r1(ly), 'text-anchor': 'middle', 'font-size': narrow ? 10.5 : 11.5 }, p.label));
-      if (p.href) g.addEventListener('click', () => { location.href = p.href; });
+      if (p.href) markLink(g, p.href, p.label);
       svg.append(g);
       if (p.tip) markTip(host, g, p.tip);
     });

@@ -185,3 +185,20 @@ test('moves-together groups merge only above the threshold, by average correlati
   assert.equal(g[2].avg, null);
   assert.equal(corrClusters(M, 0.95).every(x => x.members.length === 1), true);
 });
+
+// ---------- one contribution figure on every page (local-model UI audit, Dec 10, 2026) ----------
+import { sinceContrib } from '../web/analytics.js';
+test('contribution since Sept 22 includes dividends and adds up to the club return with dividends', () => {
+  if (!existsSync(new URL('../web/data/portfolio.json', import.meta.url))) return;
+  const P = JSON.parse(readFileSync(new URL('../web/data/portfolio.json', import.meta.url), 'utf8'));
+  const D = dailyFrom(P);
+  const c = sinceContrib(D);
+  const iEnd = D.ret.length - 1;
+  const sum = Object.values(c).reduce((a, x) => a + x, 0);
+  near(sum, D.levelTotal[iEnd] - 1, 0.0002);
+  // a holding that paid a dividend: its figure is price part + dividend part
+  const L = linkedContrib(D.ret, D.contrib, 0, iEnd, D.divContrib);
+  const payer = Object.keys(L.dividends).find(s => L.dividends[s] > 0);
+  near(c[payer], L.bySymbol[payer] + L.dividends[payer]);
+  assert.deepEqual(sinceContrib(null), {});
+});

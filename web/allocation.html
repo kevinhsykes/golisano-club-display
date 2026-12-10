@@ -50,7 +50,7 @@
 <script type="module">
 import { fmtPct, fmtWeight, fmtUsd, dir } from './core.js';
 import { esc, treemap } from './ui.js';
-import { concentration, linkedContrib } from './analytics.js';
+import { concentration, sinceContrib } from './analytics.js';
 import { hbars, timeChart, fillTip, markTip, divColor } from './charts.js';
 import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term } from './site.js';
 import { summary, groupOf, hasSectors, sym } from './club.js';
@@ -61,7 +61,7 @@ const X = summary(P);
 renderStatus(P);
 let group = state.get('group', hasSectors(P) ? 'sector' : 'industry'), color = state.get('color', 'gain');
 const D = X.daily;
-const contrib = D ? linkedContrib(D.ret, D.contrib, 0, D.ret.length - 1 - (D.live ? 1 : 0)).bySymbol : {};
+const contrib = sinceContrib(D);   // dividends included: the same figure as the overview and the holding page
 const metric = r => (color === 'gain' ? r.costPct : color === 'day' ? r.stockDayPct : contrib[r.symbol] ?? 0);
 const scale = () => (color === 'gain' ? 0.3 : color === 'day' ? 0.03 : 0.01);
 const mfmt = v => (color === 'contrib' ? `${fmtPct(v, 2).replace('%', ' pts')}` : fmtPct(v, color === 'day' ? 2 : 1));
