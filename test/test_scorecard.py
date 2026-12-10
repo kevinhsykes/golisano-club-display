@@ -298,7 +298,8 @@ class BuiltPayloads(unittest.TestCase):
         divs = self.full["dividends"]
         self.assertEqual(len(divs), 8)
         self.assertEqual(sum(Decimal(d["amount"]) for d in divs), Decimal("79.20"))
-        self.assertEqual(sum(Decimal(d["amount"]) for d in divs if d["status"] == "paid"), Decimal("63.36"))
+        # "Paid" grows as pay dates pass (MSFT's $4.90 on Dec 10), so check the hand count by date.
+        self.assertEqual(sum(Decimal(d["amount"]) for d in divs if d["pay_date"] <= "2026-12-09"), Decimal("63.36"))
         self.assertNotIn("CAT", {d["symbol"] for d in divs})
         self.assertNotIn("MU", {d["symbol"] for d in divs})
 
