@@ -53,11 +53,13 @@ test('public payload carries no shares, basis or dollar history, and its percent
   assert.equal(pub.cash, null);
   assert.match(pub.disclosure, /Cash and unrecorded fees are not included/);
   assert.equal(full().cash.balance, '406.00');
-  assert.match(full().disclosure, /Cash is the balance reported on Dec 9\. Unrecorded fees are not included/);
-  // D12: dividends come from public records, with no statement to check against; the return is price only.
-  assert.match(full().disclosure, /Dividends are worked out from public records/);
-  assert.match(full().disclosure, /no brokerage statement to check against/);
-  assert.doesNotMatch(full().disclosure, /receives no statements/);
+  assert.match(full().disclosure, /Cash is the balance reported on Dec 9\. Dividends are included/);
+  // D12: dividends come from public records, with no statement to check against. The full payload's
+  // return includes them (history[].twr_total); the public one has no amounts, so its return is price only.
+  assert.match(full().disclosure, /Dividends are included, worked out from public records/);
+  assert.match(full().disclosure, /no brokerage statement to check against: the only one on record is from Sept 22/);
+  assert.match(pub.disclosure, /they are not in these approximate figures, whose return is price only/);
+  for (const d of [full().disclosure, pub.disclosure]) assert.doesNotMatch(d, /receives no statements/);
   for (const h of pub.holdings) { assert.equal(h.shares, undefined); assert.equal(h.cost_basis, undefined); }
   // Trade log, flows and realized gains carry no share counts or dollar amounts in the public build.
   assert.ok(pub.trades.length >= 3);
@@ -393,7 +395,7 @@ test('$100 story: club and SPY per $100 in whole cents, with a gap that matches 
   assert.ok(h.clubPos > 0 && h.clubPos < h.spyPos && h.spyPos < 0.5);
 });
 
-test('$100 story: the full and public payloads tell the same story, and the slide says dividends are not counted', () => {
+test('$100 story: the full and public payloads tell the same story, and the slide says how dividends are counted', () => {
   const a = full(), b = load('portfolio.public.json');
   const ha = hundredStory(sinceStatement(a, compute(a)), spySinceStatement(a));
   const hb = hundredStory(sinceStatement(b, compute(b)), spySinceStatement(b));
@@ -403,7 +405,11 @@ test('$100 story: the full and public payloads tell the same story, and the slid
   assert.equal(ha.verdict, hb.verdict);
   assert.equal(ha.verdict, ha.gapC > 0 ? 'ahead' : ha.gapC < 0 ? 'behind' : 'level');
   const tv = readFileSync(new URL('../web/tv.html', import.meta.url), 'utf8');
-  assert.match(tv, /dividends are not counted/);
+  // Full payload: the club line includes dividends (history[].twr_total) and so does the S&P 500 line
+  // (SPY price plus its dividends). Public payload: no dividend amounts, so both lines are price only.
+  assert.match(tv, /dividends included/);
+  assert.match(tv, /SPY price plus its dividends/);
+  assert.match(tv, /price only \(no dividends\) for both the club and the S&amp;P 500/);
   assert.match(tv, /Past results do not predict future ones/);
 });
 

@@ -59,7 +59,8 @@ def tv_panels():
     """Panel names the TV page can show, read from the page itself:
     - a slide with id="p-NAME" or id="s-NAME", or a data-panel="NAME" attribute;
     - holdings pages h1, h2, ... when tv.html builds ids like `p-h${i + 1}`;
-    - names that core.js tvChartMode turns into a chart view (?panel=months).
+    - names that core.js tvChartMode turns into a chart view (?panel=months);
+    - an alias in tv.html's `const ALIAS = { name: 'slide' }` whose slide exists (?panel=movers).
     Returns (static slides, all names). A test must check the static set is not empty, so a
     rename can never make the check pass on zero panels."""
     tv = (WEB / "tv.html").read_text(encoding="utf-8")
@@ -72,6 +73,9 @@ def tv_panels():
     mode = re.search(r"export function tvChartMode\((\w+).*?\n}", core, re.DOTALL)
     if mode and "tvChartMode(params.get('panel')" in tv:
         names |= set(re.findall(rf"{mode.group(1)} === '([a-z0-9]+)'", mode.group(0)))
+    alias = re.search(r"const ALIAS = \{([^}]*)\}", tv)
+    if alias:
+        names |= {k for k, v in re.findall(r"(\w+): '(\w+)'", alias.group(1)) if v in names}
     return static, names
 
 

@@ -50,11 +50,11 @@
   <h3>Options for any TV screen</h3>
   <table>
     <tr><th>Add to the address</th><th>Effect</th></tr>
-    <tr><td><code>?panel=new</code> · <code>trades</code> · <code>h1</code> · <code>h2</code> · <code>movers</code> · <code>chart</code> · <code>months</code></td><td>Pin one panel: new (only while a position is new), trades, h1, h2 and further holdings pages, movers, chart (all saved history), or months (the chart by month).</td></tr>
+    <tr><td><code>?panel=overview</code> · <code>moves</code> · <code>new</code> · <code>trades</code> · <code>h1</code> · <code>h2</code> · <code>heat</code> · <code>chart</code> · <code>months</code> · <code>score</code> · <code>outlook</code></td><td>Pin one panel (see the cards below). <code>hundred</code> is the same as overview and <code>movers</code> the same as heat, so older addresses keep working.</td></tr>
     <tr><td><code>?chart=months</code></td><td>The rotating chart slide shows the month-by-month bars instead of the all-saved-history line (the default).</td></tr>
-    <tr><td><code>?rotate=40</code></td><td>Seconds per panel when rotating (default 20).</td></tr>
+    <tr><td><code>?rotate=40</code></td><td>Slower or faster rotation: each panel has its own time (18 to 30 seconds); 40 doubles them, 10 halves them.</td></tr>
     <tr><td><code>?amounts=hide</code></td><td>Hide portfolio totals and share counts; stock prices remain visible.</td></tr>
-    <tr><td>Combine with <code>&amp;</code></td><td>Example: <code>tv.html?panel=movers&amp;amounts=hide</code></td></tr>
+    <tr><td>Combine with <code>&amp;</code></td><td>Example: <code>tv.html?panel=heat&amp;amounts=hide</code></td></tr>
   </table>
 
   <h3>Setting up a screen (the school's TVs run Yodeck)</h3>
@@ -83,22 +83,30 @@ if (pages && repo) {
   link.textContent = src;
 }
 const screens = [
-  { img: 'screens/tv-largest.png', title: 'Rotating TV view (default)', url: 'tv.html',
-    text: 'The main cafe screen. Portfolio value, today, gain vs cost and holdings up/down on the left; the right side rotates every 20 seconds through the panels below (all except month by month). Price tape along the bottom.' },
+  { img: 'screens/tv-overview.png', title: 'Rotating TV view (default)', url: 'tv.html',
+    text: 'The main cafe screen. It rotates through the panels below that have data, each 18 to 30 seconds, with a price tape and the "Saved prices, not a live feed" notice. The first panel is the portfolio: value with cash, today, return since Sept 22 with dividends, and what $100 became against the S&P 500.' },
+  { img: 'screens/tv-overview.png', title: 'Portfolio', url: 'tv.html?panel=overview',
+    text: 'Pinned panel: value with cash, today, return since Sept 22 (dividends included), gain all in, dividends earned, beta, and $100 invested on Sept 22 against the S&P 500. tv.html?panel=hundred shows the same panel.' },
+  { img: 'screens/tv-moves.png', title: 'Latest moves', url: 'tv.html?panel=moves',
+    text: 'Pinned panel: the latest trade day in one sentence, what was sold and bought, where the money went, average cost before and after, results of the sales, cash before and after as reported, and a QR code to the memo page.' },
   { img: 'screens/tv-new.png', title: 'New positions', url: 'tv.html?panel=new',
-    text: 'Pinned panel: positions bought in the last two weeks, with buy price, move since we bought, the stock’s move today and its share of the portfolio (or an adopted stop-loss). In the rotation only while a position is new.' },
-  { img: 'screens/tv-trades.png', title: 'Recent trades', url: 'tv.html?panel=trades',
-    text: 'Pinned panel: the latest buys and sales, newest first: price, shares, gain locked in by a sale, and what the price did since.' },
-  { img: 'screens/tv-largest.png', title: 'Holdings 1–10', url: 'tv.html?panel=h1',
-    text: 'Pinned panel: the ten biggest positions, one line each: price, weight, day move and gain vs cost.' },
-  { img: 'screens/tv-more.png', title: 'Holdings, second page', url: 'tv.html?panel=h2',
+    text: 'Pinned panel: positions bought in the last 14 days, with buy price, move since we bought and any stop-loss the club adopted. With none, the latest new positions, labelled with their age.' },
+  { img: 'screens/tv-trades.png', title: 'Every trade, and what happened next', url: 'tv.html?panel=trades',
+    text: 'Pinned panel: every trade since Sept 22 with what the stock did since, and each switch: what we bought against what we sold.' },
+  { img: 'screens/tv-h1.png', title: 'Holdings, first page', url: 'tv.html?panel=h1',
+    text: 'Pinned panel: the largest holdings, one line each: price, weight, day move, gain vs cost and a three-month line.' },
+  { img: 'screens/tv-h2.png', title: 'Holdings, second page', url: 'tv.html?panel=h2',
     text: 'Pinned panel: the rest of the portfolio in the same layout. A new position adds a page when needed.' },
-  { img: 'screens/tv-movers.png', title: "Today's biggest moves", url: 'tv.html?panel=movers',
-    text: 'Pinned panel: holdings ranked by today’s move with allocation bars.' },
+  { img: 'screens/tv-heat.png', title: 'Today across the portfolio', url: 'tv.html?panel=heat',
+    text: 'Pinned panel: a heatmap of today, each tile sized by weight and coloured by the move, with leaders and laggards. tv.html?panel=movers shows the same panel.' },
   { img: 'screens/tv-chart.png', title: 'All saved history: Club vs S&P 500', url: 'tv.html?panel=chart',
-    text: 'Pinned panel: two lines that both start at 0% at our first saved statement: the club’s time-weighted return and the S&P 500 (SPY price, no dividends). The headline is the gap between them, in percentage points.' },
+    text: 'Pinned panel: the club’s time-weighted return against the S&P 500 since Sept 22, with trade markers. The headline is the gap in percentage points.' },
   { img: 'screens/tv-months.png', title: 'Club vs S&P 500, month by month', url: 'tv.html?panel=months',
-    text: 'Pinned panel: the club against the S&P 500 for each calendar month, with the gap in a row under the bars and the all-saved-history total. Not in the default rotation; open tv.html?chart=months to show it on the rotating chart slide.' },
+    text: 'Pinned panel: the club against the S&P 500 for each calendar month, with the gap under the bars.' },
+  { img: 'screens/tv-score.png', title: 'Are we beating the forecasts?', url: 'tv.html?panel=score',
+    text: 'Pinned panel: the club since Sept 22 against the pace of the analysts’ targets and CAPM, rebuilt from sources dated Sept 22 or earlier.' },
+  { img: 'screens/tv-outlook.png', title: 'Expectations by holding', url: 'tv.html?panel=outlook',
+    text: 'Pinned panel: analysts’ targets (mean, median, range and rating counts) and CAPM for each holding, from the Dec 9 record.' },
   { img: 'screens/board.png', title: 'Live board (TradingView)', url: 'board.html',
     text: 'Prices delayed 15 minutes straight from TradingView’s free widget, in groups of ten. No portfolio math; works with no account or feed.' },
   { img: 'screens/trades.png', title: 'Trade history (phones and laptops)', url: 'trades.html',

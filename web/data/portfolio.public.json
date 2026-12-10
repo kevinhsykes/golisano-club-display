@@ -10,7 +10,7 @@
   "value": null,
   "basis": null
  },
- "disclosure": "Holdings: the Sept 22, 2026 statement plus trades recorded through Dec 9 from the portfolio manager's reports (some at estimated prices until the brokerage fills are recorded). Cash and unrecorded fees are not included. Dividends are worked out from public records (ex-dividend dates and amounts x shares held), with no brokerage statement to check against, and are shown separately: the all-saved-history return is price only. It is time-weighted, so money moved by a trade is not counted as gain or loss. Figures are approximate: weights are rounded to 1 point and gains to 1% when the holdings change, so share counts and dollar amounts cannot be worked out. Educational display, not investment advice.",
+ "disclosure": "Holdings: the Sept 22, 2026 statement plus trades recorded through Dec 9 from the portfolio manager's reports (some at the market price at the time of the trade, marked estimated). Dividends are worked out from public records (ex-dividend dates and amounts x shares held), with no brokerage statement to check against: the only one on record is from Sept 22; they are not in these approximate figures, whose return is price only. Cash and unrecorded fees are not included. The return since Sept 22 is time-weighted, so money moved by a trade is not counted as gain or loss. Figures are approximate: weights are rounded to 1 point and gains to 1% when the holdings change, so share counts and dollar amounts cannot be worked out. Educational display, not investment advice.",
  "cash": null,
  "approx": {
   "method": "Approximate. Weights are rounded to the step below and gains to the steps below, once per holdings period at the reference prices; the pages move them with live prices. Share counts, cost and dollar values cannot be worked out from them.",
@@ -1723,7 +1723,7 @@
    "time_note": "about 12:54 PM ET",
    "price": "761.31",
    "estimated": true,
-   "price_note": "Estimated from SPY's market price at about 12:54 PM ET; replaced when the exact fill is recorded.",
+   "price_note": "Estimated from SPY's market price at about 12:54 PM ET. No exact fill will be recorded (Kevin Sykes, 2026-12-09: 'i dont give exact fills', decision D4); the club uses the estimate.",
    "stop": null
   },
   {
@@ -2480,6 +2480,7 @@
    "record_date": "2026-11-12",
    "per_share": "0.27",
    "status": "paid",
+   "status_text": "earned Nov 12; paid Nov 16 per public records",
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/AAPL/history/?filter=div",
@@ -2493,6 +2494,7 @@
    "record_date": "2026-11-16",
    "per_share": "0.427",
    "status": "paid",
+   "status_text": "earned Nov 16; paid Dec 4 per public records",
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/CEG/history/?filter=div",
@@ -2506,6 +2508,7 @@
    "record_date": "2026-11-16",
    "per_share": "1.64",
    "status": "paid",
+   "status_text": "earned Nov 16; paid Dec 3 per public records",
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay and record dates: StockAnalysis dividend history (stockanalysis.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/UPS/history/?filter=div",
@@ -2519,6 +2522,7 @@
    "record_date": "2026-11-19",
    "per_share": "0.98",
    "status": "owed",
+   "status_text": "earned Nov 19; pays Dec 10 per public records",
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/MSFT/history/?filter=div",
@@ -2532,6 +2536,7 @@
    "record_date": "2026-11-25",
    "per_share": "0.25",
    "status": "paid",
+   "status_text": "earned Nov 25; paid Dec 7 per public records",
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/MKSI/history/?filter=div",
@@ -2545,6 +2550,7 @@
    "record_date": "2026-12-02",
    "per_share": "0.25",
    "status": "owed",
+   "status_text": "earned Dec 2; pays Dec 23 per public records",
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/NVDA/history/?filter=div",
@@ -2558,6 +2564,7 @@
    "record_date": "2026-12-03",
    "per_share": "1.6",
    "status": "owed",
+   "status_text": "earned Dec 3; pays Dec 17 per public records",
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/LIN/history/?filter=div",
@@ -2571,6 +2578,7 @@
    "record_date": "2026-12-07",
    "per_share": "0.22",
    "status": "owed",
+   "status_text": "earned Dec 7; pays Dec 14 per public records",
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/GOOGL/history/?filter=div",

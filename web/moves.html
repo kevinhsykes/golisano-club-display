@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade memo · Investment Club</title>
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+/* The memo for one trade day. The TV's "Latest moves" QR code opens it. */
+.memo { max-width: 1040px; }
+.memo-head { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start; }
+.memo-head h1 { margin: 10px 0 0; font: 760 42px/1.12 var(--sans); letter-spacing: -.03em; text-wrap: balance; }
+.memo-head .why { margin-top: 14px; font-size: 17px; line-height: 1.55; max-width: 760px; }
+.memo-head .why b { font-weight: 650; }
+.memo-qr { text-align: center; font-size: 11.5px; color: var(--muted); } .memo-qr .qr-mini { margin: 0 auto 6px; }
+@media (max-width: 640px) { .memo-head { grid-template-columns: 1fr; } .memo-head h1 { font-size: 29px; } .memo-qr { display: none; } }
+.sumstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-top: 22px; }
+.sumstrip > div { padding: 16px 18px; border-left: 1px solid var(--line); } .sumstrip > div:first-child { border-left: 0; }
+.sumstrip .v { font: 720 24px/1.15 var(--sans); letter-spacing: -.02em; margin-top: 6px; } .sumstrip .s { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+@media (max-width: 640px) { .sumstrip > div { border-left: 0; border-top: 1px solid var(--line); } .sumstrip > div:first-child { border-top: 0; } }
+.flowcard { padding: 22px 24px; }
+.cashrow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 14px; padding: 18px 22px; }
+.cashrow .v { font: 720 26px/1.15 var(--sans); letter-spacing: -.02em; margin-top: 6px; } .cashrow .s { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.cashrow .arrow { color: var(--faint); font-size: 20px; }
+@media (max-width: 640px) { .cashrow { grid-template-columns: 1fr; } .cashrow .arrow { transform: rotate(90deg); justify-self: start; } }
+.leg { padding: 20px 22px; }
+.leg .k { font: 750 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.leg .k.exit, .leg .k.trim { color: var(--down); } .leg .k.open, .leg .k.add { color: var(--up); }
+.leg .tline { margin-top: 10px; font-size: 15px; } .leg .tline b { font-weight: 680; }
+.leg .pn { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.lotlist { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 6px; }
+.lotlist td { padding: 5px 0; border-bottom: 1px solid var(--line); } .lotlist td + td { text-align: right; }
+.lotlist tr.new td { color: var(--up); font-weight: 650; } .lotlist .unk { color: var(--muted); font-style: italic; }
+.lotcap { font: 650 10.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 14px; }
+.since { margin-top: 14px; font-size: 14px; color: var(--muted); } .since b { font-weight: 700; }
+.daylist { display: grid; gap: 8px; }
+.daylist a { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); text-decoration: none; background: var(--surface); }
+.daylist a[aria-current] { border-color: var(--navy); box-shadow: inset 3px 0 0 var(--gold); }
+.daylist a b { font-weight: 650; } .daylist a span { color: var(--muted); }
+@media (max-width: 640px) { .daylist a { grid-template-columns: 1fr; gap: 2px; } }
+@media print {
+  .topbar, .daylist-sec, footer.site a, .alarm { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; } .card { box-shadow: none; border-color: #ccc; break-inside: avoid; }
+  .memo-qr { display: block !important; } .wrap { max-width: none; padding: 0; } section { margin-top: 16px; }
+  .flow .rib { opacity: .35; }
+}
+</style>
+</head>
+<body>
+<main class="wrap memo">
+  <div class="notice-line" id="notice-line"></div>
+  <div class="alarm" id="alarm" role="alert" hidden></div>
+  <div id="memo"></div>
+  <section class="daylist-sec"><div class="sec-h"><h2>Every trade day</h2><span class="aside">newest first</span></div><div class="daylist" id="days"></div></section>
+</main>
+<script type="module">
+import { fundedBySales, compute, moveHeadline, kindLabel, shortName, swapCheck, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, dir, fmtYmd, fmtShortDate, el } from './core.js';
+import { esc, flowSvg } from './ui.js';
+import { qrSvg } from './qr.js';
+import { $, params, topbar, loadPayload, renderStatus, footer, dollarsShown, computeBase, link } from './site.js';
+
+topbar('moves.html');
+let P;
+try { P = await loadPayload(); } catch { $('memo').innerHTML = '<p class="note" style="margin-top:30px">Trade data is unavailable right now. Try reloading the page.</p>'; throw new Error('no data'); }
+renderStatus(P);
+const moves = P.moves || [];
+const want = params.get('d');
+const m = moves.find(x => x.date === want) || moves[0];
+const d = dollarsShown(P);
+const S = compute(computeBase(P));
+const prices = new Map([...S.rows.map(r => [r.symbol, r.price]), ...(P.watch || []).filter(w => w.price).map(w => [w.symbol, Number(w.price)])]);
+const tradesById = new Map((P.trades || []).map(t => [t.id, t]));
+const sym = s => s.replace('/', '.');
+const shares = x => (Number(x) === 1 ? '1 share' : `${Number(x)} shares`);
+const tilde = t => (t.estimated ? '~' : '');
+
+// Cash before, spent and after the trades. Each figure says where it came from; nothing is filled in.
+function cashSection(c) {
+  const step = (lab, v, sub, cls = '') => `<div><div class="lab">${lab}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
+  const spentRep = c.spent !== undefined && c.spent !== null;
+  const gap = spentRep ? Number(c.spent_est) - Number(c.spent) : 0;
+  return `<section><div class="sec-h"><h2>Cash</h2><span class="aside">${esc(c.time_note || '')}</span></div>
+    <div class="card cashrow">
+      ${step('Cash before', spentRep ? `about ${fmtUsd(Number(c.before), true)}` : 'not on record', spentRep ? 'cash after + cash spent, as reported' : 'no balance was reported before the trades')}
+      <div class="arrow">→</div>
+      ${step('Spent from cash', spentRep ? `about ${fmtUsd(Number(c.spent), true)}` : `~${fmtUsd(Number(c.spent_est), true)}`, spentRep ? `reported as a round figure; our estimated sale prices give ${fmtUsd(Number(c.spent_est), true)}` : 'buys minus sales, at estimated sale prices')}
+      <div class="arrow">→</div>
+      ${step('Cash after', fmtUsd(Number(c.after), true), 'balance as reported after the trades')}
+    </div>
+    ${spentRep && Math.abs(gap) >= 1 ? `<p class="note">The ${fmtUsd(Math.abs(gap), true)} difference between the reported spend and ours comes from the sale prices, which are market-price estimates (no exact fills).</p>` : ''}</section>`;
+}
+
+function render() {
+  if (!m) { $('memo').innerHTML = '<p class="note" style="margin-top:30px">No trades since the Sept 22 statement.</p>'; return; }
+  document.title = `${fmtYmd(m.date)} · Trade memo · Investment Club`;
+  const sold = m.legs.filter(l => l.kind === 'exit' || l.kind === 'trim'), bought = m.legs.filter(l => l.kind === 'open' || l.kind === 'add' || l.kind === 'mixed');
+  const fromCash = d ? Number(m.from_cash) : (fundedBySales(m) ? 1 - Number(fundedBySales(m)) : 0);
+  const est = m.estimated;
+  // ---- summary
+  const cells = d ? [
+    ['Sales brought in', `${est && sold.some(l => l.estimated) ? '~' : ''}${fmtUsd(Number(m.proceeds), true)}`, sold.some(l => l.estimated) ? 'estimated prices' : ''],
+    ['Bought', fmtUsd(Number(m.bought), true), `${bought.length} holding${bought.length === 1 ? '' : 's'}`],
+    ...(m.cash ? [] : [[fromCash >= 0 ? 'Paid from cash' : 'Kept as cash', `${sold.some(l => l.estimated) ? '~' : ''}${fmtUsd(Math.abs(fromCash), true)}`, sold.some(l => l.estimated) ? 'the difference, from estimated sale prices' : 'the difference']]),
+    ...(sold.length ? [[`Realized ${Number(m.realized) < 0 ? 'loss' : 'gain'}`, `<span class="${dir(Number(m.realized))}">${fmtUsd(Math.abs(Number(m.realized)), true)}</span>`, 'sale price vs average cost']] : []),
+  ] : [
+    ['Trades', String(m.legs.reduce((a, l) => a + l.trades.length, 0)), ''],
+    ['Paid for by sales', fundedBySales(m) ? fmtWeight(Number(fundedBySales(m))) : '—', 'share of the buys'],
+  ];
+  // ---- flow
+  // The public payload has no sizes or exact ratios (build.py moves_block): equal ribbons, no lots or average costs.
+  const share = (w, sym, n) => (w ? Number(w[sym]) : 1 / n);
+  const srcs = sold.map(l => ({ l, value: d ? Number(l.proceeds) : share(m.sold_weights, l.symbol, sold.length) * Number(fundedBySales(m) || 1), cls: 'sell' }));
+  if (fromCash > 0.005) srcs.push({ cash: true, value: fromCash, cls: 'cash' });
+  const uses = bought.map(l => ({ l, value: d ? Number(l.bought) : share(m.bought_weights, l.symbol, bought.length), cls: 'buy' }));
+  if (d && fromCash < -0.005) uses.push({ keep: true, value: -fromCash, cls: 'keep' });
+  const fcard = (x, side) => x.cash || x.keep
+    ? `<div class="fcard cash"><div class="w"><b>${x.cash ? 'From cash' : 'Kept as cash'}</b>${d ? `<em>${x.cash && m.cash?.spent ? `about ${fmtUsd(Number(m.cash.spent))}` : fmtUsd(x.value)}</em>` : ''}</div></div>`
+    : `<div class="fcard"><div class="k ${x.l.kind}">${kindLabel(x.l.kind)}</div><div class="w"><b>${sym(x.l.symbol)}</b><span>${esc(shortName(x.l.symbol, x.l.name).replace(/^our /, ''))}</span>${d ? `<em>${side === 'l' && x.l.estimated ? '~' : ''}${fmtUsd(x.value)}</em>` : ''}</div></div>`;
+  // ---- legs
+  const lotRows = (l, which) => (l[which] || []).map(x => {
+    const isNew = which === 'lots_after' && x.date === m.date;
+    const n = d ? `${Number(x.remaining)} at $${fmtPrice(Number(x.price))}` : `$${fmtPrice(Number(x.price))}`;
+    return `<tr class="${isNew ? 'new' : ''}"><td>${x.date ? esc(fmtYmd(x.date)) : '<span class="unk">Before Sept 22, 2026 · date not on record</span>'}</td><td>${n}${x.estimated ? ' <span class="est">EST</span>' : ''}</td></tr>`;
+  }).join('');
+  const legCard = l => {
+    const tr = l.trades.map(t => {
+      const full = tradesById.get(t.id) || t;
+      return `<div class="tline"><span class="side ${t.type}">${t.type.toUpperCase()}</span> ${d ? `<b>${shares(t.shares)}</b> at ` : 'at '}<b>${tilde(t)}$${fmtPrice(Number(t.price))}</b>${d ? ` = ${fmtUsd(Number(t.amount), true)}` : ''}${t.time_note ? ` <span class="muted">· ${esc(t.time_note)}</span>` : ''}</div>
+        ${full.price_note ? `<div class="pn">${esc(full.price_note.replace(/\s*\(Kevin Sykes[^)]*\)/, ''))}</div>` : ''}`;
+    }).join('');
+    const exit = l.kind === 'exit' || l.kind === 'trim';
+    const tSell = l.trades.find(t => t.type === 'sell'), tBuy = l.trades.find(t => t.type === 'buy');
+    const p = prices.get(l.symbol);
+    const since = p && (tSell || tBuy) ? p / Number((tSell || tBuy).price) - 1 : null;
+    const ba = `<div class="ba"><div><div class="lab">Before</div><div class="v">${d ? shares(l.shares_before) : ''}</div><div class="s">${l.avg_before ? `avg cost $${fmtPrice(Number(l.avg_before))}` : 'not held'}</div></div>
+      <div class="arrow">→</div><div><div class="lab">After</div><div class="v">${d ? (Number(l.shares_after) ? shares(l.shares_after) : 'none') : ''}</div><div class="s">${l.avg_after ? `avg cost $${fmtPrice(Number(l.avg_after))}` : 'sold out'}</div></div></div>`;
+    const result = exit && l.realized_pct !== null ? `<div class="result ${dir(Number(l.realized_pct))}">${d ? `Realized ${Number(l.realized) < 0 ? 'loss' : 'gain'} ${fmtUsd(Math.abs(Number(l.realized)), true)}` : 'Result'} · ${fmtPct(Number(l.realized_pct), 1)} on what we paid${l.estimated ? ' (estimated price)' : ''}</div>` : '';
+    return `<article class="card leg"><div class="k ${l.kind}">${kindLabel(l.kind)}</div>
+      <h3>${sym(l.symbol)} <span>${esc(shortName(l.symbol, l.name).replace(/^our /, ''))}</span></h3>${tr}${ba}
+      <div class="lotcap">Purchases ${exit ? 'held before the sale' : 'after this buy'}</div><table class="lotlist">${lotRows(l, exit ? 'lots_before' : 'lots_after')}</table>
+      ${result}
+      ${since === null ? '' : `<div class="since">Since then the stock is <b class="${exit ? '' : dir(since)}">${fmtPct(since, 1)}</b>${exit ? ' (we no longer hold it; priced for 90 days after the sale)' : ''}.</div>`}
+      <p class="note" style="margin:10px 0 0"><a href="${link(`holding.html?s=${encodeURIComponent(l.symbol)}`)}">${sym(l.symbol)} chart and details →</a></p></article>`;
+  };
+  const sw = sold.length && bought.length ? swapCheck(m, prices) : null;
+  const bar = (label, x) => { const k = Math.max(-1, Math.min(1, (x ?? 0) / 0.12)) * 50; return `<div class="sbar"><span>${label}</span><div class="tr"><i style="left:${k >= 0 ? 50 : 50 + k}%;width:${Math.abs(k)}%;background:${(x ?? 0) >= 0 ? 'var(--up)' : 'var(--down)'}"></i></div><b class="${dir(x ?? 0)}">${x === null ? '—' : fmtPct(x, 1)}</b></div>`; };
+  const url = new URL(`moves.html?d=${m.date}`, location.href).href;
+  const why = typeof m.why === 'string' && m.why.trim() ? m.why.trim() : null;   // optional; hidden when empty
+  $('memo').innerHTML = `
+    <div class="memo-head"><div><div class="kicker">Trade memo · ${esc(fmtYmd(m.date))}, 2026${m.time_note ? ` · ${esc(m.time_note)}` : ''}</div>
+      <h1>${esc(moveHeadline(m))}</h1>${why ? `<p class="why"><b>Why:</b> ${esc(why)}</p>` : ''}</div>
+      <div class="memo-qr"><div class="qr-mini">${qrSvg(url, { ecl: 'M', title: 'QR code for this memo' })}</div>this memo</div></div>
+    <div class="card sumstrip">${cells.map(([s, v, sub]) => `<div><div class="lab">${s}</div><div class="v">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`).join('')}</div>
+    ${d && m.cash ? cashSection(m.cash) : ''}
+    <section><div class="sec-h"><h2>How the money moved</h2><span class="aside">money is pooled: no sale is tied to one buy</span></div>
+      <div class="card flowcard"><div class="flowwrap"><div class="flowcol" id="fl">${srcs.map(x => fcard(x, 'l')).join('')}</div><div class="flowmid" id="fm"></div><div class="flowcol" id="fr">${uses.map(x => fcard(x, 'r')).join('')}</div></div></div></section>
+    <section><div class="sec-h"><h2>Each holding</h2><span class="aside">purchases, average cost before and after, results</span></div><div class="legs">${[...sold, ...bought].map(legCard).join('')}</div></section>
+    ${sw ? `<section><div class="sec-h"><h2>Since the switch</h2><span class="aside">from the trade prices to the latest saved prices</span></div><div class="card pad">
+      ${bar('What we bought', sw.bought)}${bar('What we sold', sw.sold)}
+      <p style="margin:14px 0 0;font-weight:650">${sw.edge === null ? 'A price is missing, so no verdict yet.' : Math.abs(sw.edge) < 0.0005 ? 'Even so far.' : `<span class="${sw.edge > 0 ? 'up' : 'down'}">The switch is ${sw.edge > 0 ? 'ahead' : 'behind'} by ${(Math.abs(sw.edge) * 100).toFixed(1)} points so far.</span>`}</p>
+      <p class="note">Each side is weighted by the money that went out or came in. Sold stocks keep being priced for 90 days after the sale so this stays measurable.</p></div></section>` : ''}
+    <section><div class="sec-h"><h2>Notes and sources</h2></div><div class="card pad note">
+      <p>Trades are recorded from the portfolio manager's written report (decision D4). ${est ? 'Prices marked ~ or EST are the market price at the time of the trade; the club does not receive exact fills.' : ''} Fees were not stated and are not included.</p>
+      ${m.cash ? '<p>Cash figures come from the member\'s trade report: the balance after the trades and the amount spent from cash. Cash before is those two added together; no earlier balance is on record.</p>' : ''}
+      <p>Average cost follows the club's records: a sale takes the same share of every lot. Statement positions have no purchase date on record.</p></div></section>`;
+  // ribbons line up with the cards on both sides
+  const fm = $('fm');
+  if (fm.offsetWidth) {
+    const centres = id => [...$(id).children].map(c => (c.offsetTop - $(id).offsetTop + c.offsetHeight / 2) / $(id).offsetHeight);
+    fm.innerHTML = flowSvg(srcs, uses, { w: fm.offsetWidth, h: fm.offsetHeight, bar: 10, pool: 14, leftSlots: centres('fl'), rightSlots: centres('fr'), poolLabel: '' });
+  }
+  $('days').innerHTML = moves.map(x => `<a href="${link(`moves.html?d=${x.date}`)}" ${x === m ? 'aria-current="page"' : ''}><b>${esc(fmtYmd(x.date))}</b><span>${esc(moveHeadline(x))}</span></a>`).join('');
+}
+render();
+footer(P);
+addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(render, 150); });
+</script>
+</body>
+</html>
