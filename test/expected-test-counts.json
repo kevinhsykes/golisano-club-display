@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 101,
-  "python": 269,
-  "why_last_change": "UI-audit fixes 4/4 (TV and memo) raised python to 269 (test/test_page_check.py: TV panels at 1920x1080 and the memo, with a live-feed notice, a bought-and-sold leg and the percent-only payload)."
+  "python": 273,
+  "why_last_change": "Touch tooltips raised python to 273 (test/test_page_check.py Touch: a phone tap keeps a chart's card until a tap elsewhere or Escape; a mouse leaving still hides it)."
 }

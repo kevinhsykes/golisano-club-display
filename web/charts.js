@@ -103,6 +103,25 @@ export function markLink(node, href, label) {
   node.addEventListener('click', () => { location.href = href; });
   keyActivate(node);
 }
+// ---------- touch: a tap shows the card and keeps it ----------
+// A phone fires pointerleave right after every tap, so hiding on pointerleave (right for a mouse)
+// flashed the card away before it could be read. For touch and pen, the card stays until a tap
+// somewhere else on the page or Escape. Mouse behaviour is unchanged.
+const pinned = new Map();   // host -> hide function of the card a tap left open
+const isMouse = e => !e || !e.pointerType || e.pointerType === 'mouse';
+function pin(host, hide) { pinned.set(host, hide); installDismiss(); }
+function installDismiss() {
+  if (installDismiss.done) return;
+  installDismiss.done = true;
+  addEventListener('pointerdown', e => {
+    for (const [host, hide] of [...pinned]) if (!host.contains(e.target)) { pinned.delete(host); hide(); }
+  }, true);
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    for (const [host, hide] of [...pinned]) { pinned.delete(host); hide(); }
+  });
+}
+
 // Attach a per-mark tooltip: hover, focus and tap show it.
 export function markTip(host, node, build) {
   const tip = tipFor(host);
@@ -121,9 +140,16 @@ export function markTip(host, node, build) {
   const hide = () => { tip.hidden = true; node.classList.remove('hot'); };
   node.addEventListener('pointermove', show);
   node.addEventListener('pointerenter', show);
-  node.addEventListener('pointerleave', hide);
+  // a tap: show this mark's card and keep it (another mark's card in the same chart replaces it)
+  node.addEventListener('pointerdown', e => {
+    if (isMouse(e)) return;
+    const prev = pinned.get(host);
+    if (prev && prev !== hide) prev();
+    show(e); pin(host, hide);
+  });
+  node.addEventListener('pointerleave', e => { if (isMouse(e)) hide(); });
   node.addEventListener('focus', () => show());
-  node.addEventListener('blur', hide);
+  node.addEventListener('blur', () => { if (pinned.get(host) !== hide) hide(); });
 }
 
 // ---------- time chart ----------
@@ -304,7 +330,12 @@ function render(host, o, state) {
   };
   const local = e => { const b = svg.getBoundingClientRect(); return (e.clientX - b.left) * (W / b.width); };
   let drag = null;
-  svg.addEventListener('pointerdown', e => { if (o.zoom === false || e.button) return; drag = { x0: local(e), id: e.pointerId, type: e.pointerType }; });
+  svg.addEventListener('pointerdown', e => {
+    // a tap shows that day's card and keeps it (until a tap elsewhere or Escape)
+    if (!isMouse(e)) { const x = local(e); showAt(idxAt(x), x * (svg.getBoundingClientRect().width / W)); pin(host, hide); }
+    if (o.zoom === false || e.button) return;
+    drag = { x0: local(e), id: e.pointerId, type: e.pointerType };
+  });
   svg.addEventListener('pointermove', e => {
     const x = local(e);
     if (drag && drag.type === 'mouse' && Math.abs(x - drag.x0) > 4) {
@@ -326,14 +357,14 @@ function render(host, o, state) {
       }
     }
   });
-  svg.addEventListener('pointerleave', () => { if (!drag) hide(); });
+  svg.addEventListener('pointerleave', e => { if (!drag && isMouse(e)) hide(); });
   svg.addEventListener('dblclick', () => { if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } });
   svg.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showAt(Math.max(0, Math.min(times.length - 1, (cur < 0 ? times.length - 1 : cur + (e.key === 'ArrowRight' ? 1 : -1))))); }
     else if (e.key === 'Home') { e.preventDefault(); showAt(0); } else if (e.key === 'End') { e.preventDefault(); showAt(times.length - 1); }
     else if (e.key === 'Escape') { hide(); if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } }
   });
-  svg.addEventListener('blur', hide);
+  svg.addEventListener('blur', () => { if (pinned.get(host) !== hide) hide(); });
   if (state.zoom) {
     const btn = h('button', 'zoomreset', 'Reset zoom');
     btn.type = 'button';
