@@ -40,7 +40,7 @@ import { esc } from './ui.js';
 import { sinceContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
 import { $, params, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, history, palette } from './site.js';
-import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym } from './club.js';
+import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym, superOf, secSwatch } from './club.js';
 
 topbar('');
 const SYM = params.get('s') || 'SPY';
@@ -159,7 +159,7 @@ function render() {
   const pitches = (P.pitches || []).filter(p => p.symbol === SYM);
   const idx = order.indexOf(SYM), prev = order[(idx - 1 + order.length) % order.length], next = order[(idx + 1) % order.length];
   $('page').innerHTML = `
-    <div class="h-head"><div><div class="kicker">${esc(row ? `${industryOf(row)}${row.sector ? ' · ' + row.sector : ''}` : (watch ? 'Sold · still priced' : ''))}</div><h1>${esc(sym(SYM))}<span>${esc(name)}</span></h1></div>
+    <div class="h-head"><div><div class="kicker">${row ? `${esc(industryOf(row))}${row.sector ? ` · <a class="secchip sec-${superOf(row.sector) || 'none'}" href="${link(`allocation.html?group=sector`)}">${secSwatch(row.sector)}${esc(row.sector)}</a>` : ''}` : (watch ? 'Sold · still priced' : '')}</div><h1>${esc(sym(SYM))}<span>${esc(name)}</span></h1></div>
       <div class="h-px"><b>${hasPx ? fmtDollarPrice(price) : '<span class="muted">no saved price</span>'}</b><div class="${dir(day ?? 0)}">${day === null || !Number.isFinite(day) ? '' : `${arrow(day)} ${fmtPct(day)} on the day`}</div></div></div>
     ${pos}
     <div class="w21 hgrid"><div class="stack">

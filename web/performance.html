@@ -38,7 +38,7 @@
   <section style="margin-top:16px"><div class="card sum3" id="sum3"></div></section>
 
   <div class="w21">
-    <div class="card pad"><div class="head"><h3 id="bars-title">Contribution by holding</h3><span class="chart-hint">click a bar to chart it below</span></div><div id="bars" style="margin-top:12px"></div></div>
+    <div class="card pad"><div class="head"><h3 id="bars-title">Contribution by holding</h3><span class="chart-hint">click a bar to chart it below</span></div><div id="bars" style="margin-top:12px"></div><div class="seclegend" id="bars-legend" hidden></div></div>
     <div class="stack">
       <div class="card pad"><div class="head"><h3>Picks against SPY</h3></div><div id="picks" style="margin-top:12px"></div></div>
       <div class="card pad"><div class="head"><h3>Month by month</h3><span class="chart-hint">club return, time-weighted</span></div><div id="months" style="margin-top:12px"></div></div>
@@ -65,7 +65,7 @@ import { esc } from './ui.js';
 import { startIndex, rangeStart, linkedContrib, monthlyReturns } from './analytics.js';
 import { timeChart, hbars, columns, fillTip, fitHeight } from './charts.js';
 import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories } from './site.js';
-import { summary, BENCH, benchLevels, groupOf, hasSectors, sym, ymdLabel } from './club.js';
+import { summary, BENCH, benchLevels, groupOf, hasSectors, sym, ymdLabel, superOf, secLegend } from './club.js';
 
 topbar('performance.html');
 const P = await loadPayload();
@@ -98,14 +98,17 @@ async function render() {
   else {
     const g = new Map();
     for (const [s, v] of Object.entries(by)) { const k = P.holdings.some(h => h.symbol === s) ? label(s) : 'Sold since'; g.set(k, (g.get(k) || 0) + v); }
-    rows = [...g.entries()].map(([k, v]) => ({ key: k, label: k.length > 16 ? k.slice(0, 15) + '…' : k, full: k, value: v }));
+    rows = [...g.entries()].map(([k, v]) => ({ key: k, label: k.length > 23 ? k.slice(0, 22) + '…' : k, full: k, value: v,
+      ...(group === 'sector' ? { swatch: superOf(k) ? `sec-${superOf(k)}` : 'sec-none' } : {}) }));
   }
   rows.sort((a, b) => b.value - a.value);
+  $('bars-legend').hidden = group !== 'sector';
+  $('bars-legend').innerHTML = `<span>Bar = gain or loss · square = <span data-learn="supersector">how the sector moves with the economy</span>:</span>${secLegend()}`;
   const fromLbl = i0 === 0 ? 'Sept 22' : ymdLabel(D.dates[i0]), toLbl = ymdLabel(D.dates[iEnd]);
   $('bars-title').textContent = `Contribution ${group === 'none' ? 'by holding' : 'by group'}, ${fromLbl} to ${toLbl}`;
   hbars($('bars'), rows.map(r => ({ ...r, cls: r.value >= 0 ? 'pos' : 'neg',
     tip: t => fillTip(t, r.full || r.label, [{ label: 'percentage points of the club\'s return', value: pts(r.value), cls: dir(r.value) }, ...share(r.value)]) })),
-  { fmt: pts, labelW: group === 'none' ? 64 : 140, height: 24, axisFmt: v => `${(v * 100).toFixed(1)}` });
+  { fmt: pts, labelW: group === 'none' ? 64 : 184, height: 24, axisFmt: v => `${(v * 100).toFixed(1)}` });
   $('bars').querySelectorAll('.barrow').forEach((g, i) => g.addEventListener('click', () => { if (group !== 'none') return; const s = rows[i].key; const cur = picked || defaultPicked(rows); picked = cur.includes(s) ? cur.filter(x => x !== s) : [...cur, s]; state.set({ show: picked }); drawCum(i0, iEnd, rows); }));
   // summary
   const spyC = by.SPY || 0, picksC = total - spyC;

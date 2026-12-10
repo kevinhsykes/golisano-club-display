@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 104,
-  "python": 276,
-  "why_last_change": "Design pass 4/4 raised node to 104 (test/core.test.mjs sortRows: numbers as numbers, blanks last both ways, stable ties)."
+  "python": 279,
+  "why_last_change": "Sector colours (#92, decision D13) raised python to 279 (test/test_sectors.py SectorColours: every GICS sector in one Morningstar group, colours set for light and dark)."
 }
