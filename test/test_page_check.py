@@ -382,6 +382,44 @@ class Tv(BrowserCase):
         self.assertClean(r)
         self.assertIn("Not in this data", r.value)
         self.assertNotIn("A price is missing", r.value)
+def center(sel: str, fx: float = 0.5, fy: float = 0.5) -> str:
+    """JS: scroll the element into view and give the window point at (fx, fy) of its box."""
+    return (f"(() => {{ const n = document.querySelector('{sel}'); n.scrollIntoView({{ block: 'center' }});"
+            f" const b = n.getBoundingClientRect(); return [b.left + b.width * {fx}, b.top + b.height * {fy}]; }})()")
+
+
+def shown(sel: str) -> str:
+    return f"(() => {{ const t = document.querySelector('{sel}'); return !!t && !t.hidden && t.textContent.length > 0; }})()"
+
+
+class Touch(BrowserCase):
+    """A phone tap shows a chart's card and keeps it (report 1, finding 2; tools/ui_audit.py no-tap-tooltip)."""
+
+    PHONE = (390, 844)
+
+    def test_tap_on_a_line_chart_keeps_the_card_until_a_tap_elsewhere(self):
+        r = self.check("index.html", size=self.PHONE, settle=0.5,
+                       taps=[center("#perf svg", 0.5, 0.5), center("#perf svg", 0.3, 0.5), center("#kpis", 0.5, 0.5)],
+                       tap_probe=shown("#perf .ctip"))
+        self.assertClean(r)
+        self.assertEqual(r.tap_values, [True, True, False])
+
+    def test_tap_on_a_bar_keeps_its_card_and_escape_hides_it(self):
+        r = self.check("performance.html", size=self.PHONE, settle=0.5,
+                       taps=[center("#bars .barrow rect.hit", 0.5, 0.5)], tap_probe=shown("#bars .ctip"),
+                       probe="(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return document.querySelector('#bars .ctip').hidden; })()")
+        self.assertClean(r)
+        self.assertEqual(r.tap_values, [True])
+        self.assertTrue(r.value, "Escape did not hide the card")
+
+    def test_mouse_still_hides_the_card_when_it_leaves(self):
+        act = """(() => { const svg = document.querySelector('#perf svg'), b = svg.getBoundingClientRect();
+          svg.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }));
+          window.__on = !document.querySelector('#perf .ctip').hidden;
+          svg.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' })); })()"""
+        r = self.check("index.html", act=act, probe="[window.__on, document.querySelector('#perf .ctip').hidden]")
+        self.assertClean(r)
+        self.assertEqual(r.value, [True, True])
 
 
 if __name__ == "__main__":

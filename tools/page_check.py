@@ -65,6 +65,7 @@ class Check:
     errors: list[str] = field(default_factory=list)
     bad_text: list[str] = field(default_factory=list)
     value: object = None      # what the `probe` expression returned
+    tap_values: list = field(default_factory=list)   # `tap_probe` after each tap
     problem: str = ""
 
     @property
@@ -105,9 +106,11 @@ class Browser:
         return f"__fixtures/{name}"
 
     def check(self, url_path: str, *, size=(1440, 900), act: str = "", probe: str = "", wait: float = 1.0,
-              settle: float = 0.4) -> Check:
+              settle: float = 0.4, taps: list[str] | None = None, tap_probe: str = "") -> Check:
         """Open url_path, run `act` (a JS expression, may return a promise), then scan the page.
-        `probe` is a JS expression whose value comes back in Check.value."""
+        `probe` is a JS expression whose value comes back in Check.value. `taps`: JS expressions giving
+        [x, y] in the window; each is tapped with a touch (touch emulation on), then `tap_probe` runs and
+        its value is added to Check.tap_values."""
         res = Check(url_path)
         shot = screens.Shot("", url_path.split("?")[0], "?" + url_path.split("?", 1)[1] if "?" in url_path else "",
                             size[0], size[1], "light", False)
@@ -118,6 +121,18 @@ class Browser:
             if act:
                 cdp.send("Runtime.evaluate", {"expression": act, "awaitPromise": True}, session)
                 cdp.drain(settle)
+            if taps:
+                cdp.send("Emulation.setTouchEmulationEnabled", {"enabled": True, "maxTouchPoints": 5}, session)
+                for where in taps:
+                    r = cdp.send("Runtime.evaluate", {"expression": where, "returnByValue": True}, session)
+                    x, y = r["result"]["value"]
+                    pts = [{"x": x, "y": y, "radiusX": 2, "radiusY": 2, "force": 1, "id": 1}]
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": pts}, session)
+                    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}, session)
+                    cdp.drain(settle)
+                    if tap_probe:
+                        r = cdp.send("Runtime.evaluate", {"expression": tap_probe, "returnByValue": True}, session)
+                        res.tap_values.append(r.get("result", {}).get("value"))
             r = cdp.send("Runtime.evaluate", {"expression": SCAN, "returnByValue": True}, session)
             res.bad_text = list(r.get("result", {}).get("value") or [])
             if probe:
