@@ -8,7 +8,7 @@ It does not give the items below. (The current cash balance is now recorded in `
 | Trade history: every buy and sell with date, symbol, shares and price (a "Transactions" or "History" export from the brokerage, any date range from the club's first trade) | Turns "gain on what we paid" into real returns over time and lets the chart start at the club's start date | `data/source/positions.json` `transactions[]`, one row per trade |
 | Club start date (first funding or first trade) | Chart origin and the "since inception" figure | `positions.json` `opening_observation` |
 | Dividends received (date, symbol, amount) and whether they are reinvested | Total return, and reinvested shares change the share counts | Not supported yet: the build accepts only `buy` and `sell` rows |
-| Newer statement (any month after Sept 2026) | Reconciles shares and cost basis after any trade | `data/source/statement-YYYYMMDD.csv` |
+| An occasional newer statement, only if easy to get (decision O6; none come regularly, D12) | Reconciles shares and cost basis after trades | Club storage; a matched statement can confirm estimated trade prices |
 
 Known from the Sept 22 export: short-term unrealized gain $9,040.18 (8.97%), long-term $0.00,
 so every current lot was bought after Sept 22, 2025. Nothing on the pages assumes a purchase date.

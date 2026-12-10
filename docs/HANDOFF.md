@@ -22,8 +22,8 @@ Do these in order. Each item links to a section below.
 5. Look at every TV and at the web page. Learn the banners ("When something looks wrong").
 6. Record one practice trade from the GitHub website ("Record a trade from the GitHub website").
    Use a real trade row, change only its `source` text, and close the pull request without merging.
-7. Find out who receives the brokerage statements. Put the monthly check on the club calendar
-   ("Monthly: compare with the brokerage statement").
+7. Read "If a brokerage statement arrives". The Sept 22, 2026 statement is the only one on record;
+   none come regularly (decision D12).
 8. Put the term-start check on the club calendar ("Start of each term").
 9. Read "Things only Kevin or the Institute can do". Ask about each item that is still open.
 
@@ -251,18 +251,21 @@ A trade in a symbol that the club does not hold yet needs four edits in the same
 The checks job also needs a saved quote for the new symbol. `tools/snapshot_quotes.py` gets it,
 and only a person with the appendix setup can run it on the branch today.
 
-## Monthly: compare with the brokerage statement
+## If a brokerage statement arrives
 
-Do this once a month, or when a new statement arrives.
+The Sept 22, 2026 statement is the only one on record, and none come regularly (decision D12).
+Holdings come from that statement plus the trades the portfolio manager reports, and dividends
+from public records. Whether to ask for an occasional statement is open (decision O6). When one
+does arrive:
 
-1. Get the newest brokerage statement. Who receives the statements is an open decision for the
-   club officer and the faculty sponsor.
+1. Keep it in club storage, not in this public repository.
 2. Open `index.html` on the live site on a laptop. Its table lists the shares of each holding. Phones
    hide that column.
 3. Compare the share count of each holding with the statement.
 4. If a number differs, find the missing or wrong trade. Open a "Record a trade" issue with the
    statement as the source. Fix the row through a pull request.
 5. Write the statement date and the result ("match" or the issue number) in the club's records.
+   A matched statement can replace estimated trade prices: set the fill and say so in `source`.
 
 Do not add the statement file to this public repository unless the account numbers are removed.
 
@@ -387,7 +390,7 @@ account or the right authority.
 | Add the branch ruleset on `main` (INDEPENDENCE-PLAN, Step 2.3). | An organization owner | After the transfer, before Feb 19, 2027 |
 | Set an owner and a decision date for the licensed price feed (Yahoo is personal-use data). | Faculty sponsor and officer | Owner and date before Feb 19, 2027 |
 | Record which role holds the Cloudflare and Twelve Data accounts, if the club uses them (roles only, never keys). | Faculty sponsor and officer | When the feed is decided |
-| Decide who receives the brokerage statements and confirmations. | Officer and faculty sponsor | Before Feb 19, 2027 |
+| Decide whether to ask for an occasional statement (decision O6). Only if it costs the broker contact little. | Portfolio manager | When useful |
 | Choose a licence for the code (or a written assignment to the Institute). The repository has no LICENSE file. This is a legal question. | Kevin and the faculty sponsor | Before the transfer |
 | Remove Kevin's access after the final independence test. | Faculty sponsor and officer | After the final test (INDEPENDENCE-PLAN, Step 4.2) |
 
