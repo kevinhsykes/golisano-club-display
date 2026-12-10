@@ -398,6 +398,97 @@ def shown(sel: str) -> str:
     return f"(() => {{ const t = document.querySelector('{sel}'); return !!t && !t.hidden && t.textContent.length > 0; }})()"
 
 
+
+def _num(text):
+    """'−3.1 pts' -> -3.1; '$2,811.30' -> 2811.3; '—' or '' -> None."""
+    t = text.replace("−", "-").replace("+", "").replace("$", "").replace(",", "").replace("%", "").replace("pts", "").replace("▲", "").replace("▼", "").strip()
+    try:
+        return float(t.split()[0])
+    except (ValueError, IndexError):
+        return None
+
+
+class Tables(BrowserCase):
+    """Issue #94: the remaining long tables sort, headers stick, the phone list sorts, the toolbar says what it does."""
+
+    COLUMN = """(([sel, i]) => ({ sorted: [...document.querySelectorAll(sel + ' thead th[aria-sort]')].map(th => th.innerText.trim() + '|' + th.getAttribute('aria-sort')),
+      cells: [...document.querySelectorAll(sel + ' tbody tr')].map(r => r.cells[i]?.innerText.trim() ?? '') }))"""
+
+    def column(self, url, sel, i, size=(1440, 900)):
+        r = self.check(url, size=size, probe=f"{self.COLUMN}(['{sel}', {i}])")
+        self.assertClean(r)
+        return r.value
+
+    def assertOrdered(self, values, ascending, what):
+        nums = [_num(v) for v in values]
+        filled = [n for n in nums if n is not None]
+        self.assertTrue(filled, f"{what}: no numbers in {values}")
+        self.assertEqual(filled, sorted(filled, reverse=not ascending), f"{what}: {values}")
+        # blanks sort last, whichever way
+        first_blank = next((k for k, n in enumerate(nums) if n is None), len(nums))
+        self.assertTrue(all(n is None for n in nums[first_blank:]), f"{what}: a blank sits between numbers {values}")
+
+    def test_each_long_table_sorts_from_the_address(self):
+        cases = [
+            ("allocation.html?csort=gap&cdir=1", "#cov", 6, True),
+            ("allocation.html?csort=dir2", "#cov", 3, False),
+            ("allocation.html?lsort=v&ldir=1", "#lt", 2, True),
+            ("trades.html?ssort=since", "#since", 4, False),
+            ("performance.html?bsort=since&bdir=1", "#rt", 4, True),
+            ("holding.html?s=GOOGL&lotsort=price&lotdir=1", "#lots", 2, True),
+        ]
+        for url, sel, i, asc in cases:
+            with self.subTest(url=url):
+                v = self.column(url, sel, i)
+                self.assertEqual(len(v["sorted"]), 1, f"one column says it is sorted: {v['sorted']}")
+                self.assertTrue(v["sorted"][0].endswith("ascending" if asc else "descending"), v["sorted"])
+                self.assertOrdered(v["cells"], asc, url)
+
+    def test_text_columns_sort_a_to_z_on_the_first_click_and_the_address_keeps_it(self):
+        act = "document.querySelector('#lt thead button[data-k=\"s\"]').click()"
+        r = self.check("allocation.html", act=act, probe="""({ q: location.search,
+          names: [...document.querySelectorAll('#lt tbody tr')].map(r => r.cells[0].innerText.split(' ')[0].trim()) })""")
+        self.assertClean(r)
+        self.assertIn("lsort=s", r.value["q"])
+        self.assertIn("ldir=1", r.value["q"])
+        self.assertEqual(r.value["names"], sorted(r.value["names"]))
+
+    def test_headers_stick_under_the_top_bar(self):
+        act = """(async () => { const t = document.querySelector('#cov'); scrollTo(0, t.getBoundingClientRect().top + scrollY + 250);
+          await new Promise(r => setTimeout(r, 250)); })()"""
+        r = self.check("allocation.html", act=act, probe="""({ th: Math.round(document.querySelector('#cov thead th').getBoundingClientRect().top),
+          bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), fits: document.querySelector('#cov').parentElement.classList.contains('fits') })""")
+        self.assertClean(r)
+        self.assertTrue(r.value["fits"], r.value)
+        self.assertLessEqual(abs(r.value["th"] - r.value["bar"]), 2, f"header stays at the top bar's foot {r.value}")
+
+    def test_phone_holdings_list_sorts_from_a_menu(self):
+        act = """(async () => { const s = document.querySelector('#hsort select'); s.value = 'symbol'; s.dispatchEvent(new Event('change'));
+          await new Promise(r => setTimeout(r, 150)); })()"""
+        r = self.check("index.html", size=(390, 844), act=act, probe="""({ q: location.search, shown: getComputedStyle(document.getElementById('hsort')).display,
+          syms: [...document.querySelectorAll('#hlist .hitem')].map(x => x.dataset.s), order: document.querySelector('#hsort .sortdir').innerText })""")
+        self.assertClean(r)
+        self.assertNotEqual(r.value["shown"], "none")
+        self.assertIn("sort=symbol", r.value["q"])
+        self.assertEqual(r.value["syms"], sorted(r.value["syms"]))
+        self.assertIn("A to Z", r.value["order"])
+
+    def test_toolbar_buttons_say_what_they_do_without_a_title(self):
+        probe = """[...document.querySelectorAll('.tools button, .menu-tools button')].map(b => ({ id: b.id, title: b.getAttribute('title'),
+          label: b.getAttribute('aria-label') || b.innerText.trim(), shown: getComputedStyle(b).display !== 'none' }))"""
+        for size in ((1440, 900), (390, 844)):
+            with self.subTest(size=size):
+                r = self.check("index.html", size=size, act="document.getElementById('menu-btn').click()", probe=probe)
+                self.assertClean(r)
+                for b in r.value:
+                    self.assertIsNone(b["title"], f"{b['id']}: phones never show a title")
+                    self.assertTrue(b["label"], f"{b['id']}: no words")
+                shown = {b["id"] for b in r.value if b["shown"]}
+                if size[0] < 640:
+                    self.assertTrue({"learn-btn-m", "theme-btn-m"} <= shown, shown)
+                else:
+                    self.assertTrue({"learn-btn", "theme-btn"} <= shown, shown)
+
 class Touch(BrowserCase):
     """A phone tap shows a chart's card and keeps it (report 1, finding 2; tools/ui_audit.py no-tap-tooltip)."""
 

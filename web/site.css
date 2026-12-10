@@ -663,8 +663,7 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 @media (hover: none) { .tbl th:not([aria-sort]) button::after { opacity: .45; } }
 .tbl th[aria-sort] button { color: var(--text); }
 
-/* ===============================================================================================
-   Sector colours (decision D13, issue #92). One muted hue per Morningstar super sector, applied to
+/* ========================================================================================   Sector colours (decision D13, issue #92). One muted hue per Morningstar super sector, applied to
    the GICS sector names: cyclical purple, sensitive cyan, defensive olive; Fund (SPY) a neutral
    slate. They avoid the meaning colours (green/red gain and loss, blue S&P 500, gold the club).
    Checked with the dataviz validator, all pairs, light (#fff) and dark (#0d1826): lightness band,
@@ -696,3 +695,38 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .superbar i { display: block; background: var(--c); min-width: 2px; }
 /* sector chip (holding page kicker) */
 .secchip { text-decoration: none; display: inline-flex; align-items: center; gap: 0; padding: 2px 8px; border-radius: 7px; background: color-mix(in srgb, var(--c, var(--faint)) 16%, transparent); color: var(--text); letter-spacing: .08em; }
+=======
+/* Toolbar (issue #94): no `title` on the icon buttons (phones never show one). A mouse gets a hover hint; the Menu
+   panel carries Learn mode and Theme as buttons with words, and on phones they live only there. */
+.ibtn[data-hint] { position: relative; }
+@media (hover: hover) {
+  .ibtn[data-hint]:hover::after, .ibtn[data-hint]:focus-visible::after { content: attr(data-hint); position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+    white-space: nowrap; padding: 6px 9px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line2); box-shadow: 0 8px 24px rgba(10, 25, 45, .16);
+    font: 500 12.5px/1.2 var(--sans); color: var(--text); pointer-events: none; }
+}
+.menu-tools { display: none; }
+@media (max-width: 1179.98px) {
+  .menu-tools { display: grid; gap: 2px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .mtbtn { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; padding: 9px 12px; border-radius: 9px; cursor: pointer; font: 600 15px/1.3 var(--sans); color: var(--text); }
+  .mtbtn small { grid-column: 1; font: 450 12.5px/1.3 var(--sans); color: var(--muted); }
+  .mtbtn b { grid-column: 2; grid-row: 1 / 3; font: 650 13px var(--sans); padding: 4px 10px; border-radius: 8px; background: var(--surface2); color: var(--muted); }
+  .mtbtn[aria-pressed="true"] b { background: var(--gold-soft); color: var(--gold); }
+  .mtbtn:hover, .mtbtn:focus-visible { background: var(--surface2); }
+  .mtbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+}
+@media (max-width: 640px) { #learn-btn, #theme-btn { display: none; } }
+/* phone: the holdings list's sort menu (issue #94) */
+.sortbar { display: none; }
+@media (max-width: 720px) {
+  .sortbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .sortmenu { display: inline-flex; align-items: center; gap: 8px; }
+  .sortmenu select { font: 600 14px var(--sans); color: var(--text); background: var(--surface2); border: 1px solid var(--line2); border-radius: 9px; padding: 7px 28px 7px 10px; }
+  .sortdir { white-space: nowrap; }
+}
+/* Sticky column headers (issue #94). A table that fits its card drops the sideways scroll box (site.js marks its
+   wrapper .fits), so its header row can stick under the top bar while the page scrolls. A table too wide for the
+   screen keeps scrolling sideways, header and all. .tcard clips the rounded corners without becoming a scroll box. */
+.tcard { overflow: clip; }
+.tbl-wrap.fits { overflow: visible; }
+.tbl-wrap.fits > table > thead th { position: sticky; top: var(--bar-h, 60px); z-index: 3; background: var(--surface); box-shadow: inset 0 -1px 0 var(--line); }
+@media print { .tbl-wrap.fits > table > thead th { position: static; } }

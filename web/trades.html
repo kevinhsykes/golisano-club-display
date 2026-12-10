@@ -49,7 +49,7 @@ select.sel { font: 600 13px var(--sans); color: var(--text); background: var(--s
   <aside class="stack tside">
 
   <section id="since-sec" hidden><div class="sec-h"><h2>Since we sold</h2><span class="aside">sold out in the last 90 days and still priced</span></div>
-    <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl" id="since"></table></div></div>
+    <div class="card tcard"><div class="tbl-wrap"><table class="tbl" id="since"></table></div></div>
     <p class="note method" data-label="How to read it">Positive means the stock rose after we sold it: the sale missed that move. Negative means the sale avoided a fall. Price only, from the sale price to the newest saved price.</p></section>
 
   <section id="real-sec" hidden><div class="sec-h"><h2>Realized results</h2><span class="aside" id="real-aside"></span></div>
@@ -64,10 +64,11 @@ select.sel { font: 600 13px var(--sans); color: var(--text); background: var(--s
 import { costBasisWalk, costBasisStory, compute, totalGain, moveHeadline, kindLabel, swapCheck, el, fmtUsd, fmtSignedUsd, fmtPct, fmtPrice, arrow, dir, fmtTime, fmtYmd, fmtShortDate } from './core.js';
 import { esc, sparkline } from './ui.js';
 import { hbars, fillTip } from './charts.js';
-import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term } from './site.js';
+import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term } from './site.js';
 import { summary, sym, ymdLabel } from './club.js';
 
 topbar('trades.html');
+let sinceSort = null;
 const payload = await loadPayload();
 const X = summary(payload);
 renderStatus(payload);
@@ -133,16 +134,7 @@ function render() {
   // since we sold
   const W = payload.watch || [];
   $('since-sec').hidden = !W.length;
-  if (W.length) {
-    $('since').innerHTML = `<thead><tr><th class="l">Sold</th><th>On</th><th>At</th><th>Now</th><th>Since</th><th class="hide-md">3 months</th></tr></thead><tbody>${W.map(w => {
-      // price is null when the quote is missing (tools/extras.py): Number(null) = 0 read as a -100% fall avoided
-      const now = w.price == null ? null : Number(w.price);
-      const x = now > 0 && Number(w.exit_price) > 0 ? now / Number(w.exit_price) - 1 : null;
-      return `<tr><td class="l"><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(w.symbol)}`)}"><b>${esc(sym(w.symbol))}</b></a> <span class="muted nm">${esc(w.name)}</span></td><td>${esc(ymdLabel(w.exit_date))}</td>
-        <td>${w.estimated ? '~' : ''}$${fmtPrice(Number(w.exit_price))}</td><td>${x === null ? '<span class="muted">no saved price</span>' : `$${fmtPrice(now)}`}</td><td class="${x === null ? 'muted' : dir(-x)}">${x === null ? '—' : `${arrow(x)} ${fmtPct(x, 1)}`}</td>
-        <td class="hide-md">${sparkline((w.spark || []).concat(now > 0 ? [now] : []), { w: 110, h: 28, stroke: 1.6, base: Number(w.exit_price) })}</td></tr>`;
-    }).join('')}</tbody>`;
-  }
+  if (W.length) drawSince(W);
   // realized results
   const sales = trades.filter(t => t.type === 'sell');
   $('real-sec').hidden = !sales.length;
@@ -178,6 +170,24 @@ function render() {
 $('f-sym').addEventListener('change', () => { fsym = $('f-sym').value; state.set({ s: fsym }); render(); });
 render();
 footer(payload);
+
+// since we sold: sortable (issue #94); "Since" is the stock's move after our sale
+function drawSince(W) {
+  const nowOf = w => (w.price == null ? null : Number(w.price));
+  const moved = w => { const now = nowOf(w); return now > 0 && Number(w.exit_price) > 0 ? now / Number(w.exit_price) - 1 : null; };
+  sinceSort ??= sortable({ id: 's', def: null, tie: w => w.symbol, onChange: () => drawSince(W),
+    get: (w, k) => (k === 'symbol' ? w.symbol : k === 'exit_date' ? w.exit_date : k === 'exit_price' ? Number(w.exit_price) : k === 'now' ? nowOf(w) : moved(w)),
+    cols: [{ k: 'symbol', label: 'Sold', cls: 'l', text: true }, { k: 'exit_date', label: 'On' }, { k: 'exit_price', label: 'At' }, { k: 'now', label: 'Now' },
+      { k: 'since', label: 'Since' }, { k: 'spark', label: '3 months', cls: 'hide-md', sort: false }] });
+  $('since').innerHTML = `<thead>${sinceSort.head()}</thead><tbody>${sinceSort.rows(W).map(w => {
+    // price is null when the quote is missing (tools/extras.py): Number(null) = 0 read as a -100% fall avoided
+    const now = nowOf(w), x = moved(w);
+    return `<tr><td class="l"><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(w.symbol)}`)}"><b>${esc(sym(w.symbol))}</b></a> <span class="muted nm">${esc(w.name)}</span></td><td>${esc(ymdLabel(w.exit_date))}</td>
+      <td>${w.estimated ? '~' : ''}$${fmtPrice(Number(w.exit_price))}</td><td>${x === null ? '<span class="muted">no saved price</span>' : `$${fmtPrice(now)}`}</td><td class="${x === null ? 'muted' : dir(-x)}">${x === null ? '—' : `${arrow(x)} ${fmtPct(x, 1)}`}</td>
+      <td class="hide-md">${sparkline((w.spark || []).concat(now > 0 ? [now] : []), { w: 110, h: 28, stroke: 1.6, base: Number(w.exit_price) })}</td></tr>`;
+  }).join('')}</tbody>`;
+  sinceSort.bind($('since'));
+}
 </script>
 </body>
 </html>

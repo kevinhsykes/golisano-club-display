@@ -1,6 +1,6 @@
 // Shared shell for the web pages: data loading, the top bar and its page menu, the price notice, theme and learn mode,
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
-import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el } from './core.js';
+import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows } from './core.js';
 import { installCards } from './cards.js';
 
 export const params = new URLSearchParams(location.search);
@@ -23,9 +23,15 @@ export function theme() { return params.get('theme') || store.get('theme') || 's
 function applyTheme(t) {
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
   else delete document.documentElement.dataset.theme;
+  // the icon button explains itself in a hover hint (desktop) and the Menu panel's button in words (issue #94):
+  // phones never show a `title`, so neither uses one
+  const name = THEME_NAME[t] || t;
   const b = document.getElementById('theme-btn');
-  if (b) { b.dataset.mode = t; b.setAttribute('aria-label', `Theme: ${t}. Change theme`); b.title = `Theme: ${t} (T)`; }
+  if (b) { b.dataset.mode = t; b.setAttribute('aria-label', `Theme: ${name}. Change theme`); b.dataset.hint = `Theme: ${name} (T)`; }
+  const m = document.getElementById('theme-btn-m');
+  if (m) { m.dataset.mode = t; m.querySelector('b').textContent = name; }
 }
+const THEME_NAME = { system: 'Auto', light: 'Light', dark: 'Dark' };
 export function setTheme(t) {
   store.set('theme', t === 'system' ? null : t);
   if (params.get('theme')) { params.delete('theme'); window.history.replaceState(null, '', `${location.pathname}${params.toString() ? '?' + params : ''}${location.hash}`); }
@@ -38,8 +44,9 @@ export function setLearn(on) {
   store.set('learn', on ? '1' : null);
   if (params.has('learn')) { params.delete('learn'); window.history.replaceState(null, '', `${location.pathname}${params.toString() ? '?' + params : ''}${location.hash}`); }
   document.documentElement.classList.toggle('learn', on);
-  const b = document.getElementById('learn-btn');
-  if (b) b.setAttribute('aria-pressed', String(on));
+  for (const id of ['learn-btn', 'learn-btn-m']) document.getElementById(id)?.setAttribute('aria-pressed', String(on));
+  const m = document.getElementById('learn-btn-m');
+  if (m) m.querySelector('b').textContent = on ? 'On' : 'Off';
   applyLearn(document);
 }
 document.documentElement.classList.toggle('learn', learnOn());
@@ -144,13 +151,19 @@ export function topbar(current) {
       el('a', { href: link(h), 'aria-current': h === current ? 'page' : null }, el('span', { class: 'nav-t' }, t), el('small', { class: 'nav-sub' }, sub)))),
     el('div', { class: 'tools' })));
   const tools = bar.querySelector('.tools');
-  tools.innerHTML = `<button class="ibtn kbtn" id="cmdk-btn" type="button" aria-label="Search pages and holdings" title="Search (Ctrl K or /)">${icon('M8.5 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM13 13l4.5 4.5')}<kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
-    <button class="ibtn" id="learn-btn" type="button" aria-pressed="${learnOn()}" title="Learn mode: plain-English explainers (L)" aria-label="Learn mode">${icon('M3 5.5 10 2.5l7 3-7 3-7-3ZM6 7v4.5c1.2 1.3 2.6 2 4 2s2.8-.7 4-2V7M17 5.5V11')}</button>
+  tools.innerHTML = `<button class="ibtn kbtn" id="cmdk-btn" type="button" aria-label="Search pages and holdings" data-hint="Search (Ctrl K or /)">${icon('M8.5 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM13 13l4.5 4.5')}<kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
+    <button class="ibtn" id="learn-btn" type="button" aria-pressed="${learnOn()}" data-hint="Learn mode: plain-English explainers (L)" aria-label="Learn mode: plain-English explainers">${icon('M3 5.5 10 2.5l7 3-7 3-7-3ZM6 7v4.5c1.2 1.3 2.6 2 4 2s2.8-.7 4-2V7M17 5.5V11')}</button>
     <button class="ibtn" id="theme-btn" type="button" data-mode="${theme()}">${icon('M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M5 5l1 1M14 14l1 1M5 15l1-1M14 6l1-1M10 13.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z', 'class="i-light"')}${icon('M16 12.2A6.5 6.5 0 0 1 7.8 4a6.5 6.5 0 1 0 8.2 8.2Z', 'class="i-dark"')}${icon('M3 4.5h14v9H3zM7.5 16.5h5', 'class="i-system"')}</button>`;
+  // the same two settings, in words, at the end of the Menu panel (phones and narrow windows)
+  const mt = el('div', { class: 'menu-tools' });
+  mt.innerHTML = `<button class="mtbtn" id="learn-btn-m" type="button" aria-pressed="${learnOn()}">Learn mode<small>plain-English explainers</small><b>${learnOn() ? 'On' : 'Off'}</b></button>
+    <button class="mtbtn" id="theme-btn-m" type="button">Theme<small>Auto follows this device</small><b></b></button>`;
+  bar.querySelector('.nav').append(mt);
   document.body.prepend(bar);
   applyTheme(theme());
-  $('theme-btn').onclick = () => setTheme(THEMES[(THEMES.indexOf(theme()) + 1) % 3]);
-  $('learn-btn').onclick = () => setLearn(!learnOn());
+  const nextTheme = () => setTheme(THEMES[(THEMES.indexOf(theme()) + 1) % 3]);
+  $('theme-btn').onclick = $('theme-btn-m').onclick = nextTheme;
+  $('learn-btn').onclick = $('learn-btn-m').onclick = () => setLearn(!learnOn());
   $('cmdk-btn').onclick = () => palette.open();
   pageMenu(bar, menuBtn, bar.querySelector('.nav'));
   noticeLineShell();
@@ -405,4 +418,69 @@ export function chips(host, options, selected, onChange, label) {
     b.onclick = () => { sel.has(o.v) ? sel.delete(o.v) : sel.add(o.v); b.setAttribute('aria-pressed', String(sel.has(o.v))); onChange([...sel]); };
     return b;
   }));
+}
+
+// ---------- sortable tables (issue #94) ----------
+// One way to sort every long table. Click a column: numbers biggest first, text A to Z; click again to flip.
+// The choice is kept in the address (?<id>sort= and <id>dir=), so a shared link opens sorted the same way.
+//   cols: [{ k, label, cls?, text?: true (sorts A to Z first), sort?: false }]
+//   get(row, k): the cell's value; null or undefined is a blank and sorts last either way (core.js sortRows)
+//   def: the column sorted when the address names none; null keeps the table's own order until a click
+const plainText = h => String(h).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&');
+export function sortable({ id, cols, get, def = null, defDir = -1, tie, onChange }) {
+  const pk = `${id}sort`, pd = `${id}dir`;
+  const ok = k => cols.some(c => c.k === k && c.sort !== false);
+  let key = state.get(pk, def ?? ''), dirn = Number(state.get(pd, String(defDir)));
+  if (!ok(key)) key = def ?? '';
+  if (dirn !== 1 && dirn !== -1) dirn = defDir;
+  const api = {
+    get key() { return key; },
+    get dir() { return dirn; },
+    rows: rows => (key ? sortRows(rows, r => get(r, key), dirn, tie) : rows),
+    head: () => `<tr>${cols.map(c => {
+      const on = c.sort !== false && key === c.k;
+      return `<th scope="col" class="${c.cls || ''}"${on ? ` aria-sort="${dirn > 0 ? 'ascending' : 'descending'}"` : ''}>${c.sort === false ? c.label
+        : `<button type="button" data-k="${c.k}">${c.label}${on ? (dirn > 0 ? ' ↑' : ' ↓') : ''}</button>`}</th>`;
+    }).join('')}</tr>`,
+    bind(table) { table.querySelectorAll('thead th button[data-k]').forEach(b => { b.onclick = () => api.pick(b.dataset.k); }); },
+    pick(k, d) {
+      if (!ok(k)) return;
+      dirn = d ?? (key === k ? -dirn : cols.find(c => c.k === k)?.text ? 1 : -1);
+      key = k;
+      state.set({ [pk]: key, [pd]: String(dirn) });
+      onChange();
+    },
+  };
+  return api;
+}
+// The same choice as a small menu, for a list with no column headers (the holdings list on a phone).
+// cols as above; pick(k, dir?) is the table's own pick.
+export function sortMenu(host, cols, key, dirn, pick) {
+  const opts = cols.filter(c => c.sort !== false);
+  const cur = opts.find(c => c.k === key);
+  const order = cur?.text ? (dirn > 0 ? 'A to Z' : 'Z to A') : (dirn > 0 ? 'Smallest first' : 'Largest first');
+  host.innerHTML = `<label class="sortmenu"><span class="ctl-lab">Sort by</span><select>${opts.map(c =>
+    `<option value="${c.k}"${c.k === key ? ' selected' : ''}>${plainText(c.label).replace(/[<>"]/g, '')}</option>`).join('')}</select></label>
+    <button type="button" class="chip sortdir" aria-label="Order: ${order}. Reverse the order">${dirn > 0 ? '↑' : '↓'} ${order}</button>`;
+  host.querySelector('select').onchange = e => pick(e.target.value);
+  host.querySelector('.sortdir').onclick = () => pick(key, -dirn);
+}
+
+// Sticky column headers (issue #94): mark each table that fits its card, so CSS can let its header stick.
+// Runs again when the window changes width and when a page redraws a table.
+function markFittingTables() {
+  const bar = document.querySelector('.topbar');
+  document.documentElement.style.setProperty('--bar-h', `${bar ? bar.offsetHeight : 0}px`);
+  document.querySelectorAll('.tbl-wrap').forEach(w => {
+    const t = w.querySelector(':scope > table');
+    w.classList.toggle('fits', !!t && t.offsetWidth > 0 && t.scrollWidth <= w.clientWidth + 1);
+  });
+}
+let fitQueued = false;
+const queueFit = () => { if (fitQueued) return; fitQueued = true; requestAnimationFrame(() => { fitQueued = false; markFittingTables(); }); };
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  addEventListener('resize', queueFit);
+  addEventListener('load', queueFit);
+  new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('table, tr, thead, tbody') || n.querySelector?.('table'))))) queueFit(); })
+    .observe(document.documentElement, { childList: true, subtree: true });
 }

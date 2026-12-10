@@ -51,7 +51,7 @@
     <div id="cumchart" style="margin-top:8px"></div>
     <p class="note method" data-label="How to read it">Running total of each chosen holding's contribution, in percentage points of the club's return, from the start of the range. Lines that end above zero helped.</p></div></section>
     <section><div class="sec-h"><h2>Against the benchmarks</h2><span class="aside">same start for every line</span></div>
-    <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="rt" id="rt"></table></div></div>
+    <div class="card tcard"><div class="tbl-wrap"><table class="rt" id="rt"></table></div></div>
     <p class="note method" data-label="What each line is">Club: time-weighted return, so money moved by a trade is not gain or loss. S&amp;P 500: SPY, with its dividends when the club's dividends are counted. Nasdaq-100 (QQQ), Russell 2000 (IWM) and S&amp;P 500 equal weight (RSP) are price only: their dividends are not saved. The first point for those three is the Sept 22 close; the club and SPY start at the statement (9:45 AM).</p></section>
   </div>
 
@@ -64,7 +64,7 @@ import { swapCheck, moveHeadline, kindLabel, fmtPct, fmtPrice, dir, fmtYmd, fmtS
 import { esc } from './ui.js';
 import { startIndex, rangeStart, linkedContrib, monthlyReturns } from './analytics.js';
 import { timeChart, hbars, columns, fillTip, fitHeight } from './charts.js';
-import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories } from './site.js';
+import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories } from './site.js';
 import { summary, BENCH, benchLevels, groupOf, hasSectors, sym, ymdLabel, superOf, secLegend } from './club.js';
 
 topbar('performance.html');
@@ -150,17 +150,25 @@ function drawCum(i0, iEnd, rows) {
 }
 // iEnd: the same last close as the bars and the "Club return" figure above (the live point has no
 // per-holding split), so the table's club row and that figure agree for the same range.
+let benchSort = null;
 async function drawBenchTable(iEnd) {
   const ids = BENCH.map(b => b.id);
   const lv = await benchLevels(P, D, ids, withDiv);
   const per = [['1w', '1W'], ['1m', '1M'], ['3m', '3M'], ['since', 'Since Sept 22']];
   const idx = per.map(([k]) => startIndex(D.t, rangeStart(k, D.t[iEnd], D.t[0])));
   const club = withDiv ? D.levelTotal : D.level;
-  const cell = (L, i) => { const v = L[iEnd] / L[i] - 1; return Number.isFinite(v) ? `<td class="${dir(v)}">${fmtPct(v, 2)}</td>` : '<td class="muted">—</td>'; };
-  $('rt').innerHTML = `<thead><tr><th></th>${per.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
-    <tr class="club"><td><i class="k s-club"></i>Club${withDiv ? ', dividends in' : ', price only'}</td>${idx.map(i => cell(club, i)).join('')}</tr>
-    ${BENCH.map(b => lv[b.id] ? `<tr><td><i class="k dash ${b.cls}"></i>${esc(b.name)}</td>${idx.map(i => cell(lv[b.id], i)).join('')}</tr>` : '').join('')}
-    ${lv.SPY ? `<tr><td>Club minus S&amp;P 500</td>${idx.map(i => { const v = (club[iEnd] / club[i]) - (lv.SPY[iEnd] / lv.SPY[i]); return Number.isFinite(v) ? `<td class="${dir(v)}">${pts(v)} pts</td>` : '<td class="muted">—</td>'; }).join('')}</tr>` : ''}</tbody>`;
+  const ret = (L, i) => { const v = L[iEnd] / L[i] - 1; return Number.isFinite(v) ? v : null; };
+  const cell = v => (v === null ? '<td class="muted">—</td>' : `<td class="${dir(v)}">${fmtPct(v, 2)}</td>`);
+  const rows = [{ id: 'club', name: `Club${withDiv ? ', dividends in' : ', price only'}`, key: '<i class="k s-club"></i>', v: idx.map(i => ret(club, i)), club: true },
+    ...BENCH.filter(b => lv[b.id]).map(b => ({ id: b.id, name: b.name, key: `<i class="k dash ${b.cls}"></i>`, v: idx.map(i => ret(lv[b.id], i)) }))];
+  // sortable (issue #94): the club's row sorts with the benchmarks, so a click shows where it ranks
+  benchSort ??= sortable({ id: 'b', def: null, tie: r => r.name, onChange: () => drawBenchTable(iEnd),
+    get: (r, k) => (k === 'name' ? r.name : r.v[per.findIndex(([pk]) => pk === k)]),
+    cols: [{ k: 'name', label: '<span class="vh">Line</span>', cls: 'l', text: true }, ...per.map(([k, l]) => ({ k, label: l }))] });
+  $('rt').innerHTML = `<thead>${benchSort.head()}</thead><tbody>
+    ${benchSort.rows(rows).map(r => `<tr${r.club ? ' class="club"' : ''}><td>${r.key}${esc(r.name)}</td>${r.v.map(cell).join('')}</tr>`).join('')}</tbody>
+    ${lv.SPY ? `<tfoot><tr><td>Club minus S&amp;P 500</td>${idx.map(i => { const v = (club[iEnd] / club[i]) - (lv.SPY[iEnd] / lv.SPY[i]); return Number.isFinite(v) ? `<td class="${dir(v)}">${pts(v)} pts</td>` : '<td class="muted">—</td>'; }).join('')}</tr></tfoot>` : ''}`;
+  benchSort.bind($('rt'));
 }
 function drawMonths() {
   const lv = withDiv ? D.levelTotal : D.level;

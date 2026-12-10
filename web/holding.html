@@ -39,10 +39,11 @@ import { compute, projectionStatus, positionChart, shortName, newestQuote, fetch
 import { esc } from './ui.js';
 import { sinceContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
-import { $, params, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, history, palette } from './site.js';
+import { $, sortable, params, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, history, palette } from './site.js';
 import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym, superOf, secSwatch } from './club.js';
 
 topbar('');
+let lotSort = null;
 const SYM = params.get('s') || 'SPY';
 const P = await loadPayload();
 const X = summary(P);
@@ -126,14 +127,7 @@ function render() {
       ${stat(term('beta', 'Beta'), row.beta ? Number(row.beta).toFixed(2) : '—', '', vol ? `1-year ${term('vol', 'volatility')} ${(vol * 100).toFixed(0)}%` : 'vs S&amp;P 500, 1 year')}
     </div>` : watch ? `<div class="card pad" style="margin-top:18px"><div class="kicker">Since we sold</div><p style="margin:8px 0 0;font-size:17px">We sold all of ${esc(sym(SYM))} on <b>${esc(fmtYmd(watch.exit_date))}</b> at ${watch.estimated ? 'about ' : ''}$${fmtPrice(Number(watch.exit_price))}.
       ${since(watch.exit_price) === null ? 'There is no saved price for it since then.' : `Since then the stock is <b class="${dir(since(watch.exit_price))}">${fmtPct(since(watch.exit_price), 1)}</b>${since(watch.exit_price) > 0 ? ': selling cost us that move' : ': selling avoided that move'}.`} We keep pricing it for 90 days after the sale.</p></div>` : '<p class="note">Not a current holding.</p>';
-  const lotsHtml = row ? `<div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${term('lot', 'Lot')} bought</th>${d ? '<th>Shares</th>' : '<th>Held</th>'}<th>Price paid</th>${d ? '<th>Cost</th><th>Value</th>' : ''}<th>Since</th></tr></thead><tbody>
-      ${row.lots.map(l => { const px = l.price == null ? null : Number(l.price), s0 = since(px);
-        // the percent-only payload leaves out statement lots' price and every lot's share (build.py)
-        return `<tr><td>${l.date ? esc(fmtYmd(l.date)) : '<span class="muted"><i>Before Sept 22, 2026 · date not on record</i></span>'}</td>
-        <td>${d ? Number(l.remaining) + (Number(l.remaining) !== Number(l.shares) ? ` <span class="muted">of ${Number(l.shares)}</span>` : '') : l.remaining_frac == null ? '<span class="muted">—</span>' : fmtWeight(Number(l.remaining_frac)) + ' left'}</td>
-        <td>${px > 0 ? fmtDollarPrice(px) : '<span class="muted">not in this data</span>'}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td><td>${fmtUsd(price * Number(l.remaining), true)}</td>` : ''}
-        <td class="${s0 === null ? 'muted' : dir(s0)}">${fmtPct(s0, 1)}</td></tr>`; }).join('')}
-      </tbody><tfoot><tr><td>Position</td><td>${d ? Number(row.shares) : ''}</td><td>$${fmtPrice(Number(row.avg_cost))} avg</td>${d ? `<td>${fmtUsd(row.cost, true)}</td><td>${fmtUsd(row.value, true)}</td>` : ''}<td class="${dir(row.costPct)}">${fmtPct(row.costPct, 1)}</td></tr></tfoot></table></div></div>
+  const lotsHtml = row ? `<div class="card tcard"><div class="tbl-wrap"><table class="tbl" id="lots"></table></div></div>
       <p class="note method" data-label="What a lot is">Every buy is a lot. The Sept 22 statement shows one combined position per holding with no purchase date, so it is one lot with the date marked unknown. Sales come off the oldest lot first in this list; the club's gain and average cost use average cost.</p>` : '';
   const tradeRows = trades.length ? `<table class="mini">${trades.map(t => `<tr><td><span class="side ${t.type}">${t.type.toUpperCase()}</span> ${esc(fmtYmd(t.trade_date))}</td><td>${d && t.shares ? `${Number(t.shares)} at ` : ''}${t.estimated ? '~' : ''}$${fmtPrice(Number(t.price))}</td><td class="${since(t.price) === null ? 'muted' : dir(since(t.price))}">${since(t.price) === null ? '' : `${fmtPct(since(t.price), 1)} since`}</td><td><a href="${link(`moves.html?d=${t.trade_date}`)}">memo →</a></td></tr>`).join('')}</table>` : '<p class="note" style="margin:0">No trades since the Sept 22 statement.</p>';
   // analyst range bar: price, mean, low-high, CAPM-implied price
@@ -196,6 +190,7 @@ function render() {
     vsSpy = v.includes('vs'); showAvg = v.includes('avg'); showTr = v.includes('tr'); state.set({ vs: vsSpy ? '1' : '0', avg: showAvg ? '1' : '0', tr: showTr ? '1' : '0' }); render();
   }, 'Chart options');
   chart();
+  if (row) drawLots(row, d, price, since);
   applyLearn(document);
 }
 render();
@@ -206,6 +201,28 @@ addEventListener('keydown', e => {
   if (e.key === '[' || e.key === ']') location.href = link(`holding.html?s=${encodeURIComponent(order[(i + (e.key === ']' ? 1 : -1) + order.length) % order.length])}`);
 });
 palette.extra.push({ group: 'Actions', label: `Compare ${sym(SYM)} with the S&P 500`, run: () => { vsSpy = true; state.set({ vs: '1' }); render(); } });
+
+// lots: sortable (issue #94). A statement lot has no date: it sorts last either way.
+function drawLots(row, d, price, since) {
+  const host = document.getElementById('lots');
+  if (!host) return;
+  const px = l => (l.price == null ? null : Number(l.price));
+  lotSort ??= sortable({ id: 'lot', def: null, tie: l => l.date || '', onChange: () => drawLots(row, d, price, since),
+    get: (l, k) => (k === 'date' ? l.date || null : k === 'held' ? (d ? Number(l.remaining) : l.remaining_frac == null ? null : Number(l.remaining_frac))
+      : k === 'price' ? (px(l) > 0 ? px(l) : null) : k === 'cost' ? Number(l.cost) * Number(l.remaining) / Number(l.shares) : k === 'value' ? price * Number(l.remaining) : since(px(l))),
+    cols: [{ k: 'date', label: `${term('lot', 'Lot')} bought`, text: true }, { k: 'held', label: d ? 'Shares' : 'Held' }, { k: 'price', label: 'Price paid' },
+      ...(d ? [{ k: 'cost', label: 'Cost' }, { k: 'value', label: 'Value' }] : []), { k: 'since', label: 'Since' }] });
+  host.innerHTML = `<thead>${lotSort.head()}</thead><tbody>
+      ${lotSort.rows(row.lots).map(l => { const p0 = px(l), s0 = since(p0);
+        // the percent-only payload leaves out statement lots' price and every lot's share (build.py)
+        return `<tr><td>${l.date ? esc(fmtYmd(l.date)) : '<span class="muted"><i>Before Sept 22, 2026 · date not on record</i></span>'}</td>
+        <td>${d ? Number(l.remaining) + (Number(l.remaining) !== Number(l.shares) ? ` <span class="muted">of ${Number(l.shares)}</span>` : '') : l.remaining_frac == null ? '<span class="muted">—</span>' : fmtWeight(Number(l.remaining_frac)) + ' left'}</td>
+        <td>${p0 > 0 ? fmtDollarPrice(p0) : '<span class="muted">not in this data</span>'}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td><td>${fmtUsd(price * Number(l.remaining), true)}</td>` : ''}
+        <td class="${s0 === null ? 'muted' : dir(s0)}">${fmtPct(s0, 1)}</td></tr>`; }).join('')}
+      </tbody><tfoot><tr><td>Position</td><td>${d ? Number(row.shares) : ''}</td><td>$${fmtPrice(Number(row.avg_cost))} avg</td>${d ? `<td>${fmtUsd(row.cost, true)}</td><td>${fmtUsd(row.value, true)}</td>` : ''}<td class="${dir(row.costPct)}">${fmtPct(row.costPct, 1)}</td></tr></tfoot>`;
+  lotSort.bind(host);
+  applyLearn(host);
+}
 </script>
 </body>
 </html>
