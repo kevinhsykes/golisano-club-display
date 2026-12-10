@@ -8,7 +8,7 @@ import json, sys, time, datetime, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from holdings import current_symbols  # noqa: E402
+from holdings import current_symbols, watch_symbols  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "source"
@@ -29,12 +29,20 @@ def main():
         symbols.append("SPY")  # the benchmark is quoted even if the club sells all of it
     now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
     f = lambda d: d.strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Symbols sold out in the last 90 days keep a price, so each sale can show what the stock did next.
+    watch = [s for s in watch_symbols(positions, f(now)) if s not in symbols]
+    symbols += watch
     rows = []
-    for s in symbols:
+    for s in list(symbols):
         try:
             m = yahoo(s)
-        except Exception as e:  # name the symbol; nothing is written
-            sys.exit(f"{s}: quote fetch failed ({e}); nothing written")
+        except Exception as e:
+            if s in watch:
+                # A sold symbol's price is a nice-to-have: say so loudly, but never block the holdings' prices.
+                print(f"FETCH FAILED {s} (sold, watched): {type(e).__name__}: {e}; left out of this snapshot", file=sys.stderr)
+                symbols = [x for x in symbols if x != s]
+                continue
+            sys.exit(f"{s}: quote fetch failed ({e}); nothing written")   # name the symbol; nothing is written
         t = datetime.datetime.fromtimestamp(m["regularMarketTime"], datetime.timezone.utc)
         rows.append({
             "symbol": s, "price": f"{m['regularMarketPrice']:.2f}", "previous_close": f"{(m.get('regularMarketPreviousClose') or m.get('previousClose') or m['chartPreviousClose']):.2f}",
@@ -42,6 +50,7 @@ def main():
             "session": "regular" if m.get("currentTradingPeriod") and m["currentTradingPeriod"]["regular"]["start"] <= m["regularMarketTime"] < m["currentTradingPeriod"]["regular"]["end"] else "closed",
             "provider": "Yahoo Finance (snapshot)", "source_url": f"https://finance.yahoo.com/quote/{s.replace('/', '-')}/",
             "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display",
+            **({"watch": True} if s in watch else {}),
         })
         time.sleep(0.3)
     if len(rows) != len(symbols):
@@ -66,7 +75,7 @@ def main():
     (SRC / "quotes-current.json").write_text(json.dumps(snap, indent=1), encoding="utf-8")
     # Static stand-in for the Worker's /api/quotes so the pages work without Cloudflare.
     api = {"schema": "portfolio-quotes.v1", "collected_at_utc": f(now),
-           "quotes": [{k: q[k] for k in ("symbol", "price", "previous_close", "provider_update_at_utc", "retrieved_at_utc", "session", "provider", "source_url")} for q in rows],
+           "quotes": [{k: q[k] for k in ("symbol", "price", "previous_close", "provider_update_at_utc", "retrieved_at_utc", "session", "provider", "source_url", "watch") if k in q} for q in rows],
            "meta": None, "health": {"attempted_at_utc": f(now), "provider": "yahoo-snapshot", "ok": True}}
     API.parent.mkdir(parents=True, exist_ok=True)
     API.write_text(json.dumps(api, indent=1), encoding="utf-8")

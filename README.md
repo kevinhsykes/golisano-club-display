@@ -184,6 +184,30 @@ in `tools/risk.py`. A holding with fewer than 120 daily returns has no beta and 
 build warns about any one-day move above 40% that is not in `risk.REVIEWED_MOVES`: check it for a
 missed split before trusting the beta.
 
+## Dividends, lots, trade days and projections
+
+`build.py` also writes these blocks. Each one comes from a file in `data/source/` or a saved price,
+never from a guess.
+
+| Block | What it is | Where the numbers come from |
+|---|---|---|
+| `dividends` | Every dividend the club earned since Sept 22: shares held at 9:30 AM ET on the ex-date x the amount per share, `paid` once the pay date has passed, `owed` before. | `data/source/dividends.json`, written by `python3 tools/snapshot_dividends.py` (Yahoo ex-dates and amounts; Nasdaq, then StockAnalysis, pay dates). The Sept 22 statement is the only one on record (D12), so there is no brokerage statement to check against. |
+| `holdings[].lots` | Each purchase: a statement lot (purchase date not on record) or a recorded buy. A sale takes the same fraction of every lot (the average-cost rule). | `positions.json` (`tools/holdings.py`, `lots`). |
+| `moves` | One block per trade day: what was sold and bought, positions before and after, cash before and after when a member reported it. | `positions.json` trades and `cash_reports` (`tools/extras.py`). |
+| `watch` | Symbols sold out in the last 90 days, still priced, so a sale shows what the stock did next. | `tools/snapshot_quotes.py` marks them `"watch": true`. |
+| `projections` | Dated forecasts that are never edited: the Sept 22 baseline, rebuilt from sources dated Sept 22 or earlier, and the Dec 9 checkpoint. Analyst targets and CAPM (1-year Treasury + beta x Damodaran's implied premium, one series for every record, `tools/erp.py`). | `data/source/projections.json`, written by `tools/snapshot_baseline.py` and `tools/snapshot_projection.py`. |
+| `scorecard` | The club's return since Sept 22 against the pace of the baseline's forecasts. | `tools/scorecard.py`, from `history` and `projections`. Full payload only. |
+| `daily` | One point per trading day since the statement, valued at the same closing prices as `history` wherever a saved closing snapshot exists. | `tools/daily.py`, from `web/data/history/`. Full payload only. |
+| `history[].twr_total` | The time-weighted return with dividends added on their ex-date (`twr` stays price only). | `history` + `dividends`. Full payload only. |
+
+Every fetch in the three `snapshot_*` scripts that fails prints `FETCH FAILED` and makes the script
+exit with status 1, so a missing source is never silent. These sources have the same display-licence
+question as the prices (open decision O2).
+
+The public payload keeps only what cannot give the share counts back: dividends per share, lot dates
+and trade prices, what each trade day did without sizes, and projections without weights. It has no
+`daily` and no `scorecard` (`test/test_scorecard.py` and `test/test_public_privacy.py` check this).
+
 ## Checks
 
 `npm test` and `python3 -m unittest discover -s test -p 'test_*.py'` run the math (Oct 9 figures to the cent), market clock (holidays, early close,

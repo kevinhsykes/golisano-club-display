@@ -1,0 +1,138 @@
+{
+ "schema": "club-dividends.v1",
+ "retrieved_at_utc": "2026-12-10T00:01:01Z",
+ "since": "2026-09-22",
+ "note": "Public per-share cash dividends for every symbol held since the statement. The Sept 22 statement is the only one on record (D12), so there is no brokerage statement to check against; build.py multiplies by the shares held at the start of each ex-date.",
+ "events": [
+  {
+   "symbol": "MU",
+   "ex_date": "2026-10-14",
+   "amount_per_share": "0.15",
+   "pay_date": "2026-10-29",
+   "record_date": "2026-10-14",
+   "declared_date": "2026-09-30",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/MU/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/mu/dividend-history"
+   ]
+  },
+  {
+   "symbol": "CAT",
+   "ex_date": "2026-10-26",
+   "amount_per_share": "1.63",
+   "pay_date": "2026-11-19",
+   "record_date": "2026-10-26",
+   "declared_date": null,
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay and record dates: StockAnalysis dividend history (stockanalysis.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/CAT/history/?filter=div",
+    "https://stockanalysis.com/stocks/cat/dividend/"
+   ]
+  },
+  {
+   "symbol": "AAPL",
+   "ex_date": "2026-11-12",
+   "amount_per_share": "0.27",
+   "pay_date": "2026-11-16",
+   "record_date": "2026-11-12",
+   "declared_date": "2026-11-02",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/AAPL/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/aapl/dividend-history"
+   ]
+  },
+  {
+   "symbol": "CEG",
+   "ex_date": "2026-11-16",
+   "amount_per_share": "0.427",
+   "pay_date": "2026-12-04",
+   "record_date": "2026-11-16",
+   "declared_date": "2026-10-30",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/CEG/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/ceg/dividend-history"
+   ]
+  },
+  {
+   "symbol": "UPS",
+   "ex_date": "2026-11-16",
+   "amount_per_share": "1.64",
+   "pay_date": "2026-12-03",
+   "record_date": "2026-11-16",
+   "declared_date": null,
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay and record dates: StockAnalysis dividend history (stockanalysis.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/UPS/history/?filter=div",
+    "https://stockanalysis.com/stocks/ups/dividend/"
+   ]
+  },
+  {
+   "symbol": "MSFT",
+   "ex_date": "2026-11-19",
+   "amount_per_share": "0.98",
+   "pay_date": "2026-12-10",
+   "record_date": "2026-11-19",
+   "declared_date": "2026-09-15",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/MSFT/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/msft/dividend-history"
+   ]
+  },
+  {
+   "symbol": "MKSI",
+   "ex_date": "2026-11-25",
+   "amount_per_share": "0.25",
+   "pay_date": "2026-12-07",
+   "record_date": "2026-11-25",
+   "declared_date": "2026-11-02",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/MKSI/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/mksi/dividend-history"
+   ]
+  },
+  {
+   "symbol": "NVDA",
+   "ex_date": "2026-12-02",
+   "amount_per_share": "0.25",
+   "pay_date": "2026-12-23",
+   "record_date": "2026-12-02",
+   "declared_date": "2026-11-17",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/NVDA/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/nvda/dividend-history"
+   ]
+  },
+  {
+   "symbol": "LIN",
+   "ex_date": "2026-12-03",
+   "amount_per_share": "1.6",
+   "pay_date": "2026-12-17",
+   "record_date": "2026-12-03",
+   "declared_date": "2026-10-26",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/LIN/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/lin/dividend-history"
+   ]
+  },
+  {
+   "symbol": "GOOGL",
+   "ex_date": "2026-12-07",
+   "amount_per_share": "0.22",
+   "pay_date": "2026-12-14",
+   "record_date": "2026-12-07",
+   "declared_date": "2026-10-27",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/GOOGL/history/?filter=div",
+    "https://www.nasdaq.com/market-activity/stocks/googl/dividend-history"
+   ]
+  }
+ ]
+}

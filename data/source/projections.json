@@ -1,0 +1,1048 @@
+{
+ "schema": "club-projections.v1",
+ "records": [
+  {
+   "date": "2026-09-22",
+   "kind": "baseline",
+   "as_of_utc": "2026-09-22T13:45:00Z",
+   "recorded_at_utc": "2026-12-10T00:03:40Z",
+   "horizon_days": 365,
+   "risk_free": {
+    "value": "0.0443",
+    "date": "2026-09-22",
+    "series": "1-year Treasury constant maturity (par yield curve)",
+    "source": "U.S. Treasury, Daily Treasury Par Yield Curve Rates",
+    "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv"
+   },
+   "market_premium": {
+    "value": "0.0414",
+    "date": "2026-09-01",
+    "series": "Implied equity risk premium, US, start of month",
+    "column": "ERP (T12 m with sustainable payout)",
+    "source": "Aswath Damodaran, NYU Stern, implied ERP by month (ERPbymonth.xlsx)",
+    "source_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
+   },
+   "beta_method": "cov(r_i, r_m) / var(r_m) on daily simple returns over the past year, market SPY, dates where both have a close; at least 120 returns. Portfolio: market-value weighted, holdings without a beta excluded and the rest re-weighted. Window: the year of daily closes ending Sept 21, 2026 (Yahoo Finance chart API).",
+   "notes": [
+    "Recorded after the fact from sources dated on or before Sept 22, 2026; no later data is used.",
+    "Analyst targets are price targets: their implied return leaves out dividends.",
+    "Weights are the Sept 22 statement market values; symbols bought later have weight 0 here and enter the scorecard when bought."
+   ],
+   "holdings": [
+    {
+     "symbol": "AAPL",
+     "price": "341.8950",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.049788",
+     "beta": "0.6675",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "328.22205",
+      "median": "340",
+      "low": "215",
+      "high": "405",
+      "analysts": 39,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-21T14:13:05Z",
+      "source_url": "https://web.archive.org/web/20260921141305/https://finance.yahoo.com/quote/AAPL/"
+     },
+     "target_note": null,
+     "implied_return": "-0.039992",
+     "capm_return": "0.071934"
+    },
+    {
+     "symbol": "AMD",
+     "price": "615.4500",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.056015",
+     "beta": "3.1773",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "616.508",
+      "median": "616",
+      "low": "365",
+      "high": "1250",
+      "analysts": 50,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-22T02:19:22Z",
+      "source_url": "https://web.archive.org/web/20260922021922/https://finance.yahoo.com/quote/AMD/"
+     },
+     "target_note": null,
+     "implied_return": "0.001719",
+     "capm_return": "0.175840"
+    },
+    {
+     "symbol": "AMZN",
+     "price": "258.7500",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.021195",
+     "beta": "1.4388",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "329.20242",
+      "median": "328",
+      "low": "230",
+      "high": "405",
+      "analysts": 58,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-22T09:05:44Z",
+      "source_url": "https://web.archive.org/web/20260922090544/https://finance.yahoo.com/quote/AMZN/"
+     },
+     "target_note": null,
+     "implied_return": "0.272280",
+     "capm_return": "0.103866"
+    },
+    {
+     "symbol": "BRK/B",
+     "price": "503.8300",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.022928",
+     "beta": "0.0155",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "547.6667",
+      "median": "529",
+      "low": "510",
+      "high": "604",
+      "analysts": 3,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-21T04:12:33Z",
+      "source_url": "https://web.archive.org/web/20260921041233/https://finance.yahoo.com/quote/BRK-B/"
+     },
+     "target_note": null,
+     "implied_return": "0.087007",
+     "capm_return": "0.044942"
+    },
+    {
+     "symbol": "CEG",
+     "price": "262.6450",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.019124",
+     "beta": "1.3635",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "348.304",
+      "median": "350.5",
+      "low": "290",
+      "high": "441",
+      "analysts": 20,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-08-30T13:20:11Z",
+      "source_url": "https://web.archive.org/web/20260830132011/https://finance.yahoo.com/quote/CEG/"
+     },
+     "target_note": null,
+     "implied_return": "0.326140",
+     "capm_return": "0.100749"
+    },
+    {
+     "symbol": "DOCN",
+     "price": "147.1200",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.026780",
+     "beta": "2.5053",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "175.2",
+      "median": "175",
+      "low": "140",
+      "high": "200",
+      "analysts": 15,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-21T14:31:20Z",
+      "source_url": "https://web.archive.org/web/20260921143120/https://finance.yahoo.com/quote/DOCN/"
+     },
+     "target_note": null,
+     "implied_return": "0.190865",
+     "capm_return": "0.148019"
+    },
+    {
+     "symbol": "GOOGL",
+     "price": "361.6900",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.023043",
+     "beta": "1.3433",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "428.15927",
+      "median": "429",
+      "low": "340",
+      "high": "515",
+      "analysts": 54,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-20T07:36:30Z",
+      "source_url": "https://web.archive.org/web/20260920073630/https://finance.yahoo.com/quote/GOOGL/"
+     },
+     "target_note": null,
+     "implied_return": "0.183774",
+     "capm_return": "0.099913"
+    },
+    {
+     "symbol": "LIN",
+     "price": "457.0700",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.016640",
+     "beta": "0.0786",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "547.24",
+      "median": "550",
+      "low": "400",
+      "high": "612",
+      "analysts": 25,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-08-30T13:26:44Z",
+      "source_url": "https://web.archive.org/web/20260830132644/https://finance.yahoo.com/quote/LIN/"
+     },
+     "target_note": null,
+     "implied_return": "0.197278",
+     "capm_return": "0.047554"
+    },
+    {
+     "symbol": "META",
+     "price": "746.9956",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.061189",
+     "beta": "1.4605",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "758.0664",
+      "median": "750",
+      "low": "580",
+      "high": "1000",
+      "analysts": 56,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-22T11:44:48Z",
+      "source_url": "https://web.archive.org/web/20260922114448/https://finance.yahoo.com/quote/META/"
+     },
+     "target_note": null,
+     "implied_return": "0.014820",
+     "capm_return": "0.104765"
+    },
+    {
+     "symbol": "MKSI",
+     "price": "256.9600",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.014032",
+     "beta": "2.8322",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "411.30768",
+      "median": "420",
+      "low": "270",
+      "high": "600",
+      "analysts": 13,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-08-29T13:58:24Z",
+      "source_url": "https://web.archive.org/web/20260829135824/https://finance.yahoo.com/quote/MKSI/"
+     },
+     "target_note": null,
+     "implied_return": "0.600668",
+     "capm_return": "0.161553"
+    },
+    {
+     "symbol": "MSFT",
+     "price": "498.2900",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.022676",
+     "beta": "0.9654",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "572.91516",
+      "median": "555",
+      "low": "400",
+      "high": "870",
+      "analysts": 52,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-19T05:48:00Z",
+      "source_url": "https://web.archive.org/web/20260919054800/https://finance.yahoo.com/quote/MSFT/"
+     },
+     "target_note": null,
+     "implied_return": "0.149763",
+     "capm_return": "0.084268"
+    },
+    {
+     "symbol": "NFLX",
+     "price": "72.5445",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.021789",
+     "beta": "0.3071",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "93.88222",
+      "median": "93",
+      "low": "70",
+      "high": "135",
+      "analysts": 45,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-18T12:37:13Z",
+      "source_url": "https://web.archive.org/web/20260918123713/https://finance.yahoo.com/quote/NFLX/"
+     },
+     "target_note": null,
+     "implied_return": "0.294133",
+     "capm_return": "0.057014"
+    },
+    {
+     "symbol": "NVDA",
+     "price": "227.6100",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.024859",
+     "beta": "1.8959",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "327.7",
+      "median": "315",
+      "low": "180",
+      "high": "515",
+      "analysts": 59,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-22T14:42:30Z",
+      "source_url": "https://web.archive.org/web/20260922144230/https://finance.yahoo.com/quote/NVDA/"
+     },
+     "target_note": null,
+     "implied_return": "0.439743",
+     "capm_return": "0.122790"
+    },
+    {
+     "symbol": "RDDT",
+     "price": "158.2150",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.025920",
+     "beta": "2.0149",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "213.10303",
+      "median": "210",
+      "low": "130",
+      "high": "300",
+      "analysts": 33,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-07T05:00:46Z",
+      "source_url": "https://web.archive.org/web/20260907050046/https://finance.yahoo.com/quote/RDDT/"
+     },
+     "target_note": null,
+     "implied_return": "0.346921",
+     "capm_return": "0.127717"
+    },
+    {
+     "symbol": "SOFI",
+     "price": "17.3850",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.041140",
+     "beta": "2.6659",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "19.92105",
+      "median": "18.0",
+      "low": "12.0",
+      "high": "30.0",
+      "analysts": 19,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-08-25T22:46:11Z",
+      "source_url": "https://web.archive.org/web/20260825224611/https://finance.yahoo.com/quote/SOFI/"
+     },
+     "target_note": null,
+     "implied_return": "0.145876",
+     "capm_return": "0.154668"
+    },
+    {
+     "symbol": "SPY",
+     "price": "774.3461",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.500387",
+     "beta": "1.0000",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": null,
+     "target_note": "Funds have no analyst price target",
+     "implied_return": null,
+     "capm_return": "0.085700"
+    },
+    {
+     "symbol": "TSLA",
+     "price": "375.0600",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.023895",
+     "beta": "2.2354",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "396.93738",
+      "median": "415",
+      "low": "125",
+      "high": "600",
+      "analysts": 38,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-21T00:39:15Z",
+      "source_url": "https://web.archive.org/web/20260921003915/https://finance.yahoo.com/quote/TSLA/"
+     },
+     "target_note": null,
+     "implied_return": "0.058330",
+     "capm_return": "0.136846"
+    },
+    {
+     "symbol": "UPS",
+     "price": "95.2230",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.028600",
+     "beta": "0.7836",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "116.07692",
+      "median": "117.5",
+      "low": "76",
+      "high": "135",
+      "analysts": 26,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-06T22:42:02Z",
+      "source_url": "https://web.archive.org/web/20260906224202/https://finance.yahoo.com/quote/UPS/"
+     },
+     "target_note": null,
+     "implied_return": "0.219001",
+     "capm_return": "0.076741"
+    },
+    {
+     "symbol": "MU",
+     "price": "1043.9600",
+     "price_note": "close on 2026-09-21 (not held on Sept 22)",
+     "weight": "0",
+     "beta": "3.3177",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "1513.1111",
+      "median": "1540",
+      "low": "361",
+      "high": "2200",
+      "analysts": 45,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-14T07:10:46Z",
+      "source_url": "https://web.archive.org/web/20260914071046/https://finance.yahoo.com/quote/MU/"
+     },
+     "target_note": null,
+     "implied_return": "0.449396",
+     "capm_return": "0.181653"
+    },
+    {
+     "symbol": "CAT",
+     "price": "816.5000",
+     "price_note": "close on 2026-09-21 (not held on Sept 22)",
+     "weight": "0",
+     "beta": "1.7287",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "1012.69",
+      "median": null,
+      "high": "1225.00",
+      "low": "882.00",
+      "analysts": 14,
+      "source": "TipRanks forecast page (average price target), Wayback Machine capture",
+      "captured_utc": "2026-09-10T05:14:21Z",
+      "source_url": "https://web.archive.org/web/20260910051421/https://www.tipranks.com/stocks/cat/forecast"
+     },
+     "target_note": null,
+     "implied_return": "0.240282",
+     "capm_return": "0.115868"
+    }
+   ],
+   "corrections": [
+    "2026-12-09: market premium re-sourced to the single series in tools/erp.py (ERP (T12 m with sustainable payout), 2026-09-01); was 0.0414 from Aswath Damodaran, NYU Stern, implied ERP by month (ERPbymonth.xlsx). The value is unchanged."
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "as_of_utc": "2026-12-09T21:00:02Z",
+   "recorded_at_utc": "2026-12-09T22:12:29Z",
+   "horizon_days": 365,
+   "risk_free": {
+    "value": "0.047",
+    "date": "2026-12-09",
+    "series": "1-year Treasury constant maturity (par yield curve)",
+    "source": "U.S. Treasury, Daily Treasury Par Yield Curve Rates",
+    "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates"
+   },
+   "market_premium": {
+    "value": "0.0462",
+    "date": "2026-12-01",
+    "series": "Implied equity risk premium, US, start of month",
+    "column": "ERP (T12 m with sustainable payout)",
+    "source": "Aswath Damodaran, NYU Stern, implied ERP by month (ERPbymonth.xlsx)",
+    "source_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
+   },
+   "beta_method": "cov(r_i, r_m) / var(r_m) on daily simple returns over the past year, market SPY, dates where both have a close; at least 120 returns. Portfolio: market-value weighted, holdings without a beta excluded and the rest re-weighted.",
+   "notes": [
+    "Analyst targets are price targets: their implied return leaves out dividends.",
+    "CAPM gives an expected total return (price plus dividends) for the holding's market risk alone.",
+    "Weights are each holding's share of the holdings' market value at as_of_utc; cash is not included."
+   ],
+   "holdings": [
+    {
+     "symbol": "AAPL",
+     "price": "352.27",
+     "weight": "0.057149",
+     "beta": "0.5577",
+     "beta_returns": 250,
+     "target": {
+      "mean": "346.66",
+      "low": "261.0",
+      "high": "425.0",
+      "buy": 15,
+      "hold": 8,
+      "sell": 6,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/aapl/price-target"
+     },
+     "target_note": null,
+     "implied_return": "-0.015925",
+     "capm_return": "0.072764",
+     "target_sa": {
+      "low": "250",
+      "mean": "349.41",
+      "median": "360",
+      "high": "425",
+      "analysts": 44,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/aapl/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.021943"
+     }
+    },
+    {
+     "symbol": "AMD",
+     "price": "437.85",
+     "weight": "0.044396",
+     "beta": "3.3287",
+     "beta_returns": 250,
+     "target": {
+      "mean": "669.46",
+      "low": "540.0",
+      "high": "1250.0",
+      "buy": 28,
+      "hold": 4,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/amd/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.528971",
+     "capm_return": "0.200788",
+     "target_sa": {
+      "low": "500",
+      "mean": "646.82",
+      "median": "650",
+      "high": "1250",
+      "analysts": 54,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/amd/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.484527"
+     }
+    },
+    {
+     "symbol": "AMZN",
+     "price": "257.55",
+     "weight": "0.023503",
+     "beta": "1.2525",
+     "beta_returns": 250,
+     "target": {
+      "mean": "324.91",
+      "low": "230.0",
+      "high": "390.0",
+      "buy": 43,
+      "hold": 2,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/amzn/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.261541",
+     "capm_return": "0.104864",
+     "target_sa": {
+      "low": "230",
+      "mean": "326.65",
+      "median": "326",
+      "high": "405",
+      "analysts": 63,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/amzn/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.265774"
+     }
+    },
+    {
+     "symbol": "BRK/B",
+     "price": "571.49",
+     "weight": "0.028973",
+     "beta": "0.0677",
+     "beta_returns": 250,
+     "target": null,
+     "target_note": "Nasdaq lists no analyst price target",
+     "implied_return": null,
+     "capm_return": "0.050130",
+     "target_sa": {
+      "low": "510",
+      "mean": "564.67",
+      "median": "556",
+      "high": "628",
+      "analysts": 4,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/brk.b/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "-0.027105"
+     }
+    },
+    {
+     "symbol": "CEG",
+     "price": "242.32",
+     "weight": "0.019656",
+     "beta": "1.3566",
+     "beta_returns": 250,
+     "target": {
+      "mean": "345.71",
+      "low": "293.0",
+      "high": "393.0",
+      "buy": 13,
+      "hold": 1,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/ceg/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.426667",
+     "capm_return": "0.109675",
+     "target_sa": {
+      "low": "240",
+      "mean": "337.3",
+      "median": "346",
+      "high": "399",
+      "analysts": 25,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/ceg/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.427864"
+     }
+    },
+    {
+     "symbol": "GOOGL",
+     "price": "282.54",
+     "weight": "0.048702",
+     "beta": "1.2577",
+     "beta_returns": 250,
+     "target": {
+      "mean": "396.29",
+      "low": "300.0",
+      "high": "490.0",
+      "buy": 31,
+      "hold": 4,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/googl/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.402598",
+     "capm_return": "0.105107",
+     "target_sa": {
+      "low": "300",
+      "mean": "392.67",
+      "median": "390",
+      "high": "500",
+      "analysts": 60,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/googl/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.380336"
+     }
+    },
+    {
+     "symbol": "LIN",
+     "price": "519.96",
+     "weight": "0.021089",
+     "beta": "0.1476",
+     "beta_returns": 250,
+     "target": {
+      "mean": "569.93",
+      "low": "525.0",
+      "high": "601.0",
+      "buy": 15,
+      "hold": 1,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/lin/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.096104",
+     "capm_return": "0.053820",
+     "target_sa": {
+      "low": "420",
+      "mean": "557.2",
+      "median": "565",
+      "high": "601",
+      "analysts": 29,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/lin/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.086622"
+     }
+    },
+    {
+     "symbol": "META",
+     "price": "651.17",
+     "weight": "0.059423",
+     "beta": "1.3725",
+     "beta_returns": 250,
+     "target": {
+      "mean": "850.47",
+      "low": "580.0",
+      "high": "1000.0",
+      "buy": 38,
+      "hold": 5,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/meta/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.306064",
+     "capm_return": "0.110408",
+     "target_sa": {
+      "low": "685",
+      "mean": "842.92",
+      "median": "850",
+      "high": "1050",
+      "analysts": 63,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/meta/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.305343"
+     }
+    },
+    {
+     "symbol": "MKSI",
+     "price": "202.20",
+     "weight": "0.012301",
+     "beta": "2.8024",
+     "beta_returns": 250,
+     "target": {
+      "mean": "294.43",
+      "low": "195.0",
+      "high": "350.0",
+      "buy": 8,
+      "hold": 0,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/mksi/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.456133",
+     "capm_return": "0.176472",
+     "target_sa": {
+      "low": "195",
+      "mean": "337.71",
+      "median": "310.5",
+      "high": "499",
+      "analysts": 14,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/mksi/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.535608"
+     }
+    },
+    {
+     "symbol": "MSFT",
+     "price": "457.89",
+     "weight": "0.023214",
+     "beta": "0.9389",
+     "beta_returns": 250,
+     "target": {
+      "mean": "632.89",
+      "low": "440.0",
+      "high": "750.0",
+      "buy": 35,
+      "hold": 4,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/msft/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.382188",
+     "capm_return": "0.090379",
+     "target_sa": {
+      "low": "440",
+      "mean": "636.55",
+      "median": "630",
+      "high": "870",
+      "analysts": 58,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/msft/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.375876"
+     }
+    },
+    {
+     "symbol": "NFLX",
+     "price": "59.94",
+     "weight": "0.020056",
+     "beta": "0.3712",
+     "beta_returns": 250,
+     "target": {
+      "mean": "83.67",
+      "low": "57.0",
+      "high": "125.0",
+      "buy": 24,
+      "hold": 10,
+      "sell": 2,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/nflx/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.395896",
+     "capm_return": "0.064151",
+     "target_sa": {
+      "low": "57",
+      "mean": "84.08",
+      "median": "81.5",
+      "high": "126",
+      "analysts": 52,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/nflx/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.359693"
+     }
+    },
+    {
+     "symbol": "NVDA",
+     "price": "132.82",
+     "weight": "0.025588",
+     "beta": "2.4674",
+     "beta_returns": 250,
+     "target": {
+      "mean": "227.31",
+      "low": "130.0",
+      "high": "350.0",
+      "buy": 35,
+      "hold": 9,
+      "sell": 1,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/nvda/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.711414",
+     "capm_return": "0.160993",
+     "target_sa": {
+      "low": "130",
+      "mean": "235.63",
+      "median": "230",
+      "high": "369",
+      "analysts": 65,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/nvda/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.731667"
+     }
+    },
+    {
+     "symbol": "SOFI",
+     "price": "13.33",
+     "weight": "0.035141",
+     "beta": "2.0996",
+     "beta_returns": 250,
+     "target": {
+      "mean": "20.16",
+      "low": "15.0",
+      "high": "30.0",
+      "buy": 6,
+      "hold": 7,
+      "sell": 3,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/sofi/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.512378",
+     "capm_return": "0.144001",
+     "target_sa": {
+      "low": "12",
+      "mean": "20.6",
+      "median": "20.4",
+      "high": "30",
+      "analysts": 24,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/sofi/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.530383"
+     }
+    },
+    {
+     "symbol": "SPY",
+     "price": "724.75",
+     "weight": "0.418870",
+     "beta": "1.0000",
+     "beta_returns": 250,
+     "target": null,
+     "target_note": "Funds have no analyst price target",
+     "implied_return": null,
+     "capm_return": "0.093200"
+    },
+    {
+     "symbol": "TSLA",
+     "price": "349.02",
+     "weight": "0.024772",
+     "beta": "2.1481",
+     "beta_returns": 250,
+     "target": {
+      "mean": "413.92",
+      "low": "24.86",
+      "high": "550.0",
+      "buy": 16,
+      "hold": 12,
+      "sell": 3,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/tsla/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.185949",
+     "capm_return": "0.146243",
+     "target_sa": {
+      "low": "128.11",
+      "mean": "409.74",
+      "median": "437.5",
+      "high": "600",
+      "analysts": 46,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/tsla/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.253510"
+     }
+    },
+    {
+     "symbol": "UPS",
+     "price": "113.80",
+     "weight": "0.038078",
+     "beta": "0.7031",
+     "beta_returns": 250,
+     "target": {
+      "mean": "115.44",
+      "low": "76.0",
+      "high": "135.0",
+      "buy": 8,
+      "hold": 6,
+      "sell": 2,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/ups/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.014411",
+     "capm_return": "0.079482",
+     "target_sa": {
+      "low": "76",
+      "mean": "116.27",
+      "median": "119.5",
+      "high": "135",
+      "analysts": 29,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/ups/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.050088"
+     }
+    },
+    {
+     "symbol": "MU",
+     "price": "739.08",
+     "weight": "0.052457",
+     "beta": "3.4940",
+     "beta_returns": 250,
+     "target": {
+      "mean": "1499.81",
+      "low": "760.0",
+      "high": "3000.0",
+      "buy": 26,
+      "hold": 2,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/mu/price-target"
+     },
+     "target_note": null,
+     "implied_return": "1.029293",
+     "capm_return": "0.208423",
+     "target_sa": {
+      "low": "361",
+      "mean": "1451",
+      "median": "1500",
+      "high": "3000",
+      "analysts": 49,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/mu/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "1.029550"
+     }
+    },
+    {
+     "symbol": "CAT",
+     "price": "574.87",
+     "weight": "0.046631",
+     "beta": "1.8062",
+     "beta_returns": 250,
+     "target": {
+      "mean": "813.5",
+      "low": "664.0",
+      "high": "1027.0",
+      "buy": 8,
+      "hold": 7,
+      "sell": 0,
+      "source": "Nasdaq.com analyst consensus price target",
+      "source_url": "https://www.nasdaq.com/market-activity/stocks/cat/price-target"
+     },
+     "target_note": null,
+     "implied_return": "0.415103",
+     "capm_return": "0.130445",
+     "target_sa": {
+      "low": "575",
+      "mean": "802.84",
+      "median": "792.5",
+      "high": "1027",
+      "analysts": 28,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/cat/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.378573"
+     }
+    }
+   ],
+   "corrections": [
+    "2026-12-09: market premium re-sourced to the single series in tools/erp.py (ERP (T12 m with sustainable payout), 2026-12-01); was 0.0462 from Aswath Damodaran, NYU Stern (home page, monthly update). The value is unchanged.",
+    "2026-12-10: StockAnalysis targets with medians added as target_sa (retrieved 2026-12-10T01:49:32Z); recorded fields unchanged."
+   ]
+  }
+ ]
+}

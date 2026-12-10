@@ -30,6 +30,11 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 from holdings import holdings_at, transactions, trade_amount, flows_between, realized_gains  # noqa: E402
 import risk  # noqa: E402
+import extras  # noqa: E402
+import scorecard  # noqa: E402
+import daily as daily_mod  # noqa: E402
+from holdings import symbols_ever  # noqa: E402
+from holdings import lots as lots_of, avg_cost_steps  # noqa: E402
 SRC = ROOT / "data" / "source"
 HISTORY = ROOT / "web" / "data" / "history"
 OUT = ROOT / "web" / "data" / "portfolio.json"
@@ -151,6 +156,122 @@ def write_version(out_dir):
         build = "unknown"
     built = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (out_dir / "version.json").write_text(json.dumps({"build": build, "built_at_utc": built}) + "\n", encoding="utf-8")
+
+
+def scorecard_block(history, records, spy_divs):
+    """The club's actual return since the baseline projection against the pace of its two forecasts.
+    Weights come from the start of each period between saved points (no look-ahead); a point without
+    per-symbol prices (the Sept 29 composite) keeps the previous weights."""
+    base = next((r for r in records if r.get("kind") == "baseline"), None)
+    if not base:
+        return None
+    an = {h["symbol"]: h["implied_return"] for h in base["holdings"]}
+    cp = {h["symbol"]: h["capm_return"] for h in base["holdings"]}
+    pts = [pt for pt in history if pt["as_of_utc"] >= base["as_of_utc"]]
+    spy0 = dec(pts[0]["spy"])
+    periods, w = [], pts[0].get("_w")
+    for a, b in zip(pts, pts[1:]):
+        w = a.get("_w") or w
+        days = (datetime.datetime.fromisoformat(b["as_of_utc"].replace("Z", "+00:00")) -
+                datetime.datetime.fromisoformat(a["as_of_utc"].replace("Z", "+00:00"))).total_seconds() / 86400
+        periods.append((days, w))
+    a_chain = scorecard.chain([(d, ww, an) for d, ww in periods])
+    c_chain = scorecard.chain([(d, ww, cp) for d, ww in periods])
+    r6 = lambda x: None if x is None else round(float(x), 6)
+    out = [{"t": pts[0]["as_of_utc"], "actual": 0.0, "spy": 0.0, "analyst": 0.0, "capm": 0.0,
+            "analyst_coverage": r6(sum(float(v) for s, v in pts[0]["_w"].items() if an.get(s) is not None))}]
+    for pt, (ac, acov), (cc, _) in zip(pts[1:], a_chain, c_chain):
+        sd = sum((d["per_share"] for d in spy_divs if extras.et_open_utc(d["ex_date"]) <= pt["as_of_utc"]), Decimal(0))
+        out.append({"t": pt["as_of_utc"], "actual": r6(pt["twr_total"]),
+                    "spy": r6((dec(pt["spy"]) + sd) / spy0 - 1) if pt.get("spy") else None,
+                    "analyst": r6(ac), "capm": r6(cc), "analyst_coverage": r6(acov)})
+    return {"baseline_date": base["date"], "as_of_utc": base["as_of_utc"],
+            "risk_free": base["risk_free"], "market_premium": base["market_premium"],
+            "method": scorecard.__doc__.strip(), "points": out}
+
+
+def daily_block(positions, statement, calendar, divs, snaps=()):
+    """The daily series (tools/daily.py) formatted for the full payload. The public payload has none:
+    exact daily weights and returns give the share counts back (see public_view). One price per close: where a saved closing snapshot exists for a day (every quote's session "closed",
+    the same snapshots build.py values `history` with), its quotes replace that day's chart-API close, so
+    the daily series and the history agree on that day to the cent."""
+    closes = {}
+    for sym in symbols_ever(positions):
+        try:
+            pts = risk.load_closes(HISTORY, sym, calendar)
+        except Exception as e:
+            print(f"daily {sym}: history unreadable ({type(e).__name__}: {e})", file=sys.stderr)
+            pts = None
+        closes[sym] = {d.isoformat(): c for d, c in (pts or [])}
+    # One closing price per session, decided by the clock (never by the quotes' session flag): a saved
+    # snapshot whose newest quote is at or after that session's close is the session's close, for this
+    # series and for `history` alike. Later snapshots of the same session replace earlier ones.
+    for snap in sorted((x for x in snaps if x["quotes"]), key=lambda x: max(q["provider_update_at_utc"] for q in x["quotes"])):
+        newest = max(q["provider_update_at_utc"] for q in snap["quotes"])
+        day = extras.et_date(newest)
+        if newest >= daily_mod.close_utc(day, calendar):
+            for q in snap["quotes"]:
+                closes.setdefault(q["symbol"], {})[day] = float(q["price"])
+    sv = {s: r["statement_market_value"] for s, r in statement.items()}
+    d = daily_mod.daily_series(positions, closes, calendar, sv, divs)
+    if d is None:
+        print("daily series: a held symbol has no saved closes; the risk and attribution views are off", file=sys.stderr)
+        return None
+    for day, sym in d["filled"]:
+        print(f"daily {sym}: no close on {day}; previous close used", file=sys.stderr)
+    q = lambda x, n=8: float(round(x, n))
+    held_ever = [s for s in d["contrib"] if any(w for w in d["weight"][s]) or any(c for c in d["contrib"][s])]
+    out = {"method": "Shares held at each day's close x that day's saved close (web/data/history). "
+                     "Return r = value / (previous value + money moved by trades that day) - 1; "
+                     "contributions split r by holding and add up to it exactly. Dividends count on their ex-date.",
+           "dates": d["dates"], "ts": d["ts"],
+           "twr": [q(x) for x in d["twr"]], "twr_total": [q(x) for x in d["twr_total"]],
+           "ret": [q(x, 10) for x in d["ret"]],
+           "contrib": {s: [q(x, 10) for x in d["contrib"][s]] for s in held_ever},
+           "div_contrib": {s: [q(x, 10) for x in d["div_contrib"][s]] for s in held_ever if any(d["div_contrib"][s])},
+           "weight": {s: [q(x, 6) for x in d["weight"][s]] for s in held_ever},
+           "filled": [list(x) for x in d["filled"]]}
+    out["value"] = [money(x) for x in d["value"]]
+    out["flow"] = [money(x) for x in d["flow"]]
+    return out
+
+
+def spark(sym, n=66):
+    """The last `n` daily closes (about three months) from web/data/history, for sparklines. Prices only."""
+    p = HISTORY / f"{sym.replace('/', '-')}.json"
+    try:
+        return [c["close"] for c in json.loads(p.read_text(encoding="utf-8"))["closes"][-n:]]
+    except Exception:
+        return []
+
+
+def t_price(lot):
+    return str(lot["price"].quantize(Decimal("1e-4"), ROUND_HALF_UP))
+
+
+def moves_block(moves, public):
+    """Trade-day blocks (extras.moves_by_day) for the payload. Full: everything, plus each leg's share of
+    the day's sales and buys and its realized result in percent. Public: what happened and at what
+    price, never how much: no share counts, dollar amounts, average costs, lot fractions or exact
+    ratios (each gives the share counts back with public prices); a sale's result is rounded to
+    HOLDING_GAIN_STEP like the holdings' gains (public_view)."""
+    for m in moves:
+        legs = m["legs"]
+        if not public:
+            m["sold_weights"] = {l["symbol"]: str((l["proceeds"] / m["proceeds"]).quantize(Decimal("1e-6"))) for l in legs if l["proceeds"] and m["proceeds"]}
+            m["bought_weights"] = {l["symbol"]: str((l["bought"] / m["bought"]).quantize(Decimal("1e-6"))) for l in legs if l["bought"] and m["bought"]}
+            for l in legs:
+                l["realized_pct"] = str((l["realized"] / l["cost_sold"]).quantize(Decimal("1e-6"))) if l["cost_sold"] else None
+            continue
+        for l in legs:
+            l["realized_pct"] = str(step_round(l["realized"] / l["cost_sold"], HOLDING_GAIN_STEP)) if l["cost_sold"] else None
+            for k in ("shares_before", "shares_after", "cost_before", "cost_after", "bought", "proceeds", "realized",
+                      "cost_sold", "avg_before", "avg_after", "lots_before", "lots_after"):
+                l.pop(k, None)
+            l["trades"] = [{k: v for k, v in t.items() if k not in ("shares", "amount")} for t in l["trades"]]
+        for k in ("bought", "proceeds", "from_cash", "realized", "cash_after", "cash"):
+            m.pop(k, None)
+    return moves
 
 
 def betas_and_risk(shares, quotes, calendar):
@@ -309,24 +430,29 @@ def check_data(positions, newest_quote, dividends=None):
 
 
 def disclosure(trades, cash=None, approx=None):
+    """The footer's one paragraph. Trades come from the portfolio manager's written report (D4): an
+    estimated price is the market price at the trade time. The Sept 22 statement is the only one on
+    record and dividends come from public records (D12)."""
     base = "Holdings: the Sept 22, 2026 statement"
     if trades:
         last = max(t["trade_date"] for t in trades)
         d = datetime.date.fromisoformat(last)
-        base += f" plus trades recorded through {d.strftime('%b')} {d.day}"
+        base += f" plus trades recorded through {d.strftime('%b')} {d.day} from the portfolio manager's reports"
         est = [t for t in trades if t.get("estimated")]
         if any(t.get("fill_expected", True) for t in est):
             base += " (some at estimated prices until the brokerage fills are recorded)"
         elif est:
-            base += " (some at estimated market prices)"
+            base += " (some at the market price at the time of the trade, marked estimated)"
     if cash:
         d = datetime.date.fromisoformat(cash["as_of_utc"][:10])
         base += f". Cash is the balance reported on {d.strftime('%b')} {d.day}"
-        not_counted = "Dividends and unrecorded fees are"
+        not_counted = "Unrecorded fees are"
     else:
-        not_counted = "Cash, dividends and unrecorded fees are"
-    text = (base + f". {not_counted} not included. The all-saved-history "
-            "return is time-weighted, so money moved by a trade is not counted as gain or loss. ")
+        not_counted = "Cash and unrecorded fees are"
+    text = (base + f". {not_counted} not included. Dividends are worked out from public records (ex-dividend "
+            "dates and amounts x shares held), with no brokerage statement to check against, and are shown "
+            "separately: the all-saved-history return is price only. It is time-weighted, so money moved by a "
+            "trade is not counted as gain or loss. ")
     if approx:
         step = Decimal(approx["weight_step"]) * 100
         text += (f"Figures are approximate: weights are rounded to {step.normalize():f} point{'' if step == 1 else 's'} "
@@ -375,12 +501,15 @@ def main(public, out):
     if problems:
         raise SystemExit("data/source has problems; fix them and build again:\n  " + "\n  ".join(problems))
 
+    calendar = load("xnys-calendar.json")
     statement_value = sum(dec(r["statement_market_value"]) for r in statement.values())
     # SPY on the statement date is implied from its statement value (value / shares).
     spy_statement = (dec(statement["SPY"]["statement_market_value"]) / open_shares["SPY"]).quantize(Decimal("0.01"))
     history = [{"date": "2026-09-22", "as_of_utc": "2026-09-22T13:45:00Z", "value": statement_value, "spy": str(spy_statement),
                 "kind": "statement", "note": "Sept 22 statement market value (PDF as of 9:45 AM ET)",
-                "_prices": {s: dec(r["statement_market_value"]) / open_shares[s] for s, r in statement.items()}}]
+                "_prices": {s: dec(r["statement_market_value"]) / open_shares[s] for s, r in statement.items()},
+                # _w: value weight of each holding at this point (scorecard only; never in a payload)
+                "_w": {s: dec(r["statement_market_value"]) / statement_value for s, r in statement.items()}}]
     history.append({**SEPT29, "value": dec(SEPT29["value"])})
     for snap in history_snaps + [current]:
         closed = all(q.get("session") == "closed" for q in snap["quotes"])
@@ -392,15 +521,22 @@ def main(public, out):
             # The time-weighted chain stays right because flows are summed between kept points.
             print(f"history point {latest} skipped: no quote for {sorted(set(held) - have)}", file=sys.stderr)
             continue
+        px = {q["symbol"]: dec(q["price"]) for q in snap["quotes"]}
+        val = snapshot_value(held, snap["quotes"], latest)
         history.append({"date": latest[:10], "as_of_utc": latest,
-                        "value": snapshot_value(held, snap["quotes"], latest),
-                        "kind": "close" if closed else "intraday",
+                        "value": val,
+                        # A snapshot saved at or after the session's close is that session's close (by the clock).
+                        "kind": "close" if closed or latest >= daily_mod.close_utc(extras.et_date(latest), calendar) else "intraday",
                         "spy": next((q["price"] for q in snap["quotes"] if q["symbol"] == "SPY"), None),
                         "note": "Shares held then x saved quotes",
-                        "_prices": {q["symbol"]: dec(q["price"]) for q in snap["quotes"]}})
+                        "_prices": px, "_w": {s: held[s] * px[s] / val for s in held}})
     # Per point: cost held then, SPY position then, the outside flow since the previous point,
     # and the time-weighted return since the statement (flows count at the start of a period).
-    twr, prev = Decimal(0), None
+    # Dividends the club earned: shares held at the start of each ex-date x the public amount (D12).
+    today_et = extras.et_date(newest_quote)
+    divs = extras.dividends_received(positions, (dividends or {}).get("events") or [], today_et)
+    # twr_total adds the dividends earned (ex-date passed) in each period to that period's end value.
+    twr, twr_t, prev = Decimal(0), Decimal(0), None
     for pt in history:
         held, cost = holdings_at(positions, pt["as_of_utc"])
         pt["cost"] = sum(cost.values())
@@ -410,10 +546,17 @@ def main(public, out):
         sold = realized_gains(positions, pt["as_of_utc"])
         pt["realized"] = sum((r["gain"] for r in sold), Decimal(0))      # gain locked in by sales so far
         pt["sold_cost"] = sum((r["cost"] for r in sold), Decimal(0))     # cost basis those sales removed
+        pt["div"] = extras.dividends_through(divs, pt["as_of_utc"])
         if prev:
             twr = (1 + twr) * pt["value"] / (prev["value"] + pt["flow"]) - 1
+            twr_t = (1 + twr_t) * (pt["value"] + pt["div"] - prev["div"]) / (prev["value"] + pt["flow"]) - 1
         pt["twr"] = str(twr.quantize(Decimal("1e-8"), ROUND_HALF_UP))
+        pt["twr_total"] = str(twr_t.quantize(Decimal("1e-8"), ROUND_HALF_UP))
         prev = pt
+    projections = load("projections.json")["records"] if (SRC / "projections.json").exists() else []
+    score = scorecard_block(history, projections, [d for d in divs if d["symbol"] == "SPY"])
+    for pt in history:
+        pt.pop("_w", None)
 
     total_basis = sum(basis.values())
     open_total_basis = sum(open_basis.values())
@@ -435,6 +578,7 @@ def main(public, out):
         betas, risk_block = betas_and_risk(sizes, current["quotes"], load("xnys-calendar.json"))
     else:
         betas, risk_block = betas_and_risk(shares, current["quotes"], load("xnys-calendar.json"))
+    all_lots, steps = lots_of(positions), avg_cost_steps(positions)
     holdings = []
     for sym in shares:
         prof = profiles.get(sym, {})
@@ -456,7 +600,20 @@ def main(public, out):
             st = stops[sym]
             h["stop"] = {"price": st["price"], "pct_below_buy": st.get("pct_below_buy"),
                          "rule": st.get("rule"), "kind": st.get("kind")}
+        # Every buy is a lot; a statement position is one lot with no purchase date on record.
+        # Public: no share counts, no cost and no ratios between lots (any of them gives the counts back),
+        # and no statement-lot price (cost / shares is an exact fraction whose denominator is the count).
+        h["lots"] = [{"id": l["id"], "date": l["date"], "date_note": l["date_note"], "executed_at_utc": l["executed_at_utc"],
+                      "estimated": bool(l.get("estimated")),
+                      **({"price": t_price(l)} if not public or l["source"] == "trade" else {}),
+                      **({} if public else {"remaining_frac": str((l["remaining"] / l["shares"]).quantize(Decimal("1e-6"))),
+                                            "shares": str(l["shares"]), "remaining": str(l["remaining"].normalize()),
+                                            "cost": money(l["cost"]), "cost_remaining": money(l["cost_remaining"])})}
+                     for l in all_lots.get(sym, []) if l["remaining"] > 0]
+        h["spark"] = spark(sym)
         if not public:
+            h["avg_cost_steps"] = [{"at_utc": at, "avg_cost": None if a is None else str(a.quantize(Decimal("1e-4"), ROUND_HALF_UP))}
+                                   for at, _, a in steps.get(sym, [])]
             h["shares"] = str(shares[sym])
             h["cost_basis"] = money(basis[sym])
         holdings.append(h)
@@ -511,21 +668,32 @@ def main(public, out):
         approx = None
         for pt in history:
             pt.pop("_prices", None)
-            for k in ("value", "cost", "spy_cost", "flow", "realized", "sold_cost"):
+            for k in ("value", "cost", "spy_cost", "flow", "realized", "sold_cost", "div"):
                 pt[k] = money(pt[k])
             pt["spy_shares"] = str(pt["spy_shares"])
         flows = [{"effective_utc": f["effective_utc"], "amount": money(f["amount"])} for f in flows]
         realized = [{"symbol": r["symbol"], "executed_at_utc": r["executed_at_utc"], "estimated": r["estimated"],
                      "gain": money(r["gain"]), "cost": money(r["cost"]), "proceeds": money(r["proceeds"])} for r in realized]
 
-    calendar = load("xnys-calendar.json")
     price_history, history_warning = price_history_status(calendar)
     if history_warning:
         report_stale_history(history_warning)
 
     quotes = [{k: q[k] for k in ("symbol", "price", "previous_close", "provider_update_at_utc",
                                  "retrieved_at_utc", "session", "provider", "source_url")}
-              for q in current["quotes"]]
+              for q in current["quotes"] if q["symbol"] in shares or (q["symbol"] == "SPY" and not q.get("watch"))]
+    # Sold symbols keep a quote for 90 days (tools/snapshot_quotes.py marks them "watch"); they are not holdings.
+    watch = extras.watch_block(positions, names, current["quotes"], current["collected_at_utc"])
+    for w in watch:
+        w["spark"] = spark(w["symbol"])
+    moves = moves_block(extras.moves_by_day(positions, names, None if public else positions.get("cash_reports")), public)
+    if public:
+        dividends_out = [{k: v for k, v in d.items() if k not in ("shares", "amount")} for d in divs]
+        # Projection weights are exact market-value weights: left out (the holdings carry rounded ones).
+        projections = [r | {"holdings": [{k: v for k, v in h.items() if k != "weight"} for h in r["holdings"]]}
+                       for r in projections]
+    else:
+        dividends_out = divs
 
     cash = max(positions.get("cash_reports") or [], key=lambda c: c["as_of_utc"], default=None)
     payload = {
@@ -554,6 +722,22 @@ def main(public, out):
         "history": history,
         # Portfolio beta vs SPY: market-value weighted, from the same quotes as the holdings.
         "risk": risk_block,
+        # Dividends earned since the statement, from public records (tools/extras.py, decision D12).
+        # Public: per share only.
+        "dividends": dividends_out,
+        # One block per trade day: what was sold and bought, positions before and after (tools/extras.py).
+        "moves": moves,
+        # Symbols sold out in the last 90 days, still priced so a sale shows what the stock did next.
+        "watch": watch,
+        # Dated, append-only projections: the Sept 22 baseline (rebuilt from sources dated Sept 22 or
+        # earlier) and later checkpoints (analyst targets and CAPM; tools/snapshot_projection.py).
+        "projections": projections,
+        # Full payload only: actual vs the pace of the baseline's forecasts (tools/scorecard.py). Its
+        # exact return series and weights would give the share counts back, so the public payload has none.
+        "scorecard": None if public else score,
+        # Full payload only: one point per trading day since the statement (tools/daily.py), valued from
+        # the same closing prices as `history` wherever a saved closing snapshot exists.
+        "daily": None if public else daily_block(positions, statement, calendar, divs, history_snaps + [current]),
         "calendar": calendar,
         # Newest daily close in web/data/history/SPY.json (the chart and risk figures use these files).
         "price_history": price_history,
