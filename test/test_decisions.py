@@ -91,7 +91,7 @@ class ConfirmedDecisionsHold(unittest.TestCase):
         self.assertEqual(len(section), 2, "AGENTS.md needs a '## How we aim' section (D1, D2)")
         body = section[1].split("\n## ", 1)[0].lower()
         for phrase in ("best investment club site in the world", "10/10", "spike", "do not merge",
-                       "different model family", "never loosens the hard rules"):
+                       "fresh session that did not write the spike", "never loosens the hard rules"):
             self.assertIn(phrase, body)
 
     def test_d7_the_saved_prices_notice_stays(self):

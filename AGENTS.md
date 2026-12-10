@@ -29,7 +29,8 @@ The goal is the best investment club site in the world (decision D1). We usually
   ticket. When there is a small fix and a bold one, describe both and recommend one.
 - A big change starts as a spike: a draft PR marked "do not merge", with no size limit, aiming for
   10/10, with before and after screenshots. What the club keeps lands as small PRs with
-  screenshots and passing checks, split by a different model family (decision D2).
+  screenshots and passing checks, split by a fresh session that did not write the spike: a new
+  Claude chat is enough, since every member has a Golisano Claude account (decision D2).
 - Ambition never loosens the hard rules below.
 
 ## Hard rules
