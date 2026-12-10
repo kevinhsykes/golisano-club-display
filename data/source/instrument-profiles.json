@@ -3,6 +3,7 @@
   "checkedAt": "2026-10-09T03:04:48Z",
   "scope": "Public instrument profiles only. No private holdings, costs, account identifiers, numeric ratios, prices, forecasts, or news.",
   "classificationBasis": "Industry labels are editorial teaching categories inferred from issuer business descriptions. They are not official GICS or ICB classifications.",
+  "sectorBasis": "sector is the GICS sector (one of the 11 names) as a public fund holdings file lists it on sectorCheckedAt: for S&P 500 members, the State Street Select Sector SPDR fund that holds the stock (each holds one GICS sector of the S&P 500); for DOCN and MKSI, the Sector column of State Street's S&P MidCap 400 (MDY) holdings; for SOFI, the Sector column of iShares' Russell 1000 (IWB) holdings. SPY is \"Fund\". The industry labels above are separate and are not GICS.",
   "typeLabels": {
     "stock": "Individual stock",
     "etf": "Exchange-traded fund"
@@ -17,7 +18,10 @@
       "investorRelationsUrl": "https://investor.apple.com/investor-relations/default.aspx",
       "evidenceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
       "evidenceTitle": "Apple 2025 Form 10-K, Item 1: Business",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Information Technology",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlk.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "AMD",
@@ -27,7 +31,10 @@
       "investorRelationsUrl": "https://ir.amd.com/",
       "evidenceUrl": "https://ir.amd.com/financial-information/sec-filings/content/0000002488-26-000018/amd-20251227.htm",
       "evidenceTitle": "AMD 2025 Form 10-K, Overview",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Information Technology",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlk.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "AMZN",
@@ -37,7 +44,10 @@
       "investorRelationsUrl": "https://ir.aboutamazon.com/overview/default.aspx",
       "evidenceUrl": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
       "evidenceTitle": "Amazon 2025 Form 10-K, Item 1: Business",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Consumer Discretionary",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xly.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "BRK/B",
@@ -47,7 +57,10 @@
       "investorRelationsUrl": "https://www.berkshirehathaway.com/",
       "evidenceUrl": "https://www.berkshirehathaway.com/2025ar/2025ar.pdf",
       "evidenceTitle": "Berkshire Hathaway 2025 Annual Report, K-1",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Financials",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlf.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "CEG",
@@ -57,7 +70,10 @@
       "investorRelationsUrl": "https://investors.constellationenergy.com/",
       "evidenceUrl": "https://investors.constellationenergy.com/",
       "evidenceTitle": "Constellation investor relations, Corporate Profile",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Utilities",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlu.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "DOCN",
@@ -67,7 +83,10 @@
       "investorRelationsUrl": "https://investors.digitalocean.com/overview/default.aspx",
       "evidenceUrl": "https://investors.digitalocean.com/overview/default.aspx",
       "evidenceTitle": "DigitalOcean investor relations, Corporate Overview",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Information Technology",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-mdy.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "GOOGL",
@@ -77,7 +96,10 @@
       "investorRelationsUrl": "https://abc.xyz/investor/",
       "evidenceUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
       "evidenceTitle": "Alphabet 2025 Form 10-K, Item 1: Business",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Communication Services",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlc.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "LIN",
@@ -87,7 +109,10 @@
       "investorRelationsUrl": "https://www.linde.com/investors",
       "evidenceUrl": "https://www.linde.com/about-us",
       "evidenceTitle": "Linde, About Us",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Materials",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlb.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "META",
@@ -97,7 +122,10 @@
       "investorRelationsUrl": "https://investor.atmeta.com/home/default.aspx",
       "evidenceUrl": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Second-Quarter-2026-Results/default.aspx",
       "evidenceTitle": "Meta second-quarter 2026 results, Segment Results",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Communication Services",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlc.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "MKSI",
@@ -107,7 +135,10 @@
       "investorRelationsUrl": "https://investor.mks.com/",
       "evidenceUrl": "https://investor.mks.com/",
       "evidenceTitle": "MKS investor relations, business description",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Information Technology",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-mdy.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "MSFT",
@@ -117,7 +148,10 @@
       "investorRelationsUrl": "https://www.microsoft.com/en-us/investor/default",
       "evidenceUrl": "https://www.microsoft.com/investor/reports/ar25/index.html",
       "evidenceTitle": "Microsoft 2025 Annual Report, Business: What We Offer",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Information Technology",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlk.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "NFLX",
@@ -127,7 +161,10 @@
       "investorRelationsUrl": "https://ir.netflix.net/ir-overview/profile/default.aspx",
       "evidenceUrl": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000034/nflx-20251231.htm",
       "evidenceTitle": "Netflix 2025 Form 10-K, Item 1: Business",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Communication Services",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlc.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "NVDA",
@@ -137,7 +174,10 @@
       "investorRelationsUrl": "https://investor.nvidia.com/home/default.aspx",
       "evidenceUrl": "https://investor.nvidia.com/home/default.aspx",
       "evidenceTitle": "NVIDIA investor relations, Corporate Profile",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Information Technology",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlk.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "RDDT",
@@ -147,7 +187,10 @@
       "investorRelationsUrl": "https://investor.redditinc.com/overview/default.aspx",
       "evidenceUrl": "https://investor.redditinc.com/overview/default.aspx",
       "evidenceTitle": "Reddit investor relations, company description",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Communication Services",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlc.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "SOFI",
@@ -157,7 +200,10 @@
       "investorRelationsUrl": "https://investors.sofi.com/overview/default.aspx",
       "evidenceUrl": "https://s27.q4cdn.com/749715820/files/doc_financials/2026/q2/2026-Q2-Earnings-Release.pdf",
       "evidenceTitle": "SoFi second-quarter 2026 earnings release, About SoFi",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Financials",
+      "sectorSource": "https://www.ishares.com/us/products/239707/ishares-russell-1000-etf/latest-holdings.csv",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "SPY",
@@ -167,7 +213,10 @@
       "investorRelationsUrl": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
       "evidenceUrl": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
       "evidenceTitle": "State Street issuer fund page, Key Features and dated Fund Top Holdings",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Fund",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "TSLA",
@@ -177,7 +226,10 @@
       "investorRelationsUrl": "https://ir.tesla.com/",
       "evidenceUrl": "https://ir.tesla.com/_flysystem/s3/sec/000162828026003952/tsla-20251231-gen.pdf",
       "evidenceTitle": "Tesla 2025 Form 10-K, Item 1: Business",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Consumer Discretionary",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xly.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "UPS",
@@ -187,7 +239,10 @@
       "investorRelationsUrl": "https://investors.ups.com/",
       "evidenceUrl": "https://investors.ups.com/company-profile",
       "evidenceTitle": "UPS investor relations, Company Profile",
-      "checkedAt": "2026-10-09T03:04:48Z"
+      "checkedAt": "2026-10-09T03:04:48Z",
+      "sector": "Industrials",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xli.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "CAT",
@@ -197,7 +252,10 @@
       "investorRelationsUrl": "https://investors.caterpillar.com/",
       "evidenceUrl": "https://investors.caterpillar.com/financials/sec-filings/default.aspx",
       "evidenceTitle": "Caterpillar SEC filings (Form 10-K, Item 1: Business)",
-      "checkedAt": "2026-11-11T18:30:00Z"
+      "checkedAt": "2026-11-11T18:30:00Z",
+      "sector": "Industrials",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xli.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     },
     {
       "symbol": "MU",
@@ -207,7 +265,10 @@
       "investorRelationsUrl": "https://investors.micron.com/",
       "evidenceUrl": "https://investors.micron.com/sec-filings",
       "evidenceTitle": "Micron SEC filings (Form 10-K, Item 1: Business)",
-      "checkedAt": "2026-11-11T18:30:00Z"
+      "checkedAt": "2026-11-11T18:30:00Z",
+      "sector": "Information Technology",
+      "sectorSource": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlk.xlsx",
+      "sectorCheckedAt": "2026-12-09"
     }
   ]
 }

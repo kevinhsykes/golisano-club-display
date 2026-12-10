@@ -121,7 +121,7 @@ function render() {
   const gwRows = group === 'none' ? big.map(r => ({ label: sym(r.symbol), value: r.weight, cls: r.symbol === 'SPY' ? 'spy' : 'club', tip: t => fillTip(t, r.name, [{ label: 'weight', value: fmtWeight(r.weight) }]) }))
     : gws.map(x => ({ label: x.g.length > 18 ? x.g.slice(0, 17) + '…' : x.g, value: x.w, cls: x.g === 'Fund' ? 'spy' : 'club', tip: t => fillTip(t, x.g, [{ label: 'weight', value: fmtWeight(x.w) }, ...x.rs.map(r => ({ label: r.name, value: `${sym(r.symbol)} ${fmtWeight(r.weight)}` }))]) }));
   hbars($('gw'), gwRows, { fmt: v => fmtWeight(v), diverging: false, labelW: group === 'none' ? 64 : 150, height: group === 'none' ? 22 : 26, axisFmt: v => `${Math.round(v * 100)}%` });
-  $('grp-note').innerHTML = group === 'sector' ? 'Sectors: GICS sector names from each company\'s public listing (instrument profiles).'
+  $('grp-note').innerHTML = group === 'sector' ? 'Sectors: each stock\'s GICS sector as a public fund holdings file lists it (State Street\'s Select Sector SPDR funds for S&amp;P 500 stocks; State Street MDY or iShares IWB for the others). Each company\'s source link is in <code>data/source/instrument-profiles.json</code>.'
     : group === 'industry' ? `Industry: each company's own description of its business, from its latest 10-K (instrument profiles).${hasSectors(P) ? '' : ' GICS sectors are not in the data yet; when they are, a Sector grouping appears here.'}` : '';
   drawWeights();
   drawCoverage();

@@ -590,6 +590,8 @@ def main(public, out):
         prof = profiles.get(sym, {})
         h = {"symbol": sym, "name": names.get(sym, sym),
              "industry": prof.get("industry"), "type": prof.get("type"),
+             # GICS sector from a public holdings file (instrument-profiles.json, issue #41); not private.
+             "sector": prof.get("sector"),
              "description": prof.get("description"), "ir_url": prof.get("investorRelationsUrl"),
              "tv_symbol": tv_symbols[sym],
              # Beta vs SPY over the past year of daily returns (tools/risk.py); not a dollar amount.
