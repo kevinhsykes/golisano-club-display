@@ -882,8 +882,9 @@ def pick_symbol(base: str) -> str:
         for h in data.get("holdings") or []:
             if h.get("symbol") in (None, "SPY"):
                 continue
-            shares = sum(l.get("shares") or 0 for l in h.get("lots") or [])
-            price = (quotes.get(h["symbol"]) or {}).get("price") or 0
+            # the payload keeps amounts as strings ("16", "352.27")
+            shares = sum(float(l.get("remaining") or l.get("shares") or 0) for l in h.get("lots") or [])
+            price = float((quotes.get(h["symbol"]) or {}).get("price") or 0)
             if shares * price > best_v:
                 best, best_v = h["symbol"], shares * price
         return best
@@ -928,7 +929,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--theme", choices=("light", "dark"), default="light")
     ap.add_argument("--symbol", help="holding for holding.html?s= (default: the largest stock holding)")
     ap.add_argument("--grid", type=int, default=5, help="points per side of the grid over each chart (default 5)")
-    ap.add_argument("--max-targets", type=int, default=250, help="most targets per page and size (default 250)")
+    ap.add_argument("--max-targets", type=int, default=600, help="most targets per page and size (default 600)")
     ap.add_argument("--limit", type=int, default=0, help="most hovers per page and size, 0 for all (quick runs)")
     ap.add_argument("--wait", type=float, default=1.5, help="seconds to let a page draw after it loads")
     ap.add_argument("--tip-wait", type=float, default=0.35, help="seconds to wait for a tooltip to show")
