@@ -169,14 +169,6 @@ in `tools/risk.py`. A holding with fewer than 120 daily returns has no beta and 
 build warns about any one-day move above 40% that is not in `risk.REVIEWED_MOVES`: check it for a
 missed split before trusting the beta.
 
-## Beta
-
-`build.py` adds each holding's beta against SPY (`holdings[].beta`) and the market-value weighted
-portfolio beta (`risk`), from the past year of daily closes in `web/data/history/`. The method is
-in `tools/risk.py`. A holding with fewer than 120 daily returns has no beta and shows a dash. The
-build warns about any one-day move above 40% that is not in `risk.REVIEWED_MOVES`: check it for a
-missed split before trusting the beta.
-
 ## Checks
 
 `npm test` and `python3 -m unittest discover -s test -p 'test_*.py'` run the math (Oct 9 figures to the cent), market clock (holidays, early close,

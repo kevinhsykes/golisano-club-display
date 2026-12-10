@@ -1,13 +1,13 @@
-"""Lots, dividends, trade-day "moves", sold-symbol watch and projections for build.py.
+"""Dividends earned, trade-day "moves" (with lots and cash), and the sold-symbol watch for build.py.
 
 Every function returns plain dicts with Decimal values; build.py formats them and, for the public
-payload, strips share counts and dollar amounts (see public_* helpers at the bottom).
+payload, strips share counts and dollar amounts.
 """
 import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from zoneinfo import ZoneInfo
 
-from holdings import holdings_at, transactions, trade_amount, realized_gains, lots, avg_cost_steps, watch_symbols, dec
+from holdings import holdings_at, transactions, trade_amount, realized_gains, lots, watch_symbols, dec
 
 ET = ZoneInfo("America/New_York")
 CENT = Decimal("0.01")
@@ -39,9 +39,13 @@ def dividends_received(positions, events, today):
             continue
         amt = (n * dec(e["amount_per_share"])).quantize(CENT, ROUND_HALF_UP)
         status = "pay date unknown" if not e.get("pay_date") else "paid" if e["pay_date"] <= today else "owed"
-        out.append({"symbol": e["symbol"], "ex_date": e["ex_date"], "pay_date": e.get("pay_date"),
+        pay = e.get("pay_date")
+        when = lambda ymd: datetime.date.fromisoformat(ymd).strftime("%b %-d")
+        status_text = (f"earned {when(e['ex_date'])}; " + (f"paid {when(pay)} per public records" if status == "paid" else
+                       f"pays {when(pay)} per public records" if status == "owed" else "pay date not found in public records"))
+        out.append({"symbol": e["symbol"], "ex_date": e["ex_date"], "pay_date": pay,
                     "record_date": e.get("record_date"), "per_share": dec(e["amount_per_share"]),
-                    "shares": n, "amount": amt, "status": status, "source": e["source"],
+                    "shares": n, "amount": amt, "status": status, "status_text": status_text, "source": e["source"],
                     "source_urls": e.get("source_urls", [])})
     return out
 

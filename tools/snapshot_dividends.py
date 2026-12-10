@@ -1,11 +1,15 @@
 """Write data/source/dividends.json: per-share cash dividends since the Sept 22, 2026 statement.
 
-The club gets no brokerage statements, so public data is the source of record:
+Dividends are worked out from public records (ex-dates and amounts x shares held). The only
+brokerage statement on record is from Sept 22, so they are not checked against a statement.
+Sources:
   - ex-dividend date and amount per share: Yahoo Finance chart API (`events=div`), the same
     service tools/snapshot_quotes.py uses for prices;
   - pay, record and declaration dates: Nasdaq's dividend history API (api.nasdaq.com), matched
-    on the ex-date. When Nasdaq has no row, pay_date stays null and the pages say "pay date not
-    found" rather than guessing.
+    on the ex-date; for symbols Nasdaq does not list (NYSE), StockAnalysis's dividend history.
+    When neither has a row, pay_date stays null and the pages say so rather than guessing.
+These are scraped public pages with the same public-display licensing question as the prices
+(decision O2). A failed fetch is printed as a WARNING and nothing is written.
 This file holds only public per-share facts. build.py multiplies each amount by the shares the
 club held at the start of the ex-dividend date (tools/holdings.py), so a buy on the ex-date does
 not qualify and a sale on the ex-date still does.
@@ -63,7 +67,7 @@ def nasdaq_rows(sym, etf):
         r = get(f"https://api.nasdaq.com/api/quote/{n}/dividends?assetclass={'etf' if etf else 'stocks'}")
         rows = ((r.get("data") or {}).get("dividends") or {}).get("rows") or []
     except Exception as e:
-        print(f"{sym}: Nasdaq dividend history unavailable ({e})", file=sys.stderr)
+        print(f"WARNING {sym}: Nasdaq dividend history unavailable ({e})", file=sys.stderr)
         return {}
     iso = lambda s: None if not s or s == "N/A" else datetime.datetime.strptime(s, "%m/%d/%Y").date().isoformat()
     return {iso(x["exOrEffDate"]): {"pay_date": iso(x.get("paymentDate")), "record_date": iso(x.get("recordDate")),
@@ -79,7 +83,7 @@ def stockanalysis_rows(sym, etf):
     try:
         page = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20).read().decode("utf-8", "replace")
     except Exception as e:
-        print(f"{sym}: StockAnalysis dividend history unavailable ({e})", file=sys.stderr)
+        print(f"WARNING {sym}: StockAnalysis dividend history unavailable ({e})", file=sys.stderr)
         return {}, url
     t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
     iso = lambda x: datetime.datetime.strptime(x, "%b %d, %Y").date().isoformat()
@@ -99,7 +103,7 @@ def main():
         try:
             divs = [d for d in yahoo_divs(sym) if d["ex_date"] > STATEMENT_DATE]
         except Exception as e:
-            print(f"{sym}: Yahoo dividend events unavailable ({e})", file=sys.stderr)
+            print(f"WARNING {sym}: Yahoo dividend events unavailable ({e})", file=sys.stderr)
             failed.append(sym)
             continue
         etf = profiles.get(sym, {}).get("type") == "etf"
@@ -119,15 +123,18 @@ def main():
                                      + ("Pay and record dates: StockAnalysis dividend history (stockanalysis.com)." if from_sa else
                                         "Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com)."
                                         if n else "Pay date not found on Nasdaq's or StockAnalysis's dividend history."),
-                           "source_urls": [f"https://finance.yahoo.com/quote/{sym.replace('/', '-')}/history/?filter=div",
-                                           f"https://www.nasdaq.com/market-activity/{'etf' if profiles.get(sym, {}).get('type') == 'etf' else 'stocks'}/{sym.replace('/', '.').lower()}/dividend-history"]})
+                           # The URLs of the sources actually used for this row, in the order the text names them.
+                           "source_urls": [f"https://finance.yahoo.com/quote/{sym.replace('/', '-')}/history/?filter=div"]
+                                          + ([sa_url] if from_sa else
+                                             [f"https://www.nasdaq.com/market-activity/{'etf' if etf else 'stocks'}/{sym.replace('/', '.').lower()}/dividend-history"] if n else [])})
         time.sleep(0.4)
     if failed:
         # Keep the previous file rather than write a history with holes in it.
         sys.exit(f"dividend events unavailable for {failed}; nothing written")
     doc = {"schema": "club-dividends.v1", "retrieved_at_utc": now, "since": STATEMENT_DATE,
-           "note": "Public per-share cash dividends for every symbol held since the statement. The club "
-                   "receives no statements; build.py multiplies by the shares held at the start of each ex-date.",
+           "note": "Public per-share cash dividends for every symbol held since the statement. build.py multiplies "
+                   "them by the shares held at the start of each ex-date. The only brokerage statement on record is "
+                   "from Sept 22, so they are not checked against a statement.",
            "events": sorted(events, key=lambda e: (e["ex_date"], e["symbol"]))}
     OUT.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {len(events)} dividend events for {len(symbols_ever(positions))} symbols to {OUT}")

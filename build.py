@@ -278,8 +278,9 @@ def disclosure(trades, cash=None):
         not_counted = "Unrecorded fees are"
     else:
         not_counted = "Cash and unrecorded fees are"
-    return (base + ". Dividends are included, from public records (ex-dividend dates and amounts), since the "
-            f"club receives no statements. {not_counted} not included. The return since Sept 22 is time-weighted, "
+    return (base + ". Dividends are included: they are worked out from public records (ex-dates and amounts x shares "
+            "held). The only brokerage statement on record is from Sept 22, so they are not checked against a statement. "
+            f"{not_counted} not included. The return since Sept 22 is time-weighted, "
             "so money moved by a trade is not counted as gain or loss. Educational display, not investment advice.")
 
 
@@ -546,7 +547,6 @@ def main(public, out):
         # One point per trading day since the statement (tools/daily.py), valued from the same closing
         # prices as `history` wherever a saved closing snapshot exists (test_scorecard checks they agree).
         "daily": daily_block(positions, statement, load("xnys-calendar.json"), divs, public, open_total_basis, history_snaps + [current]),
-        "calendar": load("xnys-calendar.json"),
         "calendar": calendar,
         # Newest daily close in web/data/history/SPY.json (the chart and risk figures use these files).
         "price_history": price_history,

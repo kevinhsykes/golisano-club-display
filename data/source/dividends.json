@@ -1,8 +1,8 @@
 {
  "schema": "club-dividends.v1",
- "retrieved_at_utc": "2026-12-10T00:01:01Z",
+ "retrieved_at_utc": "2026-12-10T03:15:28Z",
  "since": "2026-09-22",
- "note": "Public per-share cash dividends for every symbol held since the statement. The club receives no statements; build.py multiplies by the shares held at the start of each ex-date.",
+ "note": "Public per-share cash dividends for every symbol held since the statement. build.py multiplies them by the shares held at the start of each ex-date. The only brokerage statement on record is from Sept 22, so they are not checked against a statement.",
  "events": [
   {
    "symbol": "MU",
@@ -27,7 +27,7 @@
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay and record dates: StockAnalysis dividend history (stockanalysis.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/CAT/history/?filter=div",
-    "https://www.nasdaq.com/market-activity/stocks/cat/dividend-history"
+    "https://stockanalysis.com/stocks/cat/dividend/"
    ]
   },
   {
@@ -66,7 +66,7 @@
    "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay and record dates: StockAnalysis dividend history (stockanalysis.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/UPS/history/?filter=div",
-    "https://www.nasdaq.com/market-activity/stocks/ups/dividend-history"
+    "https://stockanalysis.com/stocks/ups/dividend/"
    ]
   },
   {

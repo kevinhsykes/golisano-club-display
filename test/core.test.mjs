@@ -48,7 +48,10 @@ test('public payload carries no shares, basis or dollar history but gives the sa
   // cash is a dollar amount: the full payload carries the latest reported balance, the public one never does
   assert.equal(pub.cash, null);
   assert.match(pub.disclosure, /Cash and unrecorded fees are not included/);
-  assert.match(pub.disclosure, /Dividends are included, from public records/);
+  assert.match(pub.disclosure, /Dividends are included: they are worked out from public records/);
+  // Only the Sept 22 statement is on record; the text must not claim the club never gets statements.
+  assert.match(pub.disclosure, /The only brokerage statement on record is from Sept 22/);
+  assert.doesNotMatch(pub.disclosure, /receives no statements/);
   assert.equal(full().cash.balance, '406.00');
   assert.match(full().disclosure, /Cash is the balance reported on Dec 9\. Dividends are included/);
   assert.match(full().disclosure, /Unrecorded fees are not included/);
