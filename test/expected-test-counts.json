@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 101,
-  "python": 262,
-  "why_last_change": "UI-audit fixes 3/4 (holding, trades, dividends, calendar, report) raised python to 262 (test/test_page_check.py: those pages in headless Chromium, in the three data modes)."
+  "python": 269,
+  "why_last_change": "UI-audit fixes 4/4 (TV and memo) raised python to 269 (test/test_page_check.py: TV panels at 1920x1080 and the memo, with a live-feed notice, a bought-and-sold leg and the percent-only payload)."
 }
