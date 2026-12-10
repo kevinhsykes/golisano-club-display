@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 build.py *)",
+      "Bash(python build.py *)",
+      "Bash(py build.py *)",
+      "Bash(python3 build.py)",
+      "Bash(python build.py)",
+      "Bash(py build.py)",
+      "Bash(python3 -m unittest *)",
+      "Bash(python -m unittest *)",
+      "Bash(py -m unittest *)",
+      "Bash(python3 tools/snapshot_quotes.py)",
+      "Bash(python tools/snapshot_quotes.py)",
+      "Bash(py tools/snapshot_quotes.py)",
+      "Bash(npm test)",
+      "Bash(git status *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git diff)",
+      "Bash(git log *)",
+      "Bash(git log)",
+      "Bash(git fetch *)",
+      "Bash(git fetch)",
+      "Bash(git branch *)",
+      "Bash(git switch -c *)"
+    ],
+    "deny": [
+      "Bash(git push origin main *)",
+      "Bash(git push origin main)",
+      "Bash(git push origin HEAD:main *)",
+      "Bash(git push origin HEAD:main)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git reset --hard *)"
+    ]
+  }
+}

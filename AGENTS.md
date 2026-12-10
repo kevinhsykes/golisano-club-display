@@ -8,6 +8,19 @@ members and AI tools both change it, through issues and pull requests. Read `REA
 unknown.** A row marked Confirmed is settled: follow it and do not reopen it. Every live address
 (site pages, TV panels, Yodeck, Canvas) is in [`docs/addresses.md`](docs/addresses.md).
 
+## Who you are working with
+
+Usually a club member, often the portfolio manager, who knows investing but is new to GitHub
+and does not code (setup: [`START_HERE.md`](START_HERE.md)). So:
+
+- Talk in plain words. Explain a GitHub step the first time it comes up, and say what to click.
+- Do the Git work for them: branch, commit, push, open the pull request, and give them its link.
+  Tell them when the `checks` are green and that they can merge.
+- Show where every number comes from (the row, the report, the price snapshot), so they can
+  answer "how do you know?" without you.
+- If Python or Node is missing on their laptop, still make the change and open the pull request:
+  its `checks` run the builds and tests. Never tell them to merge while `checks` is red.
+
 ## How we aim
 
 The goal is the best investment club site in the world (decision D1). We usually aim too low, so:
