@@ -288,7 +288,7 @@ footer .src { text-align: right; min-width: 0; overflow-wrap: anywhere; }   /* a
 <script type="module">
 import {
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el,
-  sinceStatement, spySinceStatement, hundredStory, isNew, totalGain,
+  sinceStatement, spySinceStatement, hundredStory, isNew, totalGain, fmtWeightFor, fmtPctFor, fmtHoldingPctFor,
   raceData, chartStatusKey, raceWindow, drawRace, gapText, gapTrend, pointWhen, pct1, mdLabel,
   monthData, drawMonths, monthHeadline, monthLead, tvChartMode,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
@@ -315,6 +315,8 @@ const now = () => CONFIG.now || new Date();
 const $ = id => document.getElementById(id);
 let payload;
 let bootVersion = null;
+// Formatters for the payload on screen: "≈" for the approximate public payload (set in render).
+let fw = fmtWeight, fh = x => fmtPct(x, 1), P = x => fmtPct(x);
 
 async function boot() {
   try {
@@ -374,6 +376,7 @@ function render() {
   const forceHide = payload.amounts === 'shown-hidden';
   const base = forceHide ? { ...payload, amounts: 'shown' } : payload;
   const s = compute(base);
+  fw = fmtWeightFor(s); fh = fmtHoldingPctFor(s); P = fmtPctFor(s);
   const showDollars = s.dollars && !forceHide;
   renderNew(s, showDollars);
   renderHoldings(s);
@@ -452,16 +455,16 @@ function renderHero(s, showDollars) {
     set('gain2', tg.realized ? `${fmtPct(tg.pct)} · ${fmtSignedUsd(tg.realized)} from sales` : fmtPct(tg.pct), tg.gain, 'v2');
   } else {
     $('hero-label').textContent = 'Gain vs cost';
-    $('hero').textContent = fmtPct(tg.pct);
+    $('hero').textContent = P(tg.pct);
     $('hero').className = `big ${dir(tg.pct)}`;
-    $('hero2').textContent = '';
-    set('day', `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, s.dayPct);
+    $('hero2').textContent = s.approx ? 'approximate: weights rounded to 1 point, gains to 1%' : '';
+    set('day', `${arrow(s.dayPct)} ${P(s.dayPct)}`, s.dayPct);
     set('day2', '', 0, 'v2');
-    set('gain', fmtPct(tg.pct), tg.pct);
+    set('gain', P(tg.pct), tg.pct);
     set('gain2', '', 0, 'v2');
   }
   // The club's line color, not red or green: the chart slide shows this same return in gold.
-  set('since', fmtPct(since), 0, 'v club');
+  set('since', P(since), 0, 'v club');
   set('spy', s.spyDayPct === null ? '—' : `${arrow(s.spyDayPct)} ${fmtPct(s.spyDayPct)}`, s.spyDayPct);
   // Where the money is, always on screen: the index fund against everything the club picked.
   const spyW = s.rows.filter(r => r.symbol === 'SPY').reduce((a, r) => a + r.weight, 0);
@@ -469,8 +472,8 @@ function renderHero(s, showDollars) {
   $('split').replaceChildren(...(spyW > 0 && picks ? [
     el('div', { class: 'track' }, el('i', { style: `width:${spyW * 100}%` })),
     el('div', { class: 'legend' },
-      el('span', {}, el('i', { style: 'background:#7fb0ec' }), el('b', {}, fmtWeight(spyW)), ' S&P 500 fund (SPY)'),
-      el('span', {}, el('i', { style: 'background:#b9a0f0' }), el('b', {}, fmtWeight(1 - spyW)), ` ${picks} stock pick${picks === 1 ? '' : 's'}`)),
+      el('span', {}, el('i', { style: 'background:#7fb0ec' }), el('b', {}, fw(spyW)), ' S&P 500 fund (SPY)'),
+      el('span', {}, el('i', { style: 'background:#b9a0f0' }), el('b', {}, fw(1 - spyW)), ` ${picks} stock pick${picks === 1 ? '' : 's'}`)),
   ] : []));
 }
 
@@ -486,7 +489,7 @@ function renderHundred(base, s) {
     if (PANELS[panelIdx] === 'p-hundred') $('panel-title').textContent = $('p-hundred').dataset.title;
     const usd = c => `$${(c / 100).toFixed(2)}`;
     const card = (cls, label, c, x) => el('div', { class: `hcard ${cls}` }, el('div', { class: 's' }, label), el('div', { class: 'v' }, usd(c)),
-      el('div', { class: `p ${dir(x)}` }, `${arrow(x)} ${fmtPct(x, 1)}`));   // the title says from when
+      el('div', { class: `p ${dir(x)}` }, `${arrow(x)} ${cls === 'club' ? P(x) : fmtPct(x, 1)}`));   // the title says from when
     const close = Math.abs(h.clubPos - h.spyPos) < 0.12;   // labels would collide: put one above the line, one below
     const dot = (cls, label, pos, below) => el('i', { class: `${cls}${below ? ' below' : ''}`, style: `left:${pos * 100}%` }, el('b', {}, label));
     const a = Math.min(h.clubPos, h.spyPos), b = Math.max(h.clubPos, h.spyPos);
@@ -618,10 +621,10 @@ function renderHoldings(s) {
     return el('div', { class: `tile ${r.stopLevel && r.stopLevel !== 'ok' ? `stop-${r.stopLevel}` : ''}`, style: `--bar:${barColor(r.stockDayPct)}` },
       el('div', { class: 'sym' }, sym(r), fresh ? el('span', { class: 'badge' }, 'NEW') : null),
       el('div', { class: `day ${dir(r.stockDayPct)}` }, `${arrow(r.stockDayPct)} ${fmtPct(r.stockDayPct, 1)}`),
-      el('div', { class: 'px' }, el('b', {}, `$${fmtPrice(r.price)}`), ` · ${fmtWeight(r.weight)}`),
+      el('div', { class: 'px' }, el('b', {}, `$${fmtPrice(r.price)}`), ` · ${fw(r.weight)}`),
       r.stopLevel && r.stopLevel !== 'ok'
         ? el('div', { class: 'meta' }, el('b', { class: r.stopLevel === 'hit' ? 'down' : 'warn' }, r.stopLevel === 'hit' ? 'AT STOP' : 'NEAR STOP'))
-        : el('div', { class: 'meta' }, 'our gain ', el('b', { class: dir(gain) }, fmtPct(gain, 1))));
+        : el('div', { class: 'meta' }, 'our gain ', el('b', { class: dir(gain) }, fresh ? fmtPct(gain, 1) : fh(gain))));
   };
   const pages = [];
   for (let i = 0; i < rows.length; i += PER_PAGE) pages.push(rows.slice(i, i + PER_PAGE));
@@ -654,7 +657,7 @@ function renderNew(s, showDollars) {
         el('div', {}, el('div', { class: 's' }, 'Since we bought'), el('div', { class: `v ${dir(r.sinceBuy)}` }, `${arrow(r.sinceBuy)} ${fmtPct(r.sinceBuy, 1)}`)),
         showDollars
           ? el('div', {}, el('div', { class: 's' }, `${r.shares} shares, worth`), el('div', { class: 'v' }, fmtUsd(r.value)))
-          : el('div', {}, el('div', { class: 's' }, 'Share of portfolio'), el('div', { class: 'v' }, fmtWeight(r.weight)))),
+          : el('div', {}, el('div', { class: 's' }, 'Share of portfolio'), el('div', { class: 'v' }, fw(r.weight)))),
       el('div', { class: 'stop' },
         stop
           ? [el('div', { class: `line ${r.stopLevel === 'ok' ? '' : r.stopLevel === 'hit' ? 'down' : 'warn'}` }, stop),
@@ -663,7 +666,7 @@ function renderNew(s, showDollars) {
             el('div', { class: 'rule' }, r.stopRule ? `Rule: ${r.stopRule.replace(/\s*\(.*\)\.?$/, '.')}` : '')]
           : el('div', { class: 'facts' },
             el('div', {}, el('div', { class: 's' }, 'Stock today'), el('div', { class: `f ${dir(r.stockDayPct)}` }, `${arrow(r.stockDayPct)} ${fmtPct(r.stockDayPct, 1)}`)),
-            el('div', {}, el('div', { class: 's' }, 'Share of portfolio'), el('div', { class: 'f' }, fmtWeight(r.weight))))));
+            el('div', {}, el('div', { class: 's' }, 'Share of portfolio'), el('div', { class: 'f' }, fw(r.weight))))));
   };
   $('p-new').style.setProperty('--n', Math.min(Math.max(fresh.length, 1), 3));
   $('p-new').replaceChildren(...fresh.slice(0, 3).map(card));
@@ -690,11 +693,11 @@ function renderMovers(s) {
     el('div', {}, el('h3', {}, 'Leading'), byMove.slice(0, 4).map(row),
       el('div', { class: 'alloc' }, el('h3', {}, 'Where the money is'),
         groups.map(([name, x]) => el('div', { class: 'bar' }, el('span', {}, name),
-          el('span', { class: 'track' }, el('i', { style: `width:${x * 100}%` })), el('span', { class: 'pct' }, fmtWeight(x)))))),
+          el('span', { class: 'track' }, el('i', { style: `width:${x * 100}%` })), el('span', { class: 'pct' }, fw(x)))))),
     el('div', {}, el('h3', {}, 'Lagging'), byMove.slice(-4).reverse().map(row),
       el('div', { class: 'alloc' }, el('h3', {}, 'Largest positions'),
         [...s.rows].sort((a, b) => b.weight - a.weight).slice(0, 3).map(r => el('div', { class: 'bar' }, el('span', {}, r.symbol.replace('/', '.')),
-          el('span', { class: 'track' }, el('i', { style: `width:${r.weight * 100}%` })), el('span', { class: 'pct' }, fmtWeight(r.weight)))))),
+          el('span', { class: 'track' }, el('i', { style: `width:${r.weight * 100}%` })), el('span', { class: 'pct' }, fw(r.weight)))))),
   );
 }
 

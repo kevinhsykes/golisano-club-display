@@ -57,11 +57,24 @@ pages label it "not sourced from all markets" (`MARKET_SCOPE=partial`).
 
 ## Public vs full data
 
-`python3 build.py --public --out web/data/portfolio.public.json` writes a payload with no share
-counts, cost basis or dollar values: only relative units, so the pages show returns, weights and
-day change in percent. `python3 build.py` writes the full payload with dollar values. The deployed
-site uses the full payload: Kevin Sykes decided on 2026-10-26 that showing dollar amounts on the
-cafe TV is fine. To switch a screen to percent only, open `tv.html?amounts=hide`, or point
+`python3 build.py --public --out web/data/portfolio.public.json` writes a percent-only payload.
+Its figures are **approximate on purpose**: exact percentages give the share counts back (share
+counts are whole numbers, so exact weights or an exact return series can be solved for them).
+When the holdings change, build.py rounds each weight to 1 point (a larger step if the portfolio
+is small next to its highest share price), each holding's gain vs cost to 1%, and the portfolio's
+gain and return to 0.1%, at prices fixed for that period. The pages move those rounded figures
+with live prices and mark them "≈". `test/test_public_privacy.py` attacks the payload (an
+integer-scale search, a share-ratio search, cost-basis recovery, a regression on a year of
+closes); share counts, cost basis and dollar values cannot be recovered from it. It tells you each
+weight to about a point, so it shows roughly how many shares of each holding there are relative
+to the others, but not how many.
+
+`python3 build.py` writes the full payload with exact share counts and dollar values. The
+deployed site uses the full payload: Kevin Sykes decided on 2026-10-26 that showing dollar
+amounts on the cafe TV is fine (decision D6). The share counts and costs are also in
+`data/source/` in this public repository. So the public payload hides numbers only on a screen
+that uses it; it does not make the club's holdings private. To switch a screen to percent only,
+open `tv.html?amounts=hide` (exact percentages from the full payload), or point
 `?data=data/portfolio.public.json` at the public payload.
 
 ## Hosting today: GitHub Pages (live since 2026-10-26)

@@ -41,7 +41,11 @@ test('Oct 9 snapshot matches the published Oct 9 figures to the cent', () => {
   assert.equal(s.rows.reduce((a, r) => a + r.weight, 0).toFixed(10), '1.0000000000');
 });
 
-test('public payload carries no shares, basis or dollar history but gives the same percentages', () => {
+// The public payload is approximate on purpose: exact percentages give the share counts back
+// (test/test_public_privacy.py attacks it). Its figures must stay within the rounding of the exact ones.
+const ROUNDING = 0.005;   // half a weight step (1 point), half a holding-gain step (1%), plus the drift since
+
+test('public payload carries no shares, basis or dollar history, and its percentages are close to the exact ones', () => {
   let pub;
   try { pub = load('portfolio.public.json'); } catch { return; } // built with --public
   assert.equal(pub.amounts, 'hidden');
@@ -59,9 +63,22 @@ test('public payload carries no shares, basis or dollar history but gives the sa
   for (const h of pub.history) for (const k of ['cost', 'spy_shares', 'spy_cost', 'flow', 'realized', 'sold_cost']) assert.equal(h[k], undefined, k);
   assert.equal(pub.statement.value, null);
   assert.ok(pub.history.every(p => p.value === undefined));
+  // No field in any unit that is proportional to shares or dollars.
+  const text = JSON.stringify(pub);
+  for (const k of ['units', 'shares_units', 'amount_units', 'gain_units', 'cost_units', 'units_value', 'avg_cost', '"index"']) assert.ok(!text.includes(k), k);
+  assert.deepEqual(pub.flows, []); assert.deepEqual(pub.realized, []);
+  assert.equal(pub.approx.weight_step, '0.01');
+  for (const h of pub.holdings) assert.equal(Number(h.weight) * 100 % 1, 0, `${h.symbol} weight ${h.weight} is on the 1-point step`);
   const a = compute(full()), b = compute(pub);
-  assert.equal((a.gainPct * 100).toFixed(4), (b.gainPct * 100).toFixed(4));
-  assert.equal((a.dayPct * 100).toFixed(4), (b.dayPct * 100).toFixed(4));
+  assert.equal(b.approx, true);
+  assert.ok(Math.abs(a.gainPct - b.gainPct) < ROUNDING, `gain ${a.gainPct} vs ${b.gainPct}`);
+  assert.ok(Math.abs(a.dayPct - b.dayPct) < 0.001, `day ${a.dayPct} vs ${b.dayPct}`);
+  for (const r of a.rows) {
+    const x = b.rows.find(y => y.symbol === r.symbol);
+    assert.ok(Math.abs(r.weight - x.weight) < ROUNDING + 0.001, `${r.symbol} weight ${r.weight} vs ${x.weight}`);
+    assert.ok(Math.abs(r.costPct - x.costPct) < ROUNDING + 0.001, `${r.symbol} gain ${r.costPct} vs ${x.costPct}`);
+  }
+  assert.match(pub.disclosure, /Figures are approximate: weights are rounded to 1 point/);
 });
 
 test('market clock: regular hours, weekend, holiday and early close (ET)', () => {
@@ -113,12 +130,15 @@ test('mergeQuotes keeps last good prices on incomplete or older snapshots', () =
 });
 
 test('comparison chart starts from the statement gain over cost, not zero', () => {
-  for (const p of [full(), load('portfolio.public.json')]) {
-    const [port, spy, picks] = comparisonSeries(p, compute(p));
-    assert.equal((port.points[0].y * 100).toFixed(2), '8.97');   // $9,040.18 / $100,831.99
-    assert.equal((spy.points[0].y * 100).toFixed(2), '10.81');   // SPY statement gain / its cost
-    assert.equal((picks.points[0].y * 100).toFixed(2), '7.18');
-  }
+  const p = full();
+  const [port, spy, picks] = comparisonSeries(p, compute(p));
+  assert.equal((port.points[0].y * 100).toFixed(2), '8.97');   // $9,040.18 / $100,831.99
+  assert.equal((spy.points[0].y * 100).toFixed(2), '10.81');   // SPY statement gain / its cost
+  assert.equal((picks.points[0].y * 100).toFixed(2), '7.18');
+  // Public payload: the same start, rounded (portfolio and picks to 0.1%, a holding's gain to 1%).
+  const b = load('portfolio.public.json');
+  const [bp, bs, bk] = comparisonSeries(b, compute(b));
+  assert.deepEqual([bp, bs, bk].map(x => (x.points[0].y * 100).toFixed(2)), ['9.00', '11.00', '7.20']);
 });
 
 // ---------- recorded trades (MU and CAT bought 2026-11-11) ----------
@@ -149,30 +169,30 @@ test('a recorded buy adds the position now but leaves earlier history points unc
 });
 
 test('a sale is not a loss: gain vs cost includes realized gain, in both payloads', () => {
-  for (const p of [full(), load('portfolio.public.json')]) {
-    const s = compute(p), tg = totalGain(p, s);
-    assert.notEqual(tg.realized, 0);
-    assert.ok(Math.abs(tg.gain - s.gain - tg.realized) < 1e-9);
-    const [port] = comparisonSeries(p, s);
-    const live = port.points[port.points.length - 1].y;
-    assert.equal(live.toFixed(6), tg.pct.toFixed(6));
+  const a = full(), s = compute(a), tg = totalGain(a, s);
+  assert.notEqual(tg.realized, 0);
+  assert.ok(Math.abs(tg.gain - s.gain - tg.realized) < 1e-9);
+  // The public payload has no realized amounts: its gain vs net money put in was rounded with them in it.
+  const b = load('portfolio.public.json'), sb = compute(b), tb = totalGain(b, sb);
+  assert.equal(tb.realized, null);
+  assert.ok(Math.abs(tb.realizedShare - tg.realized / (s.cost + tg.soldCost)) < 0.0005);
+  for (const [p, sum, t] of [[a, s, tg], [b, sb, tb]]) {
+    const [port] = comparisonSeries(p, sum);
+    assert.equal(port.points[port.points.length - 1].y.toFixed(6), t.pct.toFixed(6));
   }
-  const a = full(), b = load('portfolio.public.json');
-  assert.equal(totalGain(a, compute(a)).pct.toFixed(6), totalGain(b, compute(b)).pct.toFixed(6));
+  assert.ok(Math.abs(tg.pct - tb.pct) < ROUNDING, `${tg.pct} vs ${tb.pct}`);
 });
 
 test('return since the statement is time-weighted: a purchase is not counted as gain', () => {
-  for (const p of [full(), load('portfolio.public.json')]) {
-    const s = compute(p);
-    const twr = sinceStatement(p, s);
-    const naive = p.statement.units_value ? s.total / Number(p.statement.units_value) - 1 : s.total / Number(p.statement.value) - 1;
-    assert.ok(Math.abs(twr) < 0.25);
-    // Net flow is -$17.12 (reallocation), so TWR and value/statement now differ only by that.
-    assert.ok(Math.abs(naive - twr) < 0.01, `naive ${naive} vs twr ${twr}`);
-  }
-  // Same answer in both payloads.
-  const a = sinceStatement(full(), compute(full())), b = sinceStatement(load('portfolio.public.json'), compute(load('portfolio.public.json')));
-  assert.equal(a.toFixed(6), b.toFixed(6));
+  const p = full(), s = compute(p);
+  const twr = sinceStatement(p, s);
+  const naive = s.total / Number(p.statement.value) - 1;
+  assert.ok(Math.abs(twr) < 0.25);
+  // Net flow is -$17.12 (reallocation), so TWR and value/statement now differ only by that.
+  assert.ok(Math.abs(naive - twr) < 0.01, `naive ${naive} vs twr ${twr}`);
+  // The public payload's return is the rounded weights' return: within the rounding of the exact one.
+  const b = sinceStatement(load('portfolio.public.json'), compute(load('portfolio.public.json')));
+  assert.ok(Math.abs(twr - b) < ROUNDING, `${twr} vs ${b}`);
 });
 
 test('live link: a trade after the last saved point is a flow, not a jump', () => {
@@ -238,11 +258,11 @@ test("shares sold today count their move from yesterday's close up to the sale",
   // 57 held now + 14 sold at 761.31: (57 x 762 + 14 x 761.31) - 71 x 750
   assert.equal(r.dayValue.toFixed(2), (57 * 762 + 14 * 761.31 - 71 * 750).toFixed(2));
   assert.equal(r.stockDayPct.toFixed(6), (762 / 750 - 1).toFixed(6));
-  // Same in the public payload (units), as a percent.
+  // The public payload has no trade sizes, so its day on SPY is the stock's own move.
   const pub = load('portfolio.public.json');
   const qp = pub.quotes.items.find(x => x.symbol === 'SPY');
   Object.assign(qp, { provider_update_at_utc: '2026-11-11T19:00:00Z', price: '762.00', previous_close: '750.00' });
-  assert.equal(compute(pub).rows.find(x => x.symbol === 'SPY').dayPct.toFixed(6), r.dayPct.toFixed(6));
+  assert.equal(compute(pub).rows.find(x => x.symbol === 'SPY').dayPct.toFixed(6), (762 / 750 - 1).toFixed(6));
 });
 
 test('a reallocation at unchanged prices leaves gain % unchanged', () => {
@@ -373,7 +393,10 @@ test('$100 story: the full and public payloads tell the same story, and the slid
   const a = full(), b = load('portfolio.public.json');
   const ha = hundredStory(sinceStatement(a, compute(a)), spySinceStatement(a));
   const hb = hundredStory(sinceStatement(b, compute(b)), spySinceStatement(b));
-  assert.deepEqual([ha.clubC, ha.spyC, ha.gapC], [hb.clubC, hb.spyC, hb.gapC]);
+  // The S&P 500 side is the same; the club side is the public payload's approximate return.
+  assert.equal(ha.spyC, hb.spyC);
+  assert.ok(Math.abs(ha.clubC - hb.clubC) < ROUNDING * 10000, `${ha.clubC} vs ${hb.clubC}`);
+  assert.equal(ha.verdict, hb.verdict);
   assert.equal(ha.verdict, ha.gapC > 0 ? 'ahead' : ha.gapC < 0 ? 'behind' : 'level');
   const tv = readFileSync(new URL('../web/tv.html', import.meta.url), 'utf8');
   assert.match(tv, /dividends are not counted/);

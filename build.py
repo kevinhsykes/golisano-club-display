@@ -11,10 +11,13 @@ the return since the statement is time-weighted: the money a trade moves is not 
 
 Run:  python build.py            -> web/data/portfolio.json, full (dollar amounts included)
       python build.py --public --out web/data/portfolio.public.json
-                                 -> percent-only payload (no shares, basis or dollars)
+                                 -> percent-only payload, approximate (see public_view)
 
 The public payload omits the data itself; hiding numbers with CSS is not enough
-for a page anyone can open.
+for a page anyone can open. Exact percentages are not enough either: exact weights or an
+exact return series let anyone with public prices solve for the share counts. So every
+number in the public payload is computed from coarse figures fixed once per holdings
+period (weights to WEIGHT_STEPS, gains to the steps below) and public prices.
 """
 import csv, subprocess, datetime
 import json
@@ -56,6 +59,87 @@ def snapshot_value(shares, quotes, when=""):
     if missing:
         raise SystemExit(f"snapshot {when} missing symbols held then: {missing}")
     return sum(shares[s] * dec(by[s]["price"]) for s in shares)
+
+
+# ---------- public (percent-only) payload ----------
+# Smallest weight step w such that (portfolio value x w) >= the highest share price held. Then at
+# the true value every holding's weight band [w - step/2, w + step/2] spans at least one whole
+# share, so whole-number share counts cannot single out the portfolio value, and without the value
+# the weights give no share count. The step is chosen once per holdings period (see public_view).
+WEIGHT_STEPS = [Decimal("0.005"), Decimal("0.01"), Decimal("0.02"), Decimal("0.05"), Decimal("0.1")]
+HOLDING_GAIN_STEP = Decimal("0.01")     # each holding's gain vs cost at the reference prices
+PORTFOLIO_STEP = Decimal("0.001")       # portfolio-level gain and return at the reference prices
+
+
+def step_round(x, step):
+    return (x / step).to_integral_value(ROUND_HALF_UP) * step
+
+
+def weight_step(value, prices):
+    top = max(prices)
+    return next((s for s in WEIGHT_STEPS if value * s >= top), WEIGHT_STEPS[-1])
+
+
+def public_view(positions, history, trades):
+    """Coarse figures per holdings period, and model values for every saved point.
+
+    A holdings period starts at the statement or at a trade time. Its reference prices are fixed for
+    good when the period starts: the prices of the last saved point before the trade (saved points
+    before a recorded trade never change, because build.py refuses a trade newer than the newest
+    quote), and the trade price for a symbol bought at that moment. At those prices, and only there,
+    the true figures are rounded: each weight (to the period's step), each holding's gain vs cost
+    (HOLDING_GAIN_STEP), and the portfolio's gain vs net money put in, the stock picks' gain and the
+    time-weighted return (PORTFOLIO_STEP). Every other number is the model: the rounded weights,
+    moved by public prices since the reference prices. So the 15-minute rebuilds publish the same
+    coarse figures again and again, and saved points add nothing that the rounded weights and
+    public prices do not already give: there is nothing to average or solve for the share counts.
+    Returns (periods, points): periods[k] = reference figures, points = {as_of_utc: model fields}."""
+    times = sorted({t["executed_at_utc"] for t in trades})
+    period_of = lambda ts: sum(1 for x in times if x <= ts)
+    periods = {}
+    for k, start in enumerate([None] + times):
+        if start is None:
+            before = history[0]                                    # the statement: its own prices
+            held, cost = holdings_at(positions, before["as_of_utc"])
+            flow = Decimal(0)
+        else:
+            before = [pt for pt in history if pt["as_of_utc"] < start and pt.get("_prices")][-1]
+            held, cost = holdings_at(positions, start)
+            flow = flows_between(positions, before["as_of_utc"], start)
+        buys = {t["symbol"]: dec(t["price"]) for t in trades if t["executed_at_utc"] == start and t["type"] == "buy"}
+        prices = {s: before["_prices"].get(s) or buys.get(s) for s in held}
+        if not all(prices.values()):
+            raise SystemExit(f"public payload: no reference price for {[s for s, x in prices.items() if not x]} at {start}")
+        sold = realized_gains(positions, start or before["as_of_utc"])
+        net = sum(cost.values()) - sum((r["gain"] for r in sold), Decimal(0))     # cost - realized gain
+        vals = {s: held[s] * prices[s] for s in held}
+        value = sum(vals.values())
+        step = weight_step(value, list(prices.values()))
+        spy = "SPY" in held and len(held) > 1
+        twr = (1 + dec(before["twr"])) * value / (before["value"] + flow) - 1 if start else Decimal(0)
+        periods[k] = {"start_utc": start, "prices_as_of_utc": before["as_of_utc"], "weight_step": step,
+                      "weights": {s: max(step, step_round(vals[s] / value, step)) for s in held},
+                      "prices": prices,
+                      "holding_gain": {s: step_round(vals[s] / cost[s] - 1, HOLDING_GAIN_STEP) for s in held},
+                      "gain": step_round(value / net - 1, PORTFOLIO_STEP),
+                      "picks_gain": step_round((value - vals["SPY"]) / (sum(cost.values()) - cost["SPY"]) - 1, PORTFOLIO_STEP)
+                      if spy else None,
+                      "twr": step_round(twr, PORTFOLIO_STEP)}
+    q = lambda x: str(x.quantize(Decimal("1e-8"), ROUND_HALF_UP))
+    points = {}
+    for pt in history:
+        ref, prices = periods[period_of(pt["as_of_utc"])], pt.get("_prices") or {}
+        w = ref["weights"]
+        if not set(w) <= set(prices):
+            continue                     # no price for every holding (the Sept 29 composite): left out
+        move = lambda syms: sum(w[s] * prices[s] / ref["prices"][s] for s in syms) / sum(w[s] for s in syms)
+        m = move(w)
+        out = {"twr": q((1 + ref["twr"]) * m - 1), "gain": q((1 + ref["gain"]) * m - 1)}
+        if ref["picks_gain"] is not None:
+            out["picks_gain"] = q((1 + ref["picks_gain"]) * move([s for s in w if s != "SPY"]) - 1)
+            out["spy_gain"] = q((1 + ref["holding_gain"]["SPY"]) * prices["SPY"] / ref["prices"]["SPY"] - 1)
+        points[pt["as_of_utc"]] = out
+    return periods, points
 
 
 def write_version(out_dir):
@@ -162,7 +246,7 @@ def report_stale_history(warning):
                 f.write("history_stale=true\n")
 
 
-def disclosure(trades, cash=None):
+def disclosure(trades, cash=None, approx=None):
     base = "Holdings: the Sept 22, 2026 statement"
     if trades:
         last = max(t["trade_date"] for t in trades)
@@ -179,9 +263,13 @@ def disclosure(trades, cash=None):
         not_counted = "Dividends and unrecorded fees are"
     else:
         not_counted = "Cash, dividends and unrecorded fees are"
-    return (base + f". {not_counted} not included. The all-saved-history "
-            "return is time-weighted, so money moved by a trade is not counted as gain or loss. "
-            "Educational display, not investment advice.")
+    text = (base + f". {not_counted} not included. The all-saved-history "
+            "return is time-weighted, so money moved by a trade is not counted as gain or loss. ")
+    if approx:
+        step = Decimal(approx["weight_step"]) * 100
+        text += (f"Figures are approximate: weights are rounded to {step.normalize():f} point{'' if step == 1 else 's'} "
+                 "and gains to 1% when the holdings change, so share counts and dollar amounts cannot be worked out. ")
+    return text + "Educational display, not investment advice."
 
 
 def main(public, out):
@@ -225,7 +313,8 @@ def main(public, out):
     # SPY on the statement date is implied from its statement value (value / shares).
     spy_statement = (dec(statement["SPY"]["statement_market_value"]) / open_shares["SPY"]).quantize(Decimal("0.01"))
     history = [{"date": "2026-09-22", "as_of_utc": "2026-09-22T13:45:00Z", "value": statement_value, "spy": str(spy_statement),
-                "kind": "statement", "note": "Sept 22 statement market value (PDF as of 9:45 AM ET)"}]
+                "kind": "statement", "note": "Sept 22 statement market value (PDF as of 9:45 AM ET)",
+                "_prices": {s: dec(r["statement_market_value"]) / open_shares[s] for s, r in statement.items()}}]
     history.append({**SEPT29, "value": dec(SEPT29["value"])})
     for snap in history_snaps + [current]:
         closed = all(q.get("session") == "closed" for q in snap["quotes"])
@@ -241,7 +330,8 @@ def main(public, out):
                         "value": snapshot_value(held, snap["quotes"], latest),
                         "kind": "close" if closed else "intraday",
                         "spy": next((q["price"] for q in snap["quotes"] if q["symbol"] == "SPY"), None),
-                        "note": "Shares held then x saved quotes"})
+                        "note": "Shares held then x saved quotes",
+                        "_prices": {q["symbol"]: dec(q["price"]) for q in snap["quotes"]}})
     # Per point: cost held then, SPY position then, the outside flow since the previous point,
     # and the time-weighted return since the statement (flows count at the start of a period).
     twr, prev = Decimal(0), None
@@ -271,7 +361,14 @@ def main(public, out):
             # Only a stop the club adopted reaches the TV and portfolio page; a proposal stays on the trade log.
             st = t.get("stop_loss")
             stops[t["symbol"]] = st if st and st.get("status", "adopted") == "adopted" else None
-    betas, risk_block = betas_and_risk(shares, current["quotes"], load("xnys-calendar.json"))
+    if public:
+        periods, model = public_view(positions, history, trades)
+        now_ref = periods[max(periods)]
+        # Portfolio beta from the rounded weights moved by price, so it reveals nothing more than they do.
+        sizes = {s: now_ref["weights"][s] / now_ref["prices"][s] for s in shares}
+        betas, risk_block = betas_and_risk(sizes, current["quotes"], load("xnys-calendar.json"))
+    else:
+        betas, risk_block = betas_and_risk(shares, current["quotes"], load("xnys-calendar.json"))
     holdings = []
     for sym in shares:
         prof = profiles.get(sym, {})
@@ -280,9 +377,13 @@ def main(public, out):
              "description": prof.get("description"), "ir_url": prof.get("investorRelationsUrl"),
              "tv_symbol": tv_symbols[sym],
              # Beta vs SPY over the past year of daily returns (tools/risk.py); not a dollar amount.
-             "beta": betas[sym],
-             # Six places so units x avg_cost reproduces total cost in the public build.
-             "avg_cost": str((basis[sym] / shares[sym]).quantize(Decimal("1e-6"), ROUND_HALF_UP))}
+             "beta": betas[sym]}
+        if public:
+            # Rounded once per holdings period (public_view); the pages move them with prices.
+            h["weight"] = str(now_ref["weights"][sym])
+            h["gain_at_ref"] = str(now_ref["holding_gain"][sym])
+        else:
+            h["avg_cost"] = str((basis[sym] / shares[sym]).quantize(Decimal("1e-6"), ROUND_HALF_UP))
         if sym in opened:
             h["opened"] = opened[sym]
         if stops.get(sym):
@@ -295,7 +396,8 @@ def main(public, out):
         holdings.append(h)
     flows = [{"effective_utc": t["executed_at_utc"], "amount": trade_amount(t)} for t in trades]
     realized = realized_gains(positions)
-    # Trade log for web/trades.html. The public build drops share counts and dollar amounts.
+    # Trade log for web/trades.html. The public build drops share counts and dollar amounts
+    # (a size in any unit, with the public trade price, gives the share counts back).
     gains = {r["id"]: r for r in realized}
     trade_log = []
     for t in trades:
@@ -308,34 +410,41 @@ def main(public, out):
                                                      "Estimated from the market price at the time of the trade."),
                "stop": ({"price": t["stop_loss"]["price"], "rule": t["stop_loss"].get("rule"),
                          "status": t["stop_loss"].get("status", "adopted")} if t.get("stop_loss") else None)}
-        if public:
-            row["shares_units"] = str((dec(t["shares"]) / open_total_basis).quantize(Decimal("1e-12")))
-        else:
+        if not public:
             row |= {"shares": t["shares"], "fees": t.get("fees"), "amount": money(abs(trade_amount(t)))}
             if t.get("id") in gains:
                 row |= {"realized_gain": money(gains[t["id"]]["gain"]), "cost_removed": money(gains[t["id"]]["cost"])}
         trade_log.append(row)
 
     if public:
-        # Relative units let the page recompute weights from live prices without
-        # revealing share counts or dollar size: units = shares / sum(shares * avg_cost).
-        # The scale stays the statement's total cost, so units and the index do not move when
-        # a trade is recorded; later trades show up as cost above 1.0 in these units.
-        scale = open_total_basis
-        u = lambda x: str((dec(x) / scale).quantize(Decimal("1e-12")))
-        for h in holdings:
-            h["units"] = u(shares[h["symbol"]])
-        first = history[0]["value"]
-        history = [{k: v for k, v in pt.items() if k not in ("value", "cost", "spy_shares", "spy_cost", "flow", "realized", "sold_cost")} |
-                   {"index": str((pt["value"] / first * 100).quantize(Decimal("0.000001"))),
-                    "cost_units": u(pt["cost"]), "spy_units": u(pt["spy_shares"]), "spy_cost_units": u(pt["spy_cost"]),
-                    "flow_units": u(pt["flow"]), "realized_units": u(pt["realized"]), "sold_cost_units": u(pt["sold_cost"])}
-                   for pt in history]
-        flows = [{"effective_utc": f["effective_utc"], "amount_units": u(f["amount"])} for f in flows]
-        realized = [{"symbol": r["symbol"], "executed_at_utc": r["executed_at_utc"], "estimated": r["estimated"],
-                     "gain_units": u(r["gain"]), "cost_units": u(r["cost"])} for r in realized]
+        # Only the model fields (public_view); points with no price for every holding are left out.
+        keep = ("date", "as_of_utc", "kind", "spy", "note")
+        history = [{k: pt[k] for k in keep if k in pt} | model[pt["as_of_utc"]] for pt in history if pt["as_of_utc"] in model]
+        flows, realized = [], []
+        total_cost_now = sum(basis.values())
+        sold_cost_now = sum((r["cost"] for r in realized_gains(positions)), Decimal(0))
+        realized_now = sum((r["gain"] for r in realized_gains(positions)), Decimal(0))
+        approx = {
+            "method": "Approximate. Weights are rounded to the step below and gains to the steps below, once per "
+                      "holdings period at the reference prices; the pages move them with live prices. Share counts, "
+                      "cost and dollar values cannot be worked out from them.",
+            "weight_step": str(now_ref["weight_step"]),
+            "holding_gain_step": str(HOLDING_GAIN_STEP),
+            "portfolio_step": str(PORTFOLIO_STEP),
+            # Reference prices: the last saved point before the latest trade (a symbol bought then: its
+            # buy price). Weights and gains below are at these prices.
+            "ref": {"start_utc": now_ref["start_utc"], "prices_as_of_utc": now_ref["prices_as_of_utc"],
+                    "prices": {s: str(p) for s, p in now_ref["prices"].items()}},
+            "twr": str(now_ref["twr"]), "gain": str(now_ref["gain"]),
+            "picks_gain": None if now_ref["picks_gain"] is None else str(now_ref["picks_gain"]),
+            # Realized gain from sales over (cost held + cost sold), for the trades page.
+            "realized_share": str(step_round(realized_now / (total_cost_now + sold_cost_now), PORTFOLIO_STEP))
+            if sold_cost_now else None,
+        }
     else:
+        approx = None
         for pt in history:
+            pt.pop("_prices", None)
             for k in ("value", "cost", "spy_cost", "flow", "realized", "sold_cost"):
                 pt[k] = money(pt[k])
             pt["spy_shares"] = str(pt["spy_shares"])
@@ -359,12 +468,12 @@ def main(public, out):
         "club": {"name": "Investment Club", "org": "Golisano Institute"},
         "statement": {"date": "2026-09-22",
                       "value": None if public else money(statement_value),
-                      "basis": None if public else money(open_total_basis),
-                      "units_value": str((statement_value / open_total_basis).quantize(Decimal("1e-12")))
-                      if public else None},
-        "disclosure": disclosure(trades, None if public else cash),
+                      "basis": None if public else money(open_total_basis)},
+        "disclosure": disclosure(trades, None if public else cash, approx),
         # Latest cash balance a member reported (full payload only). Not gain or loss.
         "cash": None if public or not cash else {"balance": money(cash["balance"]), "as_of_utc": cash["as_of_utc"]},
+        # Public payload only: how the approximate figures were made (public_view).
+        "approx": approx,
         "holdings": holdings,
         # Trades after the statement: money moved in (buy) or out (sell). The pages use these to
         # keep the time-weighted return honest between saved points.
