@@ -103,7 +103,24 @@ def moves_by_day(positions, names, cash_reports):
                     "realized": sum((l["realized"] for l in legs), Decimal(0)),
                     "estimated": any(l["estimated"] for l in legs),
                     "cash_after": max(cash, key=lambda c: c["as_of_utc"]) if cash else None,
+                    "cash": cash_story(max(cash, key=lambda c: c["as_of_utc"]) if cash else None, bought, sum((l["proceeds"] for l in legs), Decimal(0))),
                     "why": None})    # optional: a one-line reason the club may add later
+    return out
+
+
+def cash_story(report, bought, proceeds):
+    """Cash before, spent and after a trade day, each marked as reported or worked out. Nothing is
+    invented: `after` and `spent` come from the member's report; `before` is after + spent (reported
+    figures only); `spent_est` is buys minus sale proceeds, which uses the estimated sale prices."""
+    if not report:
+        return None
+    after = dec(report["balance"])
+    out = {"after": after, "after_source": "reported", "spent_est": bought - proceeds,
+           "as_of_utc": report["as_of_utc"], "time_note": report.get("time_note")}
+    if report.get("spent_from_cash") is not None:
+        out |= {"spent": dec(report["spent_from_cash"]), "spent_source": "reported",
+                "spent_note": report.get("spent_note"), "before": after + dec(report["spent_from_cash"]),
+                "before_source": "worked out: cash after + cash spent, both as reported"}
     return out
 
 

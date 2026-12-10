@@ -20,6 +20,10 @@
 .sumstrip .v { font: 720 24px/1.15 var(--sans); letter-spacing: -.02em; margin-top: 6px; } .sumstrip .s { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 @media (max-width: 640px) { .sumstrip > div { border-left: 0; border-top: 1px solid var(--line); } .sumstrip > div:first-child { border-top: 0; } }
 .flowcard { padding: 22px 24px; }
+.cashrow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 14px; padding: 18px 22px; }
+.cashrow .v { font: 720 26px/1.15 var(--sans); letter-spacing: -.02em; margin-top: 6px; } .cashrow .s { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.cashrow .arrow { color: var(--faint); font-size: 20px; }
+@media (max-width: 640px) { .cashrow { grid-template-columns: 1fr; } .cashrow .arrow { transform: rotate(90deg); justify-self: start; } }
 .leg { padding: 20px 22px; }
 .leg .k { font: 750 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
 .leg .k.exit, .leg .k.trim { color: var(--down); } .leg .k.open, .leg .k.add { color: var(--up); }
@@ -71,6 +75,22 @@ const sym = s => s.replace('/', '.');
 const shares = x => (Number(x) === 1 ? '1 share' : `${Number(x)} shares`);
 const tilde = t => (t.estimated ? '~' : '');
 
+// Cash before, spent and after the trades. Each figure says where it came from; nothing is filled in.
+function cashSection(c) {
+  const step = (lab, v, sub, cls = '') => `<div><div class="lab">${lab}</div><div class="v ${cls}">${v}</div><div class="s">${sub}</div></div>`;
+  const spentRep = c.spent !== undefined && c.spent !== null;
+  const gap = spentRep ? Number(c.spent_est) - Number(c.spent) : 0;
+  return `<section><div class="sec-h"><h2>Cash</h2><span class="aside">${esc(c.time_note || '')}</span></div>
+    <div class="card cashrow">
+      ${step('Cash before', spentRep ? `about ${fmtUsd(Number(c.before), true)}` : 'not on record', spentRep ? 'cash after + cash spent, as reported' : 'no balance was reported before the trades')}
+      <div class="arrow">→</div>
+      ${step('Spent from cash', spentRep ? `about ${fmtUsd(Number(c.spent), true)}` : `~${fmtUsd(Number(c.spent_est), true)}`, spentRep ? `reported as a round figure; our estimated sale prices give ${fmtUsd(Number(c.spent_est), true)}` : 'buys minus sales, at estimated sale prices')}
+      <div class="arrow">→</div>
+      ${step('Cash after', fmtUsd(Number(c.after), true), 'balance as reported after the trades')}
+    </div>
+    ${spentRep && Math.abs(gap) >= 1 ? `<p class="note">The ${fmtUsd(Math.abs(gap), true)} difference between the reported spend and ours comes from the sale prices, which are market-price estimates (no exact fills).</p>` : ''}</section>`;
+}
+
 function render() {
   if (!m) { $('memo').innerHTML = '<p class="note" style="margin-top:30px">No trades since the Sept 22 statement.</p>'; return; }
   document.title = `${fmtYmd(m.date)} · Trade memo · Investment Club`;
@@ -81,9 +101,8 @@ function render() {
   const cells = d ? [
     ['Sales brought in', `${est && sold.some(l => l.estimated) ? '~' : ''}${fmtUsd(Number(m.proceeds), true)}`, sold.some(l => l.estimated) ? 'estimated prices' : ''],
     ['Bought', fmtUsd(Number(m.bought), true), `${bought.length} holding${bought.length === 1 ? '' : 's'}`],
-    [fromCash >= 0 ? 'Paid from cash' : 'Kept as cash', `${sold.some(l => l.estimated) ? '~' : ''}${fmtUsd(Math.abs(fromCash), true)}`, sold.some(l => l.estimated) ? 'the difference, from estimated sale prices' : 'the difference'],
+    ...(m.cash ? [] : [[fromCash >= 0 ? 'Paid from cash' : 'Kept as cash', `${sold.some(l => l.estimated) ? '~' : ''}${fmtUsd(Math.abs(fromCash), true)}`, sold.some(l => l.estimated) ? 'the difference, from estimated sale prices' : 'the difference']]),
     ...(sold.length ? [[`Realized ${Number(m.realized) < 0 ? 'loss' : 'gain'}`, `<span class="${dir(Number(m.realized))}">${fmtUsd(Math.abs(Number(m.realized)), true)}</span>`, 'sale price vs average cost']] : []),
-    ...(m.cash_after ? [['Cash on hand after', fmtUsd(Number(m.cash_after.balance), true), `reported ${esc(fmtShortDate(Date.parse(m.cash_after.as_of_utc)))}`]] : []),
   ] : [
     ['Trades', String(m.legs.reduce((a, l) => a + l.trades.length, 0)), ''],
     ['Paid for by sales', fundedBySales(m) ? fmtWeight(Number(fundedBySales(m))) : '—', 'share of the buys'],
@@ -94,7 +113,7 @@ function render() {
   const uses = bought.map(l => ({ l, value: d ? Number(l.bought) : Number(m.bought_weights[l.symbol]), cls: 'buy' }));
   if (d && fromCash < -0.005) uses.push({ keep: true, value: -fromCash, cls: 'keep' });
   const fcard = (x, side) => x.cash || x.keep
-    ? `<div class="fcard cash"><div class="w"><b>${x.cash ? 'From cash' : 'Kept as cash'}</b>${d ? `<em>${fmtUsd(x.value)}</em>` : ''}</div></div>`
+    ? `<div class="fcard cash"><div class="w"><b>${x.cash ? 'From cash' : 'Kept as cash'}</b>${d ? `<em>${x.cash && m.cash?.spent ? `about ${fmtUsd(Number(m.cash.spent))}` : fmtUsd(x.value)}</em>` : ''}</div></div>`
     : `<div class="fcard"><div class="k ${x.l.kind}">${kindLabel(x.l.kind)}</div><div class="w"><b>${sym(x.l.symbol)}</b><span>${esc(shortName(x.l.symbol, x.l.name).replace(/^our /, ''))}</span>${d ? `<em>${side === 'l' && x.l.estimated ? '~' : ''}${fmtUsd(x.value)}</em>` : ''}</div></div>`;
   // ---- legs
   const lotRows = (l, which) => (l[which] || []).map(x => {
@@ -131,6 +150,7 @@ function render() {
       <h1>${esc(moveHeadline(m))}</h1>${why ? `<p class="why"><b>Why:</b> ${esc(why)}</p>` : ''}</div>
       <div class="memo-qr"><div class="qr-mini">${qrSvg(url, { ecl: 'M', title: 'QR code for this memo' })}</div>this memo</div></div>
     <div class="card sumstrip">${cells.map(([s, v, sub]) => `<div><div class="lab">${s}</div><div class="v">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`).join('')}</div>
+    ${d && m.cash ? cashSection(m.cash) : ''}
     <section><div class="sec-h"><h2>How the money moved</h2><span class="aside">money is pooled: no sale is tied to one buy</span></div>
       <div class="card flowcard"><div class="flowwrap"><div class="flowcol" id="fl">${srcs.map(x => fcard(x, 'l')).join('')}</div><div class="flowmid" id="fm"></div><div class="flowcol" id="fr">${uses.map(x => fcard(x, 'r')).join('')}</div></div></div></section>
     <section><div class="sec-h"><h2>Each holding</h2><span class="aside">purchases, average cost before and after, results</span></div><div class="legs">${[...sold, ...bought].map(legCard).join('')}</div></section>
@@ -140,7 +160,7 @@ function render() {
       <p class="note">Each side is weighted by the money that went out or came in. Sold stocks keep being priced for 90 days after the sale so this stays measurable.</p></div></section>` : ''}
     <section><div class="sec-h"><h2>Notes and sources</h2></div><div class="card pad note">
       <p>Trades are recorded from the portfolio manager's written report (decision D4). ${est ? 'Prices marked ~ or EST are the market price at the time of the trade; the club does not receive exact fills.' : ''} Fees were not stated and are not included.</p>
-      ${m.cash_after ? '<p>Cash on hand is the balance a member reported after the trades.</p>' : ''}
+      ${m.cash ? '<p>Cash figures come from the member\'s trade report: the balance after the trades and the amount spent from cash. Cash before is those two added together; no earlier balance is on record.</p>' : ''}
       <p>Average cost follows the club's records: a sale takes the same share of every lot. Statement positions have no purchase date on record.</p></div></section>`;
   // ribbons line up with the cards on both sides
   const fm = $('fm');

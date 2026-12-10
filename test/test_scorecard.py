@@ -123,6 +123,15 @@ class MovesAndWatch(unittest.TestCase):
         aaa = next(l for l in m["legs"] if l["symbol"] == "AAA")
         self.assertEqual((aaa["avg_before"], aaa["avg_after"]), (Decimal("100.0000"), Decimal("110.0000")))
 
+    def test_cash_story_uses_only_reported_figures(self):
+        rep = {"balance": "406.00", "as_of_utc": "2026-12-09T17:35:00Z", "spent_from_cash": "400"}
+        c = extras.cash_story(rep, Decimal("3737.82"), Decimal("3312.34"))
+        self.assertEqual((c["after"], c["spent"], c["before"]), (Decimal("406.00"), Decimal("400"), Decimal("806.00")))
+        self.assertEqual(c["spent_est"], Decimal("425.48"))        # from estimated sale prices, shown beside
+        no_spend = extras.cash_story({"balance": "406.00", "as_of_utc": "x"}, Decimal(1), Decimal(0))
+        self.assertNotIn("before", no_spend)                       # never filled in from the estimate
+        self.assertIsNone(extras.cash_story(None, Decimal(1), Decimal(0)))
+
     def test_watch_for_90_days_after_exit(self):
         p = positions([t("s1", "sell", "BBB", "4", "150", "2026-12-01T15:00:00Z")])
         self.assertEqual(watch_symbols(p, "2027-02-28T00:00:00Z"), ["BBB"])

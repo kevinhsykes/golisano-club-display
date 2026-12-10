@@ -500,7 +500,7 @@ def main(public, out):
                     l[k] = [{"id": x["id"], "date": x["date"], "price": x["price"], "estimated": x["estimated"],
                              "remaining_frac": str((x["remaining"] / x["shares"]).quantize(Decimal("1e-6")))} for x in l[k]]
                 l["trades"] = [{k: v for k, v in t.items() if k not in ("shares", "amount")} for t in l["trades"]]
-            for k in ("bought", "proceeds", "from_cash", "realized", "cash_after"):
+            for k in ("bought", "proceeds", "from_cash", "realized", "cash_after", "cash"):
                 m.pop(k)
     else:
         for m in moves:

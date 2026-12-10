@@ -524,7 +524,7 @@ function renderMoves() {
   const uses = legsBought.map(l => ({ l, value: d ? Number(l.bought) : Number(m.bought_weights[l.symbol]), cls: 'buy' }));
   if (d && fromCash < -0.005) uses.push({ keep: true, value: -fromCash, cls: 'keep' });
   const sellCard = s => {
-    if (s.cash) return `<div class="mv-card cash"><div class="who"><b>From cash</b><em>${d ? `${est ? '~' : ''}${usd(fromCash)}` : `${fmtWeight(fromCash)} of the buys`}</em></div></div>`;
+    if (s.cash) return `<div class="mv-card cash"><div class="who"><b>From cash</b><em>${d ? (m.cash?.spent ? `~${usd(Number(m.cash.spent))}` : `${est ? '~' : ''}${usd(fromCash)}`) : `${fmtWeight(fromCash)} of the buys`}</em></div></div>`;
     const l = s.l, t = trade(l, 'sell');
     const r = d ? Number(l.realized) : null, rp = Number(l.realized_pct);
     return `<div class="mv-card"><div class="k ${l.kind}">${kindLabel(l.kind)}</div>
@@ -549,7 +549,7 @@ function renderMoves() {
   const sums = d ? [
     ['Sales brought in', `${est ? '~' : ''}${usd(Number(m.proceeds))}`, est ? 'estimated prices' : ''],
     ...(legsSold.length ? [[`Realized ${realized < 0 ? 'loss' : 'gain'} on the sales`, `<span class="${dir(realized)}">${usd(Math.abs(realized))}</span>`, 'vs what we paid']] : []),
-    ...(m.cash_after ? [['Cash on hand after', usd(Number(m.cash_after.balance)), 'as reported']] : []),
+    ...(m.cash_after ? [['Cash on hand', `${m.cash?.before ? `~${usd(Number(m.cash.before))} → ` : ''}${usd(Number(m.cash_after.balance))}`, m.cash?.before ? 'before → after, as reported' : 'after, as reported']] : []),
   ] : [
     ['Trades', String(m.legs.reduce((a, l) => a + l.trades.length, 0)), ''],
     ['Paid for by sales', fundedBySales(m) ? fmtWeight(Number(fundedBySales(m))) : '—', 'of the buys'],
