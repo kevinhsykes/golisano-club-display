@@ -61,6 +61,11 @@ jobs:
           python3 build.py || { python3 tools/snapshot_quotes.py && python3 build.py; }
           python3 build.py --public --out web/data/portfolio.public.json
       - name: Test
+        env:
+          # No browser tests here. They compare figures on rendered pages, and with live prices a page
+          # problem would block every deploy and freeze prices (Dec 10, 2026, run 48582685429). Page code
+          # only reaches main through a pull request, whose `checks` job runs the browser tests.
+          CHROME_PATH: none
         run: |
           node --test test/core.test.mjs test/worker.test.mjs
           python3 -m unittest discover -s test -p 'test_*.py'
