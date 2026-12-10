@@ -1,0 +1,184 @@
+{
+ "schema": "market-news.v1",
+ "checked_at_utc": "2026-12-10T16:17:06Z",
+ "sources": [
+  "Federal Reserve",
+  "Yahoo Finance"
+ ],
+ "feeds_failed": [],
+ "topics": [
+  {
+   "id": "fed",
+   "label": "Fed & rates"
+  },
+  {
+   "id": "inflation",
+   "label": "Inflation"
+  },
+  {
+   "id": "jobs",
+   "label": "Jobs"
+  },
+  {
+   "id": "yields",
+   "label": "Treasury yields"
+  },
+  {
+   "id": "energy",
+   "label": "Oil & energy"
+  },
+  {
+   "id": "dollar",
+   "label": "U.S. dollar"
+  },
+  {
+   "id": "recession",
+   "label": "Recession & credit"
+  },
+  {
+   "id": "geopolitics",
+   "label": "Geopolitics & trade"
+  },
+  {
+   "id": "volatility",
+   "label": "Volatility"
+  }
+ ],
+ "items": [
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Stock Market Today: Dow Drops 1,000 Points On Inflation Data; Broadcom, Nvidia Are Key Movers (Live Coverage)",
+   "link": "https://finance.yahoo.com/m/776e7730-6ce1-3c7e-aa3f-9806f79ad674/stock-market-today%3A-dow-drops.html?.tsrc=rss",
+   "published_utc": "2026-12-10T15:32:46Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Stocks fall, dollar jumps as inflation boosts US rate hike bets",
+   "link": "https://finance.yahoo.com/economy/policy/articles/asian-stocks-lifted-fed-rate-023304729.html?.tsrc=rss",
+   "published_utc": "2026-12-10T15:08:52Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "BC-Crude Oil Futures",
+   "link": "https://finance.yahoo.com/markets/commodities/articles/bc-crude-oil-futures-150024183.html?.tsrc=rss",
+   "published_utc": "2026-12-10T15:00:24Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Canada Commodities: Crude Oil Prices Edge Higher Mid-Morning Thursday",
+   "link": "https://finance.yahoo.com/markets/commodities/articles/canada-commodities-crude-oil-prices-145912985.html?.tsrc=rss",
+   "published_utc": "2026-12-10T14:59:12Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Update: US Equity Futures Drop Pre-Bell as Traders Assess Fresh Inflation Data, Further Rate Increases in 2027",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-futures-drop-pre-135809790.html?.tsrc=rss",
+   "published_utc": "2026-12-10T13:58:09Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Sticky core inflation reading for November keeps Fed's focus on further rate hikes",
+   "link": "https://finance.yahoo.com/economy/policy/article/sticky-core-inflation-reading-for-november-keeps-feds-focus-on-further-rate-hikes-135209385.html?.tsrc=rss",
+   "published_utc": "2026-12-10T13:52:09Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "NOG vs. CHRD: Which Williston Basin Oil Producer Stands Out?",
+   "link": "https://finance.yahoo.com/energy/articles/nog-vs-chrd-williston-basin-134100169.html?.tsrc=rss",
+   "published_utc": "2026-12-10T13:41:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Rises Early Thursday Ahead of Jobless Claims, CPI",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-rises-early-thursday-124619612.html?.tsrc=rss",
+   "published_utc": "2026-12-10T12:46:19Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Canadian dollar weakens as BoC signals pause",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/canadian-dollar-weakens-boc-signals-124219783.html?.tsrc=rss",
+   "published_utc": "2026-12-10T12:42:19Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "Australian Stock Market Today: ASX Futures Hold Steady As Fed Rate Decision Looms",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-211127354.html?.tsrc=rss",
+   "published_utc": "2026-12-09T21:11:27Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "Panic? Not Exactly. Wall Street's Fear Gauge Is Barely Moving",
+   "link": "https://finance.yahoo.com/m/3dbbc58f-1497-3517-8869-74d975493775/panic%3F-not-exactly.-wall.html?.tsrc=rss",
+   "published_utc": "2026-12-09T20:23:47Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  },
+  {
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
+   "published_utc": "2026-12-09T19:00:00Z",
+   "source": "Federal Reserve",
+   "feed": "fed-monetary"
+  },
+  {
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "Federal Reserve issues FOMC statement",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "published_utc": "2026-12-09T19:00:00Z",
+   "source": "Federal Reserve",
+   "feed": "fed-monetary"
+  },
+  {
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "Trump’s ‘Human Printer’ Tries to Prompt the Fed Money Printer Ahead of Today’s Rate Decision. The Market Says It Won’t Work.",
+   "link": "https://www.barchart.com/story/news/9210232/trumps-human-printer-tries-to-prompt-the-fed-money-printer-ahead-of-todays-rate-decision-the-market-says-it-wont-work?.tsrc=rss",
+   "published_utc": "2026-12-09T16:50:20Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "Wall Street ‘Fear Gauge’ Rises as Fed and Nvidia Keep Markets On Edge",
+   "link": "https://finance.yahoo.com/m/6f90154d-21a8-331c-aeab-608a478c6a4f/wall-street-%E2%80%98fear-gauge%E2%80%99.html?.tsrc=rss",
+   "published_utc": "2026-12-07T11:42:49Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "_about": "Market-wide (systematic) risk topics for the news ticker. Read by tools/snapshot_market_news.py, which writes web/data/market-news.json. A headline is kept when its title matches one of a topic's keywords (whole words, any case; wrap a keyword in (?-i:...) to make it case-exact; a bare word that also shows up in unrelated titles needs the words around it, as Fed does). The first topic that matches wins. Feeds marked all_items: true are official sources whose every item belongs to their topics. Titles that match 'exclude' (buy/sell tips, listicles) are dropped. To add a topic: add a row to topics and name the feeds to search.",
+ "keep_days": 4,
+ "per_topic": 3,
+ "_per_topic": "At most this many items per topic from each source (Federal Reserve, Yahoo Finance), newest first.",
+ "feeds": {
+  "fed-monetary": {"url": "https://www.federalreserve.gov/feeds/press_monetary.xml", "source": "Federal Reserve", "all_items": true},
+  "yahoo-tnx": {"url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5ETNX&region=US&lang=en-US", "source": "Yahoo Finance"},
+  "yahoo-gspc": {"url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC&region=US&lang=en-US", "source": "Yahoo Finance"},
+  "yahoo-vix": {"url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EVIX&region=US&lang=en-US", "source": "Yahoo Finance"},
+  "yahoo-oil": {"url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=CL%3DF&region=US&lang=en-US", "source": "Yahoo Finance"},
+  "yahoo-dollar": {"url": "https://feeds.finance.yahoo.com/rss/2.0/headline?s=DX-Y.NYB&region=US&lang=en-US", "source": "Yahoo Finance"}
+ },
+ "topics": [
+  {"id": "fed", "label": "Fed & rates", "feeds": ["fed-monetary", "yahoo-tnx", "yahoo-gspc"],
+   "_keywords": "The bare word Fed is too loose (\"Stocks Erase Fed Losses\" is a stock recap, not Fed news): it counts only as the Fed's, or before a word that makes the Fed the subject.",
+   "keywords": ["(?-i:Fed)['’]s", "(?-i:Fed) (chair|chairman|chairwoman|meeting|meets|decision|minutes|officials?|governors?|policy|policymakers|cuts?|holds?|hikes?|raises?|lowers?|keeps?|leaves?|pauses?|signals?|rates?|statement|speakers?|says|sees|warns?|watch)", "Federal Reserve", "FOMC", "interest rates?", "rate (cut|cuts|hike|hikes|decision)"]},
+  {"id": "inflation", "label": "Inflation", "feeds": ["yahoo-gspc", "yahoo-tnx", "yahoo-oil"],
+   "keywords": ["inflation", "(?-i:CPI)", "(?-i:PCE)", "consumer prices", "producer prices"]},
+  {"id": "jobs", "label": "Jobs", "feeds": ["yahoo-gspc", "yahoo-tnx"],
+   "keywords": ["jobs report", "payrolls?", "unemployment", "jobless claims", "labor market", "hiring"]},
+  {"id": "yields", "label": "Treasury yields", "feeds": ["yahoo-tnx", "yahoo-gspc"],
+   "keywords": ["Treasury yields?", "bond yields?", "10-year", "T-note", "Treasuries"]},
+  {"id": "energy", "label": "Oil & energy", "feeds": ["yahoo-oil"],
+   "keywords": ["oil", "crude", "(?-i:OPEC)", "natural gas", "gasoline", "energy prices"]},
+  {"id": "dollar", "label": "U.S. dollar", "feeds": ["yahoo-dollar"],
+   "keywords": ["dollar", "(?-i:DXY)", "currenc(y|ies)"]},
+  {"id": "recession", "label": "Recession & credit", "feeds": ["yahoo-gspc", "yahoo-tnx"],
+   "keywords": ["recession", "(?-i:GDP)", "credit (spreads?|markets?)", "defaults?", "bank (failure|failures|stress)", "shutdown"]},
+  {"id": "geopolitics", "label": "Geopolitics & trade", "feeds": ["yahoo-gspc", "yahoo-oil", "yahoo-dollar"],
+   "keywords": ["tariffs?", "sanctions", "trade war", "war", "geopolitical"]},
+  {"id": "volatility", "label": "Volatility", "feeds": ["yahoo-vix", "yahoo-gspc"],
+   "keywords": ["(?-i:VIX)", "volatility", "sell-?off", "fear (gauge|index)", "correction"]}
+ ],
+ "exclude": ["(stocks?|shares|ETFs?|funds?) to (buy|sell|own|watch)", "buy now", "should you (buy|sell)", "is it time to (buy|sell)", "(buy|sell) (the dip|rating)", "top picks?", "picks", "best (stocks?|ETFs?)", "billionaire", "ETFs?", "announces", "prediction:"]
+}
