@@ -14,15 +14,15 @@
 <style>
 .pos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 18px; }
 .pos > div { padding: 16px 18px; border-left: 1px solid var(--line); min-width: 0; } .pos > div:first-child { border-left: 0; }
-.pos .v { font: 700 21px var(--sans); margin-top: 4px; letter-spacing: -.01em; } .pos .s { font-size: 12.5px; color: var(--muted); }
+.pos .v { font: 700 var(--fs-stat) var(--sans); margin-top: 4px; letter-spacing: -.01em; } .pos .s { font-size: var(--fs-small); color: var(--muted); }
 @media (max-width: 900px) { .pos { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pos > div:nth-child(4) { border-left: 0; } .pos > div:nth-child(n+4) { border-top: 1px solid var(--line); } }
 @media (max-width: 520px) { .pos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pos > div { border-left: 0 !important; border-top: 1px solid var(--line); } .pos > div:nth-child(-n+2) { border-top: 0; } .pos > div:nth-child(even) { border-left: 1px solid var(--line) !important; } }
 .wk52 { margin-top: 16px; display: grid; grid-template-columns: auto minmax(200px, 1fr) auto; gap: 6px 18px; align-items: center; }
-.wk-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+.wk-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: var(--fs-small); color: var(--muted); }
 .wk-trk { position: relative; height: 6px; border-radius: 3px; background: var(--surface2); }
 .wk-trk i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: color-mix(in srgb, var(--s-spy) 45%, transparent); }
 .wk-trk b { position: absolute; top: -5px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--text); }
-.wk-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); } .wk-facts b { font-weight: 700; }
+.wk-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-small); color: var(--muted); } .wk-facts b { font-weight: 700; }
 @media (max-width: 720px) { .wk52 { grid-template-columns: 1fr; } }
 .hside > div { display: flex; flex-direction: column; } .hside .sec-h { margin-top: 0 !important; } .hside > div > .card + .sec-h { margin-top: 22px !important; }
 @media (min-width: 900px) and (max-width: 1279.98px) { .hside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -125,7 +125,7 @@ function render() {
       ${stat(term('unrealized', 'Gain'), fmtPct(row.costPct, 1), dir(row.costPct), d ? fmtSignedUsd(row.gainValue) + ' unrealized' : 'vs average cost')}
       ${stat(term('contrib', 'Contribution'), contrib === null ? '—' : fmtPct(contrib, 2).replace('%', ' pts'), dir(contrib ?? 0), 'to the club\'s return since Sept 22')}
       ${stat(term('beta', 'Beta'), row.beta ? Number(row.beta).toFixed(2) : '—', '', vol ? `1-year ${term('vol', 'volatility')} ${(vol * 100).toFixed(0)}%` : 'vs S&amp;P 500, 1 year')}
-    </div>` : watch ? `<div class="card pad" style="margin-top:18px"><div class="kicker">Since we sold</div><p style="margin:8px 0 0;font-size:17px">We sold all of ${esc(sym(SYM))} on <b>${esc(fmtYmd(watch.exit_date))}</b> at ${watch.estimated ? 'about ' : ''}$${fmtPrice(Number(watch.exit_price))}.
+    </div>` : watch ? `<div class="card pad" style="margin-top:18px"><div class="kicker">Since we sold</div><p style="margin:8px 0 0;font-size:var(--fs-card)">We sold all of ${esc(sym(SYM))} on <b>${esc(fmtYmd(watch.exit_date))}</b> at ${watch.estimated ? 'about ' : ''}$${fmtPrice(Number(watch.exit_price))}.
       ${since(watch.exit_price) === null ? 'There is no saved price for it since then.' : `Since then the stock is <b class="${dir(since(watch.exit_price))}">${fmtPct(since(watch.exit_price), 1)}</b>${since(watch.exit_price) > 0 ? ': selling cost us that move' : ': selling avoided that move'}.`} We keep pricing it for 90 days after the sale.</p></div>` : '<p class="note">Not a current holding.</p>';
   const lotsHtml = row ? `<div class="card tcard"><div class="tbl-wrap"><table class="tbl" id="lots"></table></div></div>
       <p class="note method" data-label="What a lot is">Every buy is a lot. The Sept 22 statement shows one combined position per holding with no purchase date, so it is one lot with the date marked unknown. Sales come off the oldest lot first in this list; the club's gain and average cost use average cost.</p>` : '';
@@ -153,7 +153,7 @@ function render() {
   const pitches = (P.pitches || []).filter(p => p.symbol === SYM);
   const idx = order.indexOf(SYM), prev = order[(idx - 1 + order.length) % order.length], next = order[(idx + 1) % order.length];
   $('page').innerHTML = `
-    <div class="h-head"><div><div class="kicker">${row ? `${esc(industryOf(row))}${row.sector ? ` · <a class="secchip sec-${superOf(row.sector) || 'none'}" href="${link(`allocation.html?group=sector`)}">${secSwatch(row.sector)}${esc(row.sector)}</a>` : ''}` : (watch ? 'Sold · still priced' : '')}</div><h1>${esc(sym(SYM))}<span>${esc(name)}</span></h1></div>
+    <div class="h-head"><div><div class="kicker">${row ? `${row.sector === industryOf(row) ? '' : esc(industryOf(row))}${row.sector ? `${row.sector === industryOf(row) ? '' : ' · '}<a class="secchip sec-${superOf(row.sector) || 'none'}" href="${link(`allocation.html?group=sector`)}">${secSwatch(row.sector)}${esc(row.sector)}</a>` : ''}` : (watch ? 'Sold · still priced' : '')}</div><h1>${esc(sym(SYM))}<span>${esc(name)}</span></h1></div>
       <div class="h-px"><b>${hasPx ? fmtDollarPrice(price) : '<span class="muted">no saved price</span>'}</b><div class="${dir(day ?? 0)}">${day === null || !Number.isFinite(day) ? '' : `${arrow(day)} ${fmtPct(day)} on the day`}</div></div></div>
     ${pos}
     <div class="w21 hgrid"><div class="stack">

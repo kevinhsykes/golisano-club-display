@@ -12,9 +12,9 @@
 <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <style>
-.rt { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rt { width: 100%; border-collapse: collapse; font-size: var(--fs-table); }
 .rt th, .rt td { padding: 10px clamp(6px, 0.7vw, 12px); text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.rt th { font: 650 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rt th { font: 650 var(--fs-label) var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .rt th:first-child, .rt td:first-child { text-align: left; }
 .rt tr.club td { font-weight: 700; }
 .rt td .k { display: inline-block; width: 14px; border-top: 2.5px solid var(--c); vertical-align: middle; margin-right: 8px; }
@@ -64,7 +64,7 @@ import { swapCheck, moveHeadline, kindLabel, fmtPct, fmtPrice, dir, fmtYmd, fmtS
 import { esc } from './ui.js';
 import { startIndex, rangeStart, linkedContrib, monthlyReturns } from './analytics.js';
 import { timeChart, hbars, columns, fillTip, fitHeight } from './charts.js';
-import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories } from './site.js';
+import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories, say } from './site.js';
 import { summary, BENCH, benchLevels, groupOf, hasSectors, sym, ymdLabel, superOf, secLegend } from './club.js';
 
 topbar('performance.html');
@@ -105,6 +105,8 @@ async function render() {
   $('bars-legend').hidden = group !== 'sector';
   $('bars-legend').innerHTML = `<span>Bar = gain or loss · square = <span data-learn="supersector">how the sector moves with the economy</span>:</span>${secLegend()}`;
   const fromLbl = i0 === 0 ? 'Sept 22' : ymdLabel(D.dates[i0]), toLbl = ymdLabel(D.dates[iEnd]);
+  { const nUp = rows.filter(r => r.value > 0).length, nDown = rows.filter(r => r.value < 0).length, what = group === 'none' ? 'holdings' : 'groups';
+    say($('bars'), rows.length ? `<b>${nUp} of ${rows.length}</b> ${what} added to the club's return from ${esc(fromLbl)} to ${esc(toLbl)}; ${nDown} took away from it.` : ''); }
   $('bars-title').textContent = `Contribution ${group === 'none' ? 'by holding' : 'by group'}, ${fromLbl} to ${toLbl}`;
   hbars($('bars'), rows.map(r => ({ ...r, cls: r.value >= 0 ? 'pos' : 'neg',
     tip: t => fillTip(t, r.full || r.label, [{ label: 'percentage points of the club\'s return', value: pts(r.value), cls: dir(r.value) }, ...share(r.value)]) })),
@@ -136,7 +138,7 @@ async function render() {
 const defaultPicked = rows => [...rows.slice(0, 3), ...rows.slice(-3)].map(r => r.key).filter(s => allSyms.includes(s));
 const PAL = ['s-club', 's-spy', 's-qqq', 's-iwm', 's-rsp'];
 function drawCum(i0, iEnd, rows) {
-  if (group !== 'none') { $('cumchart').innerHTML = '<p class="note">Switch to "By holding" to chart single holdings.</p>'; $('c-lines').replaceChildren(); return; }
+  if (group !== 'none') { $('cumchart').innerHTML = '<p class="note">Switch to "By holding" to chart single holdings.</p>'; $('c-lines').replaceChildren(); say($('cumchart'), ''); return; }
   const show = (picked || defaultPicked(rows)).filter(s => allSyms.includes(s));
   const opts = rows.map(r => r.key).filter(s => allSyms.includes(s));
   chips($('c-lines'), opts.map(s => ({ v: s, label: sym(s) })), show, v => { picked = v; state.set({ show: picked }); drawCum(i0, iEnd, rows); }, 'Holdings to chart');
@@ -146,6 +148,10 @@ function drawCum(i0, iEnd, rows) {
     for (let d = i0 + 1; d <= iEnd; d++) { acc += ((D.contrib[s]?.[d] || 0) + (withDiv ? D.divContrib[s]?.[d] || 0 : 0)) * g; g *= 1 + D.ret[d]; points.push({ t: D.t[d], y: acc }); }
     return { id: s, name: sym(s), cls: k < PAL.length ? PAL[k] : 's-muted', points, width: 2 };
   });
+  const ends = series.map(x => ({ name: x.name, v: x.points.at(-1).y })).sort((a, b) => b.v - a.v);
+  const fromLbl = i0 === 0 ? 'Sept 22' : ymdLabel(D.dates[i0]);
+  say($('cumchart'), !ends.length ? '' : ends.length === 1 ? `${esc(ends[0].name)} ${ends[0].v >= 0 ? 'added' : 'took away'} <b class="${dir(ends[0].v)}">${pts(ends[0].v)} pts</b> since ${esc(fromLbl)}.`
+    : `Of the lines shown, <b>${esc(ends[0].name)}</b> ends highest (<span class="${dir(ends[0].v)}">${pts(ends[0].v)} pts</span>) and <b>${esc(ends.at(-1).name)}</b> lowest (<span class="${dir(ends.at(-1).v)}">${pts(ends.at(-1).v)} pts</span>) since ${esc(fromLbl)}.`);
   timeChart($('cumchart'), { series, base: 0, yFmt: v => `${(v * 100).toFixed(1)}`, tipFmt: v => `${pts(v)} pts`, endFmt: v => pts(v), height: fitHeight(240, 300) });
 }
 // iEnd: the same last close as the bars and the "Club return" figure above (the live point has no
@@ -174,6 +180,13 @@ function drawMonths() {
   const lv = withDiv ? D.levelTotal : D.level;
   const m = monthlyReturns(D.dates, lv);
   const name = k => new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(Date.parse(`${k}-15T12:00:00Z`));
+  if (m.length) {
+    const best = m.reduce((a, x) => (x.ret > a.ret ? x : a)), worst = m.reduce((a, x) => (x.ret < a.ret ? x : a)), up = m.filter(x => x.ret > 0).length;
+    const mo = x => `${name(x.month)}${x.partial || x.month === '2026-09' ? '*' : ''}`;
+    say($('months'), up === 0 ? `The club fell in <b>all ${m.length}</b> months shown; the worst was ${mo(worst)}, <span class="down">${fmtPct(worst.ret, 1)}</span>.`
+      : up === m.length ? `The club rose in <b>all ${m.length}</b> months shown; the best was ${mo(best)}, <span class="up">${fmtPct(best.ret, 1)}</span>.`
+      : `The club rose in <b>${up} of ${m.length}</b> months: best ${mo(best)} <span class="up">${fmtPct(best.ret, 1)}</span>, worst ${mo(worst)} <span class="down">${fmtPct(worst.ret, 1)}</span>.`);
+  }
   columns($('months'), m.map(x => ({ label: `${name(x.month)}${x.partial || x.month === '2026-09' ? '*' : ''}`, value: x.ret,
     tip: t => fillTip(t, `${name(x.month)} ${x.month.slice(0, 4)}`, [{ label: 'club return', value: fmtPct(x.ret, 2), cls: dir(x.ret) }], x.month === '2026-09' ? 'From the Sept 22 statement' : x.partial ? 'Month to date' : null) })),
   { fmt: v => fmtPct(v, 1), axisFmt: v => `${(v * 100).toFixed(0)}%`, height: 200 });
@@ -190,7 +203,7 @@ async function drawSwitch() {
     const c = swapCheck(m, prices);
     // a symbol with no leg, trade or current price (no longer watched) shows a dash, not NaN or a throw
     const side = (w, typ) => Object.entries(w).map(([s, x]) => { const tr = m.legs.find(l => l.symbol === s)?.trades.find(t => t.type === typ), p = prices.get(s), r = tr && p > 0 && Number(tr.price) > 0 ? p / Number(tr.price) - 1 : null; return `${sym(s)} ${Math.round(x * 100)}% <span class="${r === null ? 'muted' : dir(r)}">${fmtPct(r, 1)}</span>`; }).join(' · ');
-    return `<div class="card pad"><div class="kicker">${esc(fmtYmd(m.date))}</div><h3 style="margin-top:6px;font-size:18px">${esc(moveHeadline(m))}</h3>
+    return `<div class="card pad"><div class="kicker">${esc(fmtYmd(m.date))}</div><h3 style="margin-top:6px;font-size:var(--fs-card)">${esc(moveHeadline(m))}</h3>
       <div class="sw" style="margin-top:14px"><div class="side2"><div class="lab">Sold, since</div><div class="v ${dir(c.sold ?? 0)}">${c.sold === null ? '—' : fmtPct(c.sold, 1)}</div><div class="note" style="margin:4px 0 0">${side(m.sold_weights, 'sell')}</div></div>
         <div class="vs">vs</div>
         <div class="side2"><div class="lab">Bought, since</div><div class="v ${dir(c.bought ?? 0)}">${c.bought === null ? '—' : fmtPct(c.bought, 1)}</div><div class="note" style="margin:4px 0 0">${side(m.bought_weights, 'buy')}</div></div></div>

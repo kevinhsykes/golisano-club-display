@@ -484,3 +484,19 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('table, tr, thead, tbody') || n.querySelector?.('table'))))) queueFit(); })
     .observe(document.documentElement, { childList: true, subtree: true });
 }
+
+// ---------- the one sentence a card leads with (issue #93) ----------
+// say(anything inside the card, html): puts (or replaces) a <p class="say"> under the card's heading. Empty html hides it.
+// The sentence is built from the same figures the card shows, so a member can say it out loud and point at the proof.
+export function say(inside, html) {
+  const card = inside?.closest?.('.card') || inside;
+  if (!card) return;
+  const head = card.querySelector(':scope > .head');
+  let p = head ? (head.nextElementSibling?.matches('p.say') ? head.nextElementSibling : null) : (card.firstElementChild?.matches('p.say') ? card.firstElementChild : null);
+  if (!p) {
+    p = el('p', { class: 'say' });
+    if (head) head.after(p); else card.prepend(p);
+  }
+  p.innerHTML = html || '';
+  p.hidden = !html;
+}

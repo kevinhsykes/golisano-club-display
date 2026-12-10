@@ -8,33 +8,33 @@
 <style>
   :root { --bg: #071019; --panel: #0d1b2a; --line: #1e3246; --text: #e8eef4; --muted: #9fb0c0; --gold: #c9a44c; --green: #3ddc97; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, Roboto, system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-body)/1.5 Inter, Roboto, system-ui, sans-serif; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
   header { border-bottom: 2px solid var(--gold); padding-bottom: 12px; margin-bottom: 20px; }
-  .org { display: block; font-size: 11px; letter-spacing: .28em; color: var(--gold); text-transform: uppercase; font-weight: 600; }
-  h1 { margin: 0; font: 500 28px Georgia, "Times New Roman", serif; }
+  .org { display: block; font-size: var(--fs-caption); letter-spacing: .28em; color: var(--gold); text-transform: uppercase; font-weight: 600; }
+  h1 { margin: 0; font: 500 var(--fs-title) Georgia, "Times New Roman", serif; }
   .lead { color: var(--muted); max-width: 70ch; }
   .lead a, .card a, footer a { color: var(--green); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
   .card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; }
   .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .card h2 { margin: 0; font: 600 18px Inter, system-ui, sans-serif; }
-  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .card h2 { margin: 0; font: 600 var(--fs-card) Inter, system-ui, sans-serif; }
+  .card p { margin: 0; color: var(--muted); font-size: var(--fs-lead); }
   .url a { color: inherit; text-decoration: none; }
-  .url { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: #06111b; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; word-break: break-all; color: var(--text); }
+  .url { font: var(--fs-small) ui-monospace, SFMono-Regular, Menlo, monospace; background: #06111b; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; word-break: break-all; color: var(--text); }
   .actions { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; }
-  .card a.btn { display: inline-block; padding: 8px 14px; border-radius: 6px; background: var(--gold); color: #071019; font-weight: 600; text-decoration: none; font-size: 14px; }
+  .card a.btn { display: inline-block; padding: 8px 14px; border-radius: 6px; background: var(--gold); color: #071019; font-weight: 600; text-decoration: none; font-size: var(--fs-lead); }
   .card a.btn.alt { background: transparent; color: var(--text); border: 1px solid var(--line); }
-  h3 { margin: 32px 0 8px; font: 600 16px Inter, system-ui, sans-serif; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  h3 { margin: 32px 0 8px; font: 600 var(--fs-card) Inter, system-ui, sans-serif; color: var(--gold); letter-spacing: .08em; text-transform: uppercase; }
+  table { border-collapse: collapse; width: 100%; font-size: var(--fs-table); }
   td, th { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight: 600; }
-  code { font: 13px ui-monospace, Menlo, monospace; color: var(--green); }
+  code { font: var(--fs-small) ui-monospace, Menlo, monospace; color: var(--green); }
   code, td, footer { overflow-wrap: anywhere; }
   .card, .card .body { min-width: 0; }
   @media (max-width: 560px) { table, tbody, tr, td, th { display: block; width: 100%; } tr { margin-bottom: 14px; } td, th { padding: 6px 0; } }
-  footer { margin-top: 32px; color: var(--muted); font-size: 13px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: var(--fs-small); }
 </style>
 </head>
 <body>

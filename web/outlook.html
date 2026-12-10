@@ -18,7 +18,7 @@
 @media (max-width: 760px) { .conectl { grid-template-columns: 1fr; } }
 .cone-read { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; }
 .cone-read > div { padding: 12px 14px; border-left: 1px solid var(--line); } .cone-read > div:first-child { border-left: 0; }
-.cone-read .v { font: 720 20px var(--sans); margin-top: 4px; }
+.cone-read .v { font: 720 var(--fs-stat) var(--sans); margin-top: 4px; }
 @media (max-width: 760px) { .cone-read { grid-template-columns: 1fr 1fr; } .cone-read > div:nth-child(3) { border-left: 0; } }
 </style>
 </head>
@@ -43,7 +43,7 @@
 
   <section><div class="sec-h"><h2>Scorecard</h2><span class="aside" id="sc-aside"></span></div>
     <div class="w2"><div class="card pad"><div id="score"></div><p class="note method" id="score-note" data-label="How the scorecard counts"></p></div>
-    <div class="card pad" id="back-card"><h3>Since Sept 22, looking back</h3><div id="back" style="margin-top:8px"></div><p class="note method" id="back-note" data-label="What the look-back uses"></p></div></div></section>
+    <div class="card pad" id="back-card"><div class="head"><h3>Since Sept 22, looking back</h3></div><div id="back" style="margin-top:8px"></div><p class="note method" id="back-note" data-label="What the look-back uses"></p></div></div></section>
 
   <section><div class="sec-h"><h2>Holding by holding</h2><span class="aside">click a column to sort</span></div>
     <div class="w2 w2-xl"><div class="card pad dots"><div id="odots"></div>
@@ -56,7 +56,7 @@ import { projectionStatus, newestQuote, fmtPct, fmtPrice, fmtUsd, fmtWeight, dir
 import { esc, outlookSvg } from './ui.js';
 import { coneSeries, cone, probBelow, closeMaps, alignedReturns, basketReturns, annualVol, betaOf, DAY } from './analytics.js';
 import { timeChart } from './charts.js';
-import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term, histories } from './site.js';
+import { $, say, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term, histories } from './site.js';
 import { summary, sym } from './club.js';
 
 topbar('outlook.html');
@@ -118,6 +118,7 @@ function drawCone() {
     tipExtra: t => { const y = (t - start) / (365.25 * DAY), c = cone(E, sigma, y); return [{ key: 's-muted', label: 'middle half', value: `${fmt(toY(c.p25))} to ${fmt(toY(c.p75))}` }, { key: 's-muted', label: '90% of paths', value: `${fmt(toY(c.p05))} to ${fmt(toY(c.p95))}` }]; },
   });
   const y = months / 12, c = cone(E, sigma, y), pl = probBelow(E, sigma, y, 0);
+  say($('cone'), `On this model, half the paths end between <b>${fmtPct(c.p25, 0)} and ${fmtPct(c.p75, 0)}</b> after ${months} month${months === 1 ? '' : 's'}, and about ${Math.round(pl * 100)} in 100 end with a loss. A model, not a forecast.`);
   $('cone-read').innerHTML = `<div><div class="lab">Median</div><div class="v">${fmt(toY(c.p50))}</div><div class="note" style="margin:0">${fmtPct(c.p50, 1)}</div></div>
     <div><div class="lab">Middle half</div><div class="v">${fmtPct(c.p25, 0)} to ${fmtPct(c.p75, 0)}</div></div>
     <div><div class="lab">9 in 10 paths</div><div class="v">${fmtPct(c.p05, 0)} to ${fmtPct(c.p95, 0)}</div></div>
@@ -129,7 +130,7 @@ $('hz').addEventListener('input', () => { state.set({ hz: $('hz').value }); draw
 function drawScore() {
   const { rec, port, rows } = ps;
   $('sc-aside').textContent = `since ${fmtYmd(rec.date)} · ${Math.floor(ps.days)} days`;
-  const line = (l, v, sub, cls = '') => `<tr><td>${l}<div class="note" style="margin:2px 0 0">${sub}</div></td><td class="${cls}" style="font:720 20px var(--sans)">${v === null ? '—' : fmtPct(v, 2)}</td></tr>`;
+  const line = (l, v, sub, cls = '') => `<tr><td>${l}<div class="note" style="margin:2px 0 0">${sub}</div></td><td class="${cls}" style="font:720 var(--fs-stat) var(--sans)">${v === null ? '—' : fmtPct(v, 2)}</td></tr>`;
   const beat = port.actual.value !== null && port.analystPace !== null ? port.actual.value - port.analystPace : null;
   $('score').innerHTML = `<table class="money">${line('Holdings, actual', port.actual.value, 'price plus dividends since the record, at the recorded weights', dir(port.actual.value ?? 0))}
     ${line("Analysts' pace", port.analystPace, `${fmtPct(port.implied.value, 1)} a year, scaled to ${Math.floor(ps.days)} days`)}
@@ -165,13 +166,14 @@ async function drawBack() {
   const ps0 = rec0 ? projectionStatus({ ...X.b, projections: [rec0] }, new Map(X.S.rows.map(r => [r.symbol, r.price]).concat((P.watch || []).map(w => [w.symbol, Number(w.price)]))), newestQuote(P.quotes.items)) : null;
   const rf0 = rec0 ? Number(rec0.risk_free.value) : null, erp0 = rec0 ? Number(rec0.market_premium.value) : null;
   const days0 = (X.tNow - Date.parse('2026-09-22T13:45:00Z')) / 864e5;
+  say($('back'), `The club returned <b class="${dir(club)}">${fmtPct(club, 1)}</b> (price only); its beta of ${b0.toFixed(2)} and the S&amp;P 500's move expected ${fmtPct(exp, 1)}, so the stocks themselves ${gap >= 0 ? 'added' : 'cost'} <b class="${dir(gap)}">${fmtPct(Math.abs(gap), 1).replace('+', '').replace('%', ' pts')}</b>.`);
   $('back').innerHTML = `<table class="money">
-    <tr><td>Club, actual<div class="note" style="margin:2px 0 0">time-weighted, price only, Sept 22 to now</div></td><td class="${dir(club)}" style="font:720 20px var(--sans)">${fmtPct(club, 2)}</td></tr>
-    <tr><td>What beta expected<div class="note" style="margin:2px 0 0">beta ${b0.toFixed(2)} (year to Sept 22, statement weights) × S&amp;P 500 ${fmtPct(spy, 2)}</div></td><td style="font:720 20px var(--sans)">${fmtPct(exp, 2)}</td></tr>
+    <tr><td>Club, actual<div class="note" style="margin:2px 0 0">time-weighted, price only, Sept 22 to now</div></td><td class="${dir(club)}" style="font:720 var(--fs-stat) var(--sans)">${fmtPct(club, 2)}</td></tr>
+    <tr><td>What beta expected<div class="note" style="margin:2px 0 0">beta ${b0.toFixed(2)} (year to Sept 22, statement weights) × S&amp;P 500 ${fmtPct(spy, 2)}</div></td><td style="font:720 var(--fs-stat) var(--sans)">${fmtPct(exp, 2)}</td></tr>
     <tr class="total"><td>Difference: the stocks themselves</td><td class="${dir(gap)}">${fmtPct(gap, 2).replace('%', ' pts')}</td></tr>
-    ${ps0 ? `<tr><td>Holdings, actual, at the Sept 22 weights<div class="note" style="margin:2px 0 0">price plus dividends since the Sept 22 record</div></td><td class="${dir(ps0.port.actual.value ?? 0)}" style="font:720 20px var(--sans)">${ps0.port.actual.value === null ? '—' : fmtPct(ps0.port.actual.value, 2)}</td></tr>
-    <tr><td>CAPM pace from Sept 22<div class="note" style="margin:2px 0 0">${(rf0 * 100).toFixed(2)}% + beta ${ps0.port.beta.value === null ? '—' : ps0.port.beta.value.toFixed(2)} × ${(erp0 * 100).toFixed(2)}% = ${fmtPct(ps0.port.capm.value, 1)} a year, scaled to ${Math.floor(days0)} days</div></td><td style="font:720 20px var(--sans)">${fmtPct(ps0.port.capmPace, 2)}</td></tr>
-    <tr><td>Analysts' pace from Sept 22<div class="note" style="margin:2px 0 0">${fmtPct(ps0.port.implied.value, 1)} a year on the ${fmtWeight(ps0.port.implied.coverage)} with a Sept 22 target, scaled to ${Math.floor(days0)} days</div></td><td style="font:720 20px var(--sans)">${ps0.port.analystPace === null ? '—' : fmtPct(ps0.port.analystPace, 2)}</td></tr>`
+    ${ps0 ? `<tr><td>Holdings, actual, at the Sept 22 weights<div class="note" style="margin:2px 0 0">price plus dividends since the Sept 22 record</div></td><td class="${dir(ps0.port.actual.value ?? 0)}" style="font:720 var(--fs-stat) var(--sans)">${ps0.port.actual.value === null ? '—' : fmtPct(ps0.port.actual.value, 2)}</td></tr>
+    <tr><td>CAPM pace from Sept 22<div class="note" style="margin:2px 0 0">${(rf0 * 100).toFixed(2)}% + beta ${ps0.port.beta.value === null ? '—' : ps0.port.beta.value.toFixed(2)} × ${(erp0 * 100).toFixed(2)}% = ${fmtPct(ps0.port.capm.value, 1)} a year, scaled to ${Math.floor(days0)} days</div></td><td style="font:720 var(--fs-stat) var(--sans)">${fmtPct(ps0.port.capmPace, 2)}</td></tr>
+    <tr><td>Analysts' pace from Sept 22<div class="note" style="margin:2px 0 0">${fmtPct(ps0.port.implied.value, 1)} a year on the ${fmtWeight(ps0.port.implied.coverage)} with a Sept 22 target, scaled to ${Math.floor(days0)} days</div></td><td style="font:720 var(--fs-stat) var(--sans)">${ps0.port.analystPace === null ? '—' : fmtPct(ps0.port.analystPace, 2)}</td></tr>`
       : '<tr><td colspan="2" class="note">No Sept 22 projection is recorded in this build, so there is no CAPM or analyst line for this period.</td></tr>'}</table>`;
   $('back-note').innerHTML = `Uses only data on record on Sept 22: the statement's holdings and weights, and each holding's beta over the year before (${cov.length} of ${rows.length} holdings had at least 120 daily returns; the rest are left out and the weights rescaled). The beta line leaves out the risk-free rate (market part only). ${rec0 ? `The CAPM and analyst lines use the recorded Sept 22 projection: ${esc(rec0.risk_free.source || 'risk-free rate')} (${esc(rec0.risk_free.date || '')}), ${esc(rec0.market_premium.source || 'market premium')} (${esc(rec0.market_premium.date || '')}), and analyst targets from dated copies of each page (<a href="${link('#otbl')}">table below</a> shows today's record).` : ''} See also <a href="${link('risk.html?split=since')}">the market or the stock</a>.`;
 }
