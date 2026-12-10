@@ -13,4 +13,4 @@ Closes #
 - [ ] Builds and tests: the `checks` job on this pull request is green. (On your own computer instead: `python3 build.py` and `python3 build.py --public --out web/data/portfolio.public.json` run, then `npm test` and `python3 -m unittest discover -s test -p 'test_*.py'` pass.)
 - [ ] Trades: every number comes from the source quoted in the row (no invented fills)
 - [ ] Trades: every number matches the trade as reported and is quoted in the row's `source`; estimates are marked
-- [ ] Pages: screenshot at TV size (1920x1080) and phone width attached
+- [ ] Pages: screenshots attached (TV pages at 1920x1080; web pages at 1440 wide and 390 phone width)

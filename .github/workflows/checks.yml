@@ -27,6 +27,10 @@ jobs:
           python3 build.py || { python3 tools/snapshot_quotes.py && python3 build.py; }
           python3 build.py --public --out web/data/portfolio.public.json
       - name: Test
+        # bash on Actions runs with pipefail, so a failing test run stays red through `| tee`.
+        shell: bash
         run: |
-          node --test test/core.test.mjs test/worker.test.mjs
-          python3 -m unittest discover -s test -p 'test_*.py'
+          node --test test/core.test.mjs test/worker.test.mjs 2>&1 | tee node-tests.log
+          python3 -m unittest discover -s test -p 'test_*.py' 2>&1 | tee python-tests.log
+          # Fewer tests than test/expected-test-counts.json fails the job: a deleted test cannot fail.
+          python3 tools/check_test_counts.py node-tests.log python-tests.log
