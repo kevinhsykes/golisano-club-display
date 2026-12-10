@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 104,
+  "node": 105,
   "python": 279,
-  "why_last_change": "Sector colours (#92, decision D13) raised python to 279 (test/test_sectors.py SectorColours: every GICS sector in one Morningstar group, colours set for light and dark)."
+  "why_last_change": "TV layout leftovers (#88) raised node to 105 (test/core.test.mjs: TV end labels stay inside the plot when many series end together)."
 }
