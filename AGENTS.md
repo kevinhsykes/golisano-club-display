@@ -51,8 +51,8 @@ The goal is the best investment club site in the world (decision D1). We usually
 1. Run `python3 tools/snapshot_quotes.py` if you added a new symbol.
 2. Run `python3 build.py` and `python3 build.py --public --out web/data/portfolio.public.json`.
 3. Run `npm test` and `python3 -m unittest discover -s test -p 'test_*.py'`. All tests must pass.
-4. For a change to a page, open it at the TV size (1920x1080) and at phone width, and put a
-   screenshot in the pull request.
+4. For a change to a page, put screenshots in the pull request: a TV page (`tv.html`,
+   `board.html`) at 1920x1080 only; a web page at 1440 wide and at phone width (390).
 
 ## How the club works here
 

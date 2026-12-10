@@ -162,6 +162,58 @@ def report_stale_history(warning):
                 f.write("history_stale=true\n")
 
 
+def before_et_day_utc(day):
+    """The last second before midnight ET that starts `day` (YYYY-MM-DD), as an ISO UTC string.
+    Holdings at this moment leave out every trade made on `day` or later."""
+    from zoneinfo import ZoneInfo
+    start = datetime.datetime.fromisoformat(day).replace(tzinfo=ZoneInfo("America/New_York"))
+    last = start.astimezone(datetime.timezone.utc) - datetime.timedelta(seconds=1)
+    return last.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def dividend_events(dividends):
+    """(symbol, event) pairs from data/source/dividends.json: an `events` list of rows with a
+    `symbol`, or a `symbols` map of symbol -> rows."""
+    for e in dividends.get("events") or []:
+        yield e.get("symbol"), e
+    for sym, rows in (dividends.get("symbols") or {}).items():
+        for e in rows:
+            yield sym, e
+
+
+def check_data(positions, newest_quote, dividends=None):
+    """Refuse source data that would show a number nobody can trace. Returns a list of problems.
+    - every trade quotes where it came from (`source`; AGENTS.md hard rules);
+    - an estimated price says how it was estimated (`price_note`; decision D4);
+    - a dividend counts only shares held before its ex-date, and none is dated after the newest
+      saved quote (an ex-date in the future has not happened yet)."""
+    problems = []
+    for t in positions.get("transactions") or []:
+        tid = t.get("id") or f"{t.get('type')} {t.get('symbol')}"
+        if not str(t.get("source") or "").strip():
+            problems.append(f"transaction {tid}: `source` is empty; quote the report, message or screenshot it came from")
+        if t.get("estimated") and not str(t.get("price_note") or "").strip():
+            problems.append(f"transaction {tid}: \"estimated\": true needs a `price_note` saying where the price came from")
+    if dividends:
+        from zoneinfo import ZoneInfo
+        newest = datetime.datetime.fromisoformat(newest_quote.replace("Z", "+00:00"))
+        newest_day = newest.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        for sym, e in dividend_events(dividends):
+            ex = e.get("ex_date")
+            if not ex:
+                problems.append(f"dividend {sym}: ex_date is missing")
+                continue
+            if ex > newest_day:
+                problems.append(f"dividend {sym} {ex}: ex-date is after the newest saved quote ({newest_day})")
+            if e.get("shares") is not None:
+                held, _ = holdings_at(positions, before_et_day_utc(ex))
+                held_before = held.get(sym, Decimal(0))
+                if dec(e["shares"]) > held_before:
+                    problems.append(f"dividend {sym} {ex}: counts {e['shares']} shares, but only {held_before} were held "
+                                    "before the ex-date (shares bought on or after the ex-date earn no dividend)")
+    return problems
+
+
 def disclosure(trades, cash=None):
     base = "Holdings: the Sept 22, 2026 statement"
     if trades:
@@ -220,6 +272,10 @@ def main(public, out):
     if no_quote:
         raise SystemExit(f"quotes-current.json has no quote for current holdings {no_quote}; "
                          "run python3 tools/snapshot_quotes.py")
+    dividends = load("dividends.json") if (SRC / "dividends.json").exists() else None
+    problems = check_data(positions, newest_quote, dividends)
+    if problems:
+        raise SystemExit("data/source has problems; fix them and build again:\n  " + "\n  ".join(problems))
 
     statement_value = sum(dec(r["statement_market_value"]) for r in statement.values())
     # SPY on the statement date is implied from its statement value (value / shares).

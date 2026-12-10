@@ -139,8 +139,10 @@ class Addresses(unittest.TestCase):
             self.assertTrue((ROOT / "web" / path).exists(), f"docs/addresses.md lists SITE/{path}, which is not in web/")
 
     def test_every_tv_panel_is_listed(self):
-        tv = (ROOT / "web" / "tv.html").read_text(encoding="utf-8")
-        panels = set(re.findall(r'id="p-([a-z0-9]+)"', tv)) | {"h1", "h2", "months"}
+        from test_links import tv_panels  # reads p-, s- and data-panel slides
+        static, _ = tv_panels()
+        self.assertTrue(static, "no panels found in web/tv.html")
+        panels = static | {"h1", "h2", "months"}
         for name in sorted(panels):
             self.assertTrue(f"`?panel={name}`" in self.text, f"add ?panel={name} to docs/addresses.md")
 
