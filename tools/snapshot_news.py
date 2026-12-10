@@ -202,13 +202,18 @@ REQUEST_DEADLINE = 30   # seconds per feed, for the whole response (the socket t
 MAX_BYTES = 2_000_000
 
 
+def _alarm_available():
+    """A SIGALRM timer works only in the main thread on Unix (not on Windows, not in a worker thread)."""
+    return threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer")
+
+
 class _Deadline:
     """A real-time alarm that interrupts any blocking read (body, chunk framing, headers, TLS) once the
-    deadline passes. Only possible in the main thread on Unix; elsewhere the read1 loop below is the guard."""
+    deadline passes. Only possible where `_alarm_available()`; elsewhere `get` uses a worker thread."""
 
     def __init__(self, seconds):
         self.seconds = seconds
-        self.armed = threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer")
+        self.armed = _alarm_available()
 
     def _fire(self, signum, frame):
         raise TimeoutError(f"feed took longer than {self.seconds} s")
@@ -228,8 +233,32 @@ class _Deadline:
 
 def get(url, deadline=REQUEST_DEADLINE):
     """Read one feed, giving up after `deadline` seconds in total even if the server keeps trickling bytes."""
-    with _Deadline(deadline):
-        return _get(url, deadline)
+    if _alarm_available():
+        with _Deadline(deadline):
+            return _get(url, deadline)
+    return _get_in_thread(url, deadline)
+
+
+def _get_in_thread(url, deadline):
+    """Without an alarm (Windows, or not the main thread) the read1 loop cannot stop a server that trickles
+    the headers or a chunk-size line: http.client waits inside readline. So read in a daemon thread and stop
+    waiting at the deadline. The abandoned thread ends when its socket times out or closes."""
+    box = {}
+
+    def run():
+        try:
+            box["data"] = _get(url, deadline)
+        except BaseException as e:  # handed to the caller below
+            box["error"] = e
+
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    worker.join(deadline)
+    if worker.is_alive():
+        raise TimeoutError(f"feed took longer than {deadline} s")
+    if "error" in box:
+        raise box["error"]
+    return box["data"]
 
 
 def _get(url, deadline):
