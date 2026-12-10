@@ -76,7 +76,7 @@ Brokerage statement + hand-recorded trades + saved quotes + profiles + calendar
 
 `build.py` compares the symbols, shares, and cost basis in both files. It stops when they disagree. The opening positions must stay unchanged when later trades are recorded.
 
-The displayed portfolio excludes cash, dividends, unrecorded fees, and unrecorded trades. `build.py` puts this limitation in the payload disclosure. Exact purchase dates for the opening holdings are not on record in `data/source/positions.json`.
+The displayed portfolio includes the latest reported cash balance (`cash_reports`, full payload only) and excludes dividends, unrecorded fees, and unrecorded trades. `build.py` puts this limitation in the payload disclosure. Exact purchase dates for the opening holdings are not on record in `data/source/positions.json`.
 
 ### Trades
 
@@ -317,7 +317,7 @@ The README and handoff checklist require regeneration before January 2028. The r
 | TV players and cafe network | Institute | Screens cannot load or refresh the site | Institute hardware and network support. A local fallback display is optional |
 | Canvas course and link | Institute instructor or course administrator | Members lose the portfolio entry point when Canvas or the link changes | Update the link in a course controlled by the instructor |
 | Public internet and GitHub DNS | Third parties and Institute network | Browsers and runners cannot reach GitHub or quote providers | Restore network service or use Institute hosting with an independent fallback |
-| Brokerage statement and fill evidence | Club and brokerage | Shares, cost, and realized gains cannot be reconciled accurately | Assign a trade recorder. Preserve statement and fill records in club storage |
+| Brokerage statements and the portfolio manager's trade reports | Club and brokerage | Shares, cost, and realized gains cannot be reconciled accurately | Assign a trade recorder. Keep statements and trade reports in club storage; compare with each new statement |
 | Hand recording in `positions.json` | Kevin currently performs undocumented coordination work | New trades never reach the site, or bad rows stop builds | Assign a maintainer and use the documented per-trade checks |
 | Duplicated symbol lists | Repository maintainers | The Worker test fails, or `board.html` omits a new holding | Update `worker/index.js` and `web/board.html` with each symbol change |
 | NYSE calendar data | Repository maintainer and `exchange_calendars` upstream | Holiday, early-close, and Worker fetch decisions become wrong after 2027 | Regenerate and test the file before January 2028 |

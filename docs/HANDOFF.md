@@ -6,6 +6,7 @@ You can also ask an AI coding tool (for example Claude Code) to do a task in thi
 reads `AGENTS.md` and follows the same rules: it records only trades you give it, marks estimated
 prices, runs the checks and opens a pull request for you to merge.
 
+Read `docs/decisions.md` first: it lists what the club has settled (Confirmed) and what is still open. `docs/addresses.md` lists every live address.
 Read `README.md` for the technical detail. Read `docs/ARCHITECTURE.md` for the complete system and
 dependency inventory. Read `docs/INDEPENDENCE-PLAN.md` for the phased plan through February 2027.
 

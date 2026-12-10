@@ -4,6 +4,21 @@ This repository runs the Golisano Investment Club's portfolio site and cafe TV d
 members and AI tools both change it, through issues and pull requests. Read `README.md` first.
 `docs/HANDOFF.md` explains who owns what.
 
+**Read [`docs/decisions.md`](docs/decisions.md) before you ask a question or call something
+unknown.** A row marked Confirmed is settled: follow it and do not reopen it. Every live address
+(site pages, TV panels, Yodeck, Canvas) is in [`docs/addresses.md`](docs/addresses.md).
+
+## How we aim
+
+The goal is the best investment club site in the world (decision D1). We usually aim too low, so:
+
+- Judge your work by how far it moves the site toward 10/10, not only by whether it closes the
+  ticket. When there is a small fix and a bold one, describe both and recommend one.
+- A big change starts as a spike: a draft PR marked "do not merge", with no size limit, aiming for
+  10/10, with before and after screenshots. What the club keeps lands as small PRs with
+  screenshots and passing checks, split by a different model family (decision D2).
+- Ambition never loosens the hard rules below.
+
 ## Hard rules
 
 - Never invent a trade, a fill price, a share count, a fee or a date. Record only what a person
