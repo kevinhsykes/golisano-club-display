@@ -70,7 +70,7 @@
 import { fmtPct, fmtUsd, fmtSignedUsd, dir, fmtWeight } from './core.js';
 import { esc } from './ui.js';
 import { drawdown, rollingVol, annualVol, betaOf, correlation, closeMaps, alignedReturns, corrMatrix, corrOrder, corrClusters, basketReturns, whatIf, returnsOf, marketSplit, DAY } from './analytics.js';
-import { timeChart, hbars, heatmap, fillTip, divColor, scatter, splitBars } from './charts.js';
+import { timeChart, hbars, heatmap, fillTip, divColor, scatter, splitBars, fitHeight } from './charts.js';
 import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term, histories } from './site.js';
 import { summary, sym, ymdLabel } from './club.js';
 
@@ -129,7 +129,7 @@ function render() {
   ].join('');
   // drawdown chart
   timeChart($('dd'), { series: [{ id: 'c', name: 'Club', cls: 's-club', area: true, width: 2.2, points: ts.map((t, i) => ({ t, y: ddc.dd[i] })) }, { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ts.map((t, i) => ({ t, y: dds.dd[i] })) }],
-    base: 0, yFmt: v => `${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: w => (w < 560 ? 220 : 260) });
+    base: 0, yFmt: v => `${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: fitHeight(220, 260) });
   // a series that never fell has no trough (troughI 0 read dates[-1])
   const dPeak = s.dates[ddc.peakI - 1] ? ymdLabel(s.dates[ddc.peakI - 1]) : 'the start', dTrough = s.dates[ddc.troughI - 1] ? ymdLabel(s.dates[ddc.troughI - 1]) : 'the start';
   $('dd-note').innerHTML = `${s.label}. ${ddc.max < 0 ? `The worst fall was ${fmtPct(ddc.max, 1)}, from ${esc(dPeak)} to ${esc(dTrough)}${ddc.recoveredI > 0 ? `, made back by ${esc(ymdLabel(s.dates[ddc.recoveredI - 1]))}` : ', and it has not been made back yet'}` : 'It has not fallen below a previous high'}. Price only, from daily closes${basis === 'look' ? '; look-through uses today\'s weights for the whole year, so it shows what these holdings did, not what the club did' : ''}.`;
@@ -140,7 +140,7 @@ function render() {
   const ok = (arr) => tv.map((t, i) => ({ t, y: arr[i] })).filter(p => p.y !== null);
   if (ok(rvc).length < 2) $('vol').innerHTML = `<p class="note">Needs more than ${win} daily returns: switch the window or use "Today's holdings, past year".</p>`;
   else timeChart($('vol'), { series: [{ id: 'c', name: 'Club', cls: 's-club', width: 2.2, points: ok(rvc) }, { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ok(rvs) }],
-    yFmt: v => `${Math.round(v * 100)}%`, tipFmt: v => `${(v * 100).toFixed(1)}% a year`, endFmt: v => `${(v * 100).toFixed(0)}%`, height: w => (w < 560 ? 220 : 260), base: null });
+    yFmt: v => `${Math.round(v * 100)}%`, tipFmt: v => `${(v * 100).toFixed(1)}% a year`, endFmt: v => `${(v * 100).toFixed(0)}%`, height: fitHeight(220, 260), base: null });
   $('vol-note').textContent = `Standard deviation of the last ${win} daily returns, × √252 to put it in yearly terms. ${s.label}.`;
   // beta by holding
   segmented($('c-beta'), [{ v: 'beta', label: 'Beta' }, { v: 'contrib', label: 'Weight × beta' }], betaMode, v => { betaMode = v; state.set({ beta: v }); render(); }, 'Show');

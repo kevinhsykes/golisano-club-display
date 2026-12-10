@@ -11,6 +11,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<style>
+/* reference page: one card per topic; on a wide screen the cards flow into two columns (read down the first,
+   then the second) and the glossary spans the width in its own columns */
+.mgrid { margin-top: var(--gap); columns: 1; column-gap: var(--gap); }
+.mgrid > .mcard { break-inside: avoid; margin: 0 0 var(--gap); max-width: none; display: block; }
+.mcard h2 { margin-top: 0 !important; }
+.mcard p, .mcard li { max-width: 80ch; }
+@media (min-width: 1280px) { .mgrid { columns: 2; } }
+.mgrid > .mwide { column-span: all; }
+#gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 4px 32px; margin: 0; }
+#gloss > div { padding: 10px 0; border-top: 1px solid var(--line); } #gloss dt { font-weight: 700; } #gloss dd { margin: 2px 0 0; color: var(--muted); }
+.toc { position: sticky; top: 60px; z-index: 5; padding: 10px 0; background: var(--bg); }
+</style>
 </head>
 <body>
 <main class="wrap">
@@ -19,8 +32,9 @@
   <div class="ph"><div><div class="kicker">Methods and sources</div><h1>How every number is made</h1>
     <p>Nothing on this site is typed in by hand except the trades themselves, and each trade quotes its source. Everything else is computed from the files in the repository, by the code named here.</p></div></div>
   <nav class="toc" style="margin-top:16px" aria-label="On this page"><a href="#data">Data</a><a href="#returns">Returns</a><a href="#attribution">Attribution</a><a href="#risk">Risk</a><a href="#outlook">Outlook</a><a href="#dividends">Dividends</a><a href="#privacy">Privacy</a><a href="#glossary">Glossary</a></nav>
-  <article class="prose">
-    <h2 id="data">Data and where it comes from</h2>
+  <div class="mgrid">
+    <section class="mcard card pad prose" id="data">
+    <h2>Data and where it comes from</h2>
     <ul>
       <li><b>Holdings</b>: the Sept 22, 2026 brokerage statement (<code>data/source/statement-20260922.csv</code>, frozen) plus every recorded trade in <code>data/source/positions.json</code>. Each trade row quotes the portfolio manager's written report it came from. The club does not get exact brokerage fills (decision D4): when the report gives no price, the market price at the trade time is used and marked EST, and it stays the record.</li>
       <li><b>Prices</b>: a Yahoo Finance snapshot saved every 15 minutes in market hours (<code>tools/snapshot_quotes.py</code>). <b>Saved prices, not a live feed.</b> Personal-use data; a licensed feed replaces it for the public screen (README, "Which feed").</li>
@@ -31,18 +45,21 @@
       <li><b>Headlines</b>: Yahoo Finance's per-symbol RSS feeds, titles shown exactly as given (<code>tools/snapshot_news.py</code>).</li>
       <li><b>Calendar</b>: NYSE holidays and early closes from <code>exchange_calendars</code>; upcoming earnings and ex-dividend dates from <code>tools/snapshot_calendar.py</code> when the build includes them, each with its source link.</li>
     </ul>
-
-    <h2 id="returns">Returns</h2>
+    </section>
+    <section class="mcard card pad prose" id="returns">
+    <h2>Returns</h2>
     <p><b>Time-weighted return (since Sept 22).</b> Money a trade moves in or out is not gain or loss. For each period between two saved points, r = value at the end ÷ (value at the start + money moved by trades in the period) − 1, and the periods are chained: (1 + r₁)(1 + r₂)… − 1. "Dividends included" adds each dividend on its ex-date to that day's end value.</p>
     <p><b>The daily series</b> (<code>tools/daily.py</code>) values the shares held at each day's close with that day's saved close, starting from the statement's own market values. It is checked against the chain of saved snapshots and agrees to within 0.0001%.</p>
     <p><b>Benchmarks.</b> The S&amp;P 500 is SPY: its price from the statement (value ÷ shares on the statement), plus its dividends per share when dividends are counted. QQQ, IWM and RSP are price only and start at the Sept 22 close. Every line in a chart starts from the same point.</p>
     <p><b>Gain, all in</b> = unrealized gain on what we hold + gain realized by sales + dividends. <b>Gain vs cost</b> divides by the net money put in, so selling one holding to buy another does not change the percentage.</p>
-
-    <h2 id="attribution">Attribution</h2>
+    </section>
+    <section class="mcard card pad prose" id="attribution">
+    <h2>Attribution</h2>
     <p>On each day, a holding's contribution is its profit or loss that day (value at the close − value at the previous close − money its trades moved) ÷ (the portfolio's value at the previous close + money moved that day). The contributions add up to the day's return exactly. Over a range they are linked: each day's contribution is multiplied by the portfolio's growth before that day inside the range, so they add up to the range's compound return exactly (<code>web/analytics.js</code>, <code>linkedContrib</code>; tested in <code>test/analytics.test.mjs</code>).</p>
     <p><b>Switch check.</b> For a trade day that both sold and bought: the price change since the trade of what was sold, weighted by each sale's share of the proceeds, against the same for what was bought, weighted by each buy's share of the purchases. Price only.</p>
-
-    <h2 id="risk">Risk</h2>
+    </section>
+    <section class="mcard card pad prose" id="risk">
+    <h2>Risk</h2>
     <ul>
       <li><b>Beta</b> (<code>tools/risk.py</code>): cov(daily returns, SPY) ÷ var(SPY) over the past year of saved closes, on dates where both have a close, at least 120 returns. Portfolio beta: holdings weighted by market value. "As it happened" is the same formula on the club's own daily returns since Sept 22.</li>
       <li><b>Volatility</b>: sample standard deviation of daily returns × √252. Rolling windows of 10, 20 or 60 trading days.</li>
@@ -51,31 +68,36 @@
       <li><b>"Today's holdings, past year"</b>: today's weights held fixed over the past year of daily closes. It shows what these holdings did together, not what the club did.</li>
       <li><b>What-if</b>: club move ≈ portfolio beta × market move; the page also lists what the club did on days the S&amp;P 500 moved by about that much.</li>
     </ul>
-
-    <h2 id="outlook">Outlook</h2>
+    </section>
+    <section class="mcard card pad prose" id="outlook">
+    <h2>Outlook</h2>
     <ul>
       <li><b>Analysts imply</b>: consensus target ÷ price at the record − 1, weighted by holding, on the part of the portfolio with a target. Price only.</li>
       <li><b>CAPM</b>: expected return = risk-free rate + beta × market risk premium.</li>
       <li><b>Pace</b>: (1 + a 12-month figure)^(days since the record ÷ 365) − 1, so the scorecard can compare on any day.</li>
       <li><b>Range of outcomes</b>: lognormal growth with yearly expected return E and volatility σ (today's holdings over the past year): median = exp((ln(1 + E) − σ²/2)·t) − 1; bands at the 5th, 25th, 75th and 95th percentiles; the chance of a loss is the normal probability that log growth is below zero. Real returns have fatter tails, and E and σ change.</li>
     </ul>
-
-    <h2 id="dividends">Dividends</h2>
+    </section>
+    <section class="mcard card pad prose" id="dividends">
+    <h2>Dividends</h2>
     <p>The Sept 22, 2026 statement is the only brokerage statement on record (decision D12), so dividends are worked out from public records, with no statement to check against. A dividend counts when we held the shares at the start of its ex-date (9:30 AM ET): shares then × amount per share, rounded to the cent. "Paid per public records" means the public pay date is on or before today; it is not a brokerage confirmation. Pay dates come from Nasdaq, or StockAnalysis when Nasdaq lists none; a dividend with neither says "pay date not found in public records".</p>
-
-    <h2 id="privacy">Privacy and amounts</h2>
+    </section>
+    <section class="mcard card pad prose" id="privacy">
+    <h2>Privacy and amounts</h2>
     <p>Add <code>?amounts=hide</code> to any page to show percentages only. The public payload (<code>build.py --public</code>) leaves out shares, cost and dollars entirely; values are then an index (Sept 22 = 100) and contributions, weights and returns are unchanged. The site loads no third-party scripts, sets no cookies and has no analytics. Theme and learn mode are remembered in your browser only.</p>
-
-    <h2 id="glossary">Glossary</h2>
+    </section>
+    <section class="mcard card pad prose mwide" id="glossary">
+    <h2>Glossary</h2>
     <dl id="gloss"></dl>
     <p class="note">Educational display, not investment advice. Past results do not predict future ones.</p>
-  </article>
+    </section>
+  </div>
 </main>
 <script type="module">
 import { el } from './core.js';
 import { $, topbar, loadPayload, renderStatus, footer, GLOSSARY } from './site.js';
 topbar('methods.html');
-$('gloss').replaceChildren(...Object.values(GLOSSARY).sort((a, b) => a[0].localeCompare(b[0])).flatMap(([t, d]) => [el('dt', { style: 'font-weight:700;margin-top:12px' }, t), el('dd', { style: 'margin:2px 0 0' }, d)]));
+$('gloss').replaceChildren(...Object.values(GLOSSARY).sort((a, b) => a[0].localeCompare(b[0])).map(([t, d]) => el('div', {}, el('dt', {}, t), el('dd', {}, d))));
 const P = await loadPayload();
 renderStatus(P);
 footer(P);

@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="site.css">
 <style>
 /* The memo for one trade day. The TV's "Latest moves" QR code opens it. */
-.memo { max-width: 1040px; }
+.memo { max-width: var(--page-max); }
 .memo-head { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start; }
-.memo-head h1 { margin: 10px 0 0; font: 760 42px/1.12 var(--sans); letter-spacing: -.03em; text-wrap: balance; }
-.memo-head .why { margin-top: 14px; font-size: 17px; line-height: 1.55; max-width: 760px; }
+.memo-head h1 { margin: 10px 0 0; max-width: 36ch; font: 760 clamp(29px, 2.6vw, 48px)/1.12 var(--sans); letter-spacing: -.03em; text-wrap: balance; }
+.memo-head .why { margin-top: 14px; font-size: 17px; line-height: 1.55; max-width: 90ch; }
 .memo-head .why b { font-weight: 650; }
 .memo-qr { text-align: center; font-size: 11.5px; color: var(--muted); } .memo-qr .qr-mini { margin: 0 auto 6px; }
 @media (max-width: 640px) { .memo-head { grid-template-columns: 1fr; } .memo-head h1 { font-size: 29px; } .memo-qr { display: none; } }
@@ -159,14 +159,14 @@ function render() {
     <section><div class="sec-h"><h2>How the money moved</h2><span class="aside">money is pooled: no sale is tied to one buy</span></div>
       <div class="card flowcard"><div class="flowwrap"><div class="flowcol" id="fl">${srcs.map(x => fcard(x, 'l')).join('')}</div><div class="flowmid" id="fm"></div><div class="flowcol" id="fr">${uses.map(x => fcard(x, 'r')).join('')}</div></div></div></section>
     <section><div class="sec-h"><h2>Each holding</h2><span class="aside">purchases, average cost before and after, results</span></div><div class="legs">${[...sold, ...bought].map(legCard).join('')}</div></section>
-    ${sw ? `<section><div class="sec-h"><h2>Since the switch</h2><span class="aside">from the trade prices to the latest saved prices</span></div><div class="card pad">
+    <div class="w2">${sw ? `<section><div class="sec-h"><h2>Since the switch</h2><span class="aside">from the trade prices to the latest saved prices</span></div><div class="card pad">
       ${bar('What we bought', sw.bought)}${bar('What we sold', sw.sold)}
       <p style="margin:14px 0 0;font-weight:650">${sw.edge === null ? 'A price is missing, so no verdict yet.' : Math.abs(sw.edge) < 0.0005 ? 'Even so far.' : `<span class="${sw.edge > 0 ? 'up' : 'down'}">The switch is ${sw.edge > 0 ? 'ahead' : 'behind'} by ${(Math.abs(sw.edge) * 100).toFixed(1)} points so far.</span>`}</p>
       <p class="note">Each side is weighted by the money that went out or came in. Sold stocks keep being priced for 90 days after the sale so this stays measurable.</p></div></section>` : ''}
     <section><div class="sec-h"><h2>Notes and sources</h2></div><div class="card pad note">
       <p>Trades are recorded from the portfolio manager's written report (decision D4). ${est ? 'Prices marked ~ or EST are the market price at the time of the trade; the club does not receive exact fills.' : ''} Fees were not stated and are not included.</p>
       ${m.cash ? '<p>Cash figures come from the member\'s trade report: the balance after the trades and the amount spent from cash. Cash before is those two added together; no earlier balance is on record.</p>' : ''}
-      <p>Average cost follows the club's records: a sale takes the same share of every lot. Statement positions have no purchase date on record.</p></div></section>`;
+      <p>Average cost follows the club's records: a sale takes the same share of every lot. Statement positions have no purchase date on record.</p></div></section></div>`;
   // ribbons line up with the cards on both sides
   const fm = $('fm');
   if (fm.offsetWidth) {

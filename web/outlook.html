@@ -42,13 +42,13 @@
   </section>
 
   <section><div class="sec-h"><h2>Scorecard</h2><span class="aside" id="sc-aside"></span></div>
-    <div class="card pad"><div id="score"></div><p class="note" id="score-note"></p></div>
-    <div class="card pad" style="margin-top:16px" id="back-card"><h3>Since Sept 22, looking back</h3><div id="back" style="margin-top:8px"></div><p class="note" id="back-note"></p></div></section>
+    <div class="w2"><div class="card pad"><div id="score"></div><p class="note" id="score-note"></p></div>
+    <div class="card pad" id="back-card"><h3>Since Sept 22, looking back</h3><div id="back" style="margin-top:8px"></div><p class="note" id="back-note"></p></div></div></section>
 
   <section><div class="sec-h"><h2>Holding by holding</h2><span class="aside">click a column to sort</span></div>
-    <div class="card pad dots"><div id="odots"></div>
+    <div class="w2 w2-xl"><div class="card pad dots"><div id="odots"></div>
       <div class="legend"><span><b style="color:var(--gold)">●</b> analyst consensus target</span><span><b style="color:var(--spy)">◇</b> CAPM expected return</span><span><i style="border-color:color-mix(in srgb,var(--gold) 40%,transparent);border-top-width:4px"></i>lowest to highest analyst target</span></div></div>
-    <div class="card" style="overflow:hidden;margin-top:16px"><div class="tbl-wrap"><table class="tbl" id="otbl"></table></div></div>
+    <div class="card" style="overflow:hidden;align-self:start"><div class="tbl-wrap"><table class="tbl" id="otbl"></table></div></div></div>
     <p class="note" id="o-note"></p></section>
 </main>
 <script type="module">
@@ -114,7 +114,7 @@ function drawCone() {
   timeChart($('cone'), {
     series: [{ id: 'm', name: 'Median', cls: 's-club', width: 2.4, points: cs.map(c => ({ t: tf(c.years), y: toY(c.p50) })) }],
     bands: [{ cls: 'outer s-club', points: cs.map(c => ({ t: tf(c.years), lo: toY(c.p05), hi: toY(c.p95) })) }, { cls: 'inner s-club', points: cs.map(c => ({ t: tf(c.years), lo: toY(c.p25), hi: toY(c.p75) })) }],
-    base: X.d ? base : 0, yFmt: fmt, endFmt: fmt, height: w => (w < 560 ? 240 : 300), zoom: false,
+    base: X.d ? base : 0, yFmt: fmt, endFmt: fmt, height: w => (w < 560 ? 240 : Math.round(Math.max(300, Math.min(520, w * 0.4)))), zoom: false,
     tipExtra: t => { const y = (t - start) / (365.25 * DAY), c = cone(E, sigma, y); return [{ key: 's-muted', label: 'middle half', value: `${fmt(toY(c.p25))} to ${fmt(toY(c.p75))}` }, { key: 's-muted', label: '90% of paths', value: `${fmt(toY(c.p05))} to ${fmt(toY(c.p95))}` }]; },
   });
   const y = months / 12, c = cone(E, sigma, y), pl = probBelow(E, sigma, y, 0);
