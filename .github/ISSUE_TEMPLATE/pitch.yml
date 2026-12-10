@@ -1,0 +1,80 @@
+name: Pitch
+description: A stock was pitched to the club. One issue per pitch. Feeds the pitch archive (issue #43, data/source/pitches.json).
+title: "Pitch: "
+labels: ["pitch"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fill this in from the club's own records: the pitch deck, the meeting notes, the vote. **Only club records and public sources count. Nothing is invented:** do not write a thesis, target or vote count from memory, or from an AI summary that you did not check against the records. Leave a field empty if the records do not say.
+        This repository is public. Hide account numbers and do not add anyone's personal details.
+  - type: input
+    id: date
+    attributes:
+      label: Date of the pitch
+      placeholder: 2026-11-10
+    validations:
+      required: true
+  - type: input
+    id: symbol
+    attributes:
+      label: Ticker symbol
+      placeholder: MU
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: Buy or sell
+      options: ["Buy", "Sell"]
+    validations:
+      required: true
+  - type: textarea
+    id: thesis
+    attributes:
+      label: Thesis
+      description: Two or three sentences, in the words of the deck or the meeting notes.
+  - type: input
+    id: target_price
+    attributes:
+      label: Target price (USD), if the pitch gave one
+      placeholder: "1000"
+  - type: input
+    id: target_date
+    attributes:
+      label: Target date, if the pitch gave one
+      placeholder: 2027-11-10
+  - type: textarea
+    id: vote
+    attributes:
+      label: Vote result
+      description: Passed or failed, and the counts for, against and abstain if the records have them. Leave empty if no vote was held or recorded.
+      placeholder: "Passed: 9 for, 2 against, 1 abstain"
+  - type: textarea
+    id: presenters
+    attributes:
+      label: Presenters (only with their consent)
+      description: Name a member only if that member agreed to be named on a public site. Otherwise leave this empty; the pitch is listed without names.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: Every presenter named above agreed to be named on the public site (leave unticked if no one is named).
+  - type: input
+    id: deck_url
+    attributes:
+      label: Link to the deck
+      description: A link the club can open. Leave empty if the deck is private or coursework; do not upload private files here.
+  - type: textarea
+    id: trades
+    attributes:
+      label: Trades that came from this pitch, if any
+      description: 'The trade issue or the trade date, for example "Record trade: MU, Nov 11".'
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: Where each answer above comes from (deck, meeting notes and their date, vote record). Required.
+    validations:
+      required: true
