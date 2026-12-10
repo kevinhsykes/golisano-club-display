@@ -82,7 +82,7 @@ import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuot
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, arrow, dir, fmtShortDate, fmtYmd, fmtTime, fmtDay, el } from './core.js';
 import { esc, sparkline } from './ui.js';
 import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
-import { timeChart } from './charts.js';
+import { timeChart, fitHeight } from './charts.js';
 import { $, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections } from './site.js';
 import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel } from './club.js';
 
@@ -179,7 +179,7 @@ async function renderPerf() {
   $('perf-title').textContent = usd ? (d ? 'Value of the holdings' : 'Holdings index (Sept 22 = 100)') : 'Return, with the same start for every line';
   timeChart($('perf'), {
     series, markers, base: usd ? baseVal : 0, yFmt, tipFmt, endFmt: v => (usd ? yFmt(v) : fmtPct(v, 1)),
-    height: w => (w < 560 ? 250 : 330),
+    height: fitHeight(250, 330),
     tipExtra: t => {
       const i = D.t.indexOf(t);
       if (i <= 0 || usd) return [];

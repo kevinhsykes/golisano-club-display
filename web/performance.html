@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="site.css">
 <style>
 .rt { width: 100%; border-collapse: collapse; font-size: 14px; }
-.rt th, .rt td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rt th, .rt td { padding: 10px clamp(6px, 0.7vw, 12px); text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .rt th { font: 650 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .rt th:first-child, .rt td:first-child { text-align: left; }
 .rt tr.club td { font-weight: 700; }
@@ -22,7 +22,7 @@
 .sum3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
 .sum3 > div { padding: 16px 20px; border-left: 1px solid var(--line); } .sum3 > div:first-child { border-left: 0; }
 @media (max-width: 760px) { .sum3 { grid-template-columns: 1fr; } .sum3 > div { border-left: 0; border-top: 1px solid var(--line); } .sum3 > div:first-child { border-top: 0; } }
-.swcards { display: grid; gap: 16px; }
+.swcards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr)); }
 </style>
 </head>
 <body>
@@ -37,21 +37,23 @@
 
   <section style="margin-top:16px"><div class="card sum3" id="sum3"></div></section>
 
-  <section class="g21">
+  <div class="w21">
     <div class="card pad"><div class="head"><h3 id="bars-title">Contribution by holding</h3><span class="chart-hint">click a bar to chart it below</span></div><div id="bars" style="margin-top:12px"></div></div>
-    <div class="card pad"><div class="head"><h3>Picks against SPY</h3></div><div id="picks" style="margin-top:12px"></div></div>
-  </section>
+    <div class="stack">
+      <div class="card pad"><div class="head"><h3>Picks against SPY</h3></div><div id="picks" style="margin-top:12px"></div></div>
+      <div class="card pad"><div class="head"><h3>Month by month</h3><span class="chart-hint">club return, time-weighted</span></div><div id="months" style="margin-top:12px"></div></div>
+    </div>
+  </div>
 
-  <section><div class="card chart-card"><div class="head"><h3>Contribution over time</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover for values</span></div>
+  <div class="w2">
+    <section><div class="card chart-card"><div class="head"><h3>Contribution over time</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover for values</span></div>
     <div class="controls"><div id="c-lines"></div></div>
     <div id="cumchart" style="margin-top:8px"></div>
     <p class="note">Running total of each chosen holding's contribution, in percentage points of the club's return, from the start of the range. Lines that end above zero helped.</p></div></section>
-
-  <section><div class="sec-h"><h2>Against the benchmarks</h2><span class="aside">same start for every line</span></div>
+    <section><div class="sec-h"><h2>Against the benchmarks</h2><span class="aside">same start for every line</span></div>
     <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="rt" id="rt"></table></div></div>
     <p class="note">Club: time-weighted return, so money moved by a trade is not gain or loss. S&amp;P 500: SPY, with its dividends when the club's dividends are counted. Nasdaq-100 (QQQ), Russell 2000 (IWM) and S&amp;P 500 equal weight (RSP) are price only: their dividends are not saved. The first point for those three is the Sept 22 close; the club and SPY start at the statement (9:45 AM).</p></section>
-
-  <section><div class="sec-h"><h2>Month by month</h2></div><div class="card pad"><div id="months"></div></div></section>
+  </div>
 
   <section><div class="sec-h"><h2>Switch check</h2><span class="aside">what we sold against what we bought, since each trade day</span></div>
     <div class="swcards" id="sw"></div>
@@ -61,7 +63,7 @@
 import { swapCheck, moveHeadline, kindLabel, fmtPct, fmtPrice, dir, fmtYmd, fmtShortDate } from './core.js';
 import { esc } from './ui.js';
 import { startIndex, rangeStart, linkedContrib, monthlyReturns } from './analytics.js';
-import { timeChart, hbars, columns, fillTip } from './charts.js';
+import { timeChart, hbars, columns, fillTip, fitHeight } from './charts.js';
 import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories } from './site.js';
 import { summary, BENCH, benchLevels, groupOf, hasSectors, sym, ymdLabel } from './club.js';
 
@@ -119,7 +121,7 @@ async function render() {
   hbars($('picks'), [
     { label: 'SPY', sub: `${Math.round(wSpy * 100)}% weight at start`, value: spyC, cls: 'spy', tip: t => fillTip(t, 'Our SPY position', [{ label: 'pts of the club\'s return', value: pts(spyC) }]) },
     { label: 'Stock picks', sub: `${Math.round((1 - wSpy) * 100)}%`, value: picksC, cls: 'club', tip: t => fillTip(t, 'All other holdings, including ones sold since', [{ label: 'pts of the club\'s return', value: pts(picksC) }]) },
-  ], { fmt: pts, labelW: 90, height: 34 });
+  ], { fmt: pts, labelW: 190, height: 34 });
   $('picks').insertAdjacentHTML('beforeend', `<p class="note">${picksC < spyC ? 'The stock picks did worse than the S&amp;P 500 position over this range.' : 'The stock picks did better than the S&amp;P 500 position over this range.'} Contribution mixes size and return: a bigger position moves the total more.</p>`);
   drawCum(i0, iEnd, rows);
   await drawBenchTable(iEnd);
@@ -140,7 +142,7 @@ function drawCum(i0, iEnd, rows) {
     for (let d = i0 + 1; d <= iEnd; d++) { acc += ((D.contrib[s]?.[d] || 0) + (withDiv ? D.divContrib[s]?.[d] || 0 : 0)) * g; g *= 1 + D.ret[d]; points.push({ t: D.t[d], y: acc }); }
     return { id: s, name: sym(s), cls: k < PAL.length ? PAL[k] : 's-muted', points, width: 2 };
   });
-  timeChart($('cumchart'), { series, base: 0, yFmt: v => `${(v * 100).toFixed(1)}`, tipFmt: v => `${pts(v)} pts`, endFmt: v => pts(v), height: w => (w < 560 ? 240 : 300) });
+  timeChart($('cumchart'), { series, base: 0, yFmt: v => `${(v * 100).toFixed(1)}`, tipFmt: v => `${pts(v)} pts`, endFmt: v => pts(v), height: fitHeight(240, 300) });
 }
 // iEnd: the same last close as the bars and the "Club return" figure above (the live point has no
 // per-holding split), so the table's club row and that figure agree for the same range.

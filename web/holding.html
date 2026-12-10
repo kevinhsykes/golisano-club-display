@@ -18,6 +18,8 @@
 @media (max-width: 900px) { .pos { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pos > div:nth-child(4) { border-left: 0; } .pos > div:nth-child(n+4) { border-top: 1px solid var(--line); } }
 @media (max-width: 520px) { .pos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pos > div { border-left: 0 !important; border-top: 1px solid var(--line); } .pos > div:nth-child(-n+2) { border-top: 0; } .pos > div:nth-child(even) { border-left: 1px solid var(--line) !important; } }
 .wk52 { margin-top: 14px; }
+.hside > div { display: flex; flex-direction: column; } .hside .sec-h { margin-top: 0 !important; } .hside > div > .card + .sec-h { margin-top: 22px !important; }
+@media (min-width: 900px) and (max-width: 1279.98px) { .hside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -30,7 +32,7 @@
 import { compute, projectionStatus, positionChart, shortName, newestQuote, fetchJson, selectNews, ago, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, arrow, dir, fmtShortDate, fmtYmd, el } from './core.js';
 import { esc } from './ui.js';
 import { sinceContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart } from './analytics.js';
-import { timeChart } from './charts.js';
+import { timeChart, fitHeight } from './charts.js';
 import { $, params, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, history, palette } from './site.js';
 import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym } from './club.js';
 
@@ -67,11 +69,11 @@ function chart() {
     const p0 = pts[0].y, s0 = sm.get(pts[0].ymd) ?? [...sm.values()][0];
     const series = [{ id: 'px', name: sym(SYM), cls: 's-club', area: true, width: 2.4, points: pts.map(p => ({ t: p.t, y: p.y / p0 - 1 })) },
       { id: 'spy', name: 'S&P 500 (SPY)', short: 'S&P 500', cls: 's-spy', dash: true, points: pts.filter(p => p.ymd && sm.get(p.ymd)).map(p => ({ t: p.t, y: sm.get(p.ymd) / s0 - 1 })) }];
-    timeChart(host, { series, markers: markers.map(m => ({ ...m, y: undefined, series: 'px' })), base: 0, yFmt: v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: w => (w < 560 ? 250 : 340) });
+    timeChart(host, { series, markers: markers.map(m => ({ ...m, y: undefined, series: 'px' })), base: 0, yFmt: v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: fitHeight(250, 340) });
   } else {
     timeChart(host, {
       series: [{ id: 'px', name: sym(SYM), cls: 's-px', area: true, width: 2, points: pts, label: `$${fmtPrice(pts.at(-1).y)}` }],
-      markers, steps, yFmt: v => `$${v >= 1000 ? v.toFixed(0) : v.toFixed(v < 20 ? 2 : 0)}`, tipFmt: v => `$${fmtPrice(v)}`, height: w => (w < 560 ? 250 : 340),
+      markers, steps, yFmt: v => `$${v >= 1000 ? v.toFixed(0) : v.toFixed(v < 20 ? 2 : 0)}`, tipFmt: v => `$${fmtPrice(v)}`, height: fitHeight(250, 340),
       tipExtra: t => {
         if (!row || !showAvg) return [];
         const st = pc.steps.filter(s => s.t <= t && s.y !== null).at(-1);
@@ -142,14 +144,18 @@ function render() {
     <div class="h-head"><div><div class="kicker">${esc(row ? `${industryOf(row)}${row.sector ? ' · ' + row.sector : ''}` : (watch ? 'Sold · still priced' : ''))}</div><h1>${esc(sym(SYM))}<span>${esc(name)}</span></h1></div>
       <div class="h-px"><b>${hasPx ? fmtDollarPrice(price) : '<span class="muted">no saved price</span>'}</b><div class="${dir(day ?? 0)}">${day === null || !Number.isFinite(day) ? '' : `${arrow(day)} ${fmtPct(day)} on the day`}</div></div></div>
     ${pos}
+    <div class="w21 hgrid"><div class="stack">
     <section><div class="card chart-card"><div class="head"><h3>${vsSpy ? `${esc(sym(SYM))} against the S&amp;P 500` : 'Price, with our trades'}</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover for values</span></div>
       <div class="controls"><div id="c-range"></div><div id="c-opts"></div></div>
       <div id="chart" style="margin-top:8px"></div>
       <div class="legend">${showTr ? '<span><b class="up">▲</b> buy</span><span><b class="down">▼</b> sale</span>' : ''}${row && showAvg && !vsSpy ? '<span><i class="lk s-gold dash"></i>our average cost after each trade</span>' : ''}<span>Daily closes, ${esc(hist?.source || 'saved history')}</span></div>
       ${hist?.week52_high && hasPx ? `<div class="note wk52">52-week range $${fmtPrice(hist.week52_low)} – $${fmtPrice(hist.week52_high)} · price is ${fmtPct(price / hist.week52_high - 1, 1)} from the high${dd ? ` · deepest fall in the past year ${fmtPct(dd.max, 1)}` : ''}</div>` : ''}</div></section>
     ${row ? `<section><div class="sec-h"><h2>Lots</h2><span class="aside">one row per purchase, the way Fidelity and Schwab show a position</span></div>${lotsHtml}</section>` : ''}
-    <section class="g2">
+    ${news && news.items.length ? `<section><div class="sec-h"><h2>Headlines</h2><span class="aside">Yahoo Finance feed, last 14 days</span></div><div class="card pad"><ul class="news newscols" id="hnews"></ul></div></section>` : ''}
+    </div>
+    <aside class="stack hside">
       <div>
+        ${row?.description ? `<div class="sec-h"><h2>About</h2></div><div class="card pad about"><p style="margin:0">${esc(row.description)} ${row.ir_url ? `<a href="${esc(row.ir_url)}" target="_blank" rel="noopener">${row.type === 'etf' ? 'Fund objective and holdings' : 'Investor relations'} ↗</a>` : ''}</p></div>` : ''}
         <div class="sec-h"><h2>Our trades</h2></div><div class="card pad">${tradeRows}</div>
         ${pitches.length ? `<div class="sec-h" style="margin-top:22px"><h2>Pitches</h2></div><div class="card pad">${pitches.map(p => `<p style="margin:0 0 10px"><b>${esc(fmtYmd(p.date))}</b> · ${esc(p.side || '')}${p.vote?.result ? ` · vote ${esc(p.vote.result)}` : ''}<br>${esc(p.thesis || '')}</p>`).join('')}</div>` : ''}
         <div class="sec-h" style="margin-top:22px"><h2>${term('dividend', 'Dividends')}</h2><span class="aside">${nx ? `next ${term('exdate', 'ex-date')} ${esc(ymdLabel(nx.date))}` : ''}</span></div><div class="card pad">${divs.length ? `<table class="mini" style="margin:0"><tr><th>Ex-date</th><th>Status</th><th>Per share</th>${d ? '<th>Amount</th>' : ''}</tr>${divs.map(x => `<tr><td>${esc(ymdLabel(x.ex_date))}</td><td>${esc(x.status_text || '')}</td><td>${fmtPerShare(x.per_share)}</td>${d ? `<td>${fmtUsd(Number(x.amount), true)}</td>` : ''}</tr>`).join('')}</table>` : '<p class="note" style="margin:0">No dividends since Sept 22.</p>'}
@@ -163,9 +169,8 @@ function render() {
           <tr><td>${term('capm', 'CAPM expected return')}</td><td>${pj.capm === null ? '—' : fmtPct(pj.capm, 1)}</td></tr>
           <tr><td>Since recorded</td><td class="${dir(pj.actual ?? 0)}">${pj.actual === null ? '—' : fmtPct(pj.actual, 1)}</td></tr></table>
           <p class="note">Target: ${esc(pj.target?.source || 'none listed')}${pj.target?.source_url ? ` (<a href="${esc(pj.target.source_url)}" target="_blank" rel="noopener">source</a>)` : ''}. CAPM: ${(Number(ps.rec.risk_free.value) * 100).toFixed(2)}% (1-year Treasury) + beta ${pj.beta === null ? '—' : pj.beta.toFixed(2)} × ${(Number(ps.rec.market_premium.value) * 100).toFixed(2)}% (Damodaran implied ERP). Bar: gold tick = consensus, blue = the price CAPM implies, dark = today.</p></div>` : ''}
-        ${news && news.items.length ? `<div class="sec-h" style="margin-top:22px"><h2>Headlines</h2><span class="aside">Yahoo Finance feed, last 14 days</span></div><div class="card pad"><ul class="news" id="hnews"></ul></div>` : ''}
-      </div></section>
-    ${row?.description ? `<section><div class="sec-h"><h2>About</h2></div><p style="max-width:860px;margin:0">${esc(row.description)} ${row.ir_url ? `<a href="${esc(row.ir_url)}" target="_blank" rel="noopener">${row.type === 'etf' ? 'Fund objective and holdings' : 'Investor relations'} ↗</a>` : ''}</p></section>` : ''}
+      </div></aside>
+    </div>
     <nav class="prevnext" aria-label="Other holdings"><a href="${link(`holding.html?s=${encodeURIComponent(prev)}`)}">← ${esc(sym(prev))} <kbd class="pill2">[</kbd></a><a href="${link('index.html')}">All holdings</a><a href="${link(`holding.html?s=${encodeURIComponent(next)}`)}"><kbd class="pill2">]</kbd> ${esc(sym(next))} →</a></nav>`;
   if (news && $('hnews')) $('hnews').replaceChildren(...news.items.map(i => el('li', {}, el('a', { href: i.link, target: '_blank', rel: 'noopener' }, i.title), i.teaser ? el('span', { class: 'teaser' }, i.teaser) : null, el('span', { class: 'meta' }, ago(Date.parse(i.published_utc), Date.now()) + (i.publisher ? ` · ${i.publisher}` : '')))));
   segmented($('c-range'), [{ v: '1m', label: '1M' }, { v: '3m', label: '3M' }, { v: 'since', label: 'Since Sept 22' }, { v: '1y', label: '1Y' }], range, v => { range = v; state.set({ range }); chart(); }, 'Range');

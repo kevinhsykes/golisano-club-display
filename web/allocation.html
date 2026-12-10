@@ -28,17 +28,18 @@
   <div class="ph"><div><div class="kicker">Allocation</div><h1>Where the money is</h1>
     <p>Each box is a holding, sized by its <span data-learn="weight">weight</span> and coloured by how it has done. Click one for its page.</p></div></div>
   <div class="controls"><span class="ctl-lab">Group</span><div id="c-group"></div><span class="ctl-lab">Colour</span><div id="c-color"></div></div>
-  <section class="g21" style="margin-top:14px">
+  <section class="w21" style="margin-top:14px">
     <div class="card pad"><div id="tmap" class="chost"></div><div class="tm-legend" id="tm-legend"></div></div>
     <div class="card pad"><h3>Concentration</h3><div class="conc" id="conc" style="margin-top:14px"></div></div>
   </section>
-  <section class="g2">
+  <section class="w2">
     <div class="card pad"><div class="head"><h3 id="gw-title">Weight by group</h3></div><div id="gw" style="margin-top:12px"></div></div>
     <div class="card pad"><div class="head"><h3>Weights since Sept 22</h3><span class="chart-hint">hover for values</span></div><div class="controls" style="margin-top:8px"><div id="c-wsel"></div></div><div id="wchart" style="margin-top:8px"></div>
       <p class="note">A weight moves when the price moves (a winner grows) and when we trade. Daily, at each close.</p></div>
   </section>
   <p class="note" id="grp-note"></p>
 
+  <div class="w2 w2-xl">
   <section id="cov-sec" hidden><div class="sec-h"><h2>Sector coverage against the S&amp;P 500</h2><span class="aside" id="cov-aside"></span></div>
     <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl cov" id="cov"></table></div></div>
     <p class="note" id="cov-note"></p></section>
@@ -46,12 +47,13 @@
   <section id="lt-sec" hidden><div class="sec-h"><h2>Look-through: what we own, counting SPY</h2><span class="aside" id="lt-aside"></span></div>
     <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl" id="lt"></table></div></div>
     <p class="note" id="lt-note"></p></section>
+  </div>
 </main>
 <script type="module">
 import { fmtPct, fmtWeight, fmtUsd, dir } from './core.js';
 import { esc, treemap } from './ui.js';
 import { concentration, sinceContrib } from './analytics.js';
-import { hbars, timeChart, fillTip, markTip, divColor } from './charts.js';
+import { hbars, timeChart, fillTip, markTip, divColor, fitHeight } from './charts.js';
 import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term } from './site.js';
 import { summary, groupOf, hasSectors, sym } from './club.js';
 
@@ -170,7 +172,7 @@ function drawWeights() {
   const n = D.t.length - (D.live ? 1 : 0);
   timeChart($('wchart'), {
     series: show.slice(0, 8).map((s, k) => ({ id: s, name: sym(s), cls: PAL[k] || 's-muted', width: 2, points: D.t.slice(0, n).map((t, i) => ({ t, y: D.weight[s][i] })) })),
-    yFmt: v => `${Math.round(v * 100)}%`, tipFmt: v => fmtWeight(v), endFmt: v => fmtWeight(v), height: w => (w < 560 ? 220 : 260), base: null,
+    yFmt: v => `${Math.round(v * 100)}%`, tipFmt: v => fmtWeight(v), endFmt: v => fmtWeight(v), height: fitHeight(220, 260), base: null,
   });
 }
 render();

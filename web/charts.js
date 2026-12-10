@@ -52,6 +52,10 @@ export function timeTicks(t0, t1, maxTicks = 6) {
 }
 const monthFmt = t => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short' }).format(t);
 
+// Chart height for a width: `phone` below 560px, otherwise grows with the width (30% of it) from `base` up to
+// 1.5 x base, so a chart in a wide card keeps its shape instead of turning into a flat strip.
+export const fitHeight = (phone, base) => w => (w < 560 ? phone : Math.round(Math.max(base, Math.min(base * 1.5, w * 0.3))));
+
 // ---------- one tooltip element per chart ----------
 function tipFor(host) {
   let tip = host.querySelector(':scope > .ctip');
@@ -182,7 +186,7 @@ function watchWidth(host, fn) {
 
 function render(host, o, state) {
   const W = Math.max(280, host.clientWidth || 600), narrow = W < 560;
-  const H = o.height ? (typeof o.height === 'function' ? o.height(W) : o.height) : (narrow ? 240 : 320);
+  const H = o.height ? (typeof o.height === 'function' ? o.height(W) : o.height) : fitHeight(240, 320)(W);
   const font = narrow ? 11 : 12;
   const padL = 4, padT = 14, padB = 26;
   const visible = o.series.filter(s => !s.hidden && s.points.length);
