@@ -332,6 +332,7 @@ syntax in the workflow file" (Events that trigger workflows, above). Today that 
 | The headlines panel is empty | Open the last scheduled `pages` run, open the build job, and read the "Refresh saved prices" step. Look for the line "... headlines from ... holdings; failed: ...". Yahoo can stop its feeds. A failure here never stops prices or the deploy. |
 | NYSE announces a special closure (for example a national day of mourning) | Add the date (`YYYY-MM-DD`) to `weekday_holidays` in `data/source/xnys-calendar.json` through a pull request. Without it, the pages treat the day as open and can show the yellow banner. |
 | TV shows "Exchange calendar needs updating" | The calendar file ran out. See README, "Yearly". |
+| A `pages` run fails at "Commit refreshed prices" with "push declined" or "rule violations" | The `main needs checks` ruleset (Settings > Rules > Rulesets) only lets the refresh push with the `price-refresh` deploy key. Check that Settings > Deploy keys still lists `price-refresh` with write access and that the secret `PRICE_REFRESH_DEPLOY_KEY` exists (Settings > Secrets and variables > Actions). To replace the key, make a new pair, add the public half as the deploy key and the private half as the secret. To unblock the prices right away, set the ruleset to Disabled, then fix the key. |
 
 ## Kevin's backup refresh (goes away at the handoff)
 
