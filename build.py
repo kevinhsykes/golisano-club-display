@@ -181,12 +181,20 @@ def dividend_events(dividends):
             yield sym, e
 
 
+# A dividend row with one of these statuses, or with a cash `total`, counts as money the club got.
+COUNTED_STATUS = {"earned", "paid", "received"}
+
+
 def check_data(positions, newest_quote, dividends=None):
     """Refuse source data that would show a number nobody can trace. Returns a list of problems.
     - every trade quotes where it came from (`source`; AGENTS.md hard rules);
     - an estimated price says how it was estimated (`price_note`; decision D4);
-    - a dividend counts only shares held before its ex-date, and none is dated after the newest
-      saved quote (an ex-date in the future has not happened yet)."""
+    - a dividend counts only shares held before its ex-date;
+    - a dividend whose ex-date is after the newest saved quote may be listed (an announced
+      dividend is normal data), but it is not earned yet, so it may not be counted as earned or
+      paid (`status` earned/paid/received, or a cash `total`).
+    A problem stops every build, the scheduled price refresh included, so only flag data that
+    would put a wrong number on a screen."""
     problems = []
     for t in positions.get("transactions") or []:
         tid = t.get("id") or f"{t.get('type')} {t.get('symbol')}"
@@ -203,8 +211,10 @@ def check_data(positions, newest_quote, dividends=None):
             if not ex:
                 problems.append(f"dividend {sym}: ex_date is missing")
                 continue
-            if ex > newest_day:
-                problems.append(f"dividend {sym} {ex}: ex-date is after the newest saved quote ({newest_day})")
+            counted = str(e.get("status") or "").lower() in COUNTED_STATUS or e.get("total") is not None
+            if ex > newest_day and counted:
+                problems.append(f"dividend {sym} {ex}: counted as earned or paid, but its ex-date is after the "
+                                f"newest saved quote ({newest_day}); list it without a status or total until then")
             if e.get("shares") is not None:
                 held, _ = holdings_at(positions, before_et_day_utc(ex))
                 held_before = held.get(sym, Decimal(0))

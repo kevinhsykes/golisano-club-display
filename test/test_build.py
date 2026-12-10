@@ -152,11 +152,20 @@ class BuildGuards(unittest.TestCase):
         self.assertIn("dividend MU 2026-11-11", r.stderr)
 
     def test_dividends_file_that_follows_the_rules_builds(self):
+        # Includes an announced dividend dated a year ahead: listed, not counted, so the build runs.
         (self.src / "dividends.json").write_text(json.dumps(
             {"events": [{"symbol": "MU", "ex_date": "2026-11-12", "amount_per_share": "0.15", "shares": "7"},
-                        {"symbol": "AAPL", "ex_date": "2026-11-12", "amount_per_share": "0.27"}]}))
+                        {"symbol": "AAPL", "ex_date": "2026-11-12", "amount_per_share": "0.27"},
+                        {"symbol": "AAPL", "ex_date": "2027-12-10", "amount_per_share": "0.27", "status": "announced"}]}))
         r = self.build()
         self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_announced_dividend_counted_as_paid_refuses(self):
+        (self.src / "dividends.json").write_text(json.dumps(
+            {"events": [{"symbol": "AAPL", "ex_date": "2027-12-10", "amount_per_share": "0.27", "status": "paid"}]}))
+        r = self.build()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("dividend AAPL 2027-12-10: counted as earned or paid", r.stderr)
 
 
 class DataChecks(unittest.TestCase):
@@ -191,14 +200,21 @@ class DataChecks(unittest.TestCase):
         self.assertEqual(self.check(div("2026-12-09")), [])
         self.assertEqual(self.check(div("2026-12-08")), [])
 
-    def test_ex_date_after_the_newest_quote_refuses(self):
-        div = {"events": [{"symbol": "AAPL", "ex_date": "2026-12-10", "amount_per_share": "0.27"}]}
-        self.assertIn("after the newest saved quote (2026-12-09)", self.check(div)[0])
+    def test_announced_dividend_is_allowed_but_not_counted(self):
+        # An announced dividend (ex-date after the newest quote) is normal data: it must never stop
+        # the scheduled price refresh. Counting it as earned or paid is the mistake.
+        div = lambda **kw: {"events": [{"symbol": "AAPL", "ex_date": "2026-12-10", "amount_per_share": "0.27", **kw}]}
+        self.assertEqual(self.check(div()), [])
+        self.assertEqual(self.check(div(status="announced")), [])
+        for counted in ({"status": "earned"}, {"status": "Paid"}, {"status": "received"}, {"total": "2.70"}):
+            problems = self.check(div(**counted))
+            self.assertEqual(len(problems), 1, counted)
+            self.assertIn("counted as earned or paid, but its ex-date is after the newest saved quote (2026-12-09)",
+                          problems[0])
         # A quote saved at 8 PM ET Dec 9 is Dec 10 in UTC, but still Dec 9 in New York.
-        self.assertIn("after the newest saved quote (2026-12-09)",
-                      build.check_data(self.POSITIONS, "2026-12-10T01:00:00Z", div)[0])
-        div["events"][0]["ex_date"] = "2026-12-09"
-        self.assertEqual(self.check(div), [])
+        self.assertIn("(2026-12-09)", build.check_data(self.POSITIONS, "2026-12-10T01:00:00Z", div(status="paid"))[0])
+        # Once the ex-date has passed, an earned dividend is fine.
+        self.assertEqual(self.check({"events": [{"symbol": "AAPL", "ex_date": "2026-12-09", "status": "earned"}]}), [])
 
 
 class PriceHistoryAge(unittest.TestCase):
