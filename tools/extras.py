@@ -24,6 +24,12 @@ def et_open_utc(ymd):
     return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def short_date(ymd):
+    """"Nov 16" (no platform-specific strftime flags, so it runs on Windows too)."""
+    d = datetime.date.fromisoformat(ymd)
+    return f"{d:%b} {d.day}"
+
+
 # ---------- dividends ----------
 def dividends_received(positions, events, today):
     """One row per dividend the club was owed: shares held at the start of the ex-date x amount per share,
@@ -38,10 +44,15 @@ def dividends_received(positions, events, today):
         if n <= 0:
             continue
         amt = (n * dec(e["amount_per_share"])).quantize(CENT, ROUND_HALF_UP)
-        status = "pay date unknown" if not e.get("pay_date") else "paid" if e["pay_date"] <= today else "owed"
-        out.append({"symbol": e["symbol"], "ex_date": e["ex_date"], "pay_date": e.get("pay_date"),
+        pay = e.get("pay_date")
+        status = "pay date unknown" if not pay else "paid" if pay <= today else "owed"
+        # D12: what the pages say. "Paid" is from public records, not a brokerage statement.
+        status_text = (f"earned {short_date(e['ex_date'])}; " + (
+            f"paid {short_date(pay)} per public records" if status == "paid" else
+            f"pays {short_date(pay)} per public records" if status == "owed" else "pay date not found in public records"))
+        out.append({"symbol": e["symbol"], "ex_date": e["ex_date"], "pay_date": pay,
                     "record_date": e.get("record_date"), "per_share": dec(e["amount_per_share"]),
-                    "shares": n, "amount": amt, "status": status, "source": e.get("source"),
+                    "shares": n, "amount": amt, "status": status, "status_text": status_text, "source": e.get("source"),
                     "source_urls": e.get("source_urls", [])})
     return out
 

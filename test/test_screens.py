@@ -33,7 +33,9 @@ class TvPanels(unittest.TestCase):
 
     def test_real_tv_page(self):
         names = screens.tv_panels((ROOT / "web" / "tv.html").read_text(encoding="utf-8"))
-        for name in ("new", "trades", "movers", "hundred", "chart", "months"):
+        # movers and hundred are aliases of heat and overview (tv.html ALIAS; test_links checks them),
+        # so their slides are photographed once, under the slide's own name.
+        for name in ("overview", "moves", "new", "trades", "heat", "chart", "months"):
             self.assertIn(name, names)
         self.assertNotIn("title", names)
 

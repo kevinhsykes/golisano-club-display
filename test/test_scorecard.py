@@ -175,6 +175,33 @@ class StopLoss(unittest.TestCase):
         self.assertNotIn("stop", mu)
 
 
+    def test_tv_draws_the_stop_on_holdings_and_new_positions(self):
+        tv = (ROOT / "web" / "tv.html").read_text(encoding="utf-8")
+        self.assertIn("stopLine(r)", tv)
+        self.assertRegex(tv, r"stop-\$\{r\.stopLevel\}")
+        self.assertIn("Stop-loss $${fmtPrice(r.stopPrice)}", tv)
+
+
+class Wording(unittest.TestCase):
+    def test_no_trade_waits_for_an_exact_fill(self):
+        # D4: the club gets no exact brokerage fills, so no estimated trade may say one is coming.
+        pos = json.loads((ROOT / "data" / "source" / "positions.json").read_text())
+        for tr in pos["transactions"]:
+            if tr.get("estimated"):
+                self.assertIs(tr.get("fill_expected"), False, tr["id"])
+                self.assertNotIn("replaced when", tr["price_note"], tr["id"])
+
+    def test_dividend_status_says_public_records(self):
+        # D12: "paid" is per public records, never a bare "paid" that suggests a statement confirmed it.
+        out = extras.dividends_received(positions([]), [
+            {"symbol": "AAA", "ex_date": "2026-10-01", "amount_per_share": "1", "pay_date": "2026-10-15"},
+            {"symbol": "BBB", "ex_date": "2026-10-01", "amount_per_share": "1", "pay_date": "2026-12-15"},
+            {"symbol": "BBB", "ex_date": "2026-11-01", "amount_per_share": "1"}], "2026-12-09")
+        self.assertEqual([d["status_text"] for d in out], [
+            "earned Oct 1; paid Oct 15 per public records", "earned Oct 1; pays Dec 15 per public records",
+            "earned Nov 1; pay date not found in public records"])
+
+
 class BuiltPayloads(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

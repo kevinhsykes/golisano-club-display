@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 69,
-  "python": 159,
-  "why_last_change": "The data-layer PR raised python to 159: test/test_daily.py and test/test_scorecard.py (lots, dividends, trade days, projections, scorecard, one valuation series, the public payload's new blocks)."
+  "python": 162,
+  "why_last_change": "The memo-and-TV PR raised python to 162: the TV stop-loss check, D4 (no trade waits for an exact fill) and D12 (dividend status says public records)."
 }

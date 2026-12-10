@@ -15,6 +15,8 @@ Site today: `https://kevinhsykes.github.io/golisano-club-display/`, written `SIT
 |---|---|---|
 | `SITE/index.html` | Portfolio page for phones and laptops: value with cash, day change, gain, beta, charts, holdings | Club members, through the Canvas link |
 | `SITE/tv.html` | The cafe TV: rotating panels at 1920x1080 | Yodeck screens |
+| `SITE/holding.html?s=SYMBOL` | One holding: price chart with our buys and sales and the average cost, lots, dividends, expectations | Members, from the portfolio page |
+| `SITE/moves.html?d=YYYY-MM-DD` | The memo for one trade day; the TV's QR code opens it. Without `?d`, the latest trade day | Anyone who scans the TV, and members |
 | `SITE/trades.html` | Every trade since the Sept 22 statement, with realized results and cost-basis steps | Members |
 | `SITE/screens.html` | Every TV address with a copy button, for whoever sets up Yodeck | Institute signage staff |
 | `SITE/board.html` | Prices-only board (TradingView widgets, no portfolio math) | Fallback public screen while the feed is open (O2) |
@@ -29,16 +31,21 @@ panels that have data.
 
 | Panel | Shows |
 |---|---|
-| `?panel=new` | Positions bought in the last 14 days, with any adopted stop-loss |
-| `?panel=trades` | Recent trades |
+| `?panel=overview` | Portfolio value, today, return since Sept 22 with dividends, gain, dividends earned, beta, and what $100 became against the S&P 500 |
+| `?panel=moves` | The latest trade day: one sentence, what was sold and bought, the money flow, average cost before and after, realized results, and a QR code to the memo page |
+| `?panel=new` | Positions bought in the last 14 days, with any adopted stop-loss. With none, the latest new positions, labelled with their age |
+| `?panel=trades` | Every trade with what the stock did since, and each switch: what we bought against what we sold |
 | `?panel=h1` | Holdings, largest first (first page) |
 | `?panel=h2` | Holdings (second page) |
-| `?panel=movers` | Today's biggest moves |
-| `?panel=hundred` | What $100 became: the club against the S&P 500 |
+| `?panel=heat` | Today across the portfolio: a heatmap sized by weight, with leaders and laggards |
+| `?panel=movers` | Today's biggest moves (the same slide as `?panel=heat`) |
+| `?panel=hundred` | What $100 became: the club against the S&P 500 (the right half of `?panel=overview`) |
 | `?panel=chart` | All saved history: club against the S&P 500, with trade markers |
 | `?panel=months` | Club against the S&P 500, month by month |
+| `?panel=score` | Are we beating the forecasts: actual since Sept 22 against the pace of analysts' targets and CAPM recorded from Sept 22 sources |
+| `?panel=outlook` | Analysts' targets and CAPM by holding, with rating counts (Dec 9 record) |
 
-Other options: `?amounts=hide` (percentages only), `?rotate=40` (seconds per panel).
+Other options: `?amounts=hide` (percentages only), `?rotate=40` (each panel 18 to 30 seconds by default; 40 doubles them).
 
 ## Screens and links outside GitHub
 

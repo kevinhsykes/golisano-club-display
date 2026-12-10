@@ -449,10 +449,15 @@ def disclosure(trades, cash=None, approx=None):
         not_counted = "Unrecorded fees are"
     else:
         not_counted = "Cash and unrecorded fees are"
-    text = (base + f". {not_counted} not included. Dividends are worked out from public records (ex-dividend "
-            "dates and amounts x shares held), with no brokerage statement to check against, and are shown "
-            "separately: the all-saved-history return is price only. It is time-weighted, so money moved by a "
-            "trade is not counted as gain or loss. ")
+    method = ("worked out from public records (ex-dividend dates and amounts x shares held), with no brokerage "
+              "statement to check against: the only one on record is from Sept 22")
+    if approx:
+        # The public payload has no dividend amounts, so its return is price only.
+        div = f"Dividends are {method}; they are not in these approximate figures, whose return is price only."
+    else:
+        div = f"Dividends are included, {method}."
+    text = (base + f". {div} {not_counted} not included. The return since Sept 22 is time-weighted, so money "
+            "moved by a trade is not counted as gain or loss. ")
     if approx:
         step = Decimal(approx["weight_step"]) * 100
         text += (f"Figures are approximate: weights are rounded to {step.normalize():f} point{'' if step == 1 else 's'} "
