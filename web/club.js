@@ -27,6 +27,7 @@ export function summary(P) {
   const beta = b.risk?.portfolio_beta ? Number(b.risk.portfolio_beta) : null;
   const tNow = newestQuote(P.quotes.items);
   const daily = dailyFrom(b, { t: tNow, ymd: etParts(new Date(tNow)).ymd, twr: clubPrice, twrTotal: club, value: S.total,
+    moves: Object.fromEntries(P.quotes.items.map(q => [q.symbol, Number(q.price) / Number(q.previous_close) - 1])),
     index: b.statement?.units_value ? S.total / Number(b.statement.units_value) * 100 : null });
   return { b, d, S, tg, dv, club, clubPrice, spy, spyPrice, cash, beta, tNow, daily };
 }
