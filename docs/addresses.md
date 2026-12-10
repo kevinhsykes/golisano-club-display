@@ -15,9 +15,19 @@ Site today: `https://kevinhsykes.github.io/golisano-club-display/`, written `SIT
 |---|---|---|
 | `SITE/index.html` | Portfolio page for phones and laptops: value with cash, day change, gain, beta, charts, holdings | Club members, through the Canvas link |
 | `SITE/tv.html` | The cafe TV: rotating panels at 1920x1080 | Yodeck screens |
-| `SITE/holding.html?s=SYMBOL` | One holding: price chart with our buys and sales and the average cost, lots, dividends, expectations | Members, from the portfolio page |
+| `SITE/holding.html?s=SYMBOL` | One holding: price with our trades and the average cost, lots, targets, beta, dividends, headlines | Members, from the portfolio page |
 | `SITE/moves.html?d=YYYY-MM-DD` | The memo for one trade day; the TV's QR code opens it. Without `?d`, the latest trade day | Anyone who scans the TV, and members |
 | `SITE/trades.html` | Every trade since the Sept 22 statement, with realized results and cost-basis steps | Members |
+| `SITE/performance.html` | What moved the return: contribution by holding, benchmarks, month by month, switch checks | Members |
+| `SITE/allocation.html` | Where the money is: treemap, concentration, sector coverage against the S&P 500, SPY look-through | Members |
+| `SITE/risk.html` | Beta, drawdown, volatility, correlation, market-vs-stock split, what-if | Members |
+| `SITE/outlook.html` | Analyst targets and CAPM, the Sept 22 scorecard, range of outcomes | Members |
+| `SITE/dividends.html` | Every dividend from public records, calendar, income by month and by holding | Members |
+| `SITE/calendar.html` | Earnings, ex-dividend and pay dates, trade days, market holidays; .ics download | Members |
+| `SITE/report.html?m=YYYY-MM` | Printable monthly report (`?m=` any month since Sept 2026) | Members, advisers |
+| `SITE/methods.html` | How every number is made, and the glossary | Anyone checking a number |
+| `SITE/feed.xml` | Atom feed of trade days (symbols and trade prices only; relative links) | Feed readers |
+| `SITE/og/` | Share-card images for each page, no portfolio numbers (`tools/og_images.py`) | Link previews |
 | `SITE/screens.html` | Every TV address with a copy button, for whoever sets up Yodeck | Institute signage staff |
 | `SITE/board.html` | Prices-only board (TradingView widgets, no portfolio math) | Fallback public screen while the feed is open (O2) |
 | `SITE/api/quotes` | The saved quotes as JSON (static file) | The pages |

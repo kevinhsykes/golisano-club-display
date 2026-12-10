@@ -33,6 +33,7 @@ import risk  # noqa: E402
 import extras  # noqa: E402
 import scorecard  # noqa: E402
 import daily as daily_mod  # noqa: E402
+import feed  # noqa: E402
 from holdings import symbols_ever  # noqa: E402
 from holdings import lots as lots_of, avg_cost_steps  # noqa: E402
 SRC = ROOT / "data" / "source"
@@ -742,6 +743,9 @@ def main(public, out):
         "scorecard": None if public else score,
         # Full payload only: one point per trading day since the statement (tools/daily.py), valued from
         # the same closing prices as `history` wherever a saved closing snapshot exists.
+        # What the S&P 500 benchmark holds (State Street; tools/snapshot_benchmark.py): sector and constituent
+        # weights of SPY, public data with no club figures.
+        "benchmark": load("benchmark-spy.json") if (SRC / "benchmark-spy.json").exists() else None,
         "daily": None if public else daily_block(positions, statement, calendar, divs, history_snaps + [current]),
         "calendar": calendar,
         # Newest daily close in web/data/history/SPY.json (the chart and risk figures use these files).
@@ -749,6 +753,8 @@ def main(public, out):
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=1, default=str), encoding="utf-8")
+    # Atom feed of trade days: symbols and trade prices only, never shares, dollars or cash (tools/feed.py).
+    (ROOT / "web" / "feed.xml").write_text(feed.atom(extras.moves_by_day(positions, names, None)), encoding="utf-8")
     write_version(ROOT / "web")
     print(f"wrote {out} ({'public' if public else 'full'}): "
           f"{len(holdings)} holdings, {len(history)} history points")

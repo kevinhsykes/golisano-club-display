@@ -1,0 +1,292 @@
+// Portfolio analytics for the web pages: ranges, drawdown, volatility, correlation, attribution,
+// what-if and the projection cone. Pure functions over plain arrays, no DOM, so test/analytics.test.mjs
+// checks each one against numbers worked out by hand. Every method here is also stated in words on
+// methods.html; keep the two in step.
+
+export const DAY = 86400000;
+export const TRADING_DAYS = 252;
+
+// ---------- the daily series from build.py (payload.daily) ----------
+// Returns { t, dates, twr, twrTotal, level, levelTotal, ret, value?, index? } with one entry per point.
+// level = 1 + twr (growth of 1 since the statement). Live point appended when quotes are newer than the
+// last close: its return comes from the caller (sinceStatement), so the page and the headline agree.
+export function dailyFrom(payload, live = null) {
+  const d = payload.daily;
+  if (!d || !Array.isArray(d.dates) || d.dates.length < 2) return null;
+  const out = {
+    t: d.ts.map(x => Date.parse(x)), dates: [...d.dates], twr: [...d.twr], twrTotal: [...(d.twr_total || d.twr)],
+    ret: [...d.ret], value: d.value ? d.value.map(Number) : null, index: d.index ? [...d.index] : null,
+    contrib: d.contrib || {}, divContrib: d.div_contrib || {}, weight: d.weight || {},
+  };
+  if (live && live.t > out.t.at(-1) + 60000 && Number.isFinite(live.twr)) {
+    const prev = out.twr.at(-1);
+    out.t.push(live.t); out.dates.push(live.ymd || out.dates.at(-1));
+    out.ret.push((1 + live.twr) / (1 + prev) - 1);
+    out.twr.push(live.twr);
+    out.twrTotal.push(Number.isFinite(live.twrTotal) ? live.twrTotal : (1 + out.twrTotal.at(-1)) * (1 + live.twr) / (1 + prev) - 1);
+    if (out.value) out.value.push(live.value ?? null);
+    if (out.index) out.index.push(live.index ?? null);
+    out.live = true;
+  }
+  out.level = out.twr.map(x => 1 + x);
+  out.levelTotal = out.twrTotal.map(x => 1 + x);
+  return out;
+}
+
+// The base point of a range: the last point at or before `fromMs` (0 when none or fromMs is null), so the
+// first day inside the range has its move counted. Always leaves at least 2 points.
+export function startIndex(ts, fromMs) {
+  if (fromMs === null || fromMs === undefined) return 0;
+  let i = 0;
+  for (let k = 0; k < ts.length; k++) if (ts[k] <= fromMs) i = k;
+  return Math.max(0, Math.min(i, ts.length - 2));
+}
+
+// Range presets. 'since' = everything since the statement.
+export function rangeStart(key, lastMs, firstMs) {
+  const back = { '1w': 7, '1m': 30, '3m': 91, '6m': 182, '1y': 365 }[key];
+  if (!back) return firstMs;
+  return Math.max(firstMs, lastMs - back * DAY);
+}
+
+// Growth levels rebased to 0% at index i0: (L_i / L_i0) - 1.
+export const rebase = (levels, i0 = 0) => levels.map(l => l / levels[i0] - 1);
+
+// Simple returns from a level series.
+export const returnsOf = levels => levels.slice(1).map((l, i) => l / levels[i] - 1);
+
+// ---------- statistics ----------
+export const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+// Sample standard deviation (n - 1). NaN below 2 values.
+export function stdev(xs) {
+  if (xs.length < 2) return NaN;
+  const m = mean(xs);
+  return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1));
+}
+export const annualVol = (rets, per = TRADING_DAYS) => stdev(rets) * Math.sqrt(per);
+
+// Rolling annualised volatility over `win` returns. Entry k covers returns k-win+1..k; null before that.
+export function rollingVol(rets, win = 20, per = TRADING_DAYS) {
+  return rets.map((_, k) => (k + 1 < win ? null : annualVol(rets.slice(k + 1 - win, k + 1), per)));
+}
+
+export function covariance(a, b) {
+  const n = Math.min(a.length, b.length);
+  if (n < 2) return NaN;
+  const ma = mean(a.slice(0, n)), mb = mean(b.slice(0, n));
+  let s = 0;
+  for (let i = 0; i < n; i++) s += (a[i] - ma) * (b[i] - mb);
+  return s / (n - 1);
+}
+export function correlation(a, b) {
+  const c = covariance(a, b), sa = stdev(a), sb = stdev(b);
+  return sa > 0 && sb > 0 ? c / (sa * sb) : NaN;
+}
+// beta of y on x (y = alpha + beta x): cov(x, y) / var(x)
+export function betaOf(x, y) {
+  const v = covariance(x, x);
+  return v > 0 ? covariance(x, y) / v : NaN;
+}
+
+// ---------- drawdown ----------
+// For a level series: drawdown at each point (L / running peak - 1), the deepest one, and whether the
+// series has climbed back to that peak since.
+export function drawdown(levels) {
+  let peak = -Infinity, peakI = 0, worst = 0, worstI = 0, worstPeakI = 0;
+  const dd = levels.map((l, i) => {
+    if (l > peak) { peak = l; peakI = i; }
+    const x = l / peak - 1;
+    if (x < worst) { worst = x; worstI = i; worstPeakI = peakI; }
+    return x;
+  });
+  const recoveredI = worst < 0 ? levels.findIndex((l, i) => i > worstI && l >= levels[worstPeakI]) : -1;
+  return { dd, max: worst, troughI: worstI, peakI: worstPeakI, recoveredI, current: dd.at(-1) };
+}
+
+// ---------- closes from web/data/history ----------
+// files: {sym: {closes: [{date, close}]}} -> Map(sym -> Map(date -> close))
+export function closeMaps(files) {
+  const m = new Map();
+  for (const [s, f] of Object.entries(files)) {
+    if (f && Array.isArray(f.closes)) m.set(s, new Map(f.closes.filter(c => c.close > 0).map(c => [c.date, Number(c.close)])));
+  }
+  return m;
+}
+// Daily returns for each symbol on the dates where every listed symbol has a close (and the date
+// before it), from `from` (YYYY-MM-DD) on. Returns { dates, rets: {sym: [...]} }.
+export function alignedReturns(maps, syms, from = '0000-00-00') {
+  const sets = syms.map(s => maps.get(s)).filter(Boolean);
+  if (sets.length !== syms.length || !sets.length) return { dates: [], rets: Object.fromEntries(syms.map(s => [s, []])) };
+  const dates = [...sets[0].keys()].filter(d => sets.every(m => m.has(d))).sort();
+  const keep = dates.filter(d => d >= from);
+  const start = Math.max(0, dates.indexOf(keep[0]) - 1);
+  const ds = dates.slice(start);
+  const rets = {};
+  for (const s of syms) {
+    const m = maps.get(s);
+    rets[s] = ds.slice(1).map((d, i) => m.get(d) / m.get(ds[i]) - 1);
+  }
+  return { dates: ds.slice(1), rets };
+}
+// Correlation matrix (pairwise on the commonly aligned dates).
+export function corrMatrix(rets, syms) {
+  return syms.map(a => syms.map(b => (a === b ? 1 : correlation(rets[a], rets[b]))));
+}
+// Order symbols so correlated ones sit together: greedy nearest-neighbour chain from the symbol with the
+// highest average correlation. Makes the heatmap's blocks visible without a clustering library.
+export function corrOrder(syms, M) {
+  if (syms.length < 3) return syms.map((_, i) => i);
+  const avg = M.map(r => r.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0));
+  const left = new Set(syms.map((_, i) => i));
+  let cur = avg.indexOf(Math.max(...avg));
+  const order = [cur]; left.delete(cur);
+  while (left.size) {
+    let best = null, bv = -Infinity;
+    for (const j of left) if ((M[cur][j] ?? -2) > bv) { bv = M[cur][j]; best = j; }
+    order.push(best); left.delete(best); cur = best;
+  }
+  return order;
+}
+
+// A weighted basket's daily returns (fixed weights, rebalanced daily) from aligned returns.
+export function basketReturns(rets, weights) {
+  const syms = Object.keys(weights).filter(s => rets[s]);
+  const w = syms.reduce((a, s) => a + weights[s], 0);
+  const n = syms.length ? rets[syms[0]].length : 0;
+  return Array.from({ length: n }, (_, i) => syms.reduce((a, s) => a + weights[s] / w * rets[s][i], 0));
+}
+
+// ---------- attribution ----------
+// Linked contributions from index i0 (exclusive) to i1 (inclusive). Each day's contributions are
+// scaled by the growth before that day inside the window, so they add up to the window's return:
+//   C_s = sum_d c_s,d x G_(d-1),  G = prod (1 + r)   =>   sum_s C_s = G_i1 - 1  (exactly).
+// contrib: {sym: [per-day contribution]}, ret: [per-day return]. Dividends go in as their own map.
+export function linkedContrib(ret, contrib, i0, i1, divContrib = {}) {
+  const out = {}, divs = {};
+  let g = 1;
+  for (const s of Object.keys(contrib)) out[s] = 0;
+  for (const s of Object.keys(divContrib)) divs[s] = 0;
+  for (let d = i0 + 1; d <= i1; d++) {
+    for (const s of Object.keys(contrib)) out[s] += (contrib[s][d] || 0) * g;
+    // dividends are earned on top of the price return; scale them like the rest
+    for (const s of Object.keys(divContrib)) divs[s] += (divContrib[s][d] || 0) * g;
+    g *= 1 + ret[d];
+  }
+  return { bySymbol: out, dividends: divs, total: g - 1 };
+}
+
+// ---------- what-if ----------
+// "If the S&P 500 moves m, beta says we move about beta x m." Also the spread of what actually happened
+// on similar days, when given the club's and SPY's daily returns: days where SPY moved within `band` of m.
+export function whatIf(beta, m, club = [], spy = [], band = 0.005) {
+  const est = Number.isFinite(beta) ? beta * m : null;
+  const similar = [];
+  for (let i = 0; i < Math.min(club.length, spy.length); i++) if (Math.abs(spy[i] - m) <= band) similar.push(club[i]);
+  similar.sort((a, b) => a - b);
+  return { est, n: similar.length, lo: similar[0] ?? null, hi: similar.at(-1) ?? null, median: similar.length ? similar[Math.floor((similar.length - 1) / 2)] : null };
+}
+
+// ---------- projection cone ----------
+// Lognormal range of outcomes over `years` for an expected annual return E (arithmetic) and annual
+// volatility s: log growth ~ N((ln(1+E) - s^2/2) t, s^2 t). Percentiles at the usual z-scores.
+export const Z = { p05: -1.6449, p10: -1.2816, p25: -0.6745, p50: 0, p75: 0.6745, p90: 1.2816, p95: 1.6449 };
+export function cone(E, s, years) {
+  const mu = Math.log(1 + E) - (s * s) / 2;
+  const out = {};
+  for (const [k, z] of Object.entries(Z)) out[k] = Math.exp(mu * years + z * s * Math.sqrt(years)) - 1;
+  return out;
+}
+export function coneSeries(E, s, months = 12, steps = 24) {
+  return Array.from({ length: steps + 1 }, (_, i) => ({ years: (months / 12) * (i / steps), ...cone(E, s, (months / 12) * (i / steps)) }));
+}
+// Probability the outcome after `years` is below `x` (e.g. 0 for "a loss").
+export function probBelow(E, s, years, x = 0) {
+  if (!(years > 0) || !(s > 0)) return NaN;
+  const mu = (Math.log(1 + E) - (s * s) / 2) * years, sd = s * Math.sqrt(years);
+  return normCdf((Math.log(1 + x) - mu) / sd);
+}
+// Abramowitz-Stegun 7.1.26 erf, |error| < 1.5e-7.
+export function normCdf(z) {
+  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-(z * z) / 2);
+  return z >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+}
+
+// ---------- dividends ----------
+// Income by month (YYYY-MM of the pay date, or the ex-date when no pay date is listed).
+export function incomeByMonth(rows, amountKey = 'amount') {
+  const m = new Map();
+  for (const r of rows) {
+    const k = (r.pay_date || r.ex_date).slice(0, 7);
+    m.set(k, (m.get(k) || 0) + Number(r[amountKey] || 0));
+  }
+  return [...m.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([month, amount]) => ({ month, amount }));
+}
+
+// ---------- concentration ----------
+// Top-n weight, Herfindahl index and its "effective number of holdings" (1 / HHI).
+export function concentration(weights, n = 5) {
+  const w = [...weights].sort((a, b) => b - a);
+  const hhi = w.reduce((a, x) => a + x * x, 0);
+  return { topN: w.slice(0, n).reduce((a, b) => a + b, 0), hhi, effective: hhi > 0 ? 1 / hhi : 0 };
+}
+
+// ---------- calendar months ----------
+export function monthGrid(year, month) {
+  // month 0-11. Weeks start Sunday. Returns weeks of {ymd|null}.
+  const first = new Date(Date.UTC(year, month, 1)), days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const cells = Array(first.getUTCDay()).fill(null);
+  for (let d = 1; d <= days; d++) cells.push(`${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+  while (cells.length % 7) cells.push(null);
+  const weeks = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
+}
+
+// ---------- monthly returns (for the calendar heat row) ----------
+export function monthlyReturns(dates, levels) {
+  const out = [];
+  let startLevel = levels[0], cur = dates[0].slice(0, 7);
+  for (let i = 1; i < dates.length; i++) {
+    const m = dates[i].slice(0, 7);
+    if (m !== cur) {
+      out.push({ month: cur, ret: levels[i - 1] / startLevel - 1 });
+      startLevel = levels[i - 1]; cur = m;
+    }
+  }
+  out.push({ month: cur, ret: levels.at(-1) / startLevel - 1, partial: true });
+  return out;
+}
+
+// ---------- market part and own part ----------
+// Over one period: a holding's return r, its beta b and the market's return m. The market part is b × m
+// (what beta alone predicts); the holding's own part is everything else, r − b × m. Arithmetic split, so the
+// two parts add up to r exactly. Over a long, volatile period the compounding cross-term ends up in the
+// own part; the page says so.
+export function marketSplit(r, b, m) {
+  if (!Number.isFinite(r) || !Number.isFinite(b) || !Number.isFinite(m)) return null;
+  return { total: r, market: b * m, own: r - b * m };
+}
+
+// ---------- "moves together" groups ----------
+// Average-linkage agglomerative clustering on a correlation matrix: repeatedly merge the two groups with
+// the highest average pairwise correlation while it is at least `threshold`. Returns groups of indices
+// (largest first, singletons last) with their average inner correlation. Purely from prices: no labels.
+export function corrClusters(M, threshold = 0.5) {
+  let groups = M.map((_, i) => [i]);
+  const link = (a, b) => { let s = 0, n = 0; for (const i of a) for (const j of b) if (Number.isFinite(M[i][j])) { s += M[i][j]; n++; } return n ? s / n : -Infinity; };
+  for (;;) {
+    let best = null, bv = -Infinity;
+    for (let x = 0; x < groups.length; x++) for (let y = x + 1; y < groups.length; y++) { const v = link(groups[x], groups[y]); if (v > bv) { bv = v; best = [x, y]; } }
+    if (!best || bv < threshold) break;
+    const [x, y] = best;
+    groups = [...groups.filter((_, k) => k !== x && k !== y), [...groups[x], ...groups[y]]];
+  }
+  const inner = g => {
+    if (g.length < 2) return null;
+    let s = 0, n = 0;
+    for (const i of g) for (const j of g) if (i < j && Number.isFinite(M[i][j])) { s += M[i][j]; n++; }
+    return n ? s / n : null;
+  };
+  return groups.map(g => ({ members: [...g].sort((a, b) => a - b), avg: inner(g) })).sort((a, b) => b.members.length - a.members.length || (b.avg ?? 0) - (a.avg ?? 0));
+}

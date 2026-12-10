@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 69,
-  "python": 162,
-  "why_last_change": "The memo-and-TV PR raised python to 162: the TV stop-loss check, D4 (no trade waits for an exact fill) and D12 (dividend status says public records)."
+  "node": 88,
+  "python": 172,
+  "why_last_change": "The website PR raised node to 88 (test/analytics.test.mjs: drawdown, volatility, correlation, attribution) and python to 172 (test_benchmark.py, test_feed.py, no personal Pages address)."
 }

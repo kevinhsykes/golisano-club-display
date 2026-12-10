@@ -4,63 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Holding · Investment Club</title>
+<meta property="og:title" content="A holding of the Golisano Investment Club">
+<meta property="og:description" content="Price with our trades, lots, analyst targets, beta and dividends. Educational display, not investment advice.">
+<meta property="og:image" content="og/holding.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <style>
-.h-head { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 28px; }
-.h-head h1 { margin: 6px 0 0; font: 750 40px/1 var(--sans); letter-spacing: -.03em; }
-.h-head h1 span { font: 500 20px var(--sans); color: var(--muted); letter-spacing: 0; margin-left: 10px; }
-.h-px { margin-left: auto; text-align: right; } .h-px b { font: 750 34px var(--sans); letter-spacing: -.02em; } .h-px div { font-weight: 650; }
-@media (max-width: 640px) { .h-px { margin-left: 0; text-align: left; } .h-head h1 { font-size: 32px; } }
-.pos { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 18px; }
-.pos > div { padding: 16px 18px; border-left: 1px solid var(--line); } .pos > div:first-child { border-left: 0; }
+.pos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 18px; }
+.pos > div { padding: 16px 18px; border-left: 1px solid var(--line); min-width: 0; } .pos > div:first-child { border-left: 0; }
 .pos .v { font: 700 21px var(--sans); margin-top: 4px; letter-spacing: -.01em; } .pos .s { font-size: 12.5px; color: var(--muted); }
-@media (max-width: 900px) { .pos { grid-template-columns: repeat(3, 1fr); } .pos > div:nth-child(4) { border-left: 0; } .pos > div:nth-child(n+4) { border-top: 1px solid var(--line); } }
-@media (max-width: 520px) { .pos { grid-template-columns: repeat(2, 1fr); } .pos > div { border-left: 0 !important; border-top: 1px solid var(--line); } .pos > div:nth-child(-n+2) { border-top: 0; } .pos > div:nth-child(even) { border-left: 1px solid var(--line) !important; } }
-.ranges { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.ranges button { all: unset; cursor: pointer; padding: 5px 12px; font-size: 13px; font-weight: 650; color: var(--muted); }
-.ranges button[aria-pressed="true"] { background: var(--surface2); color: var(--text); }
-.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .pos { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pos > div:nth-child(4) { border-left: 0; } .pos > div:nth-child(n+4) { border-top: 1px solid var(--line); } }
+@media (max-width: 520px) { .pos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pos > div { border-left: 0 !important; border-top: 1px solid var(--line); } .pos > div:nth-child(-n+2) { border-top: 0; } .pos > div:nth-child(even) { border-left: 1px solid var(--line) !important; } }
+.wk52 { margin-top: 14px; }
 </style>
 </head>
 <body>
 <main class="wrap">
   <div class="notice-line" id="notice-line"></div>
   <div class="alarm" id="alarm" role="alert" hidden></div>
-  <div id="page"></div>
+  <div id="page"><p class="note" style="margin-top:30px">Loading…</p></div>
 </main>
 <script type="module">
-import { compute, projectionStatus, positionChart, shortName, newestQuote, fetchJson, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtShortDate, fmtYmd, el } from './core.js';
-import { esc, timeChart } from './ui.js';
-import { $, params, topbar, loadPayload, renderStatus, footer, dollarsShown, computeBase, link } from './site.js';
+import { compute, projectionStatus, positionChart, shortName, newestQuote, fetchJson, selectNews, ago, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtShortDate, fmtYmd, el } from './core.js';
+import { esc } from './ui.js';
+import { linkedContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart } from './analytics.js';
+import { timeChart } from './charts.js';
+import { $, params, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, history, palette } from './site.js';
+import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym } from './club.js';
 
 topbar('');
 const SYM = params.get('s') || 'SPY';
 const P = await loadPayload();
-const b = computeBase(P), d = dollarsShown(P);
-const S = compute(b);
+const X = summary(P);
+const { b, d, S } = X;
 const row = S.rows.find(r => r.symbol === SYM);
 const watch = (P.watch || []).find(w => w.symbol === SYM);
 renderStatus(P);
-document.title = `${SYM.replace('/', '.')} · Investment Club`;
-let hist = null;
-try { hist = await fetchJson(`data/history/${SYM.replace('/', '-')}.json`); } catch { /* chart says so */ }
-let range = 'since';
+document.title = `${sym(SYM)} · Investment Club`;
+const [hist, spyHist] = await Promise.all([history(SYM), history('SPY')]);
+let newsDoc = null;
+try { newsDoc = await fetchJson('data/news.json'); } catch { /* section hidden */ }
+let range = state.get('range', 'since'), vsSpy = state.get('vs', '0') === '1', showAvg = state.get('avg', '1') === '1', showTr = state.get('tr', '1') === '1';
 const trades = (P.trades || []).filter(t => t.symbol === SYM);
+const order = [...S.rows].sort((a, c) => c.weight - a.weight).map(r => r.symbol);
 
 function chart() {
-  if (!hist) return '<p class="note">No saved price history for this symbol.</p>';
+  const host = $('chart');
+  if (!hist) { host.innerHTML = '<p class="note">No saved price history for this symbol.</p>'; return; }
   const holding = row || { symbol: SYM, avg_cost_steps: [] };
   const pc = positionChart(hist.closes, holding, trades);
   const last = pc.pts.at(-1)?.t || Date.now();
-  const from = range === '3m' ? last - 92 * 864e5 : range === '1y' ? last - 366 * 864e5 : Date.parse('2026-09-15T00:00:00Z');
-  const pts = pc.pts.filter(p => p.t >= from);
-  if (row && row.price && newestQuote(P.quotes.items) > last + 3600e3) pts.push({ t: newestQuote(P.quotes.items), y: row.price });
-  const steps = pc.steps.map(s => ({ ...s, t: Math.max(s.t, pts[0]?.t ?? s.t) }));
-  const w = Math.max(320, $('chart')?.clientWidth || 900), narrow = w < 560;
-  return timeChart([{ name: SYM.replace('/', '.'), cls: 'px', points: pts, label: `$${fmtPrice(pts.at(-1).y)}` }],
-    { w, h: narrow ? 240 : 340, fmt: v => `$${v >= 1000 ? v.toFixed(0) : v.toFixed(v < 20 ? 2 : 0)}`, padR: narrow ? 92 : 150, font: narrow ? 11 : 12.5, padB: 26, padT: 12,
-      markers: pc.markers.filter(m => m.t >= from), steps: row ? steps : [], endLabels: true });
+  const from = range === 'since' ? Date.parse('2026-09-21T00:00:00Z') : rangeStart(range, last, pc.pts[0].t);
+  let pts = pc.pts.filter(p => p.t >= from);
+  const livePx = row ? row.price : Number(watch?.price);
+  if (livePx > 0 && newestQuote(P.quotes.items) > last + 3600e3) pts.push({ t: newestQuote(P.quotes.items), y: livePx });
+  const markers = showTr ? pc.markers.filter(m => m.t >= from).map(m => ({ ...m, label: `${m.type === 'buy' ? 'Bought' : 'Sold'} at ${m.estimated ? '~' : ''}$${fmtPrice(m.y)}`, sub: fmtShortDate(m.t) })) : [];
+  const steps = row && showAvg ? pc.steps.map(s => ({ ...s, t: Math.max(s.t, pts[0]?.t ?? s.t) })) : [];
+  if (vsSpy && spyHist) {
+    const sm = new Map(spyHist.closes.map(c => [c.date, Number(c.close)]));
+    const p0 = pts[0].y, s0 = sm.get(pts[0].ymd) ?? [...sm.values()][0];
+    const series = [{ id: 'px', name: sym(SYM), cls: 's-club', area: true, width: 2.4, points: pts.map(p => ({ t: p.t, y: p.y / p0 - 1 })) },
+      { id: 'spy', name: 'S&P 500 (SPY)', short: 'S&P 500', cls: 's-spy', dash: true, points: pts.filter(p => p.ymd && sm.get(p.ymd)).map(p => ({ t: p.t, y: sm.get(p.ymd) / s0 - 1 })) }];
+    timeChart(host, { series, markers: markers.map(m => ({ ...m, y: undefined, series: 'px' })), base: 0, yFmt: v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: w => (w < 560 ? 250 : 340) });
+  } else {
+    timeChart(host, {
+      series: [{ id: 'px', name: sym(SYM), cls: 's-px', area: true, width: 2, points: pts, label: `$${fmtPrice(pts.at(-1).y)}` }],
+      markers, steps, yFmt: v => `$${v >= 1000 ? v.toFixed(0) : v.toFixed(v < 20 ? 2 : 0)}`, tipFmt: v => `$${fmtPrice(v)}`, height: w => (w < 560 ? 250 : 340),
+      tipExtra: t => {
+        if (!row || !showAvg) return [];
+        const st = pc.steps.filter(s => s.t <= t && s.y !== null).at(-1);
+        return st ? [{ key: 's-gold', label: 'our average cost then', value: `$${fmtPrice(st.y)}` }] : [];
+      },
+    });
+  }
 }
 
 function render() {
@@ -70,52 +88,92 @@ function render() {
   const ps = projectionStatus(b, new Map(S.rows.map(r => [r.symbol, r.price])), newestQuote(P.quotes.items));
   const pj = ps?.rows.find(r => r.symbol === SYM);
   const divs = (P.dividends || []).filter(x => x.symbol === SYM);
+  const D = X.daily;
+  const contrib = D && D.contrib[SYM] ? linkedContrib(D.ret, { [SYM]: D.contrib[SYM] }, 0, D.ret.length - 1 - (D.live ? 1 : 0)).bySymbol[SYM] : null;
+  const closes = (hist?.closes || []).map(c => Number(c.close));
+  const vol = closes.length > 60 ? annualVol(returnsOf(closes.slice(-253))) : null;
+  const dd = closes.length > 2 ? drawdown(closes.slice(-253)) : null;
   const stat = (l, v, cls = '', s = '') => `<div><div class="lab">${l}</div><div class="v ${cls}">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
   const pos = row ? `<div class="card pos">
-      ${d ? stat('Shares', Number(row.shares)) : stat('Weight', fmtWeight(row.weight))}
-      ${stat('Average cost', `$${fmtPrice(Number(row.avg_cost))}`)}
+      ${d ? stat('Shares', Number(row.shares), '', `${row.lots.length} ${row.lots.length === 1 ? 'lot' : 'lots'}`) : stat(term('weight', 'Weight'), fmtWeight(row.weight), '', 'of holdings')}
+      ${stat(term('avgcost', 'Average cost'), `$${fmtPrice(Number(row.avg_cost))}`, '', `price ${fmtPct(row.costPct, 1)} from it`)}
       ${d ? stat('Value', fmtUsd(row.value), '', `${fmtWeight(row.weight)} of holdings`) : stat('Today', fmtPct(row.stockDayPct), dir(row.stockDayPct))}
-      ${stat('Gain', fmtPct(row.costPct, 1), dir(row.costPct), d ? fmtSignedUsd(row.gainValue) + ' unrealized' : 'vs average cost')}
-      ${stat('Beta', row.beta ? Number(row.beta).toFixed(2) : '—', '', 'vs S&amp;P 500, 1 year')}
-      ${stat('Dividends', d ? fmtUsd(divs.reduce((a, x) => a + Number(x.amount), 0), true) : String(divs.length), '', `${divs.length} since Sept 22`)}
-    </div>` : watch ? `<div class="card pad" style="margin-top:18px"><b>We sold all of ${esc(SYM)} on ${esc(fmtYmd(watch.exit_date))}</b> at ${watch.estimated ? 'about ' : ''}$${fmtPrice(Number(watch.exit_price))}.
-      Since then the stock is <b class="${dir(price / Number(watch.exit_price) - 1)}">${fmtPct(price / Number(watch.exit_price) - 1, 1)}</b>. We keep pricing it for 90 days after the sale.</div>` : '<p class="note">Not a current holding.</p>';
-  const lots = row ? `<div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Lot bought</th>${d ? '<th>Shares</th>' : '<th>Held</th>'}<th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>
+      ${stat(term('unrealized', 'Gain'), fmtPct(row.costPct, 1), dir(row.costPct), d ? fmtSignedUsd(row.gainValue) + ' unrealized' : 'vs average cost')}
+      ${stat(term('contrib', 'Contribution'), contrib === null ? '—' : fmtPct(contrib, 2).replace('%', ' pts'), dir(contrib ?? 0), 'to the club\'s return since Sept 22')}
+      ${stat(term('beta', 'Beta'), row.beta ? Number(row.beta).toFixed(2) : '—', '', vol ? `1-year ${term('vol', 'volatility')} ${(vol * 100).toFixed(0)}%` : 'vs S&amp;P 500, 1 year')}
+    </div>` : watch ? `<div class="card pad" style="margin-top:18px"><div class="kicker">Since we sold</div><p style="margin:8px 0 0;font-size:17px">We sold all of ${esc(sym(SYM))} on <b>${esc(fmtYmd(watch.exit_date))}</b> at ${watch.estimated ? 'about ' : ''}$${fmtPrice(Number(watch.exit_price))}.
+      Since then the stock is <b class="${dir(price / Number(watch.exit_price) - 1)}">${fmtPct(price / Number(watch.exit_price) - 1, 1)}</b>${price / Number(watch.exit_price) - 1 > 0 ? ': selling cost us that move' : ': selling avoided that move'}. We keep pricing it for 90 days after the sale.</p></div>` : '<p class="note">Not a current holding.</p>';
+  const lotsHtml = row ? `<div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${term('lot', 'Lot')} bought</th>${d ? '<th>Shares</th>' : '<th>Held</th>'}<th>Price paid</th>${d ? '<th>Cost</th><th>Value</th>' : ''}<th>Since</th></tr></thead><tbody>
       ${row.lots.map(l => `<tr><td>${l.date ? esc(fmtYmd(l.date)) : '<span class="muted"><i>Before Sept 22, 2026 · date not on record</i></span>'}</td>
         <td>${d ? Number(l.remaining) + (Number(l.remaining) !== Number(l.shares) ? ` <span class="muted">of ${Number(l.shares)}</span>` : '') : fmtWeight(Number(l.remaining_frac)) + ' left'}</td>
-        <td>$${fmtPrice(Number(l.price))}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td>` : ''}
-        <td class="${dir(row.price / Number(l.price) - 1)}">${fmtPct(row.price / Number(l.price) - 1, 1)}</td></tr>`).join('')}
-      </tbody><tfoot><tr><td>Position</td><td>${d ? Number(row.shares) : ''}</td><td>$${fmtPrice(Number(row.avg_cost))} avg</td>${d ? `<td>${fmtUsd(row.cost, true)}</td>` : ''}<td class="${dir(row.costPct)}">${fmtPct(row.costPct, 1)}</td></tr></tfoot></table></div></div>
-      <p class="note">Every buy is a lot. The Sept 22 statement shows one combined position per holding with no purchase date, so it is one lot with the date marked unknown. A sale takes the same share of every lot, the average-cost rule the club's gain uses.</p>` : '';
-  const tradeRows = trades.length ? `<table class="mini">${trades.map(t => `<tr><td><span class="side ${t.type}">${t.type.toUpperCase()}</span> ${esc(fmtYmd(t.trade_date))}</td><td>${d && t.shares ? `${Number(t.shares)} at ` : ''}${t.estimated ? '~' : ''}$${fmtPrice(Number(t.price))}</td><td><a href="${link(`moves.html?d=${t.trade_date}`)}">memo →</a></td></tr>`).join('')}</table>` : '<p class="note">No trades since the Sept 22 statement.</p>';
+        <td>$${fmtPrice(Number(l.price))}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td><td>${fmtUsd(price * Number(l.remaining), true)}</td>` : ''}
+        <td class="${dir(price / Number(l.price) - 1)}">${fmtPct(price / Number(l.price) - 1, 1)}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td>Position</td><td>${d ? Number(row.shares) : ''}</td><td>$${fmtPrice(Number(row.avg_cost))} avg</td>${d ? `<td>${fmtUsd(row.cost, true)}</td><td>${fmtUsd(row.value, true)}</td>` : ''}<td class="${dir(row.costPct)}">${fmtPct(row.costPct, 1)}</td></tr></tfoot></table></div></div>
+      <p class="note">Every buy is a lot. The Sept 22 statement shows one combined position per holding with no purchase date, so it is one lot with the date marked unknown. Sales come off the oldest lot first in this list; the club's gain and average cost use average cost.</p>` : '';
+  const tradeRows = trades.length ? `<table class="mini">${trades.map(t => `<tr><td><span class="side ${t.type}">${t.type.toUpperCase()}</span> ${esc(fmtYmd(t.trade_date))}</td><td>${d && t.shares ? `${Number(t.shares)} at ` : ''}${t.estimated ? '~' : ''}$${fmtPrice(Number(t.price))}</td><td class="${dir(price / Number(t.price) - 1)}">${fmtPct(price / Number(t.price) - 1, 1)} since</td><td><a href="${link(`moves.html?d=${t.trade_date}`)}">memo →</a></td></tr>`).join('')}</table>` : '<p class="note" style="margin:0">No trades since the Sept 22 statement.</p>';
+  // analyst range bar: price, mean, low-high, CAPM-implied price
+  let rangeBar = '';
+  if (pj?.target) {
+    const lo = Math.min(Number(pj.target.low), price) * 0.97, hi = Math.max(Number(pj.target.high), price) * 1.03;
+    const X2 = v => `${((v - lo) / (hi - lo) * 100).toFixed(2)}%`;
+    const capmPx = pj.capm !== null ? Number(pj.price) * (1 + pj.capm) : null;
+    rangeBar = `<div class="rbar" aria-label="Analyst target range against the price">
+      <div class="trk" style="left:${X2(Number(pj.target.low))};right:calc(100% - ${X2(Number(pj.target.high))})"></div>
+      <div class="pt mean" style="left:${X2(Number(pj.target.mean))}"></div>${capmPx ? `<div class="pt capm" style="left:${X2(capmPx)}"></div>` : ''}<div class="pt price" style="left:${X2(price)}"></div>
+      <div class="pl top" style="left:${X2(price)}">now <b>$${fmtPrice(price)}</b></div>
+      <div class="pl bot" style="left:${X2(Number(pj.target.mean))}">target <b>$${fmtPrice(Number(pj.target.mean))}</b></div>
+      <div class="pl bot" style="left:${X2(Number(pj.target.low))};transform:none">$${fmtPrice(Number(pj.target.low))}</div>
+      <div class="pl bot" style="left:${X2(Number(pj.target.high))};transform:translateX(-100%)">$${fmtPrice(Number(pj.target.high))}</div></div>`;
+  }
+  const nx = nextEx(P, SYM), ne = nextEarnings(P, SYM);
+  const news = newsDoc ? selectNews(newsDoc, Date.now(), { held: new Set([SYM]), days: 14, perSymbol: 6, max: 6 }) : null;
+  const pitches = (P.pitches || []).filter(p => p.symbol === SYM);
+  const idx = order.indexOf(SYM), prev = order[(idx - 1 + order.length) % order.length], next = order[(idx + 1) % order.length];
   $('page').innerHTML = `
-    <div class="h-head"><div><div class="kicker">${esc(row?.industry || (watch ? 'Sold · still priced' : ''))}</div><h1>${esc(SYM.replace('/', '.'))}<span>${esc(name)}</span></h1></div>
+    <div class="h-head"><div><div class="kicker">${esc(row ? `${industryOf(row)}${row.sector ? ' · ' + row.sector : ''}` : (watch ? 'Sold · still priced' : ''))}</div><h1>${esc(sym(SYM))}<span>${esc(name)}</span></h1></div>
       <div class="h-px"><b>$${fmtPrice(price)}</b><div class="${dir(day ?? 0)}">${day === null ? '' : `${arrow(day)} ${fmtPct(day)} on the day`}</div></div></div>
     ${pos}
-    <section><div class="card chart-card"><div class="head"><h3>Price, with our trades</h3>
-      <span class="ranges" role="group" aria-label="Range">${[['since', 'Since Sept 22'], ['3m', '3M'], ['1y', '1Y']].map(([k, l]) => `<button data-r="${k}" aria-pressed="${range === k}">${l}</button>`).join('')}</span></div>
-      <div class="box" id="chart"></div>
-      <div class="legend"><span><b class="up">▲</b> buy</span><span><b class="down">▼</b> sale</span>${row ? '<span><i style="border-color:var(--gold);border-top-style:dashed"></i>our average cost after each trade</span>' : ''}<span>Daily closes, ${esc(hist?.source || 'saved history')}</span></div></div></section>
-    <section><div class="sec-h"><h2>Lots</h2><span class="aside">one row per purchase, the way Fidelity and Schwab show a position</span></div>${lots || '<p class="note">No shares held.</p>'}</section>
-    <section class="two">
-      <div><div class="sec-h"><h2>Trades</h2></div><div class="card pad">${tradeRows}</div>
-        ${divs.length ? `<div class="sec-h" style="margin-top:22px"><h2>Dividends</h2></div><div class="card pad"><table class="mini"><tr><th>Ex-date</th><th>Paid</th><th>Per share</th>${d ? '<th>Amount</th>' : ''}</tr>${divs.map(x => `<tr><td>${esc(fmtShortDate(Date.parse(x.ex_date + 'T16:00:00Z')))}</td><td>${x.pay_date ? esc(fmtShortDate(Date.parse(x.pay_date + 'T16:00:00Z'))) : 'not listed'}</td><td>$${Number(x.per_share)}</td>${d ? `<td>${fmtUsd(Number(x.amount), true)}</td>` : ''}</tr>`).join('')}</table></div>` : ''}
+    <section><div class="card chart-card"><div class="head"><h3>${vsSpy ? `${esc(sym(SYM))} against the S&amp;P 500` : 'Price, with our trades'}</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover for values</span></div>
+      <div class="controls"><div id="c-range"></div><div id="c-opts"></div></div>
+      <div id="chart" style="margin-top:8px"></div>
+      <div class="legend">${showTr ? '<span><b class="up">▲</b> buy</span><span><b class="down">▼</b> sale</span>' : ''}${row && showAvg && !vsSpy ? '<span><i class="lk s-gold dash"></i>our average cost after each trade</span>' : ''}<span>Daily closes, ${esc(hist?.source || 'saved history')}</span></div>
+      ${hist?.week52_high ? `<div class="note wk52">52-week range $${fmtPrice(hist.week52_low)} – $${fmtPrice(hist.week52_high)} · price is ${fmtPct(price / hist.week52_high - 1, 1)} from the high${dd ? ` · deepest fall in the past year ${fmtPct(dd.max, 1)}` : ''}</div>` : ''}</div></section>
+    ${row ? `<section><div class="sec-h"><h2>Lots</h2><span class="aside">one row per purchase, the way Fidelity and Schwab show a position</span></div>${lotsHtml}</section>` : ''}
+    <section class="g2">
+      <div>
+        <div class="sec-h"><h2>Our trades</h2></div><div class="card pad">${tradeRows}</div>
+        ${pitches.length ? `<div class="sec-h" style="margin-top:22px"><h2>Pitches</h2></div><div class="card pad">${pitches.map(p => `<p style="margin:0 0 10px"><b>${esc(fmtYmd(p.date))}</b> · ${esc(p.side || '')}${p.vote?.result ? ` · vote ${esc(p.vote.result)}` : ''}<br>${esc(p.thesis || '')}</p>`).join('')}</div>` : ''}
+        <div class="sec-h" style="margin-top:22px"><h2>${term('dividend', 'Dividends')}</h2><span class="aside">${nx ? `next ${term('exdate', 'ex-date')} ${esc(ymdLabel(nx.date))}` : ''}</span></div><div class="card pad">${divs.length ? `<table class="mini" style="margin:0"><tr><th>Ex-date</th><th>Status</th><th>Per share</th>${d ? '<th>Amount</th>' : ''}</tr>${divs.map(x => `<tr><td>${esc(ymdLabel(x.ex_date))}</td><td>${esc(x.status_text || '')}</td><td>$${Number(x.per_share)}</td>${d ? `<td>${fmtUsd(Number(x.amount), true)}</td>` : ''}</tr>`).join('')}</table>` : '<p class="note" style="margin:0">No dividends since Sept 22.</p>'}
+          ${ne ? `<p class="note">Next earnings: <b>${esc(ymdLabel(ne.date))}</b>${ne.time ? `, ${esc(ne.time)}` : ''}${ne.confirmed === false ? ' (expected, not confirmed)' : ''}.</p>` : ''}</div>
       </div><div>
-        ${pj ? `<div class="sec-h"><h2>Expectations</h2><span class="aside">recorded ${esc(fmtYmd(pj && ps.rec.date))}</span></div><div class="card pad"><table class="money">
-          <tr><td>Analyst consensus target</td><td>${pj.target ? `$${fmtPrice(Number(pj.target.mean))} <span class="${dir(pj.implied)}">(${fmtPct(pj.implied, 1)})</span>` : '—'}</td></tr>
+        ${pj ? `<div class="sec-h"><h2>What analysts and beta expect</h2><span class="aside">recorded ${esc(fmtYmd(ps.rec.date))}</span></div><div class="card pad">
+          ${rangeBar}
+          <table class="money">
+          <tr><td>${term('target', 'Analyst consensus target')}</td><td>${pj.target ? `$${fmtPrice(Number(pj.target.mean))} <span class="${dir(pj.implied)}">(${fmtPct(pj.implied, 1)})</span>` : '—'}</td></tr>
           ${pj.target ? `<tr><td>Range · ratings</td><td>$${fmtPrice(Number(pj.target.low))}–$${fmtPrice(Number(pj.target.high))} · ${pj.target.buy} buy, ${pj.target.hold} hold, ${pj.target.sell} sell</td></tr>` : ''}
-          <tr><td>CAPM expected return</td><td>${pj.capm === null ? '—' : fmtPct(pj.capm, 1)}</td></tr>
+          <tr><td>${term('capm', 'CAPM expected return')}</td><td>${pj.capm === null ? '—' : fmtPct(pj.capm, 1)}</td></tr>
           <tr><td>Since recorded</td><td class="${dir(pj.actual ?? 0)}">${pj.actual === null ? '—' : fmtPct(pj.actual, 1)}</td></tr></table>
-          <p class="note">Target: Nasdaq.com consensus. CAPM: ${(Number(ps.rec.risk_free.value) * 100).toFixed(2)}% (1-year Treasury) + beta × ${(Number(ps.rec.market_premium.value) * 100).toFixed(2)}% (Damodaran implied ERP).</p></div>` : ''}
+          <p class="note">Target: ${esc(pj.target?.source || 'none listed')}${pj.target?.source_url ? ` (<a href="${esc(pj.target.source_url)}" target="_blank" rel="noopener">source</a>)` : ''}. CAPM: ${(Number(ps.rec.risk_free.value) * 100).toFixed(2)}% (1-year Treasury) + beta ${pj.beta === null ? '—' : pj.beta.toFixed(2)} × ${(Number(ps.rec.market_premium.value) * 100).toFixed(2)}% (Damodaran implied ERP). Bar: gold tick = consensus, blue = the price CAPM implies, dark = today.</p></div>` : ''}
+        ${news && news.items.length ? `<div class="sec-h" style="margin-top:22px"><h2>Headlines</h2><span class="aside">Yahoo Finance feed, last 14 days</span></div><div class="card pad"><ul class="news" id="hnews"></ul></div>` : ''}
       </div></section>
     ${row?.description ? `<section><div class="sec-h"><h2>About</h2></div><p style="max-width:860px;margin:0">${esc(row.description)} ${row.ir_url ? `<a href="${esc(row.ir_url)}" target="_blank" rel="noopener">${row.type === 'etf' ? 'Fund objective and holdings' : 'Investor relations'} ↗</a>` : ''}</p></section>` : ''}
-    <p class="note" style="margin-top:22px"><a href="${link('index.html')}">← All holdings</a></p>`;
-  $('chart').innerHTML = chart();
-  document.querySelectorAll('.ranges button').forEach(bt => bt.onclick = () => { range = bt.dataset.r; render(); });
+    <nav class="prevnext" aria-label="Other holdings"><a href="${link(`holding.html?s=${encodeURIComponent(prev)}`)}">← ${esc(sym(prev))} <kbd class="pill2">[</kbd></a><a href="${link('index.html')}">All holdings</a><a href="${link(`holding.html?s=${encodeURIComponent(next)}`)}"><kbd class="pill2">]</kbd> ${esc(sym(next))} →</a></nav>`;
+  if (news && $('hnews')) $('hnews').replaceChildren(...news.items.map(i => el('li', {}, el('a', { href: i.link, target: '_blank', rel: 'noopener' }, i.title), i.teaser ? el('span', { class: 'teaser' }, i.teaser) : null, el('span', { class: 'meta' }, ago(Date.parse(i.published_utc), Date.now()) + (i.publisher ? ` · ${i.publisher}` : '')))));
+  segmented($('c-range'), [{ v: '1m', label: '1M' }, { v: '3m', label: '3M' }, { v: 'since', label: 'Since Sept 22' }, { v: '1y', label: '1Y' }], range, v => { range = v; state.set({ range }); chart(); }, 'Range');
+  chips($('c-opts'), [{ v: 'vs', label: 'vs S&P 500' }, ...(row ? [{ v: 'avg', label: 'Average cost' }] : []), { v: 'tr', label: 'Trades' }], [vsSpy && 'vs', showAvg && 'avg', showTr && 'tr'].filter(Boolean), v => {
+    vsSpy = v.includes('vs'); showAvg = v.includes('avg'); showTr = v.includes('tr'); state.set({ vs: vsSpy ? '1' : '0', avg: showAvg ? '1' : '0', tr: showTr ? '1' : '0' }); render();
+  }, 'Chart options');
+  chart();
+  applyLearn(document);
 }
 render();
 footer(P);
-addEventListener('resize', () => { clearTimeout(window._rt); window._rt = setTimeout(render, 150); });
+addEventListener('keydown', e => {
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return;
+  const i = order.indexOf(SYM);
+  if (e.key === '[' || e.key === ']') location.href = link(`holding.html?s=${encodeURIComponent(order[(i + (e.key === ']' ? 1 : -1) + order.length) % order.length])}`);
+});
+palette.extra.push({ group: 'Actions', label: `Compare ${sym(SYM)} with the S&P 500`, run: () => { vsSpy = true; state.set({ vs: '1' }); render(); } });
 </script>
 </body>
 </html>
