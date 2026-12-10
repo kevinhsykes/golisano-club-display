@@ -51,9 +51,13 @@ test('public payload carries no shares, basis or dollar history, and its percent
   assert.equal(pub.amounts, 'hidden');
   // cash is a dollar amount: the full payload carries the latest reported balance, the public one never does
   assert.equal(pub.cash, null);
-  assert.match(pub.disclosure, /Cash, dividends and unrecorded fees are not included/);
+  assert.match(pub.disclosure, /Cash and unrecorded fees are not included/);
   assert.equal(full().cash.balance, '406.00');
-  assert.match(full().disclosure, /Cash is the balance reported on Dec 9\. Dividends/);
+  assert.match(full().disclosure, /Cash is the balance reported on Dec 9\. Unrecorded fees are not included/);
+  // D12: dividends come from public records, with no statement to check against; the return is price only.
+  assert.match(full().disclosure, /Dividends are worked out from public records/);
+  assert.match(full().disclosure, /no brokerage statement to check against/);
+  assert.doesNotMatch(full().disclosure, /receives no statements/);
   for (const h of pub.holdings) { assert.equal(h.shares, undefined); assert.equal(h.cost_basis, undefined); }
   // Trade log, flows and realized gains carry no share counts or dollar amounts in the public build.
   assert.ok(pub.trades.length >= 3);

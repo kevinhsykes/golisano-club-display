@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from holdings import current_symbols  # noqa: E402
+from holdings import current_symbols, watch_symbols  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "source"
@@ -51,6 +51,8 @@ def fetch(sym):
 def main():
     positions = json.loads((SRC / "positions.json").read_text(encoding="utf-8"))
     symbols = current_symbols(positions)  # statement holdings plus recorded trades
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    symbols += [s for s in watch_symbols(positions, now) if s not in symbols]   # sold in the last 90 days
     OUT.mkdir(parents=True, exist_ok=True)
     done = 0
     for s in symbols:
