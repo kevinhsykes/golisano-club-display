@@ -49,15 +49,15 @@
     <section><div class="card chart-card"><div class="head"><h3>Contribution over time</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover for values</span></div>
     <div class="controls"><div id="c-lines"></div></div>
     <div id="cumchart" style="margin-top:8px"></div>
-    <p class="note">Running total of each chosen holding's contribution, in percentage points of the club's return, from the start of the range. Lines that end above zero helped.</p></div></section>
+    <p class="note method" data-label="How to read it">Running total of each chosen holding's contribution, in percentage points of the club's return, from the start of the range. Lines that end above zero helped.</p></div></section>
     <section><div class="sec-h"><h2>Against the benchmarks</h2><span class="aside">same start for every line</span></div>
     <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="rt" id="rt"></table></div></div>
-    <p class="note">Club: time-weighted return, so money moved by a trade is not gain or loss. S&amp;P 500: SPY, with its dividends when the club's dividends are counted. Nasdaq-100 (QQQ), Russell 2000 (IWM) and S&amp;P 500 equal weight (RSP) are price only: their dividends are not saved. The first point for those three is the Sept 22 close; the club and SPY start at the statement (9:45 AM).</p></section>
+    <p class="note method" data-label="What each line is">Club: time-weighted return, so money moved by a trade is not gain or loss. S&amp;P 500: SPY, with its dividends when the club's dividends are counted. Nasdaq-100 (QQQ), Russell 2000 (IWM) and S&amp;P 500 equal weight (RSP) are price only: their dividends are not saved. The first point for those three is the Sept 22 close; the club and SPY start at the statement (9:45 AM).</p></section>
   </div>
 
   <section><div class="sec-h"><h2>Switch check</h2><span class="aside">what we sold against what we bought, since each trade day</span></div>
     <div class="swcards" id="sw"></div>
-    <p class="note">Each side is weighted by the money: for sales, the share of the day's proceeds; for buys, the share of the day's purchases. "Since" is the price now against the trade price, without dividends. A switch is judged on what happened after, which is luck as well as judgement.</p></section>
+    <p class="note method" data-label="How a switch is judged">Each side is weighted by the money: for sales, the share of the day's proceeds; for buys, the share of the day's purchases. "Since" is the price now against the trade price, without dividends. A switch is judged on what happened after, which is luck as well as judgement.</p></section>
 </main>
 <script type="module">
 import { swapCheck, moveHeadline, kindLabel, fmtPct, fmtPrice, dir, fmtYmd, fmtShortDate } from './core.js';
@@ -122,7 +122,8 @@ async function render() {
     { label: 'SPY', sub: `${Math.round(wSpy * 100)}% weight at start`, value: spyC, cls: 'spy', tip: t => fillTip(t, 'Our SPY position', [{ label: 'pts of the club\'s return', value: pts(spyC) }]) },
     { label: 'Stock picks', sub: `${Math.round((1 - wSpy) * 100)}%`, value: picksC, cls: 'club', tip: t => fillTip(t, 'All other holdings, including ones sold since', [{ label: 'pts of the club\'s return', value: pts(picksC) }]) },
   ], { fmt: pts, labelW: 190, height: 34 });
-  $('picks').insertAdjacentHTML('beforeend', `<p class="note">${picksC < spyC ? 'The stock picks did worse than the S&amp;P 500 position over this range.' : 'The stock picks did better than the S&amp;P 500 position over this range.'} Contribution mixes size and return: a bigger position moves the total more.</p>`);
+  $('picks').querySelectorAll(':scope > p').forEach(n => n.remove());   // a redraw replaces the lines, never adds more
+  $('picks').insertAdjacentHTML('beforeend', `<p class="say">${picksC < spyC ? 'The stock picks did worse than the S&amp;P 500 position over this range.' : 'The stock picks did better than the S&amp;P 500 position over this range.'}</p><p class="note method" data-label="How to read it">Contribution mixes size and return: a bigger position moves the total more. The S&amp;P 500 line is our SPY holding; the stock picks are every other holding, including ones sold since.</p>`);
   drawCum(i0, iEnd, rows);
   await drawBenchTable(iEnd);
   drawMonths();

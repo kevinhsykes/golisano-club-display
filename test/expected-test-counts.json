@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 103,
-  "python": 273,
-  "why_last_change": "Design pass 2/4 raised node to 103 (test/core.test.mjs: fitHeight keeps wide charts in shape; site.css text colours reach 4.5:1 on every surface in light and dark)."
+  "python": 276,
+  "why_last_change": "Design pass 3/4 raised python to 276 (test/test_cards.py: every glossary term a page names has a card, every folded method note has a card title, cards are installed with the top bar)."
 }

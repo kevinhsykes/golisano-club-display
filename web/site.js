@@ -1,6 +1,7 @@
 // Shared shell for the web pages: data loading, the top bar and its page menu, the price notice, theme and learn mode,
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
 import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el } from './core.js';
+import { installCards } from './cards.js';
 
 export const params = new URLSearchParams(location.search);
 const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
@@ -98,14 +99,13 @@ export const GLOSSARY = {
   equalweight: ['Equal weight', 'Every stock gets the same share. RSP holds the S&P 500 this way, so it is less tilted to the largest companies.'],
   index: ['Index', 'Amounts are hidden, so values are shown as an index: 100 on Sept 22, 2026.'],
 };
-// <span data-learn="beta">Beta</span> gets a one-line explainer under it in learn mode, and a hover title always.
+// <span data-learn="beta">Beta</span> gets a one-line explainer under it in learn mode, and a card on hover, focus or tap (cards.js).
 export function applyLearn(root = document) {
   const on = document.documentElement.classList.contains('learn');
   root.querySelectorAll('[data-learn]').forEach(n => {
     const g = GLOSSARY[n.dataset.learn];
     if (!g) return;
-    n.title = `${g[0]}: ${g[1]}`;
-    n.classList.add('term');
+    n.classList.add('term');   // its card (cards.js) shows on hover, focus and tap; no title, which phones never show
     const next = n.nextElementSibling;
     const has = next && next.classList.contains('learn-line') && next.dataset.for === n.dataset.learn;
     if (on && !has) { const s = el('span', { class: 'learn-line', 'data-for': n.dataset.learn }, g[1]); n.after(s); }
@@ -154,6 +154,7 @@ export function topbar(current) {
   pageMenu(bar, menuBtn, bar.querySelector('.nav'));
   noticeLineShell();
   installKeys();
+  installCards();
 }
 
 // The compact page menu: a disclosure button and its panel. Enter or Space opens it and focuses the

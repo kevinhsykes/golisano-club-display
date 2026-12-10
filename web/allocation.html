@@ -33,11 +33,10 @@
     <div class="card pad"><h3>Concentration</h3><div class="conc" id="conc" style="margin-top:14px"></div></div>
   </section>
   <section class="w2">
-    <div class="card pad"><div class="head"><h3 id="gw-title">Weight by group</h3></div><div id="gw" style="margin-top:12px"></div></div>
+    <div class="card pad"><div class="head"><h3 id="gw-title">Weight by group</h3></div><div id="gw" style="margin-top:12px"></div><p class="note method" id="grp-note" data-label="Where groups come from"></p></div>
     <div class="card pad"><div class="head"><h3>Weights since Sept 22</h3><span class="chart-hint">hover for values</span></div><div class="controls" style="margin-top:8px"><div id="c-wsel"></div></div><div id="wchart" style="margin-top:8px"></div>
-      <p class="note">A weight moves when the price moves (a winner grows) and when we trade. Daily, at each close.</p></div>
+      <p class="note method" data-label="How weights move">A weight moves when the price moves (a winner grows) and when we trade. Daily, at each close.</p></div>
   </section>
-  <p class="note" id="grp-note"></p>
 
   <div class="w2 w2-xl">
   <section id="cov-sec" hidden><div class="sec-h"><h2>Sector coverage against the S&amp;P 500</h2><span class="aside" id="cov-aside"></span></div>
@@ -46,7 +45,7 @@
 
   <section id="lt-sec" hidden><div class="sec-h"><h2>Look-through: what we own, counting SPY</h2><span class="aside" id="lt-aside"></span></div>
     <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl" id="lt"></table></div></div>
-    <p class="note" id="lt-note"></p></section>
+    <p class="note method" id="lt-note" data-label="How look-through works"></p></section>
   </div>
 </main>
 <script type="module">

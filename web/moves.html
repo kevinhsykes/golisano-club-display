@@ -162,7 +162,7 @@ function render() {
     <div class="w2">${sw ? `<section><div class="sec-h"><h2>Since the switch</h2><span class="aside">from the trade prices to the latest saved prices</span></div><div class="card pad">
       ${bar('What we bought', sw.bought)}${bar('What we sold', sw.sold)}
       <p style="margin:14px 0 0;font-weight:650">${sw.edge === null ? 'A price is missing, so no verdict yet.' : Math.abs(sw.edge) < 0.0005 ? 'Even so far.' : `<span class="${sw.edge > 0 ? 'up' : 'down'}">The switch is ${sw.edge > 0 ? 'ahead' : 'behind'} by ${(Math.abs(sw.edge) * 100).toFixed(1)} points so far.</span>`}</p>
-      <p class="note">Each side is weighted by the money that went out or came in. Sold stocks keep being priced for 90 days after the sale so this stays measurable.</p></div></section>` : ''}
+      <p class="note method" data-label="How the switch is judged">Each side is weighted by the money that went out or came in. Sold stocks keep being priced for 90 days after the sale so this stays measurable.</p></div></section>` : ''}
     <section><div class="sec-h"><h2>Notes and sources</h2></div><div class="card pad note">
       <p>Trades are recorded from the portfolio manager's written report (decision D4). ${est ? 'Prices marked ~ or EST are the market price at the time of the trade; the club does not receive exact fills.' : ''} Fees were not stated and are not included.</p>
       ${m.cash ? '<p>Cash figures come from the member\'s trade report: the balance after the trades and the amount spent from cash. Cash before is those two added together; no earlier balance is on record.</p>' : ''}
