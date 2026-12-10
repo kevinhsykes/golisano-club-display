@@ -155,6 +155,39 @@ class BuiltPayloads(unittest.TestCase):
                 self.assertLessEqual(h["target"]["captured_utc"][:10], "2026-09-22", h["symbol"])
                 self.assertTrue(h["target"]["source_url"].startswith("https://web.archive.org/web/2026"), h["symbol"])
 
+    def test_daily_and_history_are_one_series_at_every_close(self):
+        # Every saved point taken at or after a session's close must equal the daily series on that date:
+        # same value to the cent and the same time-weighted returns. One series, never two answers.
+        import datetime as dt
+        from zoneinfo import ZoneInfo
+        sys.path.insert(0, str(ROOT / "tools"))
+        from daily import close_utc
+        d, h = self.full["daily"], self.full["history"]
+        at = {day: i for i, day in enumerate(d["dates"])}
+        # The last saved snapshot at or after a session's close is that session's close (the Sept 29
+        # after-hours composite from the earlier dashboard is not a snapshot and is left out).
+        last = {}
+        for pt in h[1:]:
+            day = dt.datetime.fromisoformat(pt["as_of_utc"].replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+            if pt["kind"] != "after-hours composite" and pt["as_of_utc"] >= close_utc(day, self.full["calendar"]):
+                self.assertEqual(pt["kind"], "close", day)
+                last[day] = pt
+        checked = 0
+        for day, pt in last.items():
+            if day in at:
+                i = at[day]
+                self.assertAlmostEqual(float(pt["value"]), float(d["value"][i]), places=2, msg=day)
+                self.assertAlmostEqual(float(pt["twr"]), d["twr"][i], places=7, msg=day)
+                self.assertAlmostEqual(float(pt["twr_total"]), d["twr_total"][i], places=7, msg=day)
+                checked += 1
+        self.assertGreaterEqual(checked, 30)
+
+    def test_scorecard_actual_is_the_history_series(self):
+        sc, h = self.full["scorecard"], self.full["history"]
+        by = {pt["as_of_utc"]: pt for pt in h}
+        for p in sc["points"][1:]:
+            self.assertAlmostEqual(p["actual"], float(by[p["t"]]["twr_total"]), places=6)
+
     def test_public_payload_keeps_new_blocks_dollar_free(self):
         p = self.pub
         for d in p["dividends"]:

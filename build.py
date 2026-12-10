@@ -29,6 +29,8 @@ from holdings import holdings_at, transactions, trade_amount, flows_between, rea
 import risk  # noqa: E402
 import extras  # noqa: E402
 import scorecard  # noqa: E402
+import daily as daily_mod  # noqa: E402
+from holdings import symbols_ever  # noqa: E402
 from holdings import lots as lots_of, avg_cost_steps  # noqa: E402
 SRC = ROOT / "data" / "source"
 HISTORY = ROOT / "web" / "data" / "history"
@@ -102,6 +104,60 @@ def scorecard_block(history, records, spy_divs):
     return {"baseline_date": base["date"], "as_of_utc": base["as_of_utc"],
             "risk_free": base["risk_free"], "market_premium": base["market_premium"],
             "method": scorecard.__doc__.strip(), "points": out}
+
+
+def daily_block(positions, statement, calendar, divs, public, open_total_basis, snaps=()):
+    """The daily series (tools/daily.py) formatted for the payload. Public: index and units, no dollars.
+    One price per close: where a saved closing snapshot exists for a day (every quote's session "closed",
+    the same snapshots build.py values `history` with), its quotes replace that day's chart-API close, so
+    the daily series and the history agree on that day to the cent."""
+    closes = {}
+    for sym in symbols_ever(positions):
+        try:
+            pts = risk.load_closes(HISTORY, sym, calendar)
+        except Exception as e:
+            print(f"daily {sym}: history unreadable ({type(e).__name__}: {e})", file=sys.stderr)
+            pts = None
+        closes[sym] = {d.isoformat(): c for d, c in (pts or [])}
+    # One closing price per session, decided by the clock (never by the quotes' session flag): a saved
+    # snapshot whose newest quote is at or after that session's close is the session's close, for this
+    # series and for `history` alike. Later snapshots of the same session replace earlier ones.
+    for snap in sorted((x for x in snaps if x["quotes"]), key=lambda x: max(q["provider_update_at_utc"] for q in x["quotes"])):
+        newest = max(q["provider_update_at_utc"] for q in snap["quotes"])
+        day = extras.et_date(newest)
+        if newest >= daily_mod.close_utc(day, calendar):
+            for q in snap["quotes"]:
+                closes.setdefault(q["symbol"], {})[day] = float(q["price"])
+    sv = {s: r["statement_market_value"] for s, r in statement.items()}
+    d = daily_mod.daily_series(positions, closes, calendar, sv, divs)
+    if d is None:
+        print("daily series: a held symbol has no saved closes; the risk and attribution views are off", file=sys.stderr)
+        return None
+    for day, sym in d["filled"]:
+        print(f"daily {sym}: no close on {day}; previous close used", file=sys.stderr)
+    q = lambda x, n=8: float(round(x, n))
+    v0 = d["value"][0]
+    held_ever = [s for s in d["contrib"] if any(w for w in d["weight"][s]) or any(c for c in d["contrib"][s])]
+    out = {"method": "Shares held at each day's close x that day's saved close (web/data/history). "
+                     "Return r = value / (previous value + money moved by trades that day) - 1; "
+                     "contributions split r by holding and add up to it exactly. Dividends count on their ex-date.",
+           "dates": d["dates"], "ts": d["ts"],
+           "twr": [q(x) for x in d["twr"]], "twr_total": [q(x) for x in d["twr_total"]],
+           "ret": [q(x, 10) for x in d["ret"]],
+           "contrib": {s: [q(x, 10) for x in d["contrib"][s]] for s in held_ever},
+           "div_contrib": {s: [q(x, 10) for x in d["div_contrib"][s]] for s in held_ever if any(d["div_contrib"][s])},
+           "weight": {s: [q(x, 6) for x in d["weight"][s]] for s in held_ever},
+           "filled": [list(x) for x in d["filled"]]}
+    if public:
+        out["index"] = [q(x / v0 * 100, 6) for x in d["value"]]
+        out["flow_units"] = [q(x / open_total_basis, 12) for x in d["flow"]]
+    else:
+        out["value"] = [money(x) for x in d["value"]]
+        out["flow"] = [money(x) for x in d["flow"]]
+    return out
+
+
+HISTORY_DIR = ROOT / "web" / "data" / "history"
 
 
 def spark(sym, n=66):
@@ -286,7 +342,8 @@ def main(public, out):
         val = snapshot_value(held, snap["quotes"], latest)
         history.append({"date": latest[:10], "as_of_utc": latest, "_w": {s: held[s] * px[s] / val for s in held},
                         "value": val,
-                        "kind": "close" if closed else "intraday",
+                        # A snapshot saved at or after the session's close is that session's close (by the clock).
+                        "kind": "close" if closed or latest >= daily_mod.close_utc(extras.et_date(latest), load("xnys-calendar.json")) else "intraday",
                         "spy": next((q["price"] for q in snap["quotes"] if q["symbol"] == "SPY"), None),
                         "note": "Shares held then x saved quotes"})
     # Per point: cost held then, SPY position then, the outside flow since the previous point,
@@ -486,6 +543,9 @@ def main(public, out):
         "projections": projections,
         # Sept 22 baseline scorecard: actual vs the pace of analysts' targets and CAPM (tools/scorecard.py).
         "scorecard": score,
+        # One point per trading day since the statement (tools/daily.py), valued from the same closing
+        # prices as `history` wherever a saved closing snapshot exists (test_scorecard checks they agree).
+        "daily": daily_block(positions, statement, load("xnys-calendar.json"), divs, public, open_total_basis, history_snaps + [current]),
         "calendar": load("xnys-calendar.json"),
         "calendar": calendar,
         # Newest daily close in web/data/history/SPY.json (the chart and risk figures use these files).

@@ -13,6 +13,11 @@ ET = ZoneInfo("America/New_York")
 CENT = Decimal("0.01")
 
 
+def et_date(iso_utc):
+    """The New York calendar date of an ISO UTC time."""
+    return datetime.datetime.fromisoformat(iso_utc.replace("Z", "+00:00")).astimezone(ET).date().isoformat()
+
+
 def et_open_utc(ymd):
     """09:30 ET on `ymd` as an ISO UTC string: holdings at this moment are the ones that own a dividend."""
     t = datetime.datetime.combine(datetime.date.fromisoformat(ymd), datetime.time(9, 30), ET)
