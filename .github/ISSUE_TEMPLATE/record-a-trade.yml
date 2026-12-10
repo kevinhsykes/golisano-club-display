@@ -5,7 +5,7 @@ labels: ["trade"]
 body:
   - type: markdown
     attributes:
-      value: Fill this in from the brokerage confirmation. Attach a screenshot if you can (hide account numbers).
+      value: Fill this in from the trade as the portfolio manager reported it, or from the brokerage record. Leave the price empty if you do not have it; it is then estimated from the market price at the trade time and marked EST. Hide account numbers.
   - type: dropdown
     id: side
     attributes:
@@ -29,10 +29,10 @@ body:
   - type: input
     id: price
     attributes:
-      label: Fill price per share (USD)
-      description: Write "estimate" after the number if it is not the brokerage fill.
+      label: Price per share (USD), if known
+      description: Leave empty if you do not have it. It is then estimated from the market price at the trade time and marked EST.
     validations:
-      required: true
+      required: false
   - type: input
     id: when
     attributes:

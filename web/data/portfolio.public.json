@@ -11,7 +11,7 @@
   "basis": null,
   "units_value": "1.089655872110"
  },
- "disclosure": "Holdings: the Sept 22, 2026 statement plus trades recorded through Dec 9 (some at estimated prices until the brokerage fills are recorded). Cash, dividends and unrecorded fees are not included. Return since Sept 22 is time-weighted, so money moved by a trade is not counted as gain or loss. Educational display, not investment advice.",
+ "disclosure": "Holdings: the Sept 22, 2026 statement plus trades recorded through Dec 9 (some at estimated prices until the brokerage fills are recorded). Cash, dividends and unrecorded fees are not included. The all-saved-history return is time-weighted, so money moved by a trade is not counted as gain or loss. Educational display, not investment advice.",
  "cash": null,
  "holdings": [
   {
@@ -4615,5 +4615,8 @@
    "2026-12-24": "13:00",
    "2027-11-26": "13:00"
   }
+ },
+ "price_history": {
+  "spy_last_close_date": "2026-12-09"
  }
 }

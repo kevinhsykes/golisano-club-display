@@ -18,6 +18,7 @@ for a page anyone can open.
 """
 import csv, subprocess, datetime
 import json
+import os
 import sys
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -155,6 +156,56 @@ def betas_and_risk(shares, quotes, calendar):
     return {s: fmt(b) for s, b in betas.items()}, block
 
 
+HISTORY_DIR = ROOT / "web" / "data" / "history"
+HISTORY_MAX_SESSIONS = 5    # warn when SPY daily closes are more than this many NYSE sessions old
+
+
+def sessions_after(last, today, calendar):
+    """NYSE sessions after `last` and before `today` (ISO dates): closes that should exist by now.
+    Today is left out, because its close may not have happened yet. Outside the calendar range a
+    weekday counts as a session, so a stale file still warns after the calendar runs out."""
+    holidays = set(calendar.get("weekday_holidays") or [])
+    d = datetime.date.fromisoformat(last) + datetime.timedelta(days=1)
+    end = datetime.date.fromisoformat(today)
+    n = 0
+    while d < end:
+        if d.weekday() < 5 and d.isoformat() not in holidays:
+            n += 1
+        d += datetime.timedelta(days=1)
+    return n
+
+
+def price_history_status(calendar, today=None):
+    """{"spy_last_close_date": date or None} for the payload, plus a warning or None.
+    A warning never stops the build: a failed build would also stop the price deploys."""
+    if today is None:
+        from zoneinfo import ZoneInfo
+        today = datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    try:
+        closes = json.loads((HISTORY_DIR / "SPY.json").read_text(encoding="utf-8"))["closes"]
+        last = max(c["date"] for c in closes)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return {"spy_last_close_date": None}, f"cannot read SPY price history ({type(e).__name__}); charts and risk figures may be out of date"
+    behind = sessions_after(last, today, calendar)
+    warning = None
+    if behind > HISTORY_MAX_SESSIONS:
+        warning = (f"SPY price history ends {last}, {behind} NYSE sessions ago (limit {HISTORY_MAX_SESSIONS}); "
+                   "charts and risk figures are out of date. Run python3 tools/snapshot_history.py")
+    return {"spy_last_close_date": last}, warning
+
+
+def report_stale_history(warning):
+    """Print the warning. In GitHub Actions, also add a run annotation and set the step output
+    history_stale=true; the pages workflow then opens a "Price history stale" issue."""
+    print(f"WARNING: {warning}", file=sys.stderr)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning title=Price history stale::{warning}")
+        out = os.environ.get("GITHUB_OUTPUT")
+        if out:
+            with open(out, "a", encoding="utf-8") as f:
+                f.write("history_stale=true\n")
+
+
 def disclosure(trades, cash=None):
     base = "Holdings: the Sept 22, 2026 statement"
     if trades:
@@ -172,8 +223,8 @@ def disclosure(trades, cash=None):
         not_counted = "Dividends and unrecorded fees are"
     else:
         not_counted = "Cash, dividends and unrecorded fees are"
-    return (base + f". {not_counted} not included. Return since Sept 22 is "
-            "time-weighted, so money moved by a trade is not counted as gain or loss. "
+    return (base + f". {not_counted} not included. The all-saved-history "
+            "return is time-weighted, so money moved by a trade is not counted as gain or loss. "
             "Educational display, not investment advice.")
 
 
@@ -363,6 +414,11 @@ def main(public, out):
                      "gain": money(r["gain"]), "cost": money(r["cost"]), "proceeds": money(r["proceeds"])} for r in realized]
 
     # Sold symbols keep a quote for 90 days (tools/snapshot_quotes.py marks them "watch"); they are not holdings.
+    calendar = load("xnys-calendar.json")
+    price_history, history_warning = price_history_status(calendar)
+    if history_warning:
+        report_stale_history(history_warning)
+
     quotes = [{k: q[k] for k in ("symbol", "price", "previous_close", "provider_update_at_utc",
                                  "retrieved_at_utc", "session", "provider", "source_url")}
               for q in current["quotes"] if q["symbol"] in shares or (q["symbol"] == "SPY" and not q.get("watch"))]
@@ -428,6 +484,9 @@ def main(public, out):
         # Sept 22 baseline scorecard: actual vs the pace of analysts' targets and CAPM (tools/scorecard.py).
         "scorecard": score,
         "calendar": load("xnys-calendar.json"),
+        "calendar": calendar,
+        # Newest daily close in web/data/history/SPY.json (the chart and risk figures use these files).
+        "price_history": price_history,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=1, default=str), encoding="utf-8")
