@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 88,
-  "python": 178,
-  "why_last_change": "Issue #41 raised python to 178 (test/test_sectors.py: every held and sold symbol has a sourced GICS sector, and both payloads carry it)."
+  "python": 201,
+  "why_last_change": "Issue #42 raised python from 178 to 201 (test/test_calendar_events.py: Yahoo and Nasdaq parsing from saved fixtures, keep-previous-on-failure, the once-a-day gate, the 60-day window, a declared ex-date listed but never earned). Issue #41 had raised it to 178 (test/test_sectors.py)."
 }
