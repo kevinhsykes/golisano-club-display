@@ -204,6 +204,8 @@ tr.open .caret { transform: rotate(90deg); }
 .dots .rng { stroke: color-mix(in srgb, var(--gold) 35%, transparent); stroke-width: 4; stroke-linecap: round; }
 .dots .an { fill: var(--gold); stroke: var(--surface); stroke-width: 2; } .dots .cp { fill: none; stroke: var(--spy); stroke-width: 2.5; }
 .dots .clip { fill: var(--gold); font: 700 var(--fs-small) var(--sans); }
+.dots .hit { fill: transparent; } .dots .orow:focus { outline: none; }
+.dots .orow.hot .hit { fill: var(--surface2); } .dots .orow:focus-visible .hit { stroke: var(--focus); stroke-width: 2; }
 
 /* memo */
 .memo-head { margin-top: 26px; }
@@ -371,6 +373,7 @@ input[type="range"] { accent-color: var(--gold); width: 100%; }
 .ct-r .up { color: var(--up); } .ct-r .down { color: var(--down); }
 .ct-k { width: 12px; height: 0; border-top: 2.5px solid var(--c, var(--muted)); align-self: center; }
 .ct-k.none { border-top-color: transparent; }
+.ct-k.k-an { --c: var(--gold); } .ct-k.k-cp { --c: var(--spy); }
 .ct-k.mkk.buy { --c: var(--up); } .ct-k.mkk.sell { --c: var(--down); } .ct-k.mkk.div { --c: var(--gold); } .ct-k.mkk.trade { --c: var(--text); }
 .ct-n { margin-top: 6px; color: var(--faint); font-size: var(--fs-caption); line-height: 1.4; white-space: normal; }
 .ctip[hidden] { display: none; }

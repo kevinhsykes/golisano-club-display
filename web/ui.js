@@ -209,6 +209,11 @@ export function outlookSvg(rows, { w, rowH = 28, labelW = 120, lo = -0.3, hi = 1
   }
   sorted.forEach((r, i) => {
     const y = top + i * rowH + rowH / 2;
+    // one group per holding, with a full-width hit strip: the web page hangs a hover and tap card on it
+    // (charts.markTip), so the numbers show on a phone too, where an SVG <title> never does (issue #100)
+    const n = r.target ? ratingsCount(r.target) : null;
+    const say = r.implied != null && Number.isFinite(r.implied) ? `${r.symbol}: analysts ${(r.implied * 100).toFixed(1)}%${n === null ? '' : ` (${n} ratings)`}` : r.symbol;
+    s += `<g class="orow" data-sym="${esc(r.symbol)}" aria-label="${esc(say)}"><rect class="hit" x="0" y="${r1(y - rowH / 2)}" width="${w}" height="${rowH}"/>`;
     s += `<text class="lbl" x="0" y="${r1(y + 4.5)}">${esc(r.symbol.replace('/', '.'))}</text>`;
     // beta, capm and implied are null or a number (core.projectionStatus); != null also covers a caller
     // that leaves one out.
@@ -217,10 +222,10 @@ export function outlookSvg(rows, { w, rowH = 28, labelW = 120, lo = -0.3, hi = 1
       const l = Number(r.target.low) / Number(r.price) - 1, h = Number(r.target.high) / Number(r.price) - 1;
       if (Number.isFinite(l) && Number.isFinite(h)) s += `<line class="rng" x1="${r1(X(l))}" x2="${r1(X(h))}" y1="${r1(y)}" y2="${r1(y)}"/>`;
       if (h > hi) s += `<text class="clip" x="${r1(x1 + 3)}" y="${r1(y + 4.5)}">›</text>`;
-      const n = ratingsCount(r.target);
-      if (r.implied != null && Number.isFinite(r.implied)) s += `<circle class="an" cx="${r1(X(r.implied))}" cy="${r1(y)}" r="${rowH * 0.24}"><title>${esc(r.symbol)}: analysts ${(r.implied * 100).toFixed(1)}%${n === null ? '' : ` (${n} ratings)`}</title></circle>`;
+      if (r.implied != null && Number.isFinite(r.implied)) s += `<circle class="an" cx="${r1(X(r.implied))}" cy="${r1(y)}" r="${rowH * 0.24}"/>`;
     } else s += `<text class="lbl2" x="${r1(x1)}" y="${r1(y + 4)}" text-anchor="end">${r.symbol === 'SPY' ? 'fund: no target' : 'no target listed'}</text>`;
     if (r.capm != null && Number.isFinite(r.capm)) { const c = X(r.capm), z = rowH * 0.17; s += `<rect class="cp" x="${r1(c - z)}" y="${r1(y - z)}" width="${r1(2 * z)}" height="${r1(2 * z)}" transform="rotate(45 ${r1(c)} ${r1(y)})"/>`; }
+    s += '</g>';
   });
   return s + '</svg>';
 }

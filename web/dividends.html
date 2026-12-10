@@ -79,7 +79,14 @@ function render() {
   const evs = [
     ...rows.map(r => ({ date: r.ex_date, kind: 'ex', label: `${sym(r.symbol)} ex`, title: `${sym(r.symbol)} ex-dividend: ${fmtPerShare(r.per_share)} a share`, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`) })),
     // "paid" only for a dividend already paid; an owed one "pays" (its status, not just a pay date)
-    ...rows.filter(r => r.pay_date).map(r => ({ date: r.pay_date, kind: 'pay', label: `${sym(r.symbol)} ${d ? fmtUsd(Number(r.amount), true) : r.status === 'paid' ? 'paid' : 'pays'}`, title: `${sym(r.symbol)} ${r.status === 'paid' ? 'paid' : 'pays'} ${fmtPerShare(r.per_share)} a share`, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`) })),
+    // the card repeats the chip's dollar total (when dollars are shown) and adds the per-share amount and
+    // share count it comes from (issue #100: the card left the chip's number out)
+    ...rows.filter(r => r.pay_date).map(r => {
+      const verb = r.status === 'paid' ? 'paid' : 'pays';
+      const title = d ? `${sym(r.symbol)} ${verb} ${fmtUsd(Number(r.amount), true)}: ${fmtPerShare(r.per_share)} a share × ${Number(r.shares)} share${Number(r.shares) === 1 ? '' : 's'}`
+        : `${sym(r.symbol)} ${verb} ${fmtPerShare(r.per_share)} a share`;
+      return { date: r.pay_date, kind: 'pay', label: `${sym(r.symbol)} ${d ? fmtUsd(Number(r.amount), true) : verb}`, title, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`) };
+    }),
     ...upcoming.filter(e => !rows.some(r => r.symbol === e.symbol && r.ex_date === e.date)).map(e => ({ date: e.date, kind: 'ex', label: `${sym(e.symbol)} ex`, title: `${sym(e.symbol)} ex-dividend${e.amount ? `: ${fmtPerShare(e.amount)} a share` : ''} (declared)` })),
   ];
   $('m-lab').textContent = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${ym}-15T12:00:00Z`));

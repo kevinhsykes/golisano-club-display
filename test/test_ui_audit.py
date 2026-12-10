@@ -168,6 +168,20 @@ class CrossFlags(unittest.TestCase):
         ua.cross_flags([bar, blank])
         self.assertEqual(kinds(blank), [])
 
+    def test_the_same_glossary_term_twice_on_a_page_is_not_stale(self):
+        beta = "Beta: how much a holding tends to move when the market moves 1%."
+        kpi = rec(tip(beta), n=1, key="span.term|Beta 1.12", label="Beta 1.12", term="beta")
+        note = rec(tip(beta), n=2, key="#wi-note > span.term|Beta", label="Beta", term="beta")
+        # a different term, or an element that is not a term, showing that text is still stale
+        other = rec(tip(beta), n=3, key="span.term|Volatility", label="Volatility", term="vol")
+        plain = rec(tip(beta), n=4, key="div.card|Return", label="Return")
+        ua.cross_flags([kpi, note, other, plain])
+        self.assertEqual((kinds(kpi), kinds(note)), ([], []))
+        self.assertEqual((kinds(other), kinds(plain)), (["stale"], ["stale"]))
+        self.assertTrue(ua.same_term(kpi, note))
+        self.assertFalse(ua.same_term(kpi, dict(note, page_label="risk.html")))
+        self.assertFalse(ua.same_term(dict(kpi, term=""), dict(note, term="")))
+
     def test_phone_without_the_desktop_tooltip(self):
         desk = rec(tip(), n=1, key="a.c1|AAPL")
         phone = rec(None, n=1, size=(390, 844), key="a.c1|AAPL")
@@ -178,6 +192,32 @@ class CrossFlags(unittest.TestCase):
         self.assertEqual(kinds(phone), ["no-tap-tooltip"])
         self.assertEqual(kinds(phone_title), ["phone-title-only"])
         self.assertEqual(kinds(phone_ok), [])
+
+    def test_an_aria_description_shown_on_the_page_is_not_title_only(self):
+        res = {"kind": "aria", "text": "−5.6%", "rect": None}
+        desk = rec(dict(res, on_page=True), n=1, key="#wi|", label="S&P 500 move")
+        shown = rec(dict(res, on_page=True), n=1, size=(390, 844), key="#wi|", label="S&P 500 move")
+        hidden = rec(dict(res, on_page=False), n=2, size=(390, 844), key="#wi|", label="S&P 500 move")
+        ua.cross_flags([desk, shown])
+        ua.cross_flags([dict(desk, flags=[]), hidden])
+        self.assertEqual((kinds(shown), kinds(hidden)), ([], ["phone-title-only"]))
+
+    def test_a_grid_cell_over_something_else_on_the_phone_is_not_compared(self):
+        # one grid cell of a chart card: the chart at 1440, the legend under the (shorter) chart at 390
+        cell = dict(key="div.card@0,3", label="", source="grid")
+        desk = rec(tip("Mon, Sep 28"), n=1, thing="#chart > svg.ichart", **cell)
+        legend = rec(None, n=1, size=(390, 844), thing="div.card > div.legend", **cell)
+        ua.cross_flags([desk, legend])
+        self.assertEqual(kinds(legend), [])
+        # a dot at 1440, blank plot around it at 390: different things
+        dot = rec(tip("UPS · beta 0.71"), n=2, thing="#scat > svg.ichart > g.sdot", **cell)
+        blank = rec(None, n=2, size=(390, 844), thing="#scat > svg.ichart", **cell)
+        ua.cross_flags([dot, blank])
+        self.assertEqual(kinds(blank), [])
+        # the same cell on the chart at both sizes is still compared
+        on_chart = rec(None, n=1, size=(390, 844), thing="#chart > svg.ichart", **cell)
+        ua.cross_flags([dict(desk, flags=[]), on_chart])
+        self.assertEqual(kinds(on_chart), ["no-tap-tooltip"])
 
 
 class Pages(unittest.TestCase):

@@ -1134,7 +1134,7 @@ test('outlook dots: no "NaN ratings" for a target without a buy/hold/sell split'
   const rows = [{ symbol: 'AAPL', price: '300', beta: 1.1, capm: 0.08, implied: 0.1, target: { low: '250', high: '400', mean: '330', analysts: 40 } }];
   const svg = outlookSvg(rows, { w: 700 });
   assert.doesNotMatch(svg, /NaN|undefined/);
-  assert.match(svg, /AAPL: analysts 10\.0%</);
+  assert.match(svg, /aria-label="AAPL: analysts 10\.0%"/);
 });
 
 test('sparkline: a missing or zero base price is left out, so the line still draws', () => {

@@ -145,7 +145,7 @@ async function renderPerf() {
   const D = X.daily, d = X.d;
   segmented($('c-range'), [{ v: '1w', label: '1W' }, { v: '1m', label: '1M' }, { v: '3m', label: '3M' }, { v: 'since', label: 'Since Sept 22' }], range, v => { range = v; state.set({ range }); renderPerf(); }, 'Range');
   segmented($('c-mode'), [{ v: 'pct', label: '%' }, { v: 'usd', label: d ? '$' : 'Index' }], mode, v => { mode = v; state.set({ mode }); renderPerf(); }, 'Units');
-  chips($('c-bench'), BENCH.map(x => ({ v: x.id, label: x.short, cls: x.cls, title: x.note })), bench, v => { bench = v; state.set({ bench }); renderPerf(); }, 'Benchmarks');
+  chips($('c-bench'), BENCH.map(x => ({ v: x.id, label: x.short, cls: x.cls, tip: `${x.name}: ${x.note}` })), bench, v => { bench = v; state.set({ bench }); renderPerf(); }, 'Benchmarks');
   chips($('c-opts'), [{ v: 'div', label: 'Dividends' }, { v: 'marks', label: 'Trades' }], [divOn && 'div', marks && 'marks'].filter(Boolean), v => {
     divOn = v.includes('div'); marks = v.includes('marks'); state.set({ div: divOn ? '1' : '0', marks: marks ? '1' : '0' }); renderPerf();
   }, 'Options');
