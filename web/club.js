@@ -102,6 +102,29 @@ export const industryOf = h => (h.type === 'etf' ? 'Fund' : h.industry || 'Uncla
 export const groupOf = (h, by) => (by === 'sector' ? sectorOf(h) : by === 'industry' ? industryOf(h) : '');
 export const hasSectors = P => P.holdings.some(h => h.sector);
 
+// Sector colours (decision D13, issue #92). A colour says how a sector moves with the economy, using
+// Morningstar's three super sectors applied to the GICS sector names; the sector's own name is always
+// printed beside it. Fund (SPY) is a neutral slate: it holds every sector. Colours live in site.css
+// (--sec-cyclical, --sec-sensitive, --sec-defensive, --sec-fund).
+export const SUPER_SECTORS = {
+  cyclical: ['Consumer Discretionary', 'Financials', 'Materials', 'Real Estate'],
+  sensitive: ['Communication Services', 'Energy', 'Industrials', 'Information Technology'],
+  defensive: ['Consumer Staples', 'Health Care', 'Utilities'],
+};
+export const SUPER_LABEL = { cyclical: 'Cyclical', sensitive: 'Sensitive', defensive: 'Defensive', fund: 'Fund' };
+export const SUPER_SOURCE = 'https://www.morningstar.com/investing-terms/super-sector';
+const SUPER_OF = Object.fromEntries(Object.entries(SUPER_SECTORS).flatMap(([k, names]) => names.map(n => [n, k])));
+/** 'cyclical' | 'sensitive' | 'defensive' | 'fund' | null (no sector yet) */
+export const superOf = sector => SUPER_OF[sector] || (sector === 'Fund' ? 'fund' : null);
+/** A small square in the sector's colour. Screen readers hear the super sector; the sector name sits beside it. */
+export const secSwatch = sector => {
+  const k = superOf(sector);
+  return k ? `<i class="secsw sec-${k}" role="img" aria-label="${SUPER_LABEL[k]}"></i>` : '<i class="secsw sec-none" aria-hidden="true"></i>';
+};
+/** The key under a sector view: one swatch per colour, with what it means. */
+export const secLegend = (kinds = ['cyclical', 'sensitive', 'defensive', 'fund']) => kinds.map(k =>
+  `<span><i class="secsw sec-${k}" aria-hidden="true"></i>${SUPER_LABEL[k]}</span>`).join('');
+
 export const ymdLabel = ymd => fmtShortDate(Date.parse(`${ymd}T16:00:00Z`));
 export const sym = s => s.replace('/', '.');
 

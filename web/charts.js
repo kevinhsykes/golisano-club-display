@@ -431,7 +431,7 @@ function nearestY(pts, t) {
 }
 
 // ---------- horizontal bars (diverging around zero, or plain) ----------
-// rows: [{ key, label, sub?, value, cls?, href?, tip?: (tip) => void }]
+// rows: [{ key, label, sub?, value, cls?, swatch?, href?, tip?: (tip) => void }]
 export function hbars(host, rows, { fmt, height = 26, labelW = 120, diverging = true, valueW = 64, axisFmt } = {}) {
   host.classList.add('chost');
   const draw = () => {
@@ -454,7 +454,9 @@ export function hbars(host, rows, { fmt, height = 26, labelW = 120, diverging = 
       const y = i * height, cy = y + height / 2;
       const g = svgEl('g', { class: 'barrow' });
       g.append(svgEl('rect', { class: 'hit', x: 0, y, width: W, height }));
-      g.append(svgEl('text', { class: 'blabel', x: 0, y: cy + 4.5 }, r.label));
+      // r.swatch: a class such as 'sec-cyclical' (sector colour, decision D13) drawn as a small square before the label
+      if (r.swatch) g.append(svgEl('rect', { class: `bsw ${r.swatch}`, x: 0, y: r1(cy - 4.5), width: 9, height: 9, rx: 2 }));
+      g.append(svgEl('text', { class: 'blabel', x: r.swatch ? 14 : 0, y: cy + 4.5 }, r.label));
       if (r.sub && !narrow) g.append(svgEl('text', { class: 'bsub', x: lw, y: cy + 4, 'text-anchor': 'end' }, r.sub));
       if (Number.isFinite(r.value)) {
         const a = X(Math.min(0, r.value)), b = X(Math.max(0, r.value));

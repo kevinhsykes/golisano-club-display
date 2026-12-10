@@ -84,7 +84,7 @@ import { esc, sparkline } from './ui.js';
 import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
 import { $, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections } from './site.js';
-import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel } from './club.js';
+import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel, secSwatch } from './club.js';
 
 topbar('index.html');
 let P, X, newsDoc = null;
@@ -305,7 +305,7 @@ function renderHoldings() {
     const gs = [...groups.entries()].sort((a, c) => c[1].reduce((s, r) => s + r.weight, 0) - a[1].reduce((s, r) => s + r.weight, 0));
     for (const [g, rs] of gs) {
       const w = rs.reduce((s, r) => s + r.weight, 0), gc = rs.reduce((s, r) => s + (contrib[r.symbol] || 0), 0);
-      body += `<tr class="grp"><td colspan="${cols.length}">${esc(g)}<span>${rs.length} · ${fmtWeight(w)} of holdings · contribution ${fmtPct(gc, 2).replace('%', ' pts')}</span></td></tr>` + rs.map(rowHtml).join('');
+      body += `<tr class="grp"><td colspan="${cols.length}">${group === 'sector' ? secSwatch(g) : ''}${esc(g)}<span>${rs.length} · ${fmtWeight(w)} of holdings · contribution ${fmtPct(gc, 2).replace('%', ' pts')}</span></td></tr>` + rs.map(rowHtml).join('');
     }
   } else body = rows.map(rowHtml).join('');
   $('rows').innerHTML = body || `<tr><td colspan="${cols.length}" class="empty-note">No holding matches “${esc(q)}”.</td></tr>`;
@@ -319,7 +319,7 @@ function renderHoldings() {
   });
   // phone list
   $('hlist').innerHTML = rows.map(r => `<details class="hitem" ${open.has(r.symbol) ? 'open' : ''} data-s="${esc(r.symbol)}"><summary>
-      <div class="a"><b>${sym(r.symbol)}${tagFor(r)}</b><span>${nm(r)} · ${fmtWeight(r.weight)}${group !== 'none' ? ` · ${esc(groupOf(r, group))}` : ''}</span></div>
+      <div class="a"><b>${sym(r.symbol)}${tagFor(r)}</b><span>${nm(r)} · ${fmtWeight(r.weight)}${group !== 'none' ? ` · <span class="nobr">${group === 'sector' ? secSwatch(groupOf(r, group)) : ''}${esc(groupOf(r, group))}</span>` : ''}</span></div>
       ${sparkline((r.spark || []).concat([r.price]), { w: 72, h: 28, stroke: 1.5, base: Number(r.avg_cost) })}
       <div class="c"><b>$${fmtPrice(r.price)}</b><span class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct)}</span></div></summary>
       <div class="more"><div class="kv">${d ? `<div><span>Value</span><b>${fmtUsd(r.value)}</b></div><div><span>Shares</span><b>${Number(r.shares)}</b></div>` : ''}

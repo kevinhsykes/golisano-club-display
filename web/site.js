@@ -94,6 +94,7 @@ export const GLOSSARY = {
   riskfree: ['Risk-free rate', 'What a 1-year U.S. Treasury bill pays: the return you can get with almost no risk.'],
   premium: ['Market risk premium', 'The extra yearly return investors expect from stocks over the risk-free rate.'],
   lot: ['Lot', 'One purchase of a stock: its date, shares and price. A position can be several lots.'],
+  supersector: ['Cyclical, sensitive, defensive', 'Morningstar groups sectors by how they move with the economy. Cyclical (consumer discretionary, financials, materials, real estate): in general betas above 1. Sensitive (communication, energy, industrials, technology): betas near 1. Defensive (consumer staples, health care, utilities): betas below 1. The sector colours follow these groups; SPY (Fund) is slate because it holds every sector.'],
   hhi: ['Effective holdings', '1 ÷ the sum of squared weights. 18 equal holdings would score 18; a big position pulls it down.'],
   cone: ['Range of outcomes', 'Where the value could be under a simple random-walk model: half the paths end inside the dark band, 90% inside the light one.'],
   equalweight: ['Equal weight', 'Every stock gets the same share. RSP holds the S&P 500 this way, so it is less tilted to the largest companies.'],

@@ -82,3 +82,37 @@ class PayloadsCarrySector(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SectorColours(unittest.TestCase):
+    """Decision D13 (issue #92): a sector's colour follows its Morningstar super sector. Every GICS sector
+    belongs to exactly one group in web/club.js, and site.css defines each group's colour in light and dark."""
+
+    CLUB = (ROOT / "web" / "club.js").read_text(encoding="utf-8")
+    CSS = (ROOT / "web" / "site.css").read_text(encoding="utf-8")
+
+    def groups(self):
+        import re
+        block = re.search(r"export const SUPER_SECTORS = \{(.*?)\n\};", self.CLUB, re.S).group(1)
+        return {k: re.findall(r"'([^']+)'", v) for k, v in re.findall(r"(\w+): \[([^\]]*)\]", block)}
+
+    def test_every_gics_sector_is_in_exactly_one_group(self):
+        g = self.groups()
+        self.assertEqual(set(g), {"cyclical", "sensitive", "defensive"})
+        names = [n for v in g.values() for n in v]
+        self.assertEqual(sorted(names), sorted(GICS), "each of the 11 GICS sectors once")
+
+    def test_morningstar_groups(self):
+        # Morningstar's super sectors (https://www.morningstar.com/investing-terms/super-sector), on GICS names
+        g = self.groups()
+        self.assertEqual(sorted(g["defensive"]), ["Consumer Staples", "Health Care", "Utilities"])
+        self.assertIn("Information Technology", g["sensitive"])
+        self.assertIn("Financials", g["cyclical"])
+
+    def test_each_colour_is_set_for_light_and_dark(self):
+        import re
+        for k in ("cyclical", "sensitive", "defensive", "fund"):
+            with self.subTest(group=k):
+                vals = re.findall(rf"--sec-{k}: (#[0-9a-f]{{6}})", self.CSS)
+                self.assertGreaterEqual(len(vals), 3, "light, the dark media query, and the dark theme")
+                self.assertEqual(len(set(vals[1:3])), 1, "both dark rules agree")
