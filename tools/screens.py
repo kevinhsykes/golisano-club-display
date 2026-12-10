@@ -16,11 +16,17 @@ What it takes:
 - Pages that read `?amounts=` (tv, index, trades) are also taken with `?amounts=hide` (percentages
   only).
 
-It prints a table: file, page, size, and any console errors the page logged. Build the payload
+It also measures the top bar of every web page (layout_problems): at every size above and at
+1180 and 1280 wide, the 9 page links are fully visible or folded into the Menu button, nothing is
+cut off, the page never scrolls sideways, and the line under the bar starts with "Saved prices, not
+a live feed" (README, "Display rules"; decision D7), even before the data loads. At 390 wide it
+opens the Menu by keyboard and closes it with Escape (MENU_CHECK).
+
+It prints a table: file, page, size, and any console errors or layout problems. Build the payload
 first (`python3 build.py`), because the pages read web/data/portfolio.json.
 
-Exit code: 0 all good, 1 a page logged a console error, 2 a screenshot could not be taken (no
-browser, a page timed out). The checks workflow fails a pull request only on 1.
+Exit code: 0 all good, 1 a page logged a console error or failed a layout check, 2 a screenshot
+could not be taken (no browser, a page timed out). The checks workflow fails a pull request only on 1.
 
 Standard library only. It needs Chromium or Google Chrome: found on the PATH, or given with
 --chromium or the CHROME_PATH variable. Snap Chromium cannot write to /tmp, so the browser profile
@@ -56,6 +62,11 @@ MAX_PAGE_HEIGHT = 16000  # a runaway page still gives a picture, not a crash
 BROWSERS = ("chromium", "chromium-browser", "google-chrome", "google-chrome-stable", "chrome")
 
 EXIT_OK, EXIT_CONSOLE, EXIT_PROBLEM = 0, 1, 2
+
+NOTICE = "Saved prices, not a live feed"  # web/core.js SAVED_NOTICE (decision D7)
+NAV_LINKS = 9                              # web/site.js PAGES
+CHECK_WIDTHS = ((1180, 800), (1280, 800))  # layout-only sizes: no picture (1180 is the widest Menu-free size)
+BAR_MAX_HEIGHT = 72                        # one row; taller means the bar wrapped
 
 
 # ---------------------------------------------------------------------------------------------
@@ -148,6 +159,108 @@ def plan(pages: dict[str, str], panels: list[str], only: str | None = None,
                         file = f"{stem}-{w}x{h}-{theme}{tail}.png"
                         shots.append(Shot(file, name, _query(amounts=amounts), w, h, theme, True))
     return shots
+
+
+# The top bar and the line under it, measured in the running page. null when the page has no top bar
+# (TV pages, screens.html).
+LAYOUT_MEASURE = r"""(() => {
+  const bar = document.querySelector('header.topbar');
+  if (!bar) return null;
+  const shown = n => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
+  const box = n => n.getBoundingClientRect();
+  const nav = bar.querySelector('.nav'), btn = document.getElementById('menu-btn');
+  const brand = box(bar.querySelector('.brand')), tools = box(bar.querySelector('.tools'));
+  const width = document.documentElement.clientWidth;
+  const links = nav ? [...nav.querySelectorAll('a')] : [];
+  const inline = shown(nav) && !shown(btn);
+  // Cut off: hidden, under the brand or the tools, past the window, or past the nav's own edge (a nav
+  // that scrolls or clips hides its last links without overlapping anything).
+  const navBox = nav ? box(nav) : null;
+  const cut = a => { const b = box(a), t = a.querySelector('.nav-t') || a;
+    return !shown(a) || b.left < Math.max(0, brand.right, navBox.left) - 0.5 || b.right > Math.min(width, tools.left, navBox.right) + 0.5
+      || t.scrollWidth > t.clientWidth + 1; };
+  const alarm = document.getElementById('alarm');
+  return {
+    width, pageWidth: document.documentElement.scrollWidth, barHeight: Math.round(box(bar).height),
+    mode: inline ? 'inline' : shown(btn) ? 'menu' : 'none', links: links.length,
+    clipped: inline ? links.filter(cut).map(a => (a.querySelector('.nav-t') || a).textContent.trim()) : [],
+    menuAria: btn ? [btn.getAttribute('aria-controls') === nav?.id, btn.hasAttribute('aria-expanded'), !!btn.textContent.trim() || !!btn.getAttribute('aria-label')].every(Boolean) : false,
+    notice: (document.getElementById('notice-text') || document.getElementById('notice-line') || {}).textContent || '',
+    alarm: shown(alarm) ? alarm.textContent : null,
+  };
+})()"""
+
+# Opens the Menu with the keyboard (Enter on the focused button), then closes it with Escape.
+MENU_CHECK = r"""(async () => {
+  const btn = document.getElementById('menu-btn'), nav = document.getElementById('site-nav');
+  if (!btn || !nav) return 'no Menu button or page list';
+  const tick = () => new Promise(r => setTimeout(r, 50));
+  btn.focus();
+  btn.click();  // Enter or Space on a focused <button> fires click; synthetic key events would not
+  await tick();
+  if (btn.getAttribute('aria-expanded') !== 'true' || !nav.getClientRects().length) return 'Menu did not open';
+  if (!nav.contains(document.activeElement)) return 'opening the Menu did not move focus into the page list';
+  const cur = nav.querySelector('[aria-current="page"]');
+  if (!cur) return 'the page list does not mark the current page (aria-current)';
+  document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await tick();
+  if (btn.getAttribute('aria-expanded') !== 'false' || nav.getClientRects().length) return 'Escape did not close the Menu';
+  if (document.activeElement !== btn) return 'Escape did not return focus to the Menu button';
+  btn.click(); await tick();
+  document.querySelector('main').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  await tick();
+  if (btn.getAttribute('aria-expanded') !== 'false') return 'a click outside did not close the Menu';
+  return '';
+})()"""
+
+
+def layout_problems(m: dict | None) -> list[str]:
+    """Problems in one LAYOUT_MEASURE result (pure; test/test_screens.py covers it)."""
+    if not m:
+        return []
+    out = []
+    w = m["width"]
+    if m["pageWidth"] > w + 1:
+        out.append(f"page is {m['pageWidth']}px wide in a {w}px window (it scrolls sideways)")
+    if m["barHeight"] > BAR_MAX_HEIGHT:
+        out.append(f"top bar is {m['barHeight']}px tall at {w}px wide (it wrapped)")
+    if m["links"] != NAV_LINKS:
+        out.append(f"top bar has {m['links']} page links, not {NAV_LINKS}")
+    if m["mode"] == "none":
+        out.append(f"at {w}px wide neither the page links nor the Menu button show")
+    if m["mode"] == "inline" and m["clipped"]:
+        out.append(f"page links cut off at {w}px wide: {', '.join(m['clipped'])}")
+    if m["mode"] == "menu" and not m["menuAria"]:
+        out.append("Menu button lacks aria-controls, aria-expanded or a name")
+    if not m["notice"].startswith(NOTICE):
+        out.append(f"line under the top bar does not start with \"{NOTICE}\": \"{m['notice'][:80]}\"")
+    if m["alarm"] is not None and not m["alarm"].startswith(NOTICE):
+        out.append(f"alarm banner does not start with \"{NOTICE}\"")
+    return out
+
+
+def check_layout(cdp: CDP, session: str) -> list[str]:
+    r = cdp.send("Runtime.evaluate", {"expression": LAYOUT_MEASURE, "returnByValue": True}, session)
+    return layout_problems(r.get("result", {}).get("value"))
+
+
+def check_menu(cdp: CDP, session: str) -> list[str]:
+    r = cdp.send("Runtime.evaluate", {"expression": MENU_CHECK, "returnByValue": True, "awaitPromise": True}, session)
+    v = r.get("result", {}).get("value")
+    return [v] if v else []
+
+
+def layout_plan(pages: dict[str, str], page: str | None = None) -> list[Shot]:
+    """Extra layout-only checks (no picture): each web page at CHECK_WIDTHS, the line under the bar
+    before any data (?data= a missing file), and the Menu by keyboard at phone width."""
+    if page:
+        page = page if page.endswith(".html") else page + ".html"
+    names = [n for n in sorted(pages) if n not in TV_PAGES and (not page or n == page)]
+    out = [Shot("", n, "", w, h, "light", False) for n in names for w, h in CHECK_WIDTHS]
+    if "index.html" in names:
+        out.append(Shot("", "index.html", "?data=data/missing.json", 1440, 900, "light", False, "no-data"))
+        out.append(Shot("", "index.html", "", 390, 844, "light", False, "menu"))
+    return out
 
 
 def find_chromium(given: str | None = None) -> str | None:
@@ -317,6 +430,7 @@ class Result:
     shot: Shot
     image: tuple[int, int] = (0, 0)
     errors: list[str] = field(default_factory=list)   # console errors from this site: fail
+    layout: list[str] = field(default_factory=list)   # layout_problems / MENU_CHECK: fail
     notes: list[str] = field(default_factory=list)    # other sites' errors and skipped panels
     problem: str = ""                                  # the screenshot could not be taken
 
@@ -408,6 +522,8 @@ def take(cdp: CDP, base: str, shot: Shot, out: Path, wait: float) -> Result:
             data = base64.b64decode(cdp.send("Page.captureScreenshot", params, session, timeout=60)["data"])
             (out / shot.file).write_bytes(data)
             res.image = png_size(data)
+        if shot.page not in TV_PAGES:
+            res.layout = check_layout(cdp, session)
         cdp.drain(0.2)
     except (RuntimeError, TimeoutError, OSError, KeyError) as e:
         res.problem = str(e)
@@ -416,6 +532,26 @@ def take(cdp: CDP, base: str, shot: Shot, out: Path, wait: float) -> Result:
             text, url = _console_text(ev)
             if text:
                 (res.errors if (not url or url.startswith(base)) else res.notes).append(text[:300])
+        cdp.events = [e for e in cdp.events if session is None or e.get("sessionId") != session]
+        if ctx:
+            try:
+                cdp.send("Target.disposeBrowserContext", {"browserContextId": ctx})
+            except (RuntimeError, TimeoutError, OSError):
+                pass
+    return res
+
+
+def take_check(cdp: CDP, base: str, shot: Shot, wait: float) -> Result:
+    """A layout-only check (layout_plan): no picture, and console errors are not collected (the
+    no-data check fails to load its data on purpose)."""
+    res = Result(shot)
+    ctx = session = None
+    try:
+        ctx, session = open_page(cdp, base, shot, wait)
+        res.layout = check_menu(cdp, session) if shot.panel == "menu" else check_layout(cdp, session)
+    except (RuntimeError, TimeoutError, OSError, KeyError) as e:
+        res.problem = str(e)
+    finally:
         cdp.events = [e for e in cdp.events if session is None or e.get("sessionId") != session]
         if ctx:
             try:
@@ -449,15 +585,15 @@ def _size(r: Result) -> str:
 
 
 def _status(r: Result) -> str:
-    if r.errors:
-        return "ERROR: " + " | ".join(r.errors)
+    if r.errors or r.layout:
+        return "ERROR: " + " | ".join(r.errors + ["layout: " + x for x in r.layout])
     if r.problem:
         return "no picture: " + r.problem
     return "; ".join(r.notes) if r.notes else "none"
 
 
 def text_table(results: list[Result]) -> str:
-    rows = [("File", "Page", "Size", "Console errors")]
+    rows = [("File", "Page", "Size", "Console errors and layout")]
     rows += [(r.shot.file if r.image != (0, 0) else "-",
               r.shot.label if r.shot.page in TV_PAGES else f"{r.shot.label} ({r.shot.theme})",
               _size(r), _status(r)) for r in results]
@@ -470,16 +606,18 @@ def markdown(results: list[Result], header: str) -> str:
         return s.replace("|", "\\|").replace("\n", " ")
 
     errors = sum(1 for r in results if r.errors)
+    layout = sum(1 for r in results if r.layout)
     problems = sum(1 for r in results if r.problem and not r.errors)
     taken = sum(1 for r in results if r.image != (0, 0))
     lines = [f"## {header}", ""]
     lines.append(f"{taken} pictures taken. " + (f"**{errors} with console errors.** " if errors else "No console errors. ")
+                 + (f"**{layout} failed a layout check (top bar, notice line or Menu).** " if layout else "Top bar and notice line checks passed. ")
                  + (f"{problems} could not be taken (does not fail the checks)." if problems else ""))
-    lines += ["", "| Page | Theme | Size | File | Console errors |", "|---|---|---|---|---|"]
+    lines += ["", "| Page | Theme | Size | File | Console errors and layout |", "|---|---|---|---|---|"]
     for r in results:
         lines.append("| " + " | ".join(cell(x) for x in (
             f"`{r.shot.label}`", r.shot.theme, _size(r), r.shot.file if r.image != (0, 0) else "-",
-            ("**" + _status(r) + "**") if r.errors else _status(r))) + " |")
+            ("**" + _status(r) + "**") if (r.errors or r.layout) else _status(r))) + " |")
     return "\n".join(lines) + "\n"
 
 
@@ -517,7 +655,7 @@ def main(argv: list[str] | None = None) -> int:
                 md += f"\n**No pictures:** {problem}\n"
             with open(args.summary, "a", encoding="utf-8") as f:
                 f.write(md)
-        if any(r.errors for r in results):
+        if any(r.errors or r.layout for r in results):
             return EXIT_CONSOLE
         return EXIT_PROBLEM if problem or any(r.problem for r in results) else EXIT_OK
 
@@ -538,8 +676,14 @@ def main(argv: list[str] | None = None) -> int:
         for shot in shots:
             r = take(cdp, base, shot, out, args.wait)
             results.append(r)
-            state = "ERROR" if r.errors else "no picture" if r.problem else "ok" if r.image != (0, 0) else "skipped"
+            state = "ERROR" if (r.errors or r.layout) else "no picture" if r.problem else "ok" if r.image != (0, 0) else "skipped"
             print(f"  {shot.file:48} {state}", flush=True)
+        if args.only in (None, "web"):
+            for shot in layout_plan(pages, args.page):
+                r = take_check(cdp, base, shot, args.wait)
+                results.append(r)
+                state = "ERROR" if r.layout else "no answer" if r.problem else "ok"
+                print(f"  {'layout ' + shot.url_path + ' ' + str(shot.width):48} {state}", flush=True)
         print()
         return report(results)
     except (RuntimeError, TimeoutError, OSError) as e:

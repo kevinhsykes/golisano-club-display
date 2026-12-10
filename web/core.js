@@ -38,9 +38,10 @@ export function mergeQuotes(payload, snap) {
 
 // "Prices delayed 15 minutes · Data provided by X" — exchanges require the delay notice
 // at or near the top of every display, and on tickers at least every 90 seconds.
+export const SAVED_NOTICE = 'Saved prices, not a live feed';
 export function delayNotice(payload) {
-  const meta = payload.quotes.meta;
-  if (!meta) return 'Saved prices, not a live feed';
+  const meta = payload?.quotes?.meta;
+  if (!meta) return SAVED_NOTICE;
   const delay = meta.delay_minutes ? `Prices delayed ${meta.delay_minutes} minutes` : 'Real-time prices';
   const scope = meta.market_scope === 'partial' ? ' · not sourced from all markets' : '';
   return `${delay}${scope} · ${meta.attribution}`;
@@ -48,6 +49,19 @@ export function delayNotice(payload) {
 
 export const newestQuote = items => Math.max(...items.map(q => Date.parse(q.provider_update_at_utc)));
 export const oldestQuote = items => Math.min(...items.map(q => Date.parse(q.provider_update_at_utc)));
+
+// The line under the top bar on every web page. It always starts with the notice (README,
+// "Display rules"; decision D7), then how old the prices are, then the quote times when there are any.
+// n is priceNotice()'s result, or null before the data has loaded.
+export function noticeLine(payload, n) {
+  const parts = [delayNotice(payload)];
+  if (n) parts.push(n.tone === 'alarm' ? 'not updating' : n.text);
+  const items = (payload?.quotes?.items || []).filter(q => Number.isFinite(Date.parse(q.provider_update_at_utc)));
+  if (items.length) parts.push(`quotes ${fmtTime(oldestQuote(items))}–${fmtTime(newestQuote(items))}, ${fmtDay(newestQuote(items))}`);
+  return parts.join(' · ');
+}
+// The alarm banner keeps the notice too: "Saved prices, not a live feed. Prices stopped updating…".
+export const alarmText = (payload, n) => `${delayNotice(payload)}. ${n.text}`;
 
 // ---------- market clock (NYSE regular session, holidays from exchange_calendars) ----------
 

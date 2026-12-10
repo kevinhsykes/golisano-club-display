@@ -1,6 +1,6 @@
-// Shared shell for the web pages: data loading, the top bar, the price notice, theme and learn mode,
+// Shared shell for the web pages: data loading, the top bar and its page menu, the price notice, theme and learn mode,
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
-import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, delayNotice, newestQuote, oldestQuote, STATUS_LABEL, fmtTime, fmtDay, el } from './core.js';
+import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el } from './core.js';
 
 export const params = new URLSearchParams(location.search);
 const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
@@ -128,12 +128,19 @@ export const PAGES = [
 ];
 const MORE = [['moves.html', 'Trade memos', 'Latest trade day in plain words'], ['methods.html', 'Methods and sources', 'How every number is made'], ['tv.html', 'Cafe TV', 'The full-screen display']];
 
+// The top bar: brand, the 9 pages, search, learn mode and theme. Below 1180px wide (COMPACT) the pages
+// fold into a "Menu" button that opens a panel. The market status and the required notice are not in
+// the bar: they start the line under it (#notice-line), which every page has.
+const COMPACT = '(max-width: 1179.98px)';
 export function topbar(current) {
   const icon = (d, extra = '') => `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" ${extra}><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const menuBtn = el('button', { class: 'ibtn menu-btn', id: 'menu-btn', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'site-nav', title: 'Pages' });
+  menuBtn.innerHTML = `${icon('M3 5.5h14M3 10h14M3 14.5h14')}<span class="menu-lbl">Menu</span>`;
   const bar = el('header', { class: 'topbar' }, el('div', { class: 'wrap' },
     el('a', { class: 'brand', href: link('index.html') }, el('small', {}, 'Golisano Institute'), el('b', {}, 'Investment Club')),
-    el('nav', { class: 'nav', 'aria-label': 'Pages' }, ...PAGES.map(([h, t]) => el('a', { href: link(h), 'aria-current': h === current ? 'page' : null }, t))),
-    el('div', { class: 'status' }, el('span', { class: 'mkt', id: 'mkt' }, '…'), el('span', { class: 'chip-notice', id: 'notice' }, 'Saved prices, not a live feed'), el('span', { class: 'asof', id: 'asof' })),
+    menuBtn,
+    el('nav', { class: 'nav', id: 'site-nav', 'aria-label': 'Pages' }, ...PAGES.map(([h, t, , sub]) =>
+      el('a', { href: link(h), 'aria-current': h === current ? 'page' : null }, el('span', { class: 'nav-t' }, t), el('small', { class: 'nav-sub' }, sub)))),
     el('div', { class: 'tools' })));
   const tools = bar.querySelector('.tools');
   tools.innerHTML = `<button class="ibtn kbtn" id="cmdk-btn" type="button" aria-label="Search pages and holdings" title="Search (Ctrl K or /)">${icon('M8.5 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM13 13l4.5 4.5')}<kbd>${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
@@ -144,9 +151,36 @@ export function topbar(current) {
   $('theme-btn').onclick = () => setTheme(THEMES[(THEMES.indexOf(theme()) + 1) % 3]);
   $('learn-btn').onclick = () => setLearn(!learnOn());
   $('cmdk-btn').onclick = () => palette.open();
-  const cur = bar.querySelector('.nav [aria-current]');
-  if (cur && cur.scrollIntoView && innerWidth < 900) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
+  pageMenu(bar, menuBtn, bar.querySelector('.nav'));
+  noticeLineShell();
   installKeys();
+}
+
+// The compact page menu: a disclosure button and its panel. Enter or Space opens it and focuses the
+// current page; Tab moves through the pages; Escape, a click outside or tabbing out closes it.
+function pageMenu(bar, btn, nav) {
+  const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
+  const setOpen = (on, refocus = false) => {
+    btn.setAttribute('aria-expanded', String(on));
+    bar.classList.toggle('menu-open', on);
+    if (on) (nav.querySelector('[aria-current]') || nav.querySelector('a'))?.focus();
+    else if (refocus) btn.focus();
+  };
+  btn.onclick = () => setOpen(!isOpen());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { e.preventDefault(); e.stopPropagation(); setOpen(false, true); } }, true);
+  document.addEventListener('click', e => { if (isOpen() && !nav.contains(e.target) && !btn.contains(e.target)) setOpen(false); });
+  nav.addEventListener('focusout', e => { if (isOpen() && e.relatedTarget && !nav.contains(e.relatedTarget) && e.relatedTarget !== btn) setOpen(false); });
+  window.matchMedia?.(COMPACT).addEventListener?.('change', () => setOpen(false));
+}
+
+// Every page starts the line under the bar with the notice at once, before (or without) the data.
+function noticeLineShell() {
+  let line = $('notice-line');
+  if (!line) {
+    line = el('div', { class: 'notice-line', id: 'notice-line' });
+    (document.querySelector('main') || document.body).prepend(line);
+  }
+  line.replaceChildren(el('span', { class: 'mkt', id: 'mkt' }), el('span', { class: 'notice-text', id: 'notice-text' }, noticeLine(null, null)));
 }
 
 // ---------- command palette ----------
@@ -298,22 +332,19 @@ export async function refresh(p) {
   } catch { return false; }
 }
 
-// Market state, the required notice (always), and a note or an alarm only when it is needed.
+// The line under the bar: market state, then the required notice (always), then how old the
+// prices are; an alarm banner (which repeats the notice) only when it is needed.
 export function renderStatus(p) {
   const st = marketStatus(now(), p.calendar);
   const fr = freshness(p.quotes.items, st, now(), p.quotes.meta?.delay_minutes || 0);
   const n = priceNotice(fr, st);
+  if (!$('notice-text')) noticeLineShell();
+  $('notice-line').className = `notice-line ${n.tone === 'note' ? 'note' : ''}`;
   $('mkt').className = `mkt ${st.state}`;
   $('mkt').textContent = st.holiday ? 'Market holiday' : STATUS_LABEL[st.state];
-  $('notice').textContent = delayNotice(p);
-  $('asof').textContent = n.tone === 'alarm' ? '' : n.text;
-  const line = $('notice-line');
-  if (line) {
-    line.className = `notice-line ${n.tone === 'note' ? 'note' : ''}`;
-    line.textContent = `${delayNotice(p)} · ${n.tone === 'alarm' ? 'not updating' : n.text} · quotes ${fmtTime(oldestQuote(p.quotes.items))}–${fmtTime(newestQuote(p.quotes.items))}, ${fmtDay(newestQuote(p.quotes.items))}`;
-  }
+  $('notice-text').textContent = noticeLine(p, n);
   const a = $('alarm');
-  if (a) { a.hidden = n.tone !== 'alarm'; a.textContent = n.text; }
+  if (a) { a.hidden = n.tone !== 'alarm'; a.textContent = alarmText(p, n); }
   return { st, fr, n };
 }
 
