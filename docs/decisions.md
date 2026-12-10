@@ -22,6 +22,7 @@ change as the code and docs. Open rows are decisions still to make: each names w
 | D9 | **A trade is a new row.** Never edit `opening_positions` or the Sept 22 statement CSV. | Club, Oct 26, 2026 | `AGENTS.md` hard rules; `build.py` checks the statement |
 | D10 | **`CLAUDE.md` is exactly `@AGENTS.md`**, so Claude Code loads the same rules as every other AI tool. | Kevin Sykes, Dec 9, 2026 (chat) | test |
 | D11 | **Rename the repository to `golisano-investment-club` at the transfer, not before.** A rename changes the GitHub Pages address, and GitHub does not redirect Pages, so every TV and the Canvas link would need changing twice. | Kevin Sykes, Dec 9, 2026 (chat) | `docs/INDEPENDENCE-PLAN.md`, Phase 2 |
+| D12 | **The Sept 22, 2026 statement is the only one on record; dividends come from public records.** No brokerage statements come regularly. Holdings are that statement plus the trades the portfolio manager reports (D4); dividends are worked out from public data (shares held on each ex-dividend date). Pages describe this as the method ("no brokerage statement to check against"), not as a promise that none will ever come. | Kevin Sykes, Dec 9, 2026 (chat): "we dont GET statements FROM dave. all data should be public anyways, no issues here"; clarified the same day: the Sept 22 statement is the only one, and he may ask for an occasional one | No doc may require a monthly or regular statement (test) |
 
 ## Open
 

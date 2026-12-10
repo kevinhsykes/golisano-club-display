@@ -44,6 +44,9 @@ OVERTURNED = [
     (r"fill this in from the brokerage confirmation", "D4"),
     (r"compares? every number with the brokerage", "D4"),
     (r"excludes cash", "D5"),
+    (r"monthly: compare with the brokerage statement", "D12"),
+    (r"once a month, or when a new statement arrives", "D12"),
+    (r"who receives the (brokerage )?statements", "D12"),
 ]
 
 
