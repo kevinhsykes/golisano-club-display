@@ -466,6 +466,33 @@ def disclosure(trades, cash=None, approx=None):
     return text + "Educational display, not investment advice."
 
 
+CALENDAR_DAYS = 60
+CALENDAR_TYPES = ("earnings", "ex_dividend")
+
+
+def calendar_events_block(cal, held, today, days=CALENDAR_DAYS):
+    """Upcoming earnings and declared ex-dividend dates (data/source/calendar-events.json, from
+    tools/snapshot_calendar.py) for the symbols held now, dated `today` (ET) through `today + days`.
+    Dates and per-share amounts are public facts, so both payloads carry them (issue #42). These
+    are only dates: a dividend counts as earned from dividends.json alone, after its ex-date.
+    None when the file is absent. An event without a `source_url` is left out with a warning."""
+    if not cal:
+        return None
+    end = (datetime.date.fromisoformat(today) + datetime.timedelta(days=days)).isoformat()
+    events = []
+    for e in cal.get("events") or []:
+        if e.get("type") not in CALENDAR_TYPES or e.get("symbol") not in held or not (today <= str(e.get("date") or "") <= end):
+            continue
+        if not str(e.get("source_url") or "").startswith("https://"):
+            print(f"warning: calendar event {e.get('symbol')} {e.get('type')} {e.get('date')} has no source_url; left out",
+                  file=sys.stderr)
+            continue
+        events.append(e)
+    return {"schema": cal.get("schema"), "collected_at_utc": cal.get("collected_at_utc"),
+            "from": today, "to": end, "days": days,
+            "events": sorted(events, key=lambda e: (e["date"], e["symbol"], e["type"]))}
+
+
 def main(public, out):
     positions = load("positions.json")
     profiles = {p["symbol"]: p for p in load("instrument-profiles.json")["instruments"]}
@@ -733,6 +760,10 @@ def main(public, out):
         # Dividends earned since the statement, from public records (tools/extras.py, decision D12).
         # Public: per share only.
         "dividends": dividends_out,
+        # Upcoming earnings and declared ex-dividend dates in the next 60 days, each with its source
+        # (tools/snapshot_calendar.py, issue #42). Public dates only; never counted as earned.
+        "calendar_events": calendar_events_block(load("calendar-events.json") if (SRC / "calendar-events.json").exists() else None,
+                                                 set(shares), extras.et_date(newest_quote)),
         # One block per trade day: what was sold and bought, positions before and after (tools/extras.py).
         "moves": moves,
         # Symbols sold out in the last 90 days, still priced so a sale shows what the stock did next.

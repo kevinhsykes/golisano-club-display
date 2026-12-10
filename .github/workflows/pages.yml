@@ -50,6 +50,10 @@ jobs:
           python3 tools/snapshot_history.py || echo "history refresh failed; previous files kept"
           # Yahoo may end its RSS feeds at any time: a failure here never blocks prices or the deploy.
           timeout 300 python3 tools/snapshot_news.py || echo "headlines refresh failed or timed out; previous file kept"
+          # Earnings and declared ex-dividend dates (tools/snapshot_calendar.py, issue #42) change slowly: fetched at
+          # most once a day (skipped while data/source/calendar-events.json is under 20 hours old), about a minute
+          # when it runs. A failure never blocks prices or the deploy; a failed symbol keeps its previous dates.
+          timeout 300 python3 tools/snapshot_calendar.py --max-age-hours 20 || echo "calendar refresh failed or timed out; previous file kept"
       - name: Build payloads
         id: payloads
         run: |
