@@ -649,3 +649,16 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
 .pavg { display: grid; grid-template-columns: auto minmax(80px, 160px); gap: 12px; align-items: center; margin-top: 6px; } .pavg b { font: 750 26px/1 var(--sans); letter-spacing: -.02em; }
 /* the one sentence a member can say out loud, at the top of a card */
 .say { margin: 6px 0 0; font-size: 14px; color: var(--text); max-width: 80ch; }
+
+/* ===============================================================================================
+   Tables: sorting
+   =============================================================================================== */
+/* visually hidden, still read by screen readers */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a sortable column shows that it sorts: a faint arrow on hover or focus (always on touch screens); the
+   sorted column shows its direction (the arrow in its label) and reads in the text colour */
+.tbl th button { display: inline-flex; align-items: center; gap: 2px; }
+.tbl th:not([aria-sort]) button::after { content: "↕"; font-size: 10px; opacity: 0; margin-left: 3px; transition: opacity .12s; }
+.tbl th:not([aria-sort]) button:hover::after, .tbl th:not([aria-sort]) button:focus-visible::after { opacity: .7; }
+@media (hover: none) { .tbl th:not([aria-sort]) button::after { opacity: .45; } }
+.tbl th[aria-sort] button { color: var(--text); }

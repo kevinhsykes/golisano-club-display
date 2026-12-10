@@ -33,6 +33,7 @@
 .lotlist td { padding: 5px 0; border-bottom: 1px solid var(--line); } .lotlist td + td { text-align: right; }
 .lotlist tr.new td { color: var(--up); font-weight: 650; } .lotlist .unk { color: var(--muted); font-style: italic; }
 .lotcap { font: 650 10.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 14px; }
+.lotlist caption.lotcap { caption-side: top; text-align: left; margin: 0; padding: 14px 0 0; }
 .since { margin-top: 14px; font-size: 14px; color: var(--muted); } .since b { font-weight: 700; }
 .daylist { display: grid; gap: 8px; }
 .daylist a { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); text-decoration: none; background: var(--surface); }
@@ -138,7 +139,10 @@ function render() {
     const result = exit && l.realized_pct !== null ? `<div class="result ${dir(Number(l.realized_pct))}">${d ? `Realized ${Number(l.realized) < 0 ? 'loss' : 'gain'} ${fmtUsd(Math.abs(Number(l.realized)), true)}` : 'Result'} · ${fmtPct(Number(l.realized_pct), 1)} on what we paid${l.estimated ? ' (estimated price)' : ''}</div>` : '';
     return `<article class="card leg"><div class="k ${l.kind}">${kindLabel(l.kind)}</div>
       <h3>${sym(l.symbol)} <span>${esc(shortName(l.symbol, l.name).replace(/^our /, ''))}</span></h3>${tr}${ba}
-      ${(lr => `<div class="lotcap">Purchases ${exit ? 'held before the sale' : 'after this buy'}</div>${lr ? `<table class="lotlist">${lr}</table>` : '<p class="note" style="margin:4px 0 0">Not in this data: the public version leaves out purchase lots so share counts stay private.</p>'}`)(lotRows(l, exit ? 'lots_before' : 'lots_after'))}
+      ${(lr => lr
+        // a real caption and column headers, so a screen reader hears what each cell is (#88)
+        ? `<table class="lotlist"><caption class="lotcap">Purchases ${exit ? 'held before the sale' : 'after this buy'}</caption><thead class="vh"><tr><th scope="col">Bought</th><th scope="col">${d ? 'Shares at price paid' : 'Price paid'}</th></tr></thead><tbody>${lr}</tbody></table>`
+        : `<div class="lotcap">Purchases ${exit ? 'held before the sale' : 'after this buy'}</div><p class="note" style="margin:4px 0 0">Not in this data: the public version leaves out purchase lots so share counts stay private.</p>`)(lotRows(l, exit ? 'lots_before' : 'lots_after'))}
       ${result}
       ${since === null ? '' : `<div class="since">Since then the stock is <b class="${exit ? '' : dir(since)}">${fmtPct(since, 1)}</b>${exit ? ' (we no longer hold it; priced for 90 days after the sale)' : ''}.</div>`}
       <p class="note" style="margin:10px 0 0"><a href="${link(`holding.html?s=${encodeURIComponent(l.symbol)}`)}">${sym(l.symbol)} chart and details →</a></p></article>`;

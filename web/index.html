@@ -79,7 +79,7 @@
 </main>
 <script type="module">
 import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote, selectNews, fetchJson, ago, topAndBottom,
-  fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, arrow, dir, fmtShortDate, fmtYmd, fmtTime, fmtDay, el } from './core.js';
+  fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, arrow, dir, fmtShortDate, fmtYmd, fmtTime, fmtDay, el, sortRows } from './core.js';
 import { esc, sparkline } from './ui.js';
 import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
@@ -273,11 +273,12 @@ function renderHoldings() {
     ...(d ? [['value', 'Value']] : []), ['weight', 'Weight'], ['avg_cost', 'Avg cost', 'hide-md'], ['costPct', 'Gain'],
     ['contrib', 'Contrib.', 'hide-md'], ['beta', 'Beta', 'hide-md'], ['target', 'Analysts', 'hide-md'],
   ];
-  const val = (r, k) => k === 'avg_cost' ? Number(r.avg_cost) : k === 'beta' ? Number(r.beta ?? -9) : k === 'target' ? (proj.get(r.symbol)?.implied ?? -9) : k === 'contrib' ? (contrib[r.symbol] ?? 0) : r[k];
+  // missing values (no beta, no analyst target) are null so they sort last in either direction (core.js sortRows)
+  const val = (r, k) => k === 'symbol' ? r.symbol : k === 'avg_cost' ? Number(r.avg_cost) : k === 'beta' ? (r.beta == null ? null : Number(r.beta)) : k === 'target' ? (proj.get(r.symbol)?.implied ?? null) : k === 'contrib' ? (contrib[r.symbol] ?? null) : r[k];
   const q = $('q').value.trim().toLowerCase();
   const match = r => !q || `${r.symbol} ${r.name} ${r.industry || ''} ${r.sector || ''}`.toLowerCase().includes(q);
   const keep = r => match(r) && (show === 'all' || (show === 'up' && r.costPct > 0) || (show === 'down' && r.costPct < 0) || (show === 'picks' && r.symbol !== 'SPY'));
-  const rows = [...S.rows].filter(keep).sort((a, c) => (sortKey === 'symbol' ? a.symbol.localeCompare(c.symbol) : val(a, sortKey) - val(c, sortKey)) * sortDir);
+  const rows = sortRows(S.rows.filter(keep), r => val(r, sortKey), sortDir);
   $('head').innerHTML = cols.map(([k, l, cls]) => `<th class="${k === 'symbol' ? 'l' : ''} ${cls || ''}" ${sortKey === k ? `aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}>${k === 'spark' ? l : `<button data-k="${k}">${l}${sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : ''}</button>`}</th>`).join('');
   const nm = r => esc(shortName(r.symbol, r.name).replace(/^our /, ''));
   const tagFor = r => isNew(r, t) ? '<span class="tag">NEW</span>' : added.has(r.symbol) ? '<span class="tag add">ADDED</span>' : '';

@@ -1359,3 +1359,18 @@ export function drawMonths(svg, M, o) {
   add('text', { x: o.L - o.gapFs * 0.4, y: o.H - o.gapFs * 0.45, 'text-anchor': 'end', class: 'mb-gaplab' }, 'Gap');
   return { centers, gw, T: o.T, B, mode };
 }
+
+// Sort table rows by one column. Numbers compare as numbers and text as text (with numbers inside text in
+// order, so "Dec 9" comes before "Dec 10"); a missing value (null, undefined, '', NaN) goes last in either
+// direction, so flipping the order never brings the blanks to the top; ties keep a stable order by `tie`.
+// dir: 1 ascending, -1 descending.
+export function sortRows(rows, get, dir, tie = r => r.symbol ?? '') {
+  const missing = v => v === null || v === undefined || v === '' || (typeof v === 'number' && !Number.isFinite(v));
+  const tieCmp = (a, b) => String(tie(a)).localeCompare(String(tie(b)), 'en', { numeric: true });
+  return [...rows].sort((a, b) => {
+    const x = get(a), y = get(b), mx = missing(x), my = missing(y);
+    if (mx || my) return mx && my ? tieCmp(a, b) : mx ? 1 : -1;
+    const c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'en', { numeric: true });
+    return c * dir || tieCmp(a, b);
+  });
+}
