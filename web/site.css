@@ -547,3 +547,5 @@ footer.site .flinks { margin-top: 10px; }
 /* small treemap tiles keep their numbers: smaller type, never dropped (the tooltip has the rest) */
 .tcell.sm span { display: block; font-size: 10px; } .tcell.sm b { font-size: 11px; }
 .tcell.xs { padding: 3px 4px; } .tcell.xs b { display: block; font-size: 9.5px; } .tcell.xs span { display: block; font-size: 9px; }
+@media (max-width: 1520px) { .topbar .mkt { font-size: 0; gap: 0; } .topbar .mkt::before { width: 9px; height: 9px; } .kbtn kbd { display: none; } }
+.kbtn kbd { white-space: nowrap; }
