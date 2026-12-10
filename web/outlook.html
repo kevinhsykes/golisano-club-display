@@ -42,7 +42,8 @@
   </section>
 
   <section><div class="sec-h"><h2>Scorecard</h2><span class="aside" id="sc-aside"></span></div>
-    <div class="card pad"><div id="score"></div><p class="note" id="score-note"></p></div></section>
+    <div class="card pad"><div id="score"></div><p class="note" id="score-note"></p></div>
+    <div class="card pad" style="margin-top:16px" id="back-card"><h3>Since Sept 22, looking back</h3><div id="back" style="margin-top:8px"></div><p class="note" id="back-note"></p></div></section>
 
   <section><div class="sec-h"><h2>Holding by holding</h2><span class="aside">click a column to sort</span></div>
     <div class="card pad dots"><div id="odots"></div>
@@ -53,7 +54,7 @@
 <script type="module">
 import { projectionStatus, newestQuote, fmtPct, fmtPrice, fmtUsd, fmtWeight, dir, fmtYmd, fmtShortDate } from './core.js';
 import { esc, outlookSvg } from './ui.js';
-import { coneSeries, cone, probBelow, closeMaps, alignedReturns, basketReturns, annualVol, DAY } from './analytics.js';
+import { coneSeries, cone, probBelow, closeMaps, alignedReturns, basketReturns, annualVol, betaOf, DAY } from './analytics.js';
 import { timeChart } from './charts.js';
 import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term, histories } from './site.js';
 import { summary, sym } from './club.js';
@@ -88,6 +89,7 @@ function render() {
   ].join('');
   drawCone();
   drawScore();
+  drawBack();
   drawTable();
   applyLearn(document);
 }
@@ -129,6 +131,41 @@ function drawScore() {
     ${ps.days < 1 ? '<p class="note">Day 0: the scorecard starts counting from the next close.</p>' : beat === null ? '' : `<p class="verdict-line ${dir(beat)}">${beat >= 0 ? 'Ahead of' : 'Behind'} the analysts' pace by ${Math.abs(beat * 100).toFixed(2)} points.</p>`}`;
   const best = rows.filter(r => r.actual !== null).sort((a, b) => b.actual - a.actual);
   $('score-note').innerHTML = `Pace = (1 + yearly figure)^(days ÷ 365) − 1, so a 12-month expectation can be compared on any day. ${best.length && ps.days >= 1 ? `Best since the record: ${sym(best[0].symbol)} ${fmtPct(best[0].actual, 1)}; worst: ${sym(best.at(-1).symbol)} ${fmtPct(best.at(-1).actual, 1)}.` : ''} A new record is added, never edited, when the club refreshes the targets.`;
+}
+
+// What beta alone expected on Sept 22, from data on record then: each holding's beta over the year to Sept 22
+// (saved daily closes) at the statement's weights, times the S&P 500's move since. No analyst targets from
+// Sept 22 are on record, so there is no analyst line here.
+async function drawBack() {
+  const D = X.daily;
+  if (!D) { $('back-card').hidden = true; return; }
+  const w0 = Object.fromEntries(Object.entries(D.weight).map(([s2, w]) => [s2, w[0]]).filter(([, w]) => w > 0));
+  const syms = [...new Set([...Object.keys(w0), 'SPY'])];
+  const fl = await histories(syms);
+  const mp = closeMaps(fl);
+  const yearBefore = '2025-09-22';
+  const betaAt = s2 => {
+    const A = alignedReturns(mp, [s2, 'SPY'], yearBefore);
+    const keep = A.dates.map((d, i) => (d <= '2026-09-22' ? i : -1)).filter(i => i >= 0);
+    return keep.length >= 120 ? betaOf(keep.map(i => A.rets.SPY[i]), keep.map(i => A.rets[s2][i])) : null;
+  };
+  const rows = Object.entries(w0).map(([s2, w]) => ({ s: s2, w, b: s2 === 'SPY' ? 1 : betaAt(s2) }));
+  const cov = rows.filter(r => r.b !== null), cw = cov.reduce((a, r) => a + r.w, 0);
+  const b0 = cov.reduce((a, r) => a + r.w * r.b, 0) / cw;
+  const club = X.clubPrice, spy = X.spyPrice, exp = b0 * spy, gap = club - exp;
+  // CAPM as it stood on Sept 22. Inputs: a recorded projection dated 2026-09-22 when the build has one;
+  // otherwise the two rates the coordinator's source check confirmed (links below).
+  const rec0 = (P.projections || []).find(r => r.date === '2026-09-22');
+  const rf0 = rec0 ? Number(rec0.risk_free.value) : 0.0443, erp0 = rec0 ? Number(rec0.market_premium.value) : 0.0431;
+  const capm0 = rf0 + b0 * erp0, days0 = (X.tNow - Date.parse('2026-09-22T13:45:00Z')) / 864e5;
+  const capmPace0 = Math.pow(1 + capm0, days0 / 365) - 1;
+  $('back').innerHTML = `<table class="money">
+    <tr><td>Club, actual<div class="note" style="margin:2px 0 0">time-weighted, price only, Sept 22 to now</div></td><td class="${dir(club)}" style="font:720 20px var(--sans)">${fmtPct(club, 2)}</td></tr>
+    <tr><td>What beta expected<div class="note" style="margin:2px 0 0">beta ${b0.toFixed(2)} (year to Sept 22, statement weights) × S&amp;P 500 ${fmtPct(spy, 2)}</div></td><td style="font:720 20px var(--sans)">${fmtPct(exp, 2)}</td></tr>
+    <tr class="total"><td>Difference: the stocks themselves</td><td class="${dir(gap)}">${fmtPct(gap, 2).replace('%', ' pts')}</td></tr>
+    <tr><td>CAPM pace from Sept 22<div class="note" style="margin:2px 0 0">${(rf0 * 100).toFixed(2)}% + beta ${b0.toFixed(2)} × ${(erp0 * 100).toFixed(2)}% = ${fmtPct(capm0, 1)} a year, scaled to ${Math.floor(days0)} days · compare with the club with dividends, ${fmtPct(X.club, 2)}</div></td><td style="font:720 20px var(--sans)">${fmtPct(capmPace0, 2)}</td></tr>
+    <tr><td>Analysts' pace from Sept 22<div class="note" style="margin:2px 0 0">${rec0?.holdings?.some(h => h.target) ? 'from the recorded Sept 22 targets' : 'Sept 22 targets are being rebuilt from dated archive copies of each analyst page; this line fills in when they are recorded'}</div></td><td style="font:720 20px var(--sans)" class="muted">${rec0 && ps.port ? '—' : '—'}</td></tr></table>`;
+  $('back-note').innerHTML = `Uses only data on record on Sept 22: the statement's holdings and weights, and each holding's beta over the year before (${cov.length} of ${rows.length} holdings had at least 120 daily returns; the rest are left out and the weights rescaled). Analyst targets as of Sept 22 were not saved, so there is no analyst line for this period; the scorecard above starts when targets were first recorded. The beta line leaves out the risk-free rate (market part only); the CAPM line adds it. Sept 22 rates: ${rec0 ? 'the recorded Sept 22 projection' : `1-year Treasury par yield on Sept 22, 2026 (<a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202609?_format=csv&field_tdr_date_value_month=202609&page=&type=daily_treasury_yield_curve" target="_blank" rel="noopener">U.S. Treasury</a>) and Damodaran's implied equity risk premium for Sept 1, 2026 (<a href="https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx" target="_blank" rel="noopener">monthly workbook</a>)`}. See also <a href="${link('risk.html?split=since')}">the market or the stock</a>.`;
 }
 
 function drawTable() {
