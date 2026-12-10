@@ -1,0 +1,47 @@
+name: Theme
+description: Name an investment theme the club holds, with the stocks in it. Feeds club themes (issue #54).
+title: "Theme: "
+labels: ["theme"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A theme describes part of the portfolio in the club's own words, for example "AI build-out". **Only club records and public sources count. Nothing is invented:** the thesis comes from the club's pitch notes or a meeting decision, and every stock needs a public source for its reason. An AI summary counts only after a member checked it.
+        A stock can be in more than one theme. This repository is public: no member's personal details.
+  - type: input
+    id: name
+    attributes:
+      label: Theme name
+      placeholder: AI build-out
+    validations:
+      required: true
+  - type: textarea
+    id: thesis
+    attributes:
+      label: Thesis
+      description: One or two sentences, in the club's words.
+    validations:
+      required: true
+  - type: input
+    id: benchmark
+    attributes:
+      label: Benchmark fund, if any
+      description: A fund ticker to compare the theme against, for example SMH for semiconductors or XLE for energy. Leave empty for none.
+      placeholder: SMH
+  - type: textarea
+    id: members
+    attributes:
+      label: Member stocks, each with a reason and a public source
+      description: One line per stock. Add a share (0 to 1) if only part of the stock counts toward this theme; it is 1 if you leave it out.
+      placeholder: |
+        - NVDA: sells most of the chips used to train AI models. Source: https://...
+        - MU (0.5): memory for AI servers is about half its sales. Source: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where the club decided this
+      description: The pitch notes or the meeting (and its date) where the club named this theme. Give the decider's role, such as "portfolio manager", not a name unless that member agreed to be named.
+    validations:
+      required: true
