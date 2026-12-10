@@ -37,7 +37,10 @@ header.top { position: absolute; left: 72px; right: 72px; top: 50px; height: 96p
 .brand h1 { margin: 12px 0 0; font: 700 54px/1 var(--sans); letter-spacing: -.025em; }
 .brand h1 small { font: 500 30px var(--sans); color: var(--muted); letter-spacing: -.01em; margin-left: 18px; }
 .status { text-align: right; white-space: nowrap; flex: none; }
-.brand h1 { white-space: nowrap; }
+/* The exchange delay notice and the clock must always be on screen (README "Display rules", D7): the
+   status never shrinks; a long slide title gives way (ellipsis) instead of pushing them off the stage. */
+.brand { min-width: 0; }
+.brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status .row1 { display: flex; align-items: center; justify-content: flex-end; gap: 22px; }
 .mkt { font: 600 24px/1 var(--sans); color: var(--muted); display: inline-flex; align-items: center; gap: 10px; }
 .mkt::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--faint); }
@@ -292,7 +295,8 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 @keyframes scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .tape .track, .progress i.on::after, .mkt.open::before { animation: none; } }
 .fine { position: absolute; left: 72px; right: 72px; bottom: 10px; height: 26px; display: flex; justify-content: space-between; gap: 30px; font: 500 20px/26px var(--sans); color: var(--faint); white-space: nowrap; }
-.fine span:last-child { text-align: right; }
+.fine span:last-child { text-align: right; flex: none; }   /* the quotes' age stays whole */
+.fine span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .error { display: grid; place-items: center; height: 100vh; font: 500 32px var(--sans); color: var(--muted); }
 </style>
 </head>
@@ -326,7 +330,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 import {
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el,
   sinceStatement, spySinceStatement, isNew, totalGain, priceNotice, moveHeadline, kindLabel, shortName, swapCheck,
-  dividendTotals, projectionStatus, positionNotes, fundedBySales,
+  dividendTotals, projectionStatus, positionNotes, fundedBySales, legSides, topAndBottom, ratingsCount,
   raceData, raceWindow, drawRace, gapText, gapTrend, pointWhen, monthData, drawMonths, monthHeadline, monthLead,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate, fmtYmd,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
@@ -342,7 +346,8 @@ const CONFIG = {
   data: samePath(params.get('data')) || 'data/portfolio.json',
   quotes: samePath(params.get('quotes')),
   hideAmounts: params.get('amounts') === 'hide',
-  rotateScale: params.get('rotate') ? Number(params.get('rotate')) / 20 : 1,
+  // ?rotate=40 (seconds per slide); anything else (40s, 0, -5) keeps the default instead of a 0 ms timer
+  rotateScale: Number(params.get('rotate')) > 0 ? Number(params.get('rotate')) / 20 : 1,
   panel: params.get('panel') ? (ALIAS[params.get('panel')] || params.get('panel')) : null,
   pollSeconds: 60, reloadHours: 6,
   now: params.get('now') ? new Date(params.get('now')) : null,
@@ -486,11 +491,16 @@ function renderOverview() {
   // $100 on Sept 22: club (time-weighted, dividends in) and SPY price (+ its dividends).
   const hist = b.history, spy0 = Number(hist[0].spy);
   const clubPts = hist.map(h => ({ t: Date.parse(h.as_of_utc), y: 100 * (1 + Number(h.twr_total ?? h.twr)) })).filter(p => Number.isFinite(p.y));
-  const spyPts = hist.filter(h => Number(h.spy) > 0).map(h => ({ t: Date.parse(h.as_of_utc), y: 100 * Number(h.spy) / spy0 }));
+  // SPY on the same basis as the stat above: its dividends added from each ex-date when the club's line
+  // has them (it used to be price only here and with dividends in the stat)
+  const spyDivs = withDivs(b) ? (b.dividends || []).filter(x => x.symbol === 'SPY') : [];
+  const spyDivAt = ymd => spyDivs.filter(x => x.ex_date <= ymd).reduce((a, x) => a + Number(x.per_share), 0);
+  const spyPts = hist.filter(h => Number(h.spy) > 0).map(h => ({ t: Date.parse(h.as_of_utc), y: 100 * (Number(h.spy) + spyDivAt(h.date)) / spy0 }));
   const tNow = newestQuote(payload.quotes.items);
   if (tNow > clubPts.at(-1).t + 60000) { clubPts.push({ t: tNow, y: 100 * (1 + club) }); if (spy !== null) spyPts.push({ t: tNow, y: 100 * (1 + spy) }); }
-  const gap = (clubPts.at(-1).y - spyPts.at(-1).y);
-  const verdict = Math.abs(gap) < 0.005 ? 'Level with the S&amp;P 500' : `<span class="${gap > 0 ? 'up' : 'down'}">${gap > 0 ? 'Ahead of' : 'Behind'} the S&amp;P 500 by $${Math.abs(gap).toFixed(2)}</span> for every $100`;
+  // compare the two lines only at the same moment
+  const gap = spyPts.at(-1)?.t === clubPts.at(-1).t ? clubPts.at(-1).y - spyPts.at(-1).y : null;
+  const verdict = gap === null ? 'Club vs S&amp;P 500 since Sept 22' : Math.abs(gap) < 0.005 ? 'Level with the S&amp;P 500' : `<span class="${gap > 0 ? 'up' : 'down'}">${gap > 0 ? 'Ahead of' : 'Behind'} the S&amp;P 500 by $${Math.abs(gap).toFixed(2)}</span> for every $100`;
   $('s-overview').innerHTML = `
     <div class="ov-left">${left}<div class="stats">${stats}</div></div>
     <div class="ov-right card">
@@ -516,8 +526,8 @@ function renderMoves() {
   delete $('s-moves').dataset.skip;
   const d = showDollars();
   const est = m.estimated;
-  const legsSold = m.legs.filter(l => l.kind === 'exit' || l.kind === 'trim');
-  const legsBought = m.legs.filter(l => l.kind === 'open' || l.kind === 'add');
+  // the same sides as the memo: a symbol bought and sold that day ("mixed") is on the buy side, not dropped
+  const { sold: legsSold, bought: legsBought } = legSides(m);
   const trade = (l, type) => l.trades.find(t => t.type === type);
   const shares = x => (Number(x) === 1 ? '1 share' : `${Number(x)} shares`);
   const tilde = t => (t.estimated ? '~' : '');
@@ -532,11 +542,12 @@ function renderMoves() {
   const sellCard = s => {
     if (s.cash) return `<div class="mv-card cash"><div class="who"><b>From cash</b><em>${d ? (m.cash?.spent ? `~${usd(Number(m.cash.spent))}` : `${est ? '~' : ''}${usd(fromCash)}`) : `${fmtWeight(fromCash)} of the buys`}</em></div></div>`;
     const l = s.l, t = trade(l, 'sell');
-    const r = d ? Number(l.realized) : null, rp = Number(l.realized_pct);
+    // realized_pct is null when the cost sold is not on record (build.py): no result line, not "+0%"
+    const rp = l.realized_pct == null ? null : Number(l.realized_pct), r = d && l.realized != null ? Number(l.realized) : null;
     return `<div class="mv-card"><div class="k ${l.kind}">${kindLabel(l.kind)}</div>
       <div class="who"><b>${sym(l.symbol)}</b><span>${esc(shortName(l.symbol, l.name))}</span>${d ? `<em>${tilde(t)}${usd(Number(l.proceeds))}</em>` : ''}</div>
       <div class="l1">${d ? `${shares(t.shares)} at <b>${tilde(t)}$${fmtPrice(Number(t.price))}</b>` : `Sold at <b>${tilde(t)}$${fmtPrice(Number(t.price))}</b>`}${l.avg_before === undefined ? '' : ` · avg cost <b>$${fmtPrice(Number(l.avg_before))}</b>`}</div>
-      <div class="l1">${d ? `Realized ${r < 0 ? 'loss' : 'gain'} <b class="${dir(r)}">${fmtUsd(Math.abs(r))}</b> (${fmtPct(rp, 0)})` : `Result <b class="${dir(rp)}">${fmtPct(rp, 0)}</b> on cost`}${t.estimated ? ' · est. price' : ''}</div></div>`;
+      ${rp === null || !Number.isFinite(rp) ? (t.estimated ? '<div class="l1">est. price</div>' : '') : `<div class="l1">${d && r !== null ? `Realized ${r < 0 ? 'loss' : 'gain'} <b class="${dir(r)}">${fmtUsd(Math.abs(r))}</b> (${fmtPct(rp, 0)})` : `Result <b class="${dir(rp)}">${fmtPct(rp, 0)}</b> on cost`}${t.estimated ? ' · est. price' : ''}</div>`}</div>`;
   };
   const buyCard = u => {
     if (u.keep) return `<div class="mv-card cash"><div class="who"><b>Kept as cash</b><em>${est ? '~' : ''}${usd(u.value)}</em></div></div>`;
@@ -644,7 +655,7 @@ function renderHeat() {
       <div class="vs" style="margin-top:12px">S&amp;P 500 (SPY) <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b></div>
       <div class="breadth"><i class="u" style="flex:${up}"></i><i class="f" style="flex:${flat}"></i><i class="d" style="flex:${down}"></i></div>
       <div class="vs" style="margin-top:0"><b class="up">${up} up</b> · <b class="down">${down} down</b>${flat ? ` · ${flat} flat` : ''}</div>
-      <div style="margin-top:30px">${byMove.slice(0, 3).map(row).join('')}${byMove.slice(-3).reverse().map(row).join('')}</div>
+      <div style="margin-top:30px">${(({ top, bottom }) => top.map(row).join('') + bottom.map(row).join(''))(topAndBottom(byMove, 3))}</div>
       <div class="legend"><span>−3%</span><span class="ramp" style="background:linear-gradient(90deg, ${moveColor(-0.03)}, ${moveColor(0)}, ${moveColor(0.03)})"></span><span>+3%</span></div>
       <div class="vs" style="font-size:22px">Box size is share of the portfolio. The S&amp;P 500 fund is ${fmtWeight(spyW)}.</div>
     </div>`;
@@ -803,29 +814,29 @@ function renderOutlook() {
   const rf = Number(rec.risk_free.value), mrp = Number(rec.market_premium.value);
   const rows = [...ps.rows].sort((a, b) => (b.implied ?? b.capm ?? -9) - (a.implied ?? a.capm ?? -9));
   const W = 1048, top = 40, H = 664, rowH = (H - top - 6) / rows.length, x0 = 200, x1 = W - 96;
-  const nOf = r => (r.target ? (r.target.buy || 0) + (r.target.hold || 0) + (r.target.sell || 0) : 0);
+  const nOf = r => ratingsCount(r.target);   // null when the record has no buy/hold/sell split (not 0)
   const lo = -0.3, hi = 1.2;
   const X = v => x0 + (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (x1 - x0);
   let svg = `<svg viewBox="0 0 ${W} ${H}"><text class="ax" x="${W}" y="${top - 18}" text-anchor="end">ratings</text>`;
   for (let v = -0.2; v <= 1.0 + 1e-9; v += 0.2) svg += `<line class="${Math.abs(v) < 1e-9 ? 'zero' : 'gl'}" x1="${X(v)}" x2="${X(v)}" y1="${top - 10}" y2="${H}"/><text class="ax" x="${X(v)}" y="${top - 18}" text-anchor="middle">${v > 0 ? '+' : ''}${Math.round(v * 100)}%</text>`;
   rows.forEach((r, i) => {
     const y = top + i * rowH + rowH / 2;
-    if (r.target) svg += `<text class="lbl2" x="${W}" y="${y + 7}" text-anchor="end">${nOf(r)}</text>`;
+    if (r.target && nOf(r) !== null) svg += `<text class="lbl2" x="${W}" y="${y + 7}" text-anchor="end">${nOf(r)}</text>`;
     svg += `<text class="lbl" x="0" y="${y + 8}">${sym(r.symbol)}</text><text class="lbl2" x="${x0 - 24}" y="${y + 7}" text-anchor="end">${r.beta === null ? '' : `β ${r.beta.toFixed(2)}`}</text>`;
     if (r.target) {
       const l = Number(r.target.low) / Number(r.price) - 1, h = Number(r.target.high) / Number(r.price) - 1;
       svg += `<line class="rng" x1="${X(l)}" x2="${X(h)}" y1="${y}" y2="${y}"/>`;
       if (h > hi) svg += `<text class="clip" x="${x1 + 6}" y="${y + 7}">›</text>`;
-      svg += `<circle class="an" cx="${X(r.implied)}" cy="${y}" r="11"/>`;
+      if (r.implied !== null) svg += `<circle class="an" cx="${X(r.implied)}" cy="${y}" r="11"/>`;
     } else svg += `<text class="lbl2" x="${x1}" y="${y + 7}" text-anchor="end">${r.symbol === 'SPY' ? 'a fund: no analyst target' : 'no analyst target listed'}</text>`;
     if (r.capm !== null) svg += `<rect class="cp" x="${X(r.capm) - 8}" y="${y - 8}" width="16" height="16" transform="rotate(45 ${X(r.capm)} ${y})"/>`;
   });
   svg += '</svg>';
-  const covered = ps.rows.filter(r => r.target), thin = [...covered].sort((x, y) => nOf(x) - nOf(y)).slice(0, 3);
+  const covered = ps.rows.filter(r => r.target), thin = covered.filter(r => nOf(r) !== null).sort((x, y) => nOf(x) - nOf(y)).slice(0, 3);
   const none = ps.rows.filter(r => !r.target).map(r => sym(r.symbol));
   const track = `<div class="ol-track card"><div class="lab">Coverage</div>
     <div class="row"><span>Holdings with a target</span><b>${covered.length} of ${ps.rows.length}</b></div>
-    <div class="row"><span>Fewest ratings</span><b style="font-size:28px">${thin.map(r => `${sym(r.symbol)} ${nOf(r)}`).join(' · ')}</b></div>
+    <div class="row"><span>Fewest ratings</span><b style="font-size:28px">${thin.map(r => `${sym(r.symbol)} ${nOf(r)}`).join(' · ') || '—'}</b></div>
     <div class="row"><span>No target</span><b style="font-size:28px">${none.join(', ') || 'none'}</b></div>
     <div class="row"><span>Recorded</span><b style="font-size:28px">${esc(fmtYmd(rec.date))}</b></div>
     </div>`;
@@ -837,7 +848,7 @@ function renderOutlook() {
           <div><div class="v v2">${port.typical === null ? '—' : pct1(port.typical)}</div><small>middle holding</small></div></div>
         <div class="s">Weighted by holding, ${fmtWeight(port.implied.coverage)} of the portfolio covered. Nasdaq.com means; StockAnalysis medians.</div></div>
       <div class="ol-num card capm"><div class="lab">CAPM expects</div><div class="v">${pct1(port.capm.value)}</div>
-        <div class="s">${(rf * 100).toFixed(2)}% risk-free (1-yr Treasury, ${esc(fmtShortDate(Date.parse(rec.risk_free.date + 'T16:00:00Z')))}) + beta ${port.beta.value.toFixed(2)} × ${(mrp * 100).toFixed(2)}% market premium (Damodaran, ${esc(fmtShortDate(Date.parse(rec.market_premium.date + 'T16:00:00Z')))})</div></div>
+        <div class="s">${(rf * 100).toFixed(2)}% risk-free (1-yr Treasury, ${esc(fmtShortDate(Date.parse(rec.risk_free.date + 'T16:00:00Z')))}) + beta ${port.beta.value === null ? '—' : port.beta.value.toFixed(2)} × ${(mrp * 100).toFixed(2)}% market premium (Damodaran, ${esc(fmtShortDate(Date.parse(rec.market_premium.date + 'T16:00:00Z')))})</div></div>
       ${track}
     </div>
     <div class="dots card" style="padding:22px 26px">
@@ -884,7 +895,7 @@ function show() {
   document.querySelectorAll('.slide').forEach(n => n.classList.toggle('on', n.id === SLIDES[idx]));
   const cur = $(SLIDES[idx]);
   $('title').textContent = cur.dataset.title || '';
-  const dur = Number(cur.dataset.dur || 20) * CONFIG.rotateScale;
+  const dur = (Number(cur.dataset.dur) > 0 ? Number(cur.dataset.dur) : 20) * CONFIG.rotateScale;
   $('progress').replaceChildren(...SLIDES.map((_, i) => el('i', { class: i < idx ? 'done' : i === idx ? 'on' : '', style: i === idx ? `--dur:${dur}s` : '' })));
   clearTimeout(timer);
   if (!CONFIG.panel) timer = setTimeout(() => { idx = (idx + 1) % SLIDES.length; show(); }, dur * 1000);

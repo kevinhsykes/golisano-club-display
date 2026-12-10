@@ -55,7 +55,7 @@
   <section class="daylist-sec"><div class="sec-h"><h2>Every trade day</h2><span class="aside">newest first</span></div><div class="daylist" id="days"></div></section>
 </main>
 <script type="module">
-import { fundedBySales, compute, moveHeadline, kindLabel, shortName, swapCheck, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, dir, fmtYmd, fmtShortDate, el } from './core.js';
+import { fundedBySales, legSides, compute, moveHeadline, kindLabel, shortName, swapCheck, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, dir, fmtYmd, fmtShortDate, el } from './core.js';
 import { esc, flowSvg } from './ui.js';
 import { qrSvg } from './qr.js';
 import { $, params, topbar, loadPayload, renderStatus, footer, dollarsShown, computeBase, link } from './site.js';
@@ -94,7 +94,7 @@ function cashSection(c) {
 function render() {
   if (!m) { $('memo').innerHTML = '<p class="note" style="margin-top:30px">No trades since the Sept 22 statement.</p>'; return; }
   document.title = `${fmtYmd(m.date)} · Trade memo · Investment Club`;
-  const sold = m.legs.filter(l => l.kind === 'exit' || l.kind === 'trim'), bought = m.legs.filter(l => l.kind === 'open' || l.kind === 'add' || l.kind === 'mixed');
+  const { sold, bought } = legSides(m);   // the same sides as the TV (core.js)
   const fromCash = d ? Number(m.from_cash) : (fundedBySales(m) ? 1 - Number(fundedBySales(m)) : 0);
   const est = m.estimated;
   // ---- summary
@@ -138,12 +138,15 @@ function render() {
     const result = exit && l.realized_pct !== null ? `<div class="result ${dir(Number(l.realized_pct))}">${d ? `Realized ${Number(l.realized) < 0 ? 'loss' : 'gain'} ${fmtUsd(Math.abs(Number(l.realized)), true)}` : 'Result'} · ${fmtPct(Number(l.realized_pct), 1)} on what we paid${l.estimated ? ' (estimated price)' : ''}</div>` : '';
     return `<article class="card leg"><div class="k ${l.kind}">${kindLabel(l.kind)}</div>
       <h3>${sym(l.symbol)} <span>${esc(shortName(l.symbol, l.name).replace(/^our /, ''))}</span></h3>${tr}${ba}
-      <div class="lotcap">Purchases ${exit ? 'held before the sale' : 'after this buy'}</div><table class="lotlist">${lotRows(l, exit ? 'lots_before' : 'lots_after')}</table>
+      ${(lr => `<div class="lotcap">Purchases ${exit ? 'held before the sale' : 'after this buy'}</div>${lr ? `<table class="lotlist">${lr}</table>` : '<p class="note" style="margin:4px 0 0">Not in this data: the public version leaves out purchase lots so share counts stay private.</p>'}`)(lotRows(l, exit ? 'lots_before' : 'lots_after'))}
       ${result}
       ${since === null ? '' : `<div class="since">Since then the stock is <b class="${exit ? '' : dir(since)}">${fmtPct(since, 1)}</b>${exit ? ' (we no longer hold it; priced for 90 days after the sale)' : ''}.</div>`}
       <p class="note" style="margin:10px 0 0"><a href="${link(`holding.html?s=${encodeURIComponent(l.symbol)}`)}">${sym(l.symbol)} chart and details →</a></p></article>`;
   };
-  const sw = sold.length && bought.length ? swapCheck(m, prices) : null;
+  // Only when the payload carries the money weights (the TV's rule): the public payload leaves them out,
+  // and the card then blamed "a missing price".
+  const hasW = w => w && Object.keys(w).length > 0;
+  const sw = sold.length && bought.length && hasW(m.sold_weights) && hasW(m.bought_weights) ? swapCheck(m, prices) : null;
   const bar = (label, x) => { const k = Math.max(-1, Math.min(1, (x ?? 0) / 0.12)) * 50; return `<div class="sbar"><span>${label}</span><div class="tr"><i style="left:${k >= 0 ? 50 : 50 + k}%;width:${Math.abs(k)}%;background:${(x ?? 0) >= 0 ? 'var(--up)' : 'var(--down)'}"></i></div><b class="${dir(x ?? 0)}">${x === null ? '—' : fmtPct(x, 1)}</b></div>`; };
   const url = new URL(`moves.html?d=${m.date}`, location.href).href;
   const why = typeof m.why === 'string' && m.why.trim() ? m.why.trim() : null;   // optional; hidden when empty

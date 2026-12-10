@@ -279,5 +279,110 @@ class HoldingTradesDividends(BrowserCase):
         self.assertNotIn("Jan", r.value[1])
 
 
+def live_feed(p: dict) -> dict:
+    """The payload as a screen fed by the Worker sees it: quotes with a feed's delay notice."""
+    p["quotes"]["meta"] = {"delay_minutes": 15, "market_scope": "partial", "attribution": "Data provided by Twelve Data"}
+    return p
+
+
+def mixed_day(p: dict) -> dict:
+    """The newest trade day with its first buy leg turned into a buy and a sale of the same symbol."""
+    leg = p["moves"][0]["legs"][0]
+    buy = leg["trades"][0]
+    leg["kind"] = "mixed"
+    leg["trades"].append({**buy, "id": buy["id"] + "-sell", "type": "sell"})
+    return p
+
+
+class Tv(BrowserCase):
+    """tv.html and moves.html (report 4)."""
+
+    STAGE_RIGHT = 1920 - 72
+
+    def test_delay_notice_and_clock_stay_on_screen_with_a_live_feed(self):
+        # report 4, finding 1 (README "Display rules", D7): a long title pushed the notice and clock off
+        fx = self.browser.fixture("live-feed.json", live_feed(full_payload()))
+        probe = """(() => { const r = id => document.getElementById(id).getBoundingClientRect(), n = document.getElementById('notice');
+          return { notice: Math.round(r('notice').right), clock: Math.round(r('clock').right), fine: Math.round(r('fine-r').right),
+                   cut: n.scrollWidth > n.clientWidth + 1, text: n.textContent }; })()"""
+        for panel in ("overview", "trades", "chart"):
+            r = self.check(f"tv.html?panel={panel}&data={fx}", size=(1920, 1080), probe=probe)
+            self.assertClean(r)
+            v = r.value
+            self.assertTrue(v["text"].startswith("Prices delayed 15 minutes"), v)
+            self.assertLessEqual(v["notice"], self.STAGE_RIGHT, f"{panel}: notice past the edge {v}")
+            self.assertLessEqual(v["clock"], self.STAGE_RIGHT, f"{panel}: clock past the edge {v}")
+            self.assertLessEqual(v["fine"], self.STAGE_RIGHT, f"{panel}: quotes' age past the edge {v}")
+            self.assertFalse(v["cut"], f"{panel}: notice text cut")
+
+    def test_a_bought_and_sold_leg_shows_on_the_tv_and_in_the_headline(self):
+        # report 4, finding 2: kind "mixed" was in neither column; the headline could say "no trades"
+        p = mixed_day(full_payload())
+        sym = p["moves"][0]["legs"][0]["symbol"].replace("/", ".")
+        fx = self.browser.fixture("mixed.json", p)
+        r = self.check(f"tv.html?panel=moves&data={fx}", size=(1920, 1080),
+                       probe=f"[[...document.querySelectorAll('#s-moves .mv-card .who b')].map(b => b.textContent), document.querySelector('#s-moves .mv-head').textContent]")
+        self.assertClean(r)
+        self.assertIn(sym, r.value[0])
+        self.assertIn("bought and sold", r.value[1])
+        r2 = self.check(f"moves.html?data={fx}", probe=f"document.querySelectorAll('.legs .leg').length")
+        self.assertClean(r2)
+        self.assertEqual(r2.value, len(p["moves"][0]["legs"]), "the memo shows every leg once")
+
+    def test_a_sale_without_a_result_does_not_say_plus_zero(self):
+        # report 4, finding 3: realized_pct null printed "Result +0% on cost"
+        p = full_payload()
+        sale = next(l for l in p["moves"][0]["legs"] if l["kind"] in ("exit", "trim"))
+        sale["realized_pct"] = None
+        fx = self.browser.fixture("no-result.json", p)
+        r = self.check(f"tv.html?panel=moves&amounts=hide&data={fx}", size=(1920, 1080),
+                       probe=f"[...document.querySelectorAll('#s-moves .mv-card')].find(c => c.querySelector('.who b')?.textContent === '{sale['symbol']}').innerText")
+        self.assertClean(r)
+        self.assertNotIn("+0%", r.value)
+
+    def test_a_mistyped_rotate_does_not_strobe(self):
+        # report 4, finding 6: ?rotate=40s made the timer NaN, so every slide flashed by
+        act = "(async () => { window.__a = document.querySelector('.slide.on')?.id; await new Promise(r => setTimeout(r, 600)); window.__b = document.querySelector('.slide.on')?.id; })()"
+        r = self.check("tv.html?rotate=40s", size=(1920, 1080), act=act, probe="[window.__a, window.__b, document.querySelector('#progress i.on')?.getAttribute('style')]")
+        self.assertClean(r)
+        self.assertEqual(r.value[0], r.value[1], "the slide changed within 0.6 s")
+        self.assertNotIn("NaN", r.value[2] or "")
+
+    def test_outlook_slide_draws_without_betas(self):
+        # report 4, finding 9: port.beta.value.toFixed threw; the slide stayed blank in the rotation
+        p = full_payload()
+        for h in p["projections"][-1]["holdings"]:
+            h["beta"] = None
+        fx = self.browser.fixture("tv-no-betas.json", p)
+        r = self.check(f"tv.html?panel=outlook&data={fx}", size=(1920, 1080), probe="document.getElementById('s-outlook').innerText.length")
+        self.assertClean(r)
+        self.assertGreater(r.value, 200)
+
+    def test_overview_spy_line_ends_where_the_spy_figure_says(self):
+        # report 4, finding 10: the stat added SPY's dividends, the chart and the "$100" verdict did not
+        p = full_payload()
+        last = p["history"][-1]["as_of_utc"]
+        for q in p["quotes"]["items"]:
+            q["provider_update_at_utc"] = last          # no live point: the lines end at the last saved point
+        p["dividends"].append({"symbol": "SPY", "ex_date": "2026-10-01", "pay_date": "2026-10-31", "per_share": "20.00",
+                               "status": "paid", "status_text": "test", "shares": "1", "amount": "20.00"})
+        fx = self.browser.fixture("spy-div.json", p)
+        r = self.check(f"tv.html?panel=overview&data={fx}", size=(1920, 1080), probe="""(() => {
+          const stat = [...document.querySelectorAll('#s-overview .stat')].find(s => /Since Sept 22/.test(s.textContent)).querySelector('.s b').textContent;
+          const lab = [...document.querySelectorAll('#ov-chart .endvalue.spy')].map(t => t.textContent)[0];
+          return { stat, lab }; })()""")
+        self.assertClean(r)
+        spy = float(r.value["stat"].replace("−", "-").replace("+", "").replace("%", "")) / 100
+        lab = float(r.value["lab"].replace("$", ""))
+        self.assertAlmostEqual(lab, 100 * (1 + spy), delta=0.15)
+
+    def test_memo_on_the_percent_only_payload(self):
+        # report 4, finding 4: a lot caption over an empty table; finding 13: "A price is missing"
+        r = self.check(f"moves.html?{PUBLIC_Q}", probe="document.getElementById('memo').innerText")
+        self.assertClean(r)
+        self.assertIn("Not in this data", r.value)
+        self.assertNotIn("A price is missing", r.value)
+
+
 if __name__ == "__main__":
     unittest.main()
