@@ -122,7 +122,7 @@ export function renderMonth(host, ym, events, cal) {
     const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
     const holiday = cal?.weekday_holidays?.includes(d), early = cal?.early_closes?.[d];
     const evs = by.get(d) || [];
-    h += `<div class="d ${d === today ? 'today' : ''} ${wd % 6 === 0 || holiday ? 'closed' : ''}" role="gridcell"><span class="n">${Number(d.slice(8))}${holiday ? ' · closed' : early ? ` · closes ${early}` : ''}</span>
+    h += `<div class="d ${d === today ? 'today' : ''} ${wd % 6 === 0 || holiday ? 'closed' : ''}" role="gridcell"><span class="n">${Number(d.slice(8))}</span>
       ${evs.map(e => `<a class="ev ${e.kind}" ${e.href ? `href="${esc2(e.href)}"` : ''} title="${esc2(e.title || e.label)}">${esc2(e.label)}</a>`).join('')}</div>`;
   }
   host.innerHTML = h + '</div>';

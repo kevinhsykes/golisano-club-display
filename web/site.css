@@ -535,3 +535,5 @@ footer.site .flinks { margin-top: 10px; }
 .covbar { position: relative; display: flex; height: 12px; width: 220px; overflow: visible; background: var(--surface2); border-radius: 3px; gap: 1px; }
 .covbar i { display: block; height: 100%; } .covbar i.a { background: var(--s-spy); border-radius: 3px 0 0 3px; } .covbar i.b { background: var(--s-club); }
 .covbar em { position: absolute; top: -4px; bottom: -4px; width: 2.5px; background: var(--text); transform: translateX(-1px); border-radius: 1px; }
+.seg { flex-wrap: wrap; max-width: 100%; }
+.conectl > div, .controls > * { min-width: 0; }
