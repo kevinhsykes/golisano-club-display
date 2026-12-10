@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 105,
-  "python": 279,
-  "why_last_change": "TV layout leftovers (#88) raised node to 105 (test/core.test.mjs: TV end labels stay inside the plot when many series end together)."
+  "python": 284,
+  "why_last_change": "Tables (#94) raised python to 284 (test/test_page_check.py Tables: sort from the address for every long table, A to Z first for text, sticky headers, the phone sort menu, toolbar buttons without a title)."
 }

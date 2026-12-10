@@ -65,8 +65,9 @@
       <span class="ctl-lab">Group</span><div id="c-group"></div>
       <span class="ctl-lab">Show</span><div id="c-show"></div>
     </div>
-    <div class="card" style="overflow:hidden">
+    <div class="card tcard">
       <div class="tbl-wrap holdings"><table class="tbl" id="tbl"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
+      <div class="sortbar" id="hsort"></div>
       <div class="hlist" id="hlist"></div>
     </div>
     <p class="note method" id="hold-note" data-label="What the columns mean"></p>
@@ -83,7 +84,7 @@ import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuot
 import { esc, sparkline } from './ui.js';
 import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
-import { $, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections } from './site.js';
+import { $, sortMenu, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections } from './site.js';
 import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel, secSwatch } from './club.js';
 
 topbar('index.html');
@@ -311,7 +312,10 @@ function renderHoldings() {
   $('rows').innerHTML = body || `<tr><td colspan="${cols.length}" class="empty-note">No holding matches “${esc(q)}”.</td></tr>`;
   const sumC = Object.values(contrib).reduce((a, x) => a + x, 0);
   $('foot').innerHTML = `<tr><td>Total · ${S.rows.length} holdings</td><td class="hide-md"></td><td></td><td class="${dir(S.dayPct)}">${fmtPct(S.dayPct)}</td>${d ? `<td>${fmtUsd(S.total)}</td>` : ''}<td>100%</td><td class="hide-md"></td><td class="${dir(S.gainPct)}">${fmtPct(S.gainPct, 1)}</td><td class="hide-md ${dir(sumC)}">${D ? fmtPct(sumC, 2).replace('%', '') : ''}</td><td class="hide-md">${b.risk?.portfolio_beta ? Number(b.risk.portfolio_beta).toFixed(2) : ''}</td><td class="hide-md"></td></tr>`;
-  $('head').querySelectorAll('button').forEach(btn => btn.onclick = () => { const k = btn.dataset.k; sortDir = sortKey === k ? -sortDir : k === 'symbol' ? 1 : -1; sortKey = k; state.set({ sort: sortKey, dir: String(sortDir) }); renderHoldings(); });
+  const pickSort = (k, d) => { sortDir = d ?? (sortKey === k ? -sortDir : k === 'symbol' ? 1 : -1); sortKey = k; state.set({ sort: sortKey, dir: String(sortDir) }); renderHoldings(); };
+  $('head').querySelectorAll('button').forEach(btn => btn.onclick = () => pickSort(btn.dataset.k));
+  // phones show the list, not the table: the same sort as a small menu above it (issue #94)
+  sortMenu($('hsort'), cols.map(([k, l]) => ({ k, label: l, text: k === 'symbol', sort: k !== 'spark' })), sortKey, sortDir, pickSort);
   const toggle = s => { open.has(s) ? open.delete(s) : open.add(s); state.set({ open: [...open] }); renderHoldings(); applyLearn($('rows')); };
   $('rows').querySelectorAll('tr.row').forEach(tr => {
     tr.onclick = e => { if (e.target.closest('a')) return; toggle(tr.dataset.s); };
