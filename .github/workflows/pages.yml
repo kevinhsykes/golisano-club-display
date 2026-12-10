@@ -75,20 +75,35 @@ jobs:
           git config user.name "price-refresh[bot]"
           git config user.email "price-refresh@users.noreply.github.com"
           git add -A data/source web/data web/api
-          git diff --cached --quiet || git commit -m "Price snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          if git diff --cached --quiet; then echo "No new prices to save."; exit 0; fi
+          git commit -m "Price snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           if [ -n "$DEPLOY_KEY" ]; then
             install -m 700 -d ~/.ssh
             printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/price_refresh
             chmod 600 ~/.ssh/price_refresh
             # GitHub's published SSH host key (docs.github.com, "GitHub's SSH key fingerprints").
             echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
-            GIT_SSH_COMMAND="ssh -i ~/.ssh/price_refresh -o IdentitiesOnly=yes" \
-              git push "git@github.com:${GITHUB_REPOSITORY}.git" HEAD:main
-            echo "Pushed with the price-refresh deploy key."
+            export GIT_SSH_COMMAND="ssh -i ~/.ssh/price_refresh -o IdentitiesOnly=yes"
+            remote="git@github.com:${GITHUB_REPOSITORY}.git"
           else
             echo "::warning::PRICE_REFRESH_DEPLOY_KEY is not set; pushing with GITHUB_TOKEN (rejected if the main ruleset is active)."
-            git push
+            remote=origin
           fi
+          # A pull request can merge while this run builds (2026-12-10 04:58Z: rejected "fetch first").
+          # Then start again from the new main: keep only this run's fresh snapshot files, rebuild
+          # every payload from the merged code, and push. If that also fails, stop before the deploy,
+          # so an older tree is never deployed over the merge.
+          snap="$(git diff --name-only HEAD~1 HEAD -- data/source | tr '\n' ' ')"
+          for attempt in 1 2 3; do
+            if git push "$remote" HEAD:main; then echo "Pushed (attempt $attempt)."; break; fi
+            [ "$attempt" = 3 ] && { echo "::error::push failed 3 times"; exit 1; }
+            mkdir -p /tmp/snap && for f in $snap; do mkdir -p "/tmp/snap/$(dirname "$f")"; cp "$f" "/tmp/snap/$f"; done
+            git fetch "$remote" main && git reset --hard FETCH_HEAD
+            for f in $snap; do cp "/tmp/snap/$f" "$f"; done
+            python3 build.py && python3 build.py --public --out web/data/portfolio.public.json
+            git add -A data/source web/data web/api
+            git diff --cached --quiet || git commit -m "Price snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          done
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: web
