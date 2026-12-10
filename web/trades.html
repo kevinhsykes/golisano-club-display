@@ -50,10 +50,10 @@ select.sel { font: 600 13px var(--sans); color: var(--text); background: var(--s
 
   <section id="since-sec" hidden><div class="sec-h"><h2>Since we sold</h2><span class="aside">sold out in the last 90 days and still priced</span></div>
     <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl" id="since"></table></div></div>
-    <p class="note">Positive means the stock rose after we sold it: the sale missed that move. Negative means the sale avoided a fall. Price only, from the sale price to the newest saved price.</p></section>
+    <p class="note method" data-label="How to read it">Positive means the stock rose after we sold it: the sale missed that move. Negative means the sale avoided a fall. Price only, from the sale price to the newest saved price.</p></section>
 
   <section id="real-sec" hidden><div class="sec-h"><h2>Realized results</h2><span class="aside" id="real-aside"></span></div>
-    <div class="card pad"><div id="real"></div><p class="note">Each sale against the average cost of the shares sold. A sale removes cost at the average, so the gain or loss is locked in at that moment.</p></div></section>
+    <div class="card pad"><div id="real"></div><p class="note method" data-label="How a result is counted">Each sale against the average cost of the shares sold. A sale removes cost at the average, so the gain or loss is locked in at that moment.</p></div></section>
 
   <section id="cost-basis" hidden><div class="sec-h"><h2>How the <span data-learn="basis">cost basis</span> moved</h2></div><div class="card pad" id="basis"></div></section>
 

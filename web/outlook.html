@@ -38,18 +38,18 @@
     </div>
     <div id="cone" style="margin-top:12px"></div>
     <div class="cone-read" id="cone-read"></div>
-    <p class="note" id="cone-note"></p>
+    <p class="note method" id="cone-note" data-label="The model behind the range"></p>
   </section>
 
   <section><div class="sec-h"><h2>Scorecard</h2><span class="aside" id="sc-aside"></span></div>
-    <div class="w2"><div class="card pad"><div id="score"></div><p class="note" id="score-note"></p></div>
-    <div class="card pad" id="back-card"><h3>Since Sept 22, looking back</h3><div id="back" style="margin-top:8px"></div><p class="note" id="back-note"></p></div></div></section>
+    <div class="w2"><div class="card pad"><div id="score"></div><p class="note method" id="score-note" data-label="How the scorecard counts"></p></div>
+    <div class="card pad" id="back-card"><h3>Since Sept 22, looking back</h3><div id="back" style="margin-top:8px"></div><p class="note method" id="back-note" data-label="What the look-back uses"></p></div></div></section>
 
   <section><div class="sec-h"><h2>Holding by holding</h2><span class="aside">click a column to sort</span></div>
     <div class="w2 w2-xl"><div class="card pad dots"><div id="odots"></div>
       <div class="legend"><span><b style="color:var(--gold)">●</b> analyst consensus target</span><span><b style="color:var(--spy)">◇</b> CAPM expected return</span><span><i style="border-color:color-mix(in srgb,var(--gold) 40%,transparent);border-top-width:4px"></i>lowest to highest analyst target</span></div></div>
     <div class="card" style="overflow:hidden;align-self:start"><div class="tbl-wrap"><table class="tbl" id="otbl"></table></div></div></div>
-    <p class="note" id="o-note"></p></section>
+    <p class="note method" id="o-note" data-label="Sources and method"></p></section>
 </main>
 <script type="module">
 import { projectionStatus, newestQuote, fmtPct, fmtPrice, fmtUsd, fmtWeight, dir, fmtYmd, fmtShortDate, ratingsCount } from './core.js';

@@ -44,7 +44,7 @@
 
   <section class="g2">
     <div class="card chart-card"><div class="head"><h3><span data-learn="drawdown">Drawdown</span>: distance below the high</h3><span class="chart-hint">hover for values</span></div><div id="dd" style="margin-top:8px"></div><p class="note" id="dd-note"></p></div>
-    <div class="card chart-card"><div class="head"><h3>Rolling <span data-learn="vol">volatility</span></h3><div id="c-win"></div></div><div id="vol" style="margin-top:8px"></div><p class="note" id="vol-note"></p></div>
+    <div class="card chart-card"><div class="head"><h3>Rolling <span data-learn="vol">volatility</span></h3><div id="c-win"></div></div><p class="say">How much the value swings, in yearly terms. Higher means a bumpier ride.</p><div id="vol" style="margin-top:8px"></div><p class="note method" id="vol-note" data-label="How volatility is measured"></p></div>
   </section>
 
   <section><div class="sec-h"><h2>The market, or the stock?</h2><div id="c-split"></div></div>
@@ -54,16 +54,16 @@
         <div><div class="head"><h3>Each holding's move, split in two</h3></div><div id="split" style="margin-top:8px"></div>
           <div class="legend"><span><i class="lk s-spy" style="border-top-width:8px"></i>market part (beta × S&amp;P 500)</span><span><i class="lk s-club" style="border-top-width:8px"></i>the stock's own part</span><span><b>|</b> total</span></div></div>
       </div>
-      <p class="note" id="split-note"></p></div></section>
+      <p class="note method" id="split-note" data-label="How the split is worked out"></p></div></section>
 
   <section class="g2">
-    <div class="card pad"><div class="head"><h3><span data-learn="beta">Beta</span> by holding</h3><div id="c-beta"></div></div><div id="betas" style="margin-top:12px"></div><p class="note" id="beta-note"></p></div>
+    <div class="card pad"><div class="head"><h3><span data-learn="beta">Beta</span> by holding</h3><div id="c-beta"></div></div><p class="say" id="beta-say"></p><div id="betas" style="margin-top:10px"></div><p class="note method" id="beta-note" data-label="How beta is measured"></p></div>
     <div class="card pad"><div class="head"><h3><span data-learn="corr">Correlation</span> between holdings</h3><div id="c-corr"></div></div>
       <div class="heat-wrap" style="margin-top:12px"><div id="heat"></div></div>
       <div class="scale"><span><b>−1</b> opposite</span><i id="heat-scale"></i><span><b>+1</b> together</span><span class="faint">0 = unrelated · daily returns, ordered so similar holdings sit together</span></div>
-      <p class="note" id="corr-note"></p>
+      <div class="pairs" id="corr-note"></div>
       <h3 style="margin-top:18px">Moves together</h3><div class="clusters" id="clusters"></div>
-      <p class="note">Groups found from prices alone: holdings whose daily returns have averaged a correlation of at least 0.5 with each other. No labels are assumed; the names are just what the prices put together.</p></div>
+      <p class="note method" data-label="How groups are found">Groups found from prices alone: holdings whose daily returns have averaged a correlation of at least 0.5 with each other. No labels are assumed; the names are just what the prices put together.</p></div>
   </section>
 </main>
 <script type="module">
@@ -148,7 +148,8 @@ function render() {
   hbars($('betas'), br.map(r => ({ label: sym(r.s), value: betaMode === 'beta' ? r.b : r.b * r.w, cls: r.s === 'SPY' ? 'spy' : r.b > 1 ? 'club' : 'muted',
     tip: t => fillTip(t, sym(r.s), [{ label: 'beta', value: r.b.toFixed(2) }, { label: 'weight', value: fmtWeight(r.w) }, { label: 'adds to portfolio beta', value: (r.b * r.w).toFixed(3) }], `A 1% S&P 500 move has meant about ${r.b.toFixed(1)}% for ${sym(r.s)}.`) })),
   { fmt: v => v.toFixed(2), diverging: false, labelW: 64, height: 22 });
-  $('beta-note').innerHTML = `${betaMode === 'beta' ? 'Above 1 (gold) moves more than the market; below 1 (grey) moves less.' : 'Each bar is weight × beta; the bars add up to the portfolio beta of ' + (pb ?? 0).toFixed(2) + '.'} ${esc(P.risk?.method || '')}`;
+  $('beta-say').textContent = betaMode === 'beta' ? 'Above 1 (gold bars) moves more than the market; below 1 (grey) moves less.' : `Each bar is weight × beta; together they make the portfolio beta of ${(pb ?? 0).toFixed(2)}.`;
+  $('beta-note').innerHTML = esc(P.risk?.method || '');
   drawCorr();
   drawSplit();
   drawWhatIf();
@@ -172,7 +173,12 @@ function drawCorr() {
   const cl = corrClusters(M, 0.5).filter(g => g.members.length > 1);
   $('clusters').innerHTML = cl.length ? cl.map((g, k) => `<div class="cl"><b>Group ${k + 1} · ${g.avg.toFixed(2)}</b>${g.members.map(i => `<a href="${link(`holding.html?s=${encodeURIComponent(held[i])}`)}">${sym(held[i])}</a>`).join('')}<span class="muted">${fmtWeight(g.members.reduce((a, i) => a + (weights[held[i]] || 0), 0))} of holdings</span></div>`).join('')
     + `<div class="cl"><b>On their own</b>${corrClusters(M, 0.5).filter(g => g.members.length === 1).map(g => `<a href="${link(`holding.html?s=${encodeURIComponent(held[g.members[0]])}`)}">${sym(held[g.members[0]])}</a>`).join('')}</div>` : '<p class="note">No holdings moved together strongly enough in this window.</p>';
-  $('corr-note').innerHTML = `Most alike: ${pairs.slice(0, 3).map(p => `${sym(p[0])}–${sym(p[1])} ${p[2].toFixed(2)}`).join(', ')}. Least alike: ${pairs.slice(-2).map(p => `${sym(p[0])}–${sym(p[1])} ${p[2].toFixed(2)}`).join(', ')}. Average among the stock picks ${avg === null ? '—' : avg.toFixed(2)}: the lower it is, the more the picks spread risk. ${A.dates.length} trading days.`;
+  // the note that used to be a sentence of numbers, as three small ranked lists with diverging bars (-1..+1)
+  const pbar = v => `<span class="pbar" aria-hidden="true"><i style="${v >= 0 ? `left:50%;width:${(v * 50).toFixed(1)}%` : `right:50%;width:${(-v * 50).toFixed(1)}%`};background:${divColor(v, 1, { pos: 'var(--s-spy)', neg: 'var(--s-rsp)' })}"></i></span>`;
+  const prow = p => `<li><span class="pn"><a href="${link(`holding.html?s=${encodeURIComponent(p[0])}`)}">${esc(sym(p[0]))}</a> · <a href="${link(`holding.html?s=${encodeURIComponent(p[1])}`)}">${esc(sym(p[1]))}</a></span>${pbar(p[2])}<b>${p[2].toFixed(2)}</b></li>`;
+  $('corr-note').innerHTML = fin.length ? `<div><div class="lab">Most alike</div><ul>${fin.slice(0, 3).map(prow).join('')}</ul></div>
+    <div><div class="lab">Least alike</div><ul>${fin.slice(-3).reverse().map(prow).join('')}</ul></div>
+    <div><div class="lab">Average among the stock picks</div><div class="pavg"><b>${avg.toFixed(2)}</b>${pbar(avg)}</div><p class="note" style="margin:4px 0 0">The lower it is, the more the picks spread risk. ${A.dates.length} trading days.</p></div>` : '';
 }
 // Each holding's price change over the range against what its beta predicted from the S&P 500's move.
 function drawSplit() {

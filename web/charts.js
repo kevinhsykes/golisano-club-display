@@ -84,10 +84,18 @@ export function placeTip(tip, host, x, y, yBelow = y) {
   let left = x + 14, top = y - th - 12;
   if (left + tw > W) left = x - tw - 14;
   if (left < 0) left = Math.max(0, Math.min(W - tw, x - tw / 2));
-  if (top < 0) top = yBelow + 14;
-  // and the bottom: a tall tooltip near the foot of the chart stays inside the chart box
+  // Inside a scroll box (the heatmap) the card must stay inside the chart, or the box clips it. Elsewhere it
+  // may rise above a short chart (three bars) as long as it stays on screen, so it never covers the mark.
+  const boxed = !!host.closest('.heat-wrap, .tbl-wrap');
+  const screenTop = host.getBoundingClientRect().top;
   const H = host.clientHeight;
-  if (H && top + th > H) top = Math.max(0, H - th);
+  if (boxed ? top < 0 : screenTop + top < 4) top = yBelow + 14;
+  // and the bottom: a tall tooltip near the foot of the chart stays inside the chart box, unless that would
+  // put it back over the mark, when it goes above instead
+  if (H && top + th > H) {
+    const clamped = Math.max(0, H - th);
+    top = !boxed && clamped < yBelow && clamped + th > y && screenTop + y - th - 12 >= 4 ? y - th - 12 : clamped;
+  }
   tip.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
 }
 // Enter or Space on a focused mark does what a click does (follow its link, toggle it): SVG marks are
