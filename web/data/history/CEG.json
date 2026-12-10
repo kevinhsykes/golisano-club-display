@@ -3,12 +3,12 @@
  "name": "Constellation Energy Corporation",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-09T21:00:01Z",
- "price": 242.32,
- "previous_close": 357.67,
- "day_high": 243.29,
- "day_low": 236.21,
- "volume": 2656050,
+ "as_of_utc": "2026-12-10T15:37:13Z",
+ "price": 239.355,
+ "previous_close": 359.15,
+ "day_high": 240.75,
+ "day_low": 234.255,
+ "volume": 703969,
  "week52_high": 380.78,
  "week52_low": 228.63,
  "closes": [
@@ -1019,8 +1019,12 @@
   {
    "date": "2026-12-09",
    "close": 242.32
+  },
+  {
+   "date": "2026-12-10",
+   "close": 239.355
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T09:20:36Z"
+ "retrieved_at_utc": "2026-12-10T15:37:13Z"
 }

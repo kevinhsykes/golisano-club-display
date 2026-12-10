@@ -3,14 +3,14 @@
  "name": "Linde plc",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-09T21:00:01Z",
- "price": 519.96,
- "previous_close": 389.38,
- "day_high": 522.285,
- "day_low": 514.42,
- "volume": 1434195,
+ "as_of_utc": "2026-12-10T15:36:57Z",
+ "price": 510.89,
+ "previous_close": 390.38,
+ "day_high": 517.91,
+ "day_low": 509.49,
+ "volume": 261753,
  "week52_high": 548.2,
- "week52_low": 389.0,
+ "week52_low": 394.87,
  "closes": [
   {
    "date": "2025-12-09",
@@ -1019,8 +1019,12 @@
   {
    "date": "2026-12-09",
    "close": 519.96
+  },
+  {
+   "date": "2026-12-10",
+   "close": 510.89
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T09:20:37Z"
+ "retrieved_at_utc": "2026-12-10T15:37:14Z"
 }

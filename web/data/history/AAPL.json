@@ -3,12 +3,12 @@
  "name": "Apple Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-09T21:00:01Z",
- "price": 352.27,
- "previous_close": 277.89,
- "day_high": 353.845,
- "day_low": 348.14,
- "volume": 30576722,
+ "as_of_utc": "2026-12-10T15:37:09Z",
+ "price": 347.691,
+ "previous_close": 277.18,
+ "day_high": 351.78,
+ "day_low": 346.9,
+ "volume": 5690879,
  "week52_high": 360.83,
  "week52_low": 243.42,
  "closes": [
@@ -1019,8 +1019,12 @@
   {
    "date": "2026-12-09",
    "close": 352.27
+  },
+  {
+   "date": "2026-12-10",
+   "close": 347.691
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T09:20:34Z"
+ "retrieved_at_utc": "2026-12-10T15:37:11Z"
 }
