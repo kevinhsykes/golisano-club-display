@@ -338,6 +338,53 @@ export function selectNews(doc, nowMs, { held = null, days = 7, perSymbol = 2, m
   return { items, checked, failed: Array.isArray(doc.symbols_failed) ? doc.symbols_failed.length : 0 };
 }
 
+// Buy/sell tips and listicles stay off the news ticker: the club reports headlines, it makes no calls.
+// Mirrors "exclude" in data/source/market-topics.json, which snapshot_market_news.py applies to the market feeds.
+export const TIP_TITLE = /(?<![A-Za-z0-9])((stocks?|shares|ETFs?|funds?) to (buy|sell|own|watch)|buy now|should you (buy|sell)|is it time to (buy|sell)|(buy|sell) (the dip|rating)|top picks?|best (stocks?|ETFs?)|prediction:)(?![A-Za-z0-9])/i;
+
+// The news ticker: headlines about the holdings (news.json, `held` = current holdings from the build) and
+// market-wide risk headlines (market-news.json, tools/snapshot_market_news.py), newest first, one row per link
+// and per title. Each file is checked on its own: a missing, broken or stale file (last check older than
+// `staleHours`) adds nothing, and null means nothing to show, so the page hides the ticker.
+// `sources` (a Set of source names, or null for all) keeps only those sources: the TV passes
+// Set(['Federal Reserve']) until the club decides open row O5 (Yahoo headlines on the public TV).
+export function tickerNews(holdingsDoc, marketDoc, nowMs, { held = null, days = 4, perSymbol = 1, maxHoldings = 12, perTopic = 2, maxMarket = 10, staleHours = 72, sources = null } = {}) {
+  const allowed = src => !sources || sources.has(src);
+  const fresh = d => { const c = Date.parse(d?.checked_at_utc); return d && Array.isArray(d.items) && Number.isFinite(c) && nowMs - c <= staleHours * 3600e3; };
+  // Tips are removed before the per-holding cap, so a tip never takes a holding's only place.
+  const noTips = d => (d && Array.isArray(d.items) ? { ...d, items: d.items.filter(i => !TIP_TITLE.test(String(i?.title ?? ''))) } : d);
+  const h = holdingsDoc && allowed('Yahoo Finance') ? selectNews(noTips(holdingsDoc), nowMs, { held, days, perSymbol, max: maxHoldings, staleHours }) : null;
+  const holdings = (h?.items || [])
+    .map(i => ({ kind: 'holding', tag: i.symbol.replace('/', '.'), title: i.title.trim(), link: i.link, published_utc: i.published_utc, source: 'Yahoo Finance' }));
+  const market = [];
+  if (fresh(marketDoc)) {
+    const count = new Map();
+    const ok = i => {
+      const t = Date.parse(i?.published_utc);
+      return i && typeof i.topic === 'string' && typeof i.label === 'string' && typeof i.title === 'string' && i.title.trim()
+        && /^https:\/\//.test(i.link || '') && Number.isFinite(t) && t >= nowMs - days * 86400e3 && t <= nowMs + 3600e3
+        && allowed(i.source || 'Yahoo Finance');
+    };
+    // The Fed's own releases take their places first, so newer news stories never push them past `maxMarket`.
+    const official = i => (i.source === 'Federal Reserve' ? 0 : 1);
+    for (const i of marketDoc.items.filter(ok).sort((a, b) => official(a) - official(b) || Date.parse(b.published_utc) - Date.parse(a.published_utc))) {
+      const k = `${i.topic}|${i.source}`;   // per topic and source, so news stories never crowd out the Fed's own release
+      if ((count.get(k) || 0) >= perTopic || market.length >= maxMarket) continue;
+      count.set(k, (count.get(k) || 0) + 1);
+      market.push({ kind: 'market', tag: i.label, title: i.title.trim(), link: i.link, published_utc: i.published_utc, source: i.source || 'Yahoo Finance' });
+    }
+  }
+  const seen = new Set(), items = [];
+  for (const i of [...market, ...holdings].sort((a, b) => Date.parse(b.published_utc) - Date.parse(a.published_utc))) {
+    const key = i.title.replace(/\s+/g, ' ').toLowerCase();
+    if (seen.has(i.link) || seen.has(key)) continue;
+    seen.add(i.link); seen.add(key);
+    items.push(i);
+  }
+  if (!items.length) return null;
+  return { items, sources: [...new Set(items.map(i => i.source))] };
+}
+
 // How the cost basis moved since the Sept 22 statement (full payload only):
 // start + bought - cost of shares sold = now. A sale removes only the sold shares' original cost,
 // while the buy spends the whole proceeds, so a gain that is reinvested raises the basis.

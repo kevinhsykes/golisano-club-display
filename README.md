@@ -179,6 +179,25 @@ holidays show as open days and early closes are missed. The Worker keeps fetchin
 (`shouldFetch` in `worker/index.js` does not check the range). Only `tv.html` warns, with the banner
 "Exchange calendar needs updating". `index.html` and `trades.html` show no warning.
 
+## Headlines
+
+Two snapshot scripts, run by the `pages` workflow on its schedule, feed the headline lists and the TV's tape.
+Each keeps its previous file when its feeds fail, and the pages leave out a file that is missing or whose
+last check is more than 3 days old.
+
+- `tools/snapshot_news.py` -> `web/data/news.json`: Yahoo Finance headlines that name a current holding.
+- `tools/snapshot_market_news.py` -> `web/data/market-news.json`: market-wide risk headlines (Fed and
+  rates, inflation, jobs, Treasury yields, oil, the dollar, recession and credit, geopolitics,
+  volatility) from the Federal Reserve's monetary-policy press releases and Yahoo Finance's feeds for
+  market symbols. The topics, keywords and feeds are in `data/source/market-topics.json`.
+
+The web view lists both, linked and credited ("Headlines" and "Market-wide news"). The TV adds headlines
+to the price tape, after the prices, led by a "Headlines, not advice" credit; the delay notice stays with
+the price items. Until open row O5 is decided, the TV shows Federal Reserve items only (Yahoo's RSS terms
+ask for a link to each article, which a TV cannot give); `?news=all` previews the Yahoo ones too. Titles
+are shown as the feeds give them, with no buy or sell tips (`TIP_TITLE` in `web/core.js` and `exclude` in
+the topics file).
+
 ## Beta
 
 `build.py` adds each holding's beta against SPY (`holdings[].beta`) and the market-value weighted
@@ -259,7 +278,8 @@ Options: `?amounts=hide` (percent only), `?panel=new|trades|h1|h2|h3|movers|hund
 (pin one panel; h3 only when the holdings need a third page; chart is the all-saved-history line,
 months the same panel with the month-by-month bars), `?chart=months` (the rotating chart slide
 shows the month-by-month bars instead of the all-saved-history line, which is the default;
-`?chart=line` is accepted and changes nothing), `?rotate=40` (seconds per panel). The bars are not
+`?chart=line` is accepted and changes nothing), `?rotate=40` (seconds per panel), `?news=off` (prices only
+on the tape) and `?news=all` (adds Yahoo headlines, to preview open row O5; see "Headlines"). The bars are not
 in the default rotation. The page reloads itself every 6 hours and survives network drops by
 keeping the last prices with an age warning.
 

@@ -32,6 +32,7 @@
 .hold-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; }
 .newsgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 28px; }
 .news .sym { font: 750 var(--fs-caption) var(--sans); letter-spacing: .06em; color: var(--gold); margin-right: 8px; }
+.news .topic { color: var(--muted); }   /* market-wide topics: words, not tickers; blue is the S&P 500's (D13) */
 </style>
 </head>
 <body>
@@ -77,9 +78,14 @@
     <div class="sec-h"><h2>Headlines</h2><span class="aside" id="news-note"></span></div>
     <div class="card pad"><ul class="news newsgrid" id="news-list"></ul></div>
   </section>
+
+  <section id="market-news" hidden>
+    <div class="sec-h"><h2>Market-wide news</h2><span class="aside" id="market-note"></span></div>
+    <div class="card pad"><ul class="news newsgrid" id="market-list"></ul></div>
+  </section>
 </main>
 <script type="module">
-import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote, selectNews, fetchJson, ago, topAndBottom,
+import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote, selectNews, tickerNews, fetchJson, ago, topAndBottom,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, arrow, dir, fmtShortDate, fmtYmd, fmtTime, fmtDay, el, sortRows } from './core.js';
 import { esc, sparkline } from './ui.js';
 import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
@@ -351,6 +357,21 @@ function renderNewsInner(s) {
     el('span', { class: 'meta' }, ago(Date.parse(i.published_utc), Date.now()) + (i.publisher ? ` · ${i.publisher}` : '')))));
   $('news-note').replaceChildren(`Titles as Yahoo Finance's feeds give them, checked ${fmtTime(sel.checked)}, ${fmtDay(sel.checked)}${sel.failed ? ` · ${sel.failed} feeds unavailable` : ''}`);
 }
+
+// Market-wide risk headlines (data/market-news.json, tools/snapshot_market_news.py): Federal Reserve releases and
+// Yahoo Finance headlines on rates, inflation, jobs, oil, the dollar and other risks that move every stock.
+// Same rules as the list above: titles unchanged and linked, sources credited; a missing or stale file hides it.
+fetchJson('data/market-news.json').then(d => {
+  const n = tickerNews(null, d, Date.now());
+  if (!n) return;
+  $('market-list').replaceChildren(...n.items.map(i => el('li', {},
+    el('span', { class: 'sym topic' }, i.tag),
+    el('a', { href: i.link, target: '_blank', rel: 'noopener' }, i.title),
+    el('span', { class: 'meta' }, `${ago(Date.parse(i.published_utc), Date.now())} · ${i.source}`))));
+  const c = Date.parse(d.checked_at_utc);
+  $('market-note').replaceChildren(`Via ${n.sources.join(' and ')}, checked ${fmtTime(c)}, ${fmtDay(c)} · headlines only, not advice`);
+  $('market-news').hidden = false;
+}).catch(() => {});
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
+import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, tickerNews, ago,
   raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey,
   monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths,
   webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE, sortRows } from '../web/core.js';
@@ -556,6 +556,37 @@ test('headlines: a check older than 3 days, or a broken file, gives null (the pa
   assert.equal(selectNews({ checked_at_utc: '2026-11-09T13:00:00Z', items: [item] }, now), null);
   assert.notEqual(selectNews({ checked_at_utc: '2026-11-09T15:00:00Z', items: [item] }, now), null);
   for (const bad of [null, {}, { items: [] }, { checked_at_utc: 'x', items: [] }, { checked_at_utc: '2026-11-12T10:00:00Z' }]) assert.equal(selectNews(bad, now), null);
+});
+
+test('ticker: holdings and market headlines, newest first, deduplicated, stale files and tips left out', () => {
+  const now = Date.parse('2026-12-09T22:00:00Z');
+  const hr = h => new Date(now - h * 3600e3).toISOString();
+  const hold = (symbol, link, h, title = `${symbol} ${link}`) => ({ symbol, title, link: `https://x.test/${link}`, published_utc: hr(h) });
+  const mk = (topic, link, h, title = `${topic} ${link}`, source = 'Yahoo Finance') => ({ topic, label: topic.toUpperCase(), title, link: `https://m.test/${link}`, published_utc: hr(h), source });
+  const holdings = { checked_at_utc: hr(1), items: [hold('NVDA', 'a', 1), hold('NVDA', 'b', 2), hold('MU', 'c', 3), hold('MU', 'tip', 0.5, '3 Stocks to Buy Now: MU'),
+    hold('MU', 'pred', 0.6, 'Prediction: MU Will Be Worth More Than Apple'),
+    hold('SOLD', 's', 1), hold('MU', 'old', 24 * 5)] };
+  const market = { checked_at_utc: hr(1), items: [mk('fed', 'f1', 0.5), mk('fed', 'f2', 1.5), mk('fed', 'f3', 2.5), mk('fed', 'off', 0.2, 'Federal Reserve issues FOMC statement', 'Federal Reserve'),
+    mk('oil', 'o1', 4, 'NVDA a'), { ...mk('oil', 'http', 1), link: 'http://m.test/x' }] };
+  const r = tickerNews(holdings, market, now, { held: new Set(['NVDA', 'MU']) });
+  assert.deepEqual(r.items.map(i => i.link.slice(15)), ['off', 'f1', 'a', 'f2', 'c']);   // 1 per holding, 2 per topic+source, dup title of 'a' dropped
+  assert.deepEqual(r.items.map(i => i.kind), ['market', 'market', 'holding', 'market', 'holding']);
+  assert.equal(r.items[2].tag, 'NVDA');
+  assert.equal(r.items[0].tag, 'FED');
+  assert.deepEqual(r.sources.sort(), ['Federal Reserve', 'Yahoo Finance']);
+  // Either file alone still works; a stale or broken file adds nothing; nothing at all gives null.
+  assert.equal(tickerNews(holdings, null, now, { held: new Set(['NVDA', 'MU']) }).items.length, 2);
+  assert.equal(tickerNews({ ...holdings, checked_at_utc: hr(80) }, market, now).items.every(i => i.kind === 'market'), true);
+  assert.equal(tickerNews(null, { items: 'x' }, now), null);
+  assert.equal(tickerNews({ checked_at_utc: hr(80), items: [] }, { checked_at_utc: hr(1), items: [] }, now), null);
+  // The TV keeps Yahoo off until open row O5 is decided: Fed items only, and no holding headlines.
+  const fedOnly = tickerNews(holdings, market, now, { held: new Set(['NVDA', 'MU']), sources: new Set(['Federal Reserve']) });
+  assert.deepEqual(fedOnly.items.map(i => i.title), ['Federal Reserve issues FOMC statement']);
+  assert.deepEqual(fedOnly.sources, ['Federal Reserve']);
+  // A short tape keeps the Fed's own release even when newer news stories would fill it.
+  const olderFed = { ...market, items: market.items.map(i => (i.source === 'Federal Reserve' ? { ...i, published_utc: hr(3) } : i)) };
+  assert.deepEqual(tickerNews(null, olderFed, now, { maxMarket: 1 }).items.map(i => i.source), ['Federal Reserve']);
+  assert.equal(tickerNews(holdings, { ...market, items: market.items.filter(i => i.source !== 'Federal Reserve') }, now, { sources: new Set(['Federal Reserve']) }), null);
 });
 
 test('ago: relative time in words', () => {

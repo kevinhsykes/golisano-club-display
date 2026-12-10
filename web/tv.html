@@ -298,6 +298,13 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 .tape span { margin-right: 46px; font: 600 30px var(--sans); }
 .tape b { margin-right: 12px; font-weight: 800; }
 .tape .notice-t { color: var(--gold2); font-weight: 600; }
+/* Headlines ride the same tape after the prices (issue #55): a credit, then each headline with its topic or
+   holding tag. No prices of ours in them, so the delay notice stays with the price items. */
+.tape .hl-credit { color: var(--gold2); font-weight: 600; }
+.tape .hl { font-weight: 500; }
+.tape .hl .tag { display: inline-block; margin: 0 14px 0 0; padding: 6px 10px; border-radius: 6px; font: 700 22px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; vertical-align: 3px; color: var(--bg); background: var(--gold); }
+.tape .hl .tag.market { background: var(--muted); }   /* not blue: blue is the S&P 500's (D13) */
+.tape .hl .src { margin: 0 0 0 12px; font: 500 22px var(--sans); color: var(--muted); }
 @keyframes scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .tape .track, .progress i.on::after, .mkt.open::before { animation: none; } }
 .fine { position: absolute; left: 72px; right: 72px; bottom: 10px; height: 26px; display: flex; justify-content: space-between; gap: 30px; font: 500 20px/26px var(--sans); color: var(--faint); white-space: nowrap; }
@@ -338,7 +345,7 @@ import {
   dividendTotals, projectionStatus, positionNotes, fundedBySales, legSides, topAndBottom, ratingsCount,
   raceData, raceWindow, drawRace, gapText, gapTrend, pointWhen, monthData, drawMonths, monthHeadline, monthLead,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate, fmtYmd,
-  STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
+  STATUS_LABEL, newestQuote, oldestQuote, delayNotice, tickerNews,
 } from './core.js';
 import { esc, sparkline, timeChart, flowSvg, treemap, moveColor } from './ui.js';
 import { qrSvg } from './qr.js';
@@ -355,6 +362,10 @@ const CONFIG = {
   rotateScale: Number(params.get('rotate')) > 0 ? Number(params.get('rotate')) / 20 : 1,
   panel: params.get('panel') ? (ALIAS[params.get('panel')] || params.get('panel')) : null,
   pollSeconds: 60, reloadHours: 6,
+  // Headlines on the tape: Federal Reserve items only by default, because Yahoo's RSS terms want a link per item
+  // and a TV cannot give one (open row O5 in docs/decisions.md). ?news=all adds Yahoo's market and holding
+  // headlines for the club to preview while it decides; ?news=off shows prices only.
+  news: ['off', 'all'].includes(params.get('news')) ? params.get('news') : 'fed', newsMinutes: 15,
   now: params.get('now') ? new Date(params.get('now')) : null,
 };
 const now = () => CONFIG.now || new Date();
@@ -386,6 +397,25 @@ async function boot() {
   setInterval(poll, CONFIG.pollSeconds * 1000);
   setInterval(shift, 180000);
   setTimeout(() => location.reload(), CONFIG.reloadHours * 3600000);
+  if (CONFIG.news !== 'off') { loadNews(); setInterval(loadNews, CONFIG.newsMinutes * 60000); }
+}
+
+// Headline files (tools/snapshot_news.py, tools/snapshot_market_news.py). Separate from prices: a missing or
+// failed file only leaves its headlines off the tape.
+let newsDocs = { holdings: null, market: null }, newsKey = '';
+async function loadNews() {
+  const get = u => fetchJson(u).catch(() => null);
+  const [holdings, market] = await Promise.all([get('data/news.json'), get('data/market-news.json')]);
+  newsDocs = { holdings, market };
+  const n = tapeNews();
+  const key = n ? n.items.map(i => i.link).join('|') : '';
+  if (key !== newsKey) { newsKey = key; if (S) safe(renderLower); }   // unchanged headlines: leave the tape moving
+}
+function tapeNews() {
+  if (CONFIG.news === 'off' || !S) return null;
+  return tickerNews(newsDocs.holdings, newsDocs.market, now().getTime(),
+    // At most 10 headlines, so the prices still come round within about five minutes.
+    { held: new Set(S.rows.map(r => r.symbol)), maxHoldings: 4, maxMarket: 6, sources: CONFIG.news === 'all' ? null : new Set(['Federal Reserve']) });
 }
 
 async function poll() {
@@ -878,8 +908,22 @@ function renderLower() {
     items.push(`<span><b>${sym(r.symbol)}</b>$${fmtPrice(r.price)} <span class="${dir(r.stockDayPct)}" style="margin:0">${arrow(r.stockDayPct)} ${fmtPct(Math.abs(r.stockDayPct)).replace(/^[+−]/, '')}</span></span>`);
   });
   void t;
+  const prices = items.length;
+  // Headlines follow the prices, led by a credit ("not advice", the sources), which repeats every sixth headline.
+  const news = tapeNews();
+  (news?.items || []).forEach((h, i) => {
+    if (i % 6 === 0) items.push(`<span class="hl-credit">Headlines, not advice · via ${esc(news.sources.join(' and '))}</span>`);
+    items.push(`<span class="hl"><span class="tag ${h.kind}">${esc(h.tag)}</span>${esc(h.title)}${h.source === 'Federal Reserve' ? '<span class="src">Federal Reserve</span>' : ''}</span>`);
+  });
   $('tape').innerHTML = items.join('') + items.join('');
-  $('tape').style.setProperty('--tape-duration', `${items.length * 5}s`);
+  // Prices pass at the same speed as before (5 s per price item); the headlines' share of the loop is timed by width.
+  let dur = prices * 5;
+  if (items.length > prices) {
+    // Measured on screen (the stage is scaled, so both widths are taken the same way).
+    const box = $('tape').getBoundingClientRect(), priceW = $('tape').children[prices].getBoundingClientRect().left - box.left;
+    if (priceW > 0) dur *= (box.width / 2) / priceW;
+  }
+  $('tape').style.setProperty('--tape-duration', `${dur.toFixed(1)}s`);
   const est = (payload.trades || []).some(x => x.estimated);
   $('fine-l').textContent = `Educational display, not investment advice · Dividends from public records${est ? ' · Some trade prices are market-price estimates' : ''}`;
   const src = payload.quotes.meta?.attribution || [...new Set(payload.quotes.items.map(q => q.provider))].join(', ');

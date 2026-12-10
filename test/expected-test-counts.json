@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 105,
-  "python": 293,
-  "why_last_change": "Hover and tap audit leftovers (#100) raised python to 293 (test/test_ui_audit.py: the same glossary term twice on a page is not stale; an aria description shown on the page is not title-only; a grid cell that lands on different things at 1440 and 390 is not compared)."
+  "python": 310,
+  "why_last_change": "News ticker (#55) raised python to 310 (test/test_market_news.py: 17 tests for the market-wide headlines, including the Fed keyword that only counts when the Fed is the subject)."
 }

@@ -55,7 +55,7 @@ panels that have data.
 | `?panel=score` | Are we beating the forecasts: actual since Sept 22 against the pace of analysts' targets and CAPM recorded from Sept 22 sources |
 | `?panel=outlook` | Analysts' targets and CAPM by holding, with rating counts (Dec 9 record) |
 
-Other options: `?amounts=hide` (percentages only), `?rotate=40` (each panel 18 to 30 seconds by default; 40 doubles them).
+Other options: `?amounts=hide` (percentages only), `?news=off` (no headlines on the tape), `?news=all` (adds Yahoo headlines; preview only while open row O5 is decided), `?rotate=40` (each panel 18 to 30 seconds by default; 40 doubles them).
 
 ## Screens and links outside GitHub
 
