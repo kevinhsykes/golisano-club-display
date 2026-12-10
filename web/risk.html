@@ -97,7 +97,8 @@ const n = D ? D.t.length - (D.live ? 1 : 0) : 0;
 const clubRet = D ? D.ret.slice(2, n) : [];   // skip the statement point and the statement->first close step
 const clubDates = D ? D.dates.slice(2, n) : [];
 const spyMap = maps.get('SPY');
-const spyRet = clubDates.map((d, i) => { const prev = i ? clubDates[i - 1] : D.dates[1]; return spyMap.get(d) / spyMap.get(prev) - 1; });
+// (no SPY history file: NaN returns, which the figures below print as a dash, instead of a throw that stopped the page)
+const spyRet = clubDates.map((d, i) => { const prev = i ? clubDates[i - 1] : D.dates[1]; return spyMap ? spyMap.get(d) / spyMap.get(prev) - 1 : NaN; });
 // Look-through: today's holdings at today's weights over the past year of closes.
 const yearAgo = new Date(Date.now() - 366 * DAY).toISOString().slice(0, 10);
 const AR = alignedReturns(maps, [...new Set([...held, 'SPY'])], yearAgo);
@@ -129,8 +130,9 @@ function render() {
   // drawdown chart
   timeChart($('dd'), { series: [{ id: 'c', name: 'Club', cls: 's-club', area: true, width: 2.2, points: ts.map((t, i) => ({ t, y: ddc.dd[i] })) }, { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ts.map((t, i) => ({ t, y: dds.dd[i] })) }],
     base: 0, yFmt: v => `${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: w => (w < 560 ? 220 : 260) });
-  const dPeak = s.dates[ddc.peakI - 1] ? ymdLabel(s.dates[ddc.peakI - 1]) : 'the start', dTrough = ymdLabel(s.dates[ddc.troughI - 1]);
-  $('dd-note').innerHTML = `${s.label}. The worst fall was ${fmtPct(ddc.max, 1)}, from ${esc(dPeak)} to ${esc(dTrough)}${ddc.recoveredI > 0 ? `, made back by ${esc(ymdLabel(s.dates[ddc.recoveredI - 1]))}` : ', and it has not been made back yet'}. Price only, from daily closes${basis === 'look' ? '; look-through uses today\'s weights for the whole year, so it shows what these holdings did, not what the club did' : ''}.`;
+  // a series that never fell has no trough (troughI 0 read dates[-1])
+  const dPeak = s.dates[ddc.peakI - 1] ? ymdLabel(s.dates[ddc.peakI - 1]) : 'the start', dTrough = s.dates[ddc.troughI - 1] ? ymdLabel(s.dates[ddc.troughI - 1]) : 'the start';
+  $('dd-note').innerHTML = `${s.label}. ${ddc.max < 0 ? `The worst fall was ${fmtPct(ddc.max, 1)}, from ${esc(dPeak)} to ${esc(dTrough)}${ddc.recoveredI > 0 ? `, made back by ${esc(ymdLabel(s.dates[ddc.recoveredI - 1]))}` : ', and it has not been made back yet'}` : 'It has not fallen below a previous high'}. Price only, from daily closes${basis === 'look' ? '; look-through uses today\'s weights for the whole year, so it shows what these holdings did, not what the club did' : ''}.`;
   // rolling vol
   segmented($('c-win'), [{ v: '10', label: '10d' }, { v: '20', label: '20d' }, { v: '60', label: '60d' }], String(win), v => { win = Number(v); state.set({ win: String(win) }); render(); }, 'Window');
   const rvc = rollingVol(s.club, win), rvs = rollingVol(s.spy, win);
@@ -165,11 +167,12 @@ function drawCorr() {
   const pairs = [];
   for (let i = 0; i < held.length; i++) for (let j = i + 1; j < held.length; j++) if (held[i] !== 'SPY' && held[j] !== 'SPY') pairs.push([held[i], held[j], M[i][j]]);
   pairs.sort((a, b) => b[2] - a[2]);
-  const avg = pairs.reduce((a, p) => a + p[2], 0) / pairs.length;
+  const fin = pairs.filter(p => Number.isFinite(p[2]));
+  const avg = fin.length ? fin.reduce((a, p) => a + p[2], 0) / fin.length : null;
   const cl = corrClusters(M, 0.5).filter(g => g.members.length > 1);
   $('clusters').innerHTML = cl.length ? cl.map((g, k) => `<div class="cl"><b>Group ${k + 1} · ${g.avg.toFixed(2)}</b>${g.members.map(i => `<a href="${link(`holding.html?s=${encodeURIComponent(held[i])}`)}">${sym(held[i])}</a>`).join('')}<span class="muted">${fmtWeight(g.members.reduce((a, i) => a + (weights[held[i]] || 0), 0))} of holdings</span></div>`).join('')
     + `<div class="cl"><b>On their own</b>${corrClusters(M, 0.5).filter(g => g.members.length === 1).map(g => `<a href="${link(`holding.html?s=${encodeURIComponent(held[g.members[0]])}`)}">${sym(held[g.members[0]])}</a>`).join('')}</div>` : '<p class="note">No holdings moved together strongly enough in this window.</p>';
-  $('corr-note').innerHTML = `Most alike: ${pairs.slice(0, 3).map(p => `${sym(p[0])}–${sym(p[1])} ${p[2].toFixed(2)}`).join(', ')}. Least alike: ${pairs.slice(-2).map(p => `${sym(p[0])}–${sym(p[1])} ${p[2].toFixed(2)}`).join(', ')}. Average among the stock picks ${avg.toFixed(2)}: the lower it is, the more the picks spread risk. ${A.dates.length} trading days.`;
+  $('corr-note').innerHTML = `Most alike: ${pairs.slice(0, 3).map(p => `${sym(p[0])}–${sym(p[1])} ${p[2].toFixed(2)}`).join(', ')}. Least alike: ${pairs.slice(-2).map(p => `${sym(p[0])}–${sym(p[1])} ${p[2].toFixed(2)}`).join(', ')}. Average among the stock picks ${avg === null ? '—' : avg.toFixed(2)}: the lower it is, the more the picks spread risk. ${A.dates.length} trading days.`;
 }
 // Each holding's price change over the range against what its beta predicted from the S&P 500's move.
 function drawSplit() {
@@ -183,7 +186,7 @@ function drawSplit() {
   const mkt = pr('SPY');
   const rows = X.S.rows.filter(r => r.beta && r.symbol !== 'SPY').map(r => ({ s: r.symbol, b: Number(r.beta), w: r.weight, ...marketSplit(pr(r.symbol), Number(r.beta), mkt) })).filter(r => Number.isFinite(r.total));
   const lbl = splitR === 'since' ? 'since Sept 22' : splitR === '1m' ? 'over the past month' : 'over the past 3 months';
-  scatter($('scat'), [...rows.map(r => ({ x: r.b, y: r.total, r: r.w, label: sym(r.s), cls: r.own >= 0 ? 'above' : 'below', href: link(`holding.html?s=${encodeURIComponent(r.s)}`),
+  scatter($('scat'), [...rows.map(r => ({ x: r.b, y: r.total, r: r.w, label: sym(r.s), cls: r.own > 0 ? 'above' : 'below', /* same test as "did better" below */ href: link(`holding.html?s=${encodeURIComponent(r.s)}`),
     tip: t => fillTip(t, `${sym(r.s)} · beta ${r.b.toFixed(2)}`, [{ label: `price change ${lbl}`, value: fmtPct(r.total, 1), cls: dir(r.total) }, { key: 's-spy', label: 'market part (beta × S&P 500)', value: fmtPct(r.market, 1) }, { key: 's-club', label: "the stock's own part", value: fmtPct(r.own, 1), cls: dir(r.own) }, { label: 'weight', value: fmtWeight(r.w) }]) })),
     { x: 1, y: mkt, r: 0.02, label: 'S&P 500', cls: 'spy', tip: t => fillTip(t, 'S&P 500 (SPY)', [{ label: lbl, value: fmtPct(mkt, 1) }]) }],
   { xFmt: v => v.toFixed(1), yFmt: v => `${Math.round(v * 100)}%`, xLabel: 'beta →', yLabel: `price change ${lbl}`, line: { slope: mkt, intercept: 0, label: 'what beta predicts' } });

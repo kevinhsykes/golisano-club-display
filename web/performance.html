@@ -86,6 +86,9 @@ async function render() {
   const by = { ...L.bySymbol };
   if (withDiv) for (const [s, v] of Object.entries(L.dividends)) by[s] = (by[s] || 0) + v;
   const total = Object.values(by).reduce((a, b) => a + b, 0);
+  // "share of the total move" only means something for a bar on the same side as the total: with the
+  // club down, a gaining bar used to show a negative share (and a flat range NaN% or Infinity%).
+  const share = v => (Math.abs(total) > 1e-6 && Math.sign(v) === Math.sign(total) ? [{ label: `share of the total ${total > 0 ? 'gain' : 'fall'}`, value: `${Math.round(100 * v / total)}%` }] : []);
   const holding = s => P.holdings.find(h => h.symbol === s) || { symbol: s, type: (P.watch || []).find(w => w.symbol === s) ? 'sold' : null };
   const label = s => groupOf(holding(s), group) || 'Unclassified';
   let rows;
@@ -99,15 +102,16 @@ async function render() {
   const fromLbl = i0 === 0 ? 'Sept 22' : ymdLabel(D.dates[i0]), toLbl = ymdLabel(D.dates[iEnd]);
   $('bars-title').textContent = `Contribution ${group === 'none' ? 'by holding' : 'by group'}, ${fromLbl} to ${toLbl}`;
   hbars($('bars'), rows.map(r => ({ ...r, cls: r.value >= 0 ? 'pos' : 'neg',
-    tip: t => fillTip(t, r.full || r.label, [{ label: 'percentage points of the club\'s return', value: pts(r.value), cls: dir(r.value) }, { label: 'share of the total move', value: `${Math.round(100 * r.value / total)}%` }]) })),
+    tip: t => fillTip(t, r.full || r.label, [{ label: 'percentage points of the club\'s return', value: pts(r.value), cls: dir(r.value) }, ...share(r.value)]) })),
   { fmt: pts, labelW: group === 'none' ? 64 : 140, height: 24, axisFmt: v => `${(v * 100).toFixed(1)}` });
-  $('bars').querySelectorAll('.barrow').forEach((g, i) => g.addEventListener('click', () => { if (group !== 'none') return; const s = rows[i].key; picked = (picked || defaultPicked(rows)).includes(s) ? picked.filter(x => x !== s) : [...(picked || defaultPicked(rows)), s]; state.set({ show: picked }); drawCum(i0, iEnd, rows); }));
+  $('bars').querySelectorAll('.barrow').forEach((g, i) => g.addEventListener('click', () => { if (group !== 'none') return; const s = rows[i].key; const cur = picked || defaultPicked(rows); picked = cur.includes(s) ? cur.filter(x => x !== s) : [...cur, s]; state.set({ show: picked }); drawCum(i0, iEnd, rows); }));
   // summary
   const spyC = by.SPY || 0, picksC = total - spyC;
   const lv = withDiv ? D.levelTotal : D.level;
   const clubR = lv[iEnd] / lv[i0] - 1;
   const best = rows[0], worst = rows.at(-1);
-  $('sum3').innerHTML = `<div><div class="lab">${term('twr', 'Club return')}, ${esc(fromLbl)}–${esc(toLbl)}</div><div class="stat-big ${dir(clubR)}">${fmtPct(clubR, 2)}</div><div class="note">= the sum of the bars (${pts(total)} pts)${withDiv ? ', dividends included' : ', price only'}</div></div>
+  if (!best) $('sum3').innerHTML = `<div><div class="lab">${term('twr', 'Club return')}, ${esc(fromLbl)}–${esc(toLbl)}</div><div class="stat-big ${dir(clubR)}">${fmtPct(clubR, 2)}</div><div class="note">No holding moved the return measurably in this range.</div></div>`;
+  else $('sum3').innerHTML = `<div><div class="lab">${term('twr', 'Club return')}, ${esc(fromLbl)}–${esc(toLbl)}</div><div class="stat-big ${dir(clubR)}">${fmtPct(clubR, 2)}</div><div class="note">= the sum of the bars (${pts(total)} pts)${withDiv ? ', dividends included' : ', price only'}</div></div>
     <div><div class="lab">Biggest lift</div><div class="stat-big up">${esc(best.full || best.label)}</div><div class="note">${pts(best.value)} pts</div></div>
     <div><div class="lab">Biggest drag</div><div class="stat-big down">${esc(worst.full || worst.label)}</div><div class="note">${pts(worst.value)} pts</div></div>`;
   // picks vs SPY: contribution and return of each sleeve
@@ -118,7 +122,7 @@ async function render() {
   ], { fmt: pts, labelW: 90, height: 34 });
   $('picks').insertAdjacentHTML('beforeend', `<p class="note">${picksC < spyC ? 'The stock picks did worse than the S&amp;P 500 position over this range.' : 'The stock picks did better than the S&amp;P 500 position over this range.'} Contribution mixes size and return: a bigger position moves the total more.</p>`);
   drawCum(i0, iEnd, rows);
-  await drawBenchTable();
+  await drawBenchTable(iEnd);
   drawMonths();
   await drawSwitch();
   applyLearn(document);
@@ -138,18 +142,19 @@ function drawCum(i0, iEnd, rows) {
   });
   timeChart($('cumchart'), { series, base: 0, yFmt: v => `${(v * 100).toFixed(1)}`, tipFmt: v => `${pts(v)} pts`, endFmt: v => pts(v), height: w => (w < 560 ? 240 : 300) });
 }
-async function drawBenchTable() {
+// iEnd: the same last close as the bars and the "Club return" figure above (the live point has no
+// per-holding split), so the table's club row and that figure agree for the same range.
+async function drawBenchTable(iEnd) {
   const ids = BENCH.map(b => b.id);
   const lv = await benchLevels(P, D, ids, withDiv);
   const per = [['1w', '1W'], ['1m', '1M'], ['3m', '3M'], ['since', 'Since Sept 22']];
-  const iEnd = D.t.length - 1;
   const idx = per.map(([k]) => startIndex(D.t, rangeStart(k, D.t[iEnd], D.t[0])));
   const club = withDiv ? D.levelTotal : D.level;
   const cell = (L, i) => { const v = L[iEnd] / L[i] - 1; return Number.isFinite(v) ? `<td class="${dir(v)}">${fmtPct(v, 2)}</td>` : '<td class="muted">—</td>'; };
   $('rt').innerHTML = `<thead><tr><th></th>${per.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
     <tr class="club"><td><i class="k s-club"></i>Club${withDiv ? ', dividends in' : ', price only'}</td>${idx.map(i => cell(club, i)).join('')}</tr>
     ${BENCH.map(b => lv[b.id] ? `<tr><td><i class="k dash ${b.cls}"></i>${esc(b.name)}</td>${idx.map(i => cell(lv[b.id], i)).join('')}</tr>` : '').join('')}
-    <tr><td>Club minus S&amp;P 500</td>${idx.map(i => { const v = (club[iEnd] / club[i]) - (lv.SPY[iEnd] / lv.SPY[i]); return `<td class="${dir(v)}">${pts(v)} pts</td>`; }).join('')}</tr></tbody>`;
+    ${lv.SPY ? `<tr><td>Club minus S&amp;P 500</td>${idx.map(i => { const v = (club[iEnd] / club[i]) - (lv.SPY[iEnd] / lv.SPY[i]); return Number.isFinite(v) ? `<td class="${dir(v)}">${pts(v)} pts</td>` : '<td class="muted">—</td>'; }).join('')}</tr>` : ''}</tbody>`;
 }
 function drawMonths() {
   const lv = withDiv ? D.levelTotal : D.level;
@@ -169,7 +174,8 @@ async function drawSwitch() {
   const files = await histories(syms);
   $('sw').innerHTML = moves.map((m, k) => {
     const c = swapCheck(m, prices);
-    const side = (w, typ) => Object.entries(w).map(([s, x]) => { const leg = m.legs.find(l => l.symbol === s), tr = leg.trades.find(t => t.type === typ), p = prices.get(s); return `${sym(s)} ${Math.round(x * 100)}% <span class="${dir(p / Number(tr.price) - 1)}">${fmtPct(p / Number(tr.price) - 1, 1)}</span>`; }).join(' · ');
+    // a symbol with no leg, trade or current price (no longer watched) shows a dash, not NaN or a throw
+    const side = (w, typ) => Object.entries(w).map(([s, x]) => { const tr = m.legs.find(l => l.symbol === s)?.trades.find(t => t.type === typ), p = prices.get(s), r = tr && p > 0 && Number(tr.price) > 0 ? p / Number(tr.price) - 1 : null; return `${sym(s)} ${Math.round(x * 100)}% <span class="${r === null ? 'muted' : dir(r)}">${fmtPct(r, 1)}</span>`; }).join(' · ');
     return `<div class="card pad"><div class="kicker">${esc(fmtYmd(m.date))}</div><h3 style="margin-top:6px;font-size:18px">${esc(moveHeadline(m))}</h3>
       <div class="sw" style="margin-top:14px"><div class="side2"><div class="lab">Sold, since</div><div class="v ${dir(c.sold ?? 0)}">${c.sold === null ? '—' : fmtPct(c.sold, 1)}</div><div class="note" style="margin:4px 0 0">${side(m.sold_weights, 'sell')}</div></div>
         <div class="vs">vs</div>
@@ -179,7 +185,7 @@ async function drawSwitch() {
   }).join('');
   moves.forEach((m, k) => {
     const basket = (w, typ) => {
-      const parts = Object.entries(w).map(([s, x]) => { const tr = m.legs.find(l => l.symbol === s).trades.find(t => t.type === typ); return { s, x: Number(x), p0: Number(tr.price), m: new Map((files[s]?.closes || []).map(c => [c.date, Number(c.close)])) }; });
+      const parts = Object.entries(w).map(([s, x]) => { const tr = m.legs.find(l => l.symbol === s)?.trades.find(t => t.type === typ); return { s, x: Number(x), p0: Number(tr?.price), m: new Map((files[s]?.closes || []).map(c => [c.date, Number(c.close)])) }; }).filter(p => p.p0 > 0);
       const dates = [...(parts[0]?.m.keys() || [])].filter(dd => dd >= m.date && parts.every(p => p.m.has(dd)));
       return dates.map(dd => ({ t: Date.parse(`${dd}T21:00:00Z`), y: parts.reduce((a, p) => a + p.x * (p.m.get(dd) / p.p0 - 1), 0) / parts.reduce((a, p) => a + p.x, 0) }));
     };

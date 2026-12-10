@@ -119,6 +119,8 @@ export function alignedReturns(maps, syms, from = '0000-00-00') {
   if (sets.length !== syms.length || !sets.length) return { dates: [], rets: Object.fromEntries(syms.map(s => [s, []])) };
   const dates = [...sets[0].keys()].filter(d => sets.every(m => m.has(d))).sort();
   const keep = dates.filter(d => d >= from);
+  // no close inside the window: an empty window, not the whole history passed off as it
+  if (!keep.length) return { dates: [], rets: Object.fromEntries(syms.map(s => [s, []])) };
   const start = Math.max(0, dates.indexOf(keep[0]) - 1);
   const ds = dates.slice(start);
   const rets = {};
@@ -140,9 +142,12 @@ export function corrOrder(syms, M) {
   const left = new Set(syms.map((_, i) => i));
   let cur = avg.indexOf(Math.max(...avg));
   const order = [cur]; left.delete(cur);
+  // A correlation that is NaN (a symbol with no variance or too few common closes) ranks last
+  // instead of leaving best null, which then threw on M[null] and blanked the heatmap.
+  const v = x => (Number.isFinite(x) ? x : -2);
   while (left.size) {
     let best = null, bv = -Infinity;
-    for (const j of left) if ((M[cur][j] ?? -2) > bv) { bv = M[cur][j]; best = j; }
+    for (const j of left) if (v(M[cur][j]) > bv) { bv = v(M[cur][j]); best = j; }
     order.push(best); left.delete(best); cur = best;
   }
   return order;

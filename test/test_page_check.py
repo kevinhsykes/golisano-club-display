@@ -125,5 +125,72 @@ class Overview(BrowserCase):
         self.assertIn("holding.html?s=", r.value)
 
 
+class Analytics(BrowserCase):
+    """performance.html, risk.html, outlook.html (report 3)."""
+
+    def test_clicking_a_bar_on_a_fresh_visit_charts_it(self):
+        # report 3, finding 1: picked was null, so picked.filter threw
+        act = """(() => { const g = document.querySelector('#bars .barrow'); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); })()"""
+        r = self.check("performance.html", act=act, probe="new URLSearchParams(location.search).get('show')")
+        self.assertClean(r)
+        self.assertTrue(r.value, "the click did not update the charted holdings")
+
+    def test_enter_on_a_focused_bar_toggles_it(self):
+        # report 3, finding 13: the bars were click-only
+        act = """(() => { const g = document.querySelector('#bars .barrow'); g.focus(); g.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()"""
+        r = self.check("performance.html", act=act, probe="new URLSearchParams(location.search).get('show')")
+        self.assertClean(r)
+        self.assertTrue(r.value)
+
+    def test_benchmark_table_and_club_return_agree_with_a_live_point(self):
+        # report 3, finding 3: the table ended at the live point, the summary at the last close
+        from datetime import datetime, timedelta
+        p = full_payload()
+        last = p["daily"]["ts"][-1]
+        t = (datetime.fromisoformat(last.replace("Z", "+00:00")) + timedelta(days=1, hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        for q in p["quotes"]["items"]:
+            q["provider_update_at_utc"] = t
+            q["price"] = str(round(float(q["price"]) * 1.03, 2))
+        fx = self.browser.fixture("live-point.json", p)
+        r = self.check(f"performance.html?data={fx}", wait=1.5, probe="""({ sum: document.querySelector('#sum3 .stat-big').textContent,
+          table: [...document.querySelectorAll('#rt tr.club td')].at(-1).textContent })""")
+        self.assertClean(r)
+        self.assertEqual(r.value["sum"], r.value["table"])
+
+    def test_share_of_the_total_never_flips_sign(self):
+        # report 3, finding 7: with the club down, a gaining bar showed a negative "share"
+        act = """(() => { const rows = [...document.querySelectorAll('#bars .barrow')];
+          window.__tips = rows.map(g => { g.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true })); return document.querySelector('#bars .ctip').textContent; }); })()"""
+        r = self.check("performance.html", act=act, probe="window.__tips")
+        self.assertClean(r)
+        self.assertTrue(r.value)
+        for tip in r.value:
+            self.assertNotRegex(tip, r"-\d+%share")
+
+    def test_drawdown_note_when_the_series_never_fell(self):
+        # report 3, finding 6: troughI 0 read dates[-1]; ymdLabel(undefined) threw and blanked the page
+        p = full_payload()
+        p["daily"]["ret"] = [abs(float(x)) for x in p["daily"]["ret"]]
+        fx = self.browser.fixture("never-fell.json", p)
+        r = self.check(f"risk.html?data={fx}", probe="[document.getElementById('dd-note').textContent, document.querySelectorAll('#heat svg').length]")
+        self.assertClean(r)
+        self.assertIn("has not fallen", r.value[0])
+        self.assertGreater(r.value[1], 0, "the sections after the drawdown did not draw")
+
+    def test_outlook_with_no_betas_still_draws(self):
+        # the outlook null beta (port.beta.value.toFixed threw); report 3, finding 15 (ratings)
+        p = full_payload()
+        for rec in p["projections"]:
+            for h in rec["holdings"]:
+                h["beta"] = None
+                if h.get("target"):
+                    h["target"] = {k: v for k, v in h["target"].items() if k not in ("buy", "hold", "sell")}
+        fx = self.browser.fixture("no-betas.json", p)
+        r = self.check(f"outlook.html?data={fx}", probe="[document.querySelectorAll('#kpis > div').length, document.querySelectorAll('#otbl tbody tr').length]")
+        self.assertClean(r)
+        self.assertEqual(r.value[0], 5)
+        self.assertGreater(r.value[1], 5)
+
+
 if __name__ == "__main__":
     unittest.main()
