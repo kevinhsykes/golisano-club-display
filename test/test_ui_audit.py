@@ -162,6 +162,12 @@ class CrossFlags(unittest.TestCase):
         self.assertEqual((kinds(a), kinds(b), kinds(c)), ([], ["label-mismatch", "stale"], []))
         self.assertEqual((kinds(d), kinds(e)), ([], []))
 
+    def test_a_blank_spot_of_a_chart_is_never_stale(self):
+        bar = rec(tip("MKSI $1.50"), n=1, key="g.barrow|MKSI", label="MKSI $1.50", thing="g.barrow")
+        blank = rec(tip("MKSI $1.50"), n=2, key="#byh@4,4", label="", thing="#byh > svg")
+        ua.cross_flags([bar, blank])
+        self.assertEqual(kinds(blank), [])
+
     def test_phone_without_the_desktop_tooltip(self):
         desk = rec(tip(), n=1, key="a.c1|AAPL")
         phone = rec(None, n=1, size=(390, 844), key="a.c1|AAPL")
