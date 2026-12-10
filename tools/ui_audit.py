@@ -340,7 +340,7 @@ def cross_flags(records: list[dict]) -> None:
     """Add stale, no-tap-tooltip and phone-title-only flags. records: every hover of one page (all
     sizes). Changes the records in place. A record's "thing" is the element hovered (for a grid
     point, the target-like element under it), so a grid point over a target is not a different
-    target."""
+    target. Stale needs two different labels: a blank spot of a chart has none to compare."""
     by_size: dict[str, list[dict]] = defaultdict(list)
     for r in records:
         by_size[r["size"]].append(r)
@@ -355,6 +355,7 @@ def cross_flags(records: list[dict]) -> None:
             if seen is None:
                 first[text] = r
             elif (seen["key"] != r["key"] and seen.get("thing", seen["key"]) != r.get("thing", r["key"])
+                  and _norm(seen.get("label")) and _norm(r.get("label"))
                   and _norm(seen.get("label")) != _norm(r.get("label"))):
                 r["flags"].append(flag("stale", f"same text as #{seen['n']} ({seen['selector']}, label "
                                                 f"{_norm(seen.get('label'))[:40]!r}): {text[:80]}"))
@@ -395,11 +396,11 @@ def summarize(records: list[dict]) -> dict:
 
 
 def worst(records: list[dict], n: int = 10) -> list[tuple[dict, dict]]:
-    """The n worst (record, flag) pairs, one per page, kind and target selector."""
+    """The n worst (record, flag) pairs, one per page and kind (report.md lists every one)."""
     pairs = sorted(((f, r) for r in records for f in r["flags"]), key=lambda p: (flag_rank(p[0]), p[1]["n"]))
     out, seen = [], set()
     for f, r in pairs:
-        key = (r["page_label"], f["kind"], r["selector"])
+        key = (r["page_label"], f["kind"])
         if key in seen:
             continue
         seen.add(key)
@@ -579,16 +580,17 @@ AGENT_JS = r"""
       pts = [[r.x + r.w / 2, r.y + r.h / 2]];
       for (const fy of [0.3, 0.5, 0.7]) for (const fx of [0.25, 0.5, 0.75]) pts.push([r.x + r.w * fx, r.y + r.h * fy]);
     }
-    let hit = null;
+    let hit = null, onScreen = false;
     for (const [x, y] of pts) {
       if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      onScreen = true;
       const e = document.elementFromPoint(x, y);
       if (!hit) hit = e;
       if (t.src === 'grid' || (e && (e === t.el || t.el.contains(e)))) {
         // on a grid point, the thing hovered is the nearest target-like element under the point
         let o = e;
         if (t.src === 'grid' && e) {
-          const c = e.closest('a, button, [tabindex]:not([tabindex="-1"]), [role=button], [title], [data-tip], g');
+          const c = e.closest('a, button, [tabindex]:not([tabindex="-1"]), [role=button], [title], [data-tip]');
           if (c && t.el.contains(c) && c !== t.el) o = c;
         }
         return { ok: true, x, y, rect: t.src === 'grid' && o ? rectOf(o) : r, selector: cssPath(t.el),
@@ -596,6 +598,7 @@ AGENT_JS = r"""
                  why: t.why, src: t.src, cell: t.cell || '', iframe: !!(e && e.tagName === 'IFRAME') };
       }
     }
+    if (!onScreen) return { ok: false, why: 'off screen even after scrolling (inside a clipped or scrolled box)' };
     return { ok: true, unreachable: true, x: r.x + r.w / 2, y: r.y + r.h / 2, rect: r, selector: cssPath(t.el), hit: hit ? cssPath(hit) : '', thing: cssPath(t.el),
              label: labelFor(t.el), why: t.why, src: t.src, cell: '' };
   };
@@ -794,6 +797,7 @@ def audit_page(cdp: screens.CDP, base: str, page_file: str, query: str, label: s
     url = base + page_file + query
     p = Page(cdp, url, width, height, args.theme, args.wait)
     records: list[dict] = []
+    skipped: Counter = Counter()
     folder = out / f"{label.replace('.html', '').replace('?', '-').replace('=', '-').replace('&', '-')}-{width}"
     try:
         found = p.eval(f"__ua.find({args.max_targets}, {args.grid})")
@@ -805,6 +809,7 @@ def audit_page(cdp: screens.CDP, base: str, page_file: str, query: str, label: s
                 break
             prep = p.eval(f"__ua.prep({i})")
             if not prep or not prep.get("ok") or prep.get("iframe"):
+                skipped[(prep or {}).get("why") or "iframe"] += 1
                 continue
             neutral = p.eval("__ua.neutral()")
             p.point(neutral["x"], neutral["y"])
@@ -869,6 +874,9 @@ def audit_page(cdp: screens.CDP, base: str, page_file: str, query: str, label: s
             records.append(rec)
     finally:
         p.close()
+        if skipped:
+            print(f"    not hovered: {dict(skipped)}", flush=True)
+            args.skipped.append({"page": label, "size": f"{width}x{height}", "not_hovered": dict(skipped)})
     return records
 
 
@@ -936,6 +944,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--leave-wait", type=float, default=0.25, help="seconds to wait for a tooltip to go away")
     ap.add_argument("--no-pictures", action="store_true", help="skip the cropped pictures")
     args = ap.parse_args(argv)
+    args.skipped = []
 
     out = Path(args.out).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -1003,6 +1012,7 @@ def main(argv: list[str] | None = None) -> int:
         cross_flags(recs)
     for r in records:
         r["flags"].sort(key=flag_rank)
+    meta["not_hovered"] = args.skipped
     meta["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     meta["summary"] = summarize(records)
     (out / "report.json").write_text(json.dumps({"meta": meta, "flag_rules": FLAG_RULES, "hovers": records}, indent=1),
