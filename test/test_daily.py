@@ -99,3 +99,23 @@ class AgreesWithSavedHistory(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SameCloseSamePrice(unittest.TestCase):
+    def test_daily_value_equals_saved_history_at_every_saved_close(self):
+        """Review finding: the daily series and `history` once priced the same close from two sources. Every
+        saved closing snapshot in `history` must now give the daily series the same value to the cent."""
+        p = ROOT / "web" / "data" / "portfolio.json"
+        if not p.exists():
+            self.skipTest("build.py has not been run")
+        doc = json.loads(p.read_text())
+        d = doc.get("daily")
+        if not d:
+            self.skipTest("no daily series")
+        by_date = {dt: v for dt, v in zip(d["dates"][1:], d["value"][1:])}
+        checked = 0
+        for h in doc["history"]:
+            if h["kind"] == "close" and h["date"] in by_date:
+                self.assertAlmostEqual(float(by_date[h["date"]]), float(h["value"]), delta=0.011, msg=h["date"])
+                checked += 1
+        self.assertGreater(checked, 10)

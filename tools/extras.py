@@ -26,6 +26,8 @@ def dividends_received(positions, events, today):
     on or before `today` (ET date), "owed" when it is later, "pay date unknown" when no source gave one."""
     out = []
     for e in events:
+        if e["ex_date"] > today:
+            continue      # not earned until the ex-date has passed
         held, _ = holdings_at(positions, et_open_utc(e["ex_date"]))
         n = held.get(e["symbol"], Decimal(0))
         if n <= 0:

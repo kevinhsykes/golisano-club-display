@@ -147,7 +147,8 @@ the opening positions or the CSV for a trade. Add one row per fill instead:
   the row and converts Eastern Time to UTC.
 
 Each saved history point is valued with the holdings held at that moment, so a trade never moves
-earlier points. "Return since Sept 22" is time-weighted: money a trade moves is not gain or loss.
+earlier points. The "All saved history" return (from our first saved statement, Sept 22, 2026) is
+time-weighted: money a trade moves is not gain or loss.
 Positions bought in the last 14 days get a NEW badge and the TV's "New positions" panel, with the
 stop-loss level and its distance (amber within 5%, red at or below).
 
@@ -159,6 +160,14 @@ Regenerate it before January 2028. When the calendar runs out, nothing stops: th
 holidays show as open days and early closes are missed. The Worker keeps fetching on those days
 (`shouldFetch` in `worker/index.js` does not check the range). Only `tv.html` warns, with the banner
 "Exchange calendar needs updating". `index.html` and `trades.html` show no warning.
+
+## Beta
+
+`build.py` adds each holding's beta against SPY (`holdings[].beta`) and the market-value weighted
+portfolio beta (`risk`), from the past year of daily closes in `web/data/history/`. The method is
+in `tools/risk.py`. A holding with fewer than 120 daily returns has no beta and shows a dash. The
+build warns about any one-day move above 40% that is not in `risk.REVIEWED_MOVES`: check it for a
+missed split before trusting the beta.
 
 ## Beta
 
@@ -182,7 +191,16 @@ Add, paste the address), then show it on a screen or put it in a playlist or lay
 reloads itself every 6 hours. The site sends no frame-blocking headers. `/screens.html` lists every
 template with its address and a copy button.
 
-Any other device: open `https://<host>/tv.html` full screen in kiosk mode on the cafe TV's device. Options:
-`?amounts=hide` (percent only), `?panel=new|trades|h1|h2|movers|chart` (pin one panel), `?rotate=40`
-(seconds per panel). The page reloads itself every 6 hours and survives network drops by
+Any other device: open `https://<host>/tv.html` full screen in kiosk mode on the cafe TV's device.
+Options: `?amounts=hide` (percent only), `?panel=new|trades|h1|h2|h3|movers|hundred|chart|months`
+(pin one panel; h3 only when the holdings need a third page; chart is the all-saved-history line,
+months the same panel with the month-by-month bars), `?chart=months` (the rotating chart slide
+shows the month-by-month bars instead of the all-saved-history line, which is the default;
+`?chart=line` is accepted and changes nothing), `?rotate=40` (seconds per panel). The bars are not
+in the default rotation. The page reloads itself every 6 hours and survives network drops by
 keeping the last prices with an age warning.
+
+The web view's Club vs S&P 500 chart opens on "All saved history" (the line chart). Its buttons switch
+to "This week" (when there is one) and "By month" (the bars). The address can pick the view:
+`?chart=all` (the default; the old `?chart=since` still works), `?chart=week`, or `?chart=month`
+(also `?chart=months`).

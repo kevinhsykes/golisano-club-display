@@ -71,6 +71,25 @@ def nasdaq_rows(sym, etf):
             for x in rows if x.get("exOrEffDate")}
 
 
+def stockanalysis_rows(sym, etf):
+    """Pay and record dates from StockAnalysis's dividend history table, keyed by ex-date. Used when
+    Nasdaq has no row (Nasdaq lists dividend history for Nasdaq-listed symbols only)."""
+    import re
+    url = f"https://stockanalysis.com/{'etf' if etf else 'stocks'}/{sym.replace('/', '.').lower()}/dividend/"
+    try:
+        page = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20).read().decode("utf-8", "replace")
+    except Exception as e:
+        print(f"{sym}: StockAnalysis dividend history unavailable ({e})", file=sys.stderr)
+        return {}, url
+    t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+    iso = lambda x: datetime.datetime.strptime(x, "%b %d, %Y").date().isoformat()
+    D = r"([A-Z][a-z]{2} \d{1,2}, \d{4})"
+    out = {}
+    for m in re.finditer(D + r" \$([\d.]+) " + D + " " + D, t):
+        out.setdefault(iso(m.group(1)), {"record_date": iso(m.group(3)), "pay_date": iso(m.group(4)), "amount": m.group(2)})
+    return out, url
+
+
 def main():
     positions = json.loads((ROOT / "data" / "source" / "positions.json").read_text(encoding="utf-8"))
     profiles = {p["symbol"]: p for p in json.loads((ROOT / "data" / "source" / "instrument-profiles.json").read_text())["instruments"]}
@@ -83,15 +102,23 @@ def main():
             print(f"{sym}: Yahoo dividend events unavailable ({e})", file=sys.stderr)
             failed.append(sym)
             continue
-        extra = nasdaq_rows(sym, profiles.get(sym, {}).get("type") == "etf") if divs else {}
+        etf = profiles.get(sym, {}).get("type") == "etf"
+        extra = nasdaq_rows(sym, etf) if divs else {}
+        sa, sa_url = ({}, None)
+        if divs and any(d["ex_date"] not in extra for d in divs):
+            sa, sa_url = stockanalysis_rows(sym, etf)
         for d in divs:
             n = extra.get(d["ex_date"], {})
+            from_sa = not n and d["ex_date"] in sa
+            if from_sa:
+                n = {"pay_date": sa[d["ex_date"]]["pay_date"], "record_date": sa[d["ex_date"]]["record_date"], "declared_date": None}
             events.append({"symbol": sym, "ex_date": d["ex_date"], "amount_per_share": d["amount"],
                            "pay_date": n.get("pay_date"), "record_date": n.get("record_date"),
                            "declared_date": n.get("declared_date"),
                            "source": "Ex-date and amount: Yahoo Finance chart API (events=div). "
-                                     + ("Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com)."
-                                        if n else "Pay date not found on Nasdaq's dividend history."),
+                                     + ("Pay and record dates: StockAnalysis dividend history (stockanalysis.com)." if from_sa else
+                                        "Pay, record and declaration dates: Nasdaq dividend history (api.nasdaq.com)."
+                                        if n else "Pay date not found on Nasdaq's or StockAnalysis's dividend history."),
                            "source_urls": [f"https://finance.yahoo.com/quote/{sym.replace('/', '-')}/history/?filter=div",
                                            f"https://www.nasdaq.com/market-activity/{'etf' if profiles.get(sym, {}).get('type') == 'etf' else 'stocks'}/{sym.replace('/', '.').lower()}/dividend-history"]})
         time.sleep(0.4)
