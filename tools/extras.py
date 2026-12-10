@@ -60,6 +60,10 @@ def moves_by_day(positions, names, cash_reports):
         before_ts = (datetime.datetime.fromisoformat(first.replace("Z", "+00:00")) - datetime.timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
         sh0, c0 = holdings_at(positions, before_ts)
         sh1, c1 = holdings_at(positions, last)
+        L0, L1 = lots(positions, before_ts), lots(positions, last)
+        lot_row = lambda l: {"id": l["id"], "date": l["date"], "price": l["price"].quantize(Decimal("1e-4"), ROUND_HALF_UP),
+                       "shares": l["shares"], "remaining": l["remaining"], "cost_remaining": l["cost_remaining"].quantize(CENT, ROUND_HALF_UP),
+                       "estimated": bool(l.get("estimated"))}
         legs = []
         for sym in dict.fromkeys(t["symbol"] for t in todays):
             ts = [t for t in todays if t["symbol"] == sym]
@@ -79,7 +83,10 @@ def moves_by_day(positions, names, cash_reports):
                    "proceeds": sum((-trade_amount(t) for t in sells), Decimal(0)),
                    "realized": sum((gains[t["id"]]["gain"] for t in sells if t.get("id") in gains), Decimal(0)),
                    "cost_sold": sum((gains[t["id"]]["cost"] for t in sells if t.get("id") in gains), Decimal(0)),
-                   "estimated": any(t.get("estimated") for t in ts)}
+                   "estimated": any(t.get("estimated") for t in ts),
+                   # Each purchase (lot) before and after the day's trades: what the position was made of.
+                   "lots_before": [lot_row(l) for l in L0.get(sym, []) if l["remaining"] > 0],
+                   "lots_after": [lot_row(l) for l in L1.get(sym, []) if l["remaining"] > 0]}
             legs.append(leg)
         bought = sum((l["bought"] for l in legs), Decimal(0))
         proceeds = sum((l["proceeds"] for l in legs), Decimal(0))

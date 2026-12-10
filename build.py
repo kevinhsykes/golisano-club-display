@@ -207,25 +207,24 @@ def report_stale_history(warning):
 
 
 def disclosure(trades, cash=None):
+    """The footer's one paragraph. Per decision D4 the club gets no exact brokerage fills: an estimated
+    price is the market price at the trade time and stays the record."""
     base = "Holdings: the Sept 22, 2026 statement"
     if trades:
         last = max(t["trade_date"] for t in trades)
         d = datetime.date.fromisoformat(last)
         base += f" plus trades recorded through {d.strftime('%b')} {d.day}"
-        est = [t for t in trades if t.get("estimated")]
-        if any(t.get("fill_expected", True) for t in est):
-            base += " (some at estimated prices until the brokerage fills are recorded)"
-        elif est:
-            base += " (some at estimated market prices)"
+        if any(t.get("estimated") for t in trades):
+            base += " (some at the market price at the time of the trade, marked estimated)"
     if cash:
         d = datetime.date.fromisoformat(cash["as_of_utc"][:10])
         base += f". Cash is the balance reported on {d.strftime('%b')} {d.day}"
-        not_counted = "Dividends and unrecorded fees are"
+        not_counted = "Unrecorded fees are"
     else:
-        not_counted = "Cash, dividends and unrecorded fees are"
-    return (base + f". {not_counted} not included. The all-saved-history "
-            "return is time-weighted, so money moved by a trade is not counted as gain or loss. "
-            "Educational display, not investment advice.")
+        not_counted = "Cash and unrecorded fees are"
+    return (base + ". Dividends are included, from public records (ex-dividend dates and amounts), since the "
+            f"club receives no statements. {not_counted} not included. The return since Sept 22 is time-weighted, "
+            "so money moved by a trade is not counted as gain or loss. Educational display, not investment advice.")
 
 
 def main(public, out):
@@ -440,6 +439,9 @@ def main(public, out):
                 l["realized_pct"] = str((l["realized"] / l["cost_sold"]).quantize(Decimal("1e-6"))) if l["cost_sold"] else None
                 for k in ("shares_before", "shares_after", "cost_before", "cost_after", "bought", "proceeds", "realized", "cost_sold"):
                     l.pop(k)
+                for k in ("lots_before", "lots_after"):
+                    l[k] = [{"id": x["id"], "date": x["date"], "price": x["price"], "estimated": x["estimated"],
+                             "remaining_frac": str((x["remaining"] / x["shares"]).quantize(Decimal("1e-6")))} for x in l[k]]
                 l["trades"] = [{k: v for k, v in t.items() if k not in ("shares", "amount")} for t in l["trades"]]
             for k in ("bought", "proceeds", "from_cash", "realized", "cash_after"):
                 m.pop(k)

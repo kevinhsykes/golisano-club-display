@@ -11,7 +11,7 @@
   "basis": null,
   "units_value": "1.089655872110"
  },
- "disclosure": "Holdings: the Sept 22, 2026 statement plus trades recorded through Dec 9 (some at estimated prices until the brokerage fills are recorded). Cash, dividends and unrecorded fees are not included. The all-saved-history return is time-weighted, so money moved by a trade is not counted as gain or loss. Educational display, not investment advice.",
+ "disclosure": "Holdings: the Sept 22, 2026 statement plus trades recorded through Dec 9 (some at the market price at the time of the trade, marked estimated). Dividends are included, from public records (ex-dividend dates and amounts), since the club receives no statements. Cash and unrecorded fees are not included. The return since Sept 22 is time-weighted, so money moved by a trade is not counted as gain or loss. Educational display, not investment advice.",
  "cash": null,
  "holdings": [
   {
@@ -3061,6 +3061,31 @@
       }
      ],
      "estimated": false,
+     "lots_before": [
+      {
+       "id": "statement-GOOGL",
+       "date": null,
+       "price": "374.9757",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      }
+     ],
+     "lots_after": [
+      {
+       "id": "statement-GOOGL",
+       "date": null,
+       "price": "374.9757",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      },
+      {
+       "id": "2026-12-09-buy-GOOGL",
+       "date": "2026-12-09",
+       "price": "281.1300",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      }
+     ],
      "realized_pct": null
     },
     {
@@ -3080,6 +3105,31 @@
       }
      ],
      "estimated": false,
+     "lots_before": [
+      {
+       "id": "statement-NVDA",
+       "date": null,
+       "price": "208.1650",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      }
+     ],
+     "lots_after": [
+      {
+       "id": "statement-NVDA",
+       "date": null,
+       "price": "208.1650",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      },
+      {
+       "id": "2026-12-09-buy-NVDA",
+       "date": "2026-12-09",
+       "price": "132.3600",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      }
+     ],
      "realized_pct": null
     },
     {
@@ -3099,6 +3149,16 @@
       }
      ],
      "estimated": true,
+     "lots_before": [
+      {
+       "id": "statement-RDDT",
+       "date": null,
+       "price": "160.0250",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      }
+     ],
+     "lots_after": [],
      "realized_pct": "-0.399906"
     },
     {
@@ -3118,6 +3178,16 @@
       }
      ],
      "estimated": true,
+     "lots_before": [
+      {
+       "id": "statement-DOCN",
+       "date": null,
+       "price": "126.3200",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      }
+     ],
+     "lots_after": [],
      "realized_pct": "-0.373100"
     }
    ],
@@ -3156,6 +3226,16 @@
       }
      ],
      "estimated": false,
+     "lots_before": [],
+     "lots_after": [
+      {
+       "id": "2026-11-11-buy-MU",
+       "date": "2026-11-11",
+       "price": "824.7000",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      }
+     ],
      "realized_pct": null
     },
     {
@@ -3175,6 +3255,16 @@
       }
      ],
      "estimated": false,
+     "lots_before": [],
+     "lots_after": [
+      {
+       "id": "2026-11-11-buy-CAT",
+       "date": "2026-11-11",
+       "price": "608.5400",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      }
+     ],
      "realized_pct": null
     },
     {
@@ -3194,6 +3284,24 @@
       }
      ],
      "estimated": true,
+     "lots_before": [
+      {
+       "id": "statement-SPY",
+       "date": null,
+       "price": "698.8200",
+       "estimated": false,
+       "remaining_frac": "1.000000"
+      }
+     ],
+     "lots_after": [
+      {
+       "id": "statement-SPY",
+       "date": null,
+       "price": "698.8200",
+       "estimated": false,
+       "remaining_frac": "0.802817"
+      }
+     ],
      "realized_pct": "0.089422"
     }
    ],

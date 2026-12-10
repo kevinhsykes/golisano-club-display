@@ -113,15 +113,32 @@ class Addresses(unittest.TestCase):
             self.assertTrue(f"SITE/{page.name}" in self.text, f"add SITE/{page.name} to docs/addresses.md")
 
     def test_every_listed_page_exists(self):
-        for path in re.findall(r"`SITE/([^`?]+)`", self.text):
+        # An address may carry a query (`SITE/moves.html?d=...`): the page before the "?" must exist.
+        for path in re.findall(r"`SITE/([^`?]+)(?:\?[^`]*)?`", self.text):
             self.assertTrue((ROOT / "web" / path).exists(), f"docs/addresses.md lists SITE/{path}, which is not in web/")
 
-    def test_every_tv_panel_is_listed(self):
+    def tv_panels(self):
+        """(slides, aliases) in web/tv.html. Slides are <section id="s-NAME"> (or the older id="p-NAME");
+        h1, h2 ... are built at run time; ALIAS maps a documented name to another slide."""
         tv = (ROOT / "web" / "tv.html").read_text(encoding="utf-8")
-        panels = set(re.findall(r'id="p-([a-z0-9]+)"', tv)) | {"h1", "h2", "months"}
-        for name in sorted(panels):
+        slides = set(re.findall(r'id="[ps]-([a-z0-9]+)"', tv)) | {"h1", "h2"}
+        m = re.search(r"const ALIAS = \{([^}]*)\}", tv)
+        aliases = dict(re.findall(r"(\w+): '(\w+)'", m.group(1))) if m else {}
+        return slides, aliases
+
+    def test_every_tv_panel_is_listed(self):
+        slides, aliases = self.tv_panels()
+        self.assertGreaterEqual(len(slides), 5, "no TV slides found: the guard is reading the wrong ids")
+        for name in sorted(slides | set(aliases)):
             self.assertTrue(f"`?panel={name}`" in self.text, f"add ?panel={name} to docs/addresses.md")
 
+    def test_every_documented_panel_pins_a_slide(self):
+        slides, aliases = self.tv_panels()
+        documented = set(re.findall(r"`\?panel=([a-z0-9]+)`", self.text))
+        self.assertTrue(documented, "docs/addresses.md lists no TV panels")
+        for name in sorted(documented):
+            target = aliases.get(name, name)
+            self.assertIn(target, slides, f"docs/addresses.md lists ?panel={name}, but web/tv.html has no slide for it")
 
 if __name__ == "__main__":
     unittest.main()

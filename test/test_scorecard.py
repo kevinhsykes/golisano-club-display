@@ -169,6 +169,8 @@ class BuiltPayloads(unittest.TestCase):
                 self.assertNotIn("shares_before", l)
                 for tr in l["trades"]:
                     self.assertNotIn("shares", tr); self.assertNotIn("amount", tr)
+                for x in l["lots_before"] + l["lots_after"]:
+                    self.assertEqual(set(x), {"id", "date", "price", "estimated", "remaining_frac"})
         self.assertNotIn("\"_w\":", json.dumps(p))
 
 

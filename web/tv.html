@@ -205,6 +205,41 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 
 /* ---- outlook ---- */
 .s-outlook { display: grid; grid-template-columns: 620px 1fr; gap: 56px; }
+/* ---- all saved history (race) and month by month ---- */
+.s-chart, .s-months { display: grid; grid-template-rows: auto 1fr auto; padding: 26px 32px 18px; }
+.rc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+.rc-verdict b { display: block; font: 800 64px/1.05 var(--sans); letter-spacing: -.03em; white-space: nowrap; }
+.rc-verdict span { display: block; font: 500 24px/1.3 var(--sans); color: var(--muted); margin-top: 8px; }
+.rc-rets { display: flex; gap: 40px; } .rc-rets div { text-align: right; } .rc-rets small { display: block; font: 700 20px var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.rc-rets b { font: 800 56px/1.1 var(--sans); letter-spacing: -.03em; } .rc-rets .c { color: var(--gold); } .rc-rets .s { color: var(--spy); }
+.plotbox { position: relative; min-height: 0; margin-top: 14px; } .plotbox svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; font-family: var(--sans); }
+.rc-note { font: 500 21px/1.3 var(--sans); color: var(--faint); padding-top: 10px; border-top: 1px solid var(--line); }
+.rc-grid { stroke: rgba(255,255,255,.08); stroke-width: 1; } .rc-zero { stroke: rgba(255,255,255,.35); stroke-width: 1.5; } .rc-tick { stroke: rgba(255,255,255,.25); stroke-width: 1.5; }
+.rc-axis { fill: var(--faint); font-size: 22px; }
+.rc-series .rc-run, .rc-series .rc-gap { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.rc-series.rc-club { stroke: var(--gold); fill: var(--gold); } .rc-series.rc-spy { stroke: var(--spy); fill: var(--spy); } .rc-series.rc-spy .rc-run { opacity: .75; }
+.rc-series .rc-gap { stroke-dasharray: 1 10; opacity: .6; } .rc-series .rc-dot, .rc-series .rc-end { stroke: none; }
+.rc-series .rc-open { fill: var(--card); } .rc-series.rc-club .rc-open { stroke: var(--gold); } .rc-series.rc-spy .rc-open { stroke: var(--spy); }
+.rc-tag { font-size: 28px; font-weight: 700; } .rc-tag.rc-club { fill: var(--gold); } .rc-tag.rc-spy { fill: var(--spy); }
+.rc-leader { fill: none; stroke-width: 2; } .rc-leader.rc-club { stroke: var(--gold); } .rc-leader.rc-spy { stroke: var(--spy); }
+.rc-event { stroke: rgba(255,255,255,.3); stroke-width: 2; stroke-dasharray: 8 8; } .rc-evlabel { fill: var(--muted); font-size: 22px; }
+.m-sub { font: 700 34px/1.2 var(--sans); margin-top: 8px; } .rc-verdict .m-sub span { display: inline; margin: 0; }
+.m-side { text-align: right; font: 500 23px/1.5 var(--sans); color: var(--muted); white-space: nowrap; }
+.np-spark { margin-top: auto; } .np-spark svg { width: 100%; height: 220px; margin-top: 12px; }
+.np-note { grid-column: 1 / -1; font: 600 26px var(--sans); color: var(--amber); margin-bottom: -8px; } .m-sub .c { color: var(--gold); } .m-sub .s { color: var(--spy); } .m-sub .d { color: var(--faint); padding: 0 12px; font-weight: 400; }
+.mb-club { fill: var(--gold); stroke: var(--gold); } .mb-spy { fill: var(--spy); stroke: var(--spy); }
+.mb-sofar .mb-bar { fill-opacity: .5; stroke-dasharray: 8 5; } .mb-hbg { fill-opacity: .22; stroke: none; } .mb-hfg { stroke: none; }
+.mb-zero { stroke: rgba(255,255,255,.55); stroke-width: 2; } .mb-val { font-size: 32px; font-weight: 700; stroke: none; }
+.mb-mon { fill: var(--text); font-size: 30px; font-weight: 600; } .mb-sub { fill: var(--muted); font-size: 21px; }
+.mb-gap { fill: var(--text); font-size: 28px; font-weight: 600; } .mb-gaplab { fill: var(--muted); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; } .mb-hit { fill: transparent; }
+/* ---- new positions ---- */
+.s-new { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 28px; }
+.np { padding: 30px 32px; display: flex; flex-direction: column; gap: 18px; }
+.np .who { display: flex; align-items: baseline; gap: 16px; } .np .who b { font: 800 72px/1 var(--sans); letter-spacing: -.03em; } .np .who span { font: 500 30px var(--sans); color: var(--muted); }
+.np .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 30px; } .np .nums .v { font: 800 52px/1.05 var(--sans); letter-spacing: -.02em; margin-top: 8px; }
+.np .stop { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); font: 600 28px var(--sans); } .np .stop small { display: block; font: 500 22px var(--sans); color: var(--muted); margin-top: 6px; }
+.empty-state { grid-column: 1 / -1; display: grid; place-content: center; text-align: center; gap: 16px; }
+.empty-state b { font: 700 52px/1.15 var(--sans); letter-spacing: -.02em; } .empty-state span { font: 500 28px/1.4 var(--sans); color: var(--muted); }
 /* ---- scorecard: Sept 22 baseline ---- */
 .s-score { display: grid; grid-template-columns: 1fr 560px; gap: 48px; }
 .sc-chart { padding: 26px 30px 18px; display: flex; flex-direction: column; min-width: 0; }
@@ -272,7 +307,10 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
     <section class="slide s-overview" id="s-overview" data-title="Portfolio" data-dur="20"></section>
     <section class="slide s-moves" id="s-moves" data-title="Latest moves" data-dur="30"></section>
     <div id="holding-pages" style="display:contents"></div>
+    <section class="slide s-new" id="s-new" data-title="New positions" data-dur="20"></section>
     <section class="slide s-heat" id="s-heat" data-title="Today across the portfolio" data-dur="18"></section>
+    <section class="slide s-chart card" id="s-chart" data-title="All saved history: Club vs S&amp;P 500" data-dur="20"></section>
+    <section class="slide s-months card" id="s-months" data-title="Club vs S&amp;P 500, month by month" data-dur="20"></section>
     <section class="slide s-trades" id="s-trades" data-title="Every trade, and what happened next" data-dur="22"></section>
     <section class="slide s-score" id="s-score" data-title="Are we beating the forecasts?" data-dur="22"></section>
     <section class="slide s-outlook" id="s-outlook" data-title="Expectations by holding" data-dur="22"></section>
@@ -284,7 +322,8 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 import {
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el,
   sinceStatement, spySinceStatement, isNew, totalGain, priceNotice, moveHeadline, kindLabel, shortName, swapCheck,
-  dividendTotals, projectionStatus,
+  dividendTotals, projectionStatus, positionNotes, fundedBySales,
+  raceData, raceWindow, drawRace, gapText, gapTrend, pointWhen, monthData, drawMonths, monthHeadline, monthLead,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate, fmtYmd,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
 } from './core.js';
@@ -293,7 +332,8 @@ import { qrSvg } from './qr.js';
 
 const params = new URLSearchParams(location.search);
 const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
-const ALIAS = { chart: 'overview', hundred: 'overview', new: 'moves', movers: 'heat', h1: 'h1', h2: 'h2' };
+// Every ?panel= name in docs/addresses.md resolves to a slide here (test/test_decisions.py checks it).
+const ALIAS = { hundred: 'overview', movers: 'heat' };
 const CONFIG = {
   data: samePath(params.get('data')) || 'data/portfolio.json',
   quotes: samePath(params.get('quotes')),
@@ -374,7 +414,7 @@ function safe(f) { try { f(); } catch (e) { if (params.has('debug')) document.bo
 function render() {
   S = compute(base());
   // One broken slide must not take the others down: each renders on its own.
-  [renderStatus, renderOverview, renderMoves, renderHoldings, renderHeat, renderTrades, renderScore, renderOutlook, renderLower].forEach(safe);
+  [renderStatus, renderOverview, renderMoves, renderHoldings, renderHeat, renderTrades, renderNew, renderChart, renderMonths, renderScore, renderOutlook, renderLower].forEach(safe);
   setSlides();
 }
 
@@ -474,13 +514,13 @@ function renderMoves() {
   const shares = x => (Number(x) === 1 ? '1 share' : `${Number(x)} shares`);
   const tilde = t => (t.estimated ? '~' : '');
   // Sources: each sale, plus cash when the buys cost more. Uses: each buy, plus "kept as cash".
-  const fromCash = d ? Number(m.from_cash) : (m.funded_by_sales ? (1 - Number(m.funded_by_sales)) : 0);
-  const srcs = legsSold.map(l => ({ l, value: d ? Number(l.proceeds) : Number(m.sold_weights[l.symbol]) * Number(m.funded_by_sales || 1), cls: 'sell' }));
+  const fromCash = d ? Number(m.from_cash) : (fundedBySales(m) ? (1 - Number(fundedBySales(m))) : 0);
+  const srcs = legsSold.map(l => ({ l, value: d ? Number(l.proceeds) : Number(m.sold_weights[l.symbol]) * Number(fundedBySales(m) || 1), cls: 'sell' }));
   if (fromCash > 0.005) srcs.push({ cash: true, value: d ? fromCash : fromCash, cls: 'cash' });
   const uses = legsBought.map(l => ({ l, value: d ? Number(l.bought) : Number(m.bought_weights[l.symbol]), cls: 'buy' }));
   if (d && fromCash < -0.005) uses.push({ keep: true, value: -fromCash, cls: 'keep' });
   const sellCard = s => {
-    if (s.cash) return `<div class="mv-card cash"><div class="who"><b>From cash</b>${d ? `<em>${est ? '~' : ''}${usd(fromCash)}</em>` : ''}</div></div>`;
+    if (s.cash) return `<div class="mv-card cash"><div class="who"><b>From cash</b><em>${d ? `${est ? '~' : ''}${usd(fromCash)}` : `${fmtWeight(fromCash)} of the buys`}</em></div></div>`;
     const l = s.l, t = trade(l, 'sell');
     const r = d ? Number(l.realized) : null, rp = Number(l.realized_pct);
     return `<div class="mv-card"><div class="k ${l.kind}">${kindLabel(l.kind)}</div>
@@ -508,7 +548,7 @@ function renderMoves() {
     ...(m.cash_after ? [['Cash on hand after', usd(Number(m.cash_after.balance)), 'as reported']] : []),
   ] : [
     ['Trades', String(m.legs.reduce((a, l) => a + l.trades.length, 0)), ''],
-    ['Paid for by sales', m.funded_by_sales ? fmtWeight(Number(m.funded_by_sales)) : '—', 'of the buys'],
+    ['Paid for by sales', fundedBySales(m) ? fmtWeight(Number(fundedBySales(m))) : '—', 'of the buys'],
   ];
   $('s-moves').innerHTML = `
     <div class="mv-top"><h2 class="mv-head">${esc(moveHeadline(m))}</h2>
@@ -573,9 +613,9 @@ function renderHeat() {
   const spyW = S.rows.filter(r => r.symbol === 'SPY').reduce((a, r) => a + r.weight, 0);
   const tileHtml = tl => {
     const area = tl.w * tl.h, fs = Math.max(22, Math.min(84, Math.sqrt(area) / 4.2));
-    const small = tl.w < 120 || tl.h < 90;
+    const small = tl.w < 120 || tl.h < 90;   // small tiles keep their number, in a smaller size
     return `<div class="tile" style="left:${tl.x}px;top:${tl.y}px;width:${tl.w}px;height:${tl.h}px;background:${moveColor(tl.r.stockDayPct)};font-size:${fs}px">
-      <b>${sym(tl.r.symbol)}</b>${small ? '' : `<span>${fmtPct(tl.r.stockDayPct, 1)}</span>`}${tl.w > 300 && tl.h > 200 ? `<em>${fmtWeight(tl.r.weight)} of portfolio</em>` : ''}</div>`;
+      <b>${sym(tl.r.symbol)}</b><span${small ? ' style="font-size:22px"' : ''}>${fmtPct(tl.r.stockDayPct, 1)}</span>${tl.w > 300 && tl.h > 200 ? `<em>${fmtWeight(tl.r.weight)} of portfolio</em>` : ''}</div>`;
   };
   const row = r => `<div class="row"><b>${sym(r.symbol)} <span>${esc(shortName(r.symbol, r.name).replace(/^our /, ''))}</span></b><b class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct, 1)}</b></div>`;
   $('s-heat').innerHTML = `
@@ -621,6 +661,81 @@ function renderTrades() {
   }).join('');
   $('s-trades').innerHTML = `<div class="tl">${rows}</div><div class="swaps">${swapHtml}
     <div class="vs" style="font-size:22px; line-height:1.35">Each switch compares the stocks we bought with the ones we sold to pay for them, from the trade until now. Sold stocks keep being priced for 90 days.</div></div>`;
+}
+
+// ---------- slide: new positions (bought in the last 14 days, with any ADOPTED stop-loss) ----------
+function renderNew() {
+  const t = now().getTime();
+  let fresh = S.rows.filter(r => isNew(r, t)).sort((a, b) => b.openedAt - a.openedAt || a.symbol.localeCompare(b.symbol));
+  const d = showDollars();
+  const sl = $('s-new');
+  let note = '';
+  if (!fresh.length) {
+    // Out of the rotation. Pinned (?panel=new), it shows the latest new positions and says how old they are.
+    if (CONFIG.panel !== 'new') { sl.dataset.skip = '1'; return; }
+    const latest = Math.max(...S.rows.filter(r => r.openedAt !== undefined).map(r => r.openedAt));
+    fresh = S.rows.filter(r => r.openedAt === latest);
+    if (!fresh.length) { sl.innerHTML = '<div class="empty-state"><b>Every position comes from the Sept 22 statement</b></div>'; delete sl.dataset.skip; return; }
+    note = `<div class="np-note">Nothing new in the last 14 days. The latest new positions, ${Math.floor((t - latest) / 86400000)} days ago:</div>`;
+  }
+  delete sl.dataset.skip;
+  sl.style.setProperty('--n', Math.min(fresh.length, 3));
+  sl.style.gridTemplateRows = note ? 'auto 1fr' : '';
+  sl.dataset.title = fresh.length === 1 ? 'New position' : 'New positions';
+  sl.innerHTML = note + fresh.slice(0, 3).map(r => `<div class="np card">
+    <div class="who"><b>${sym(r.symbol)}</b><span>${esc(shortName(r.symbol, r.name))}</span></div>
+    <div class="lab">Bought ${esc(fmtYmd(new Date(r.openedAt).toISOString().slice(0, 10)))}</div>
+    <div class="nums">
+      <div><div class="lab">Bought at</div><div class="v">$${fmtPrice(r.buyPrice)}</div></div>
+      <div><div class="lab">Now</div><div class="v">$${fmtPrice(r.price)}</div></div>
+      <div><div class="lab">Since we bought</div><div class="v ${dir(r.sinceBuy)}">${pct1(r.sinceBuy)}</div></div>
+      <div><div class="lab">${d ? `${Number(r.shares)} shares` : 'Share of portfolio'}</div><div class="v">${d ? usd(r.value) : fmtWeight(r.weight)}</div></div>
+    </div>
+    <div class="np-spark"><div class="lab">Last 3 months · dashed line: our buy price</div>${sparkline((r.spark || []).concat([r.price]), { w: 760, h: 200, base: r.buyPrice, stroke: 4 })}</div>
+    ${r.stopPrice !== undefined ? `<div class="stop ${r.stopLevel === 'hit' ? 'down' : r.stopLevel === 'near' ? 'warn' : ''}">Stop-loss $${fmtPrice(r.stopPrice)} · ${(r.stopGap * 100).toFixed(1)}% below<small>${esc(r.stopRule || '')}</small></div>` : ''}
+  </div>`).join('');
+}
+
+// ---------- slides: all saved history (race) and month by month (core.js raceData / monthData) ----------
+const GAP_SCALE = 0.4;   // dotted stretches drawn at 40% of their real length (the note says so)
+function renderChart() {
+  const b = base();
+  const D = raceData(b, S, now().getTime());
+  const sl = $('s-chart');
+  if (D.pts.length < 2) { sl.innerHTML = '<div class="empty-state"><b>Not enough saved prices yet</b></div>'; return; }
+  const Wn = raceWindow(D, 0), trend = gapTrend(Wn);
+  sl.innerHTML = `<div class="rc-head"><div class="rc-verdict"><b>${esc(gapText(Wn.end.g))}</b><span>${trend ? esc(trend.text) + ' · ' : ''}from ${esc(pointWhen(Wn.base))} · ${esc(pointWhen(Wn.end))}</span></div>
+      <div class="rc-rets"><div><small class="c">Club</small><b class="c">${pct1(Wn.end.c)}</b></div><div><small class="s">S&amp;P 500</small><b class="s">${pct1(Wn.end.s)}</b></div></div></div>
+    <div class="plotbox" id="rc-box"></div>
+    <div class="rc-note">Every saved price since the Sept 22 statement. Club: time-weighted return, so a trade's money is not gain or loss. S&amp;P 500: SPY price, no dividends. Dashed lines mark trade days. Dotted stretches have no saved prices and are drawn shorter.</div>`;
+  const box = $('rc-box');
+  const w = box.clientWidth || 1700, h = box.clientHeight || 520;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('role', 'img'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  box.append(svg);
+  drawRace(svg, Wn, { W: w, H: h, L: 84, R: w - 175, T: 30, B: h - 40, axisFs: 22, evFs: 22, clubW: 7, spyW: 5, gapW: 3.5,
+    gapDot: 6.5, endR: 11, ringW: 4, tagDx: 29, tagSep: 38, tagValues: false, gapScale: GAP_SCALE });
+  svg.setAttribute('aria-label', `All saved history: Club ${pct1(Wn.end.c)}, S&P 500 ${pct1(Wn.end.s)}, ${gapText(Wn.end.g)}`);
+}
+function renderMonths() {
+  const b = base();
+  const D = raceData(b, S, now().getTime());
+  const M = D.pts.length >= 2 ? monthData(D, { maxMonths: 6, nowMs: now().getTime() }) : null;
+  const sl = $('s-months');
+  if (!M) { sl.innerHTML = '<div class="empty-state"><b>Not enough saved prices yet</b></div>'; return; }
+  const H = M.head, O = M.other;
+  sl.innerHTML = `<div class="rc-head"><div class="rc-verdict"><b>${esc(monthHeadline(H))}</b>
+      <div class="m-sub"><span class="c">Club ${pct1(H.c)}</span><span class="d">·</span><span class="s">S&amp;P 500 ${pct1(H.s)}</span></div></div>
+      <div class="m-side">${O ? `${esc(monthLead(O))}<br>Club ${pct1(O.c)} · S&amp;P 500 ${pct1(O.s)}<br>` : ''}All saved history: Club ${pct1(M.total.c)} · S&amp;P 500 ${pct1(M.total.s)}</div></div>
+    <div class="plotbox" id="mb-box"></div>
+    <div class="rc-note">pts = percentage points · Club: time-weighted return · S&amp;P 500: SPY price, no dividends${M.rows.find(r => r.partial) ? ` · *${esc(M.rows.find(r => r.partial).short)} partial: our records start ${esc(fmtShortDate(Date.parse(M.first.ymd + 'T16:00:00Z')))}` : ''}</div>`;
+  const box = $('mb-box');
+  const w = box.clientWidth || 1700, h = box.clientHeight || 520;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('role', 'img'); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  box.append(svg);
+  drawMonths(svg, M, { W: w, H: h, L: 90, R: w - 10, T: 6, valFs: 32, monFs: 30, subFs: 21, gapFs: 28, legendFs: 0,
+    hatch: 14, barStroke: 2, maxBar: 120, id: 'tv', shortSub: true, noDagger: true });
 }
 
 // ---------- slide: scorecard since the Sept 22 baseline ----------
@@ -729,7 +844,7 @@ function renderLower() {
   $('tape').innerHTML = items.join('') + items.join('');
   $('tape').style.setProperty('--tape-duration', `${items.length * 5}s`);
   const est = (payload.trades || []).some(x => x.estimated);
-  $('fine-l').textContent = `Educational display, not investment advice · Dividends from public records${est ? ' · Some trade prices are estimates' : ''}`;
+  $('fine-l').textContent = `Educational display, not investment advice · Dividends from public records${est ? ' · Some trade prices are market-price estimates' : ''}`;
   const src = payload.quotes.meta?.attribution || [...new Set(payload.quotes.items.map(q => q.provider))].join(', ');
   $('fine-r').textContent = `${src} · quotes ${fmtTime(oldestQuote(payload.quotes.items))}–${fmtTime(newestQuote(payload.quotes.items))}, ${fmtDay(newestQuote(payload.quotes.items))}`;
 }
@@ -737,7 +852,7 @@ function renderLower() {
 // ---------- rotation ----------
 let SLIDES = [], idx = -1, timer = null;
 function setSlides() {
-  const order = ['s-overview', 's-moves', ...holdingPages, 's-heat', 's-trades', 's-score', 's-outlook'];
+  const order = ['s-overview', 's-moves', 's-new', ...holdingPages, 's-heat', 's-chart', 's-trades', 's-score', 's-outlook', 's-months'];
   const cur = SLIDES[idx];
   SLIDES = order.filter(id => $(id) && !$(id).dataset.skip);
   const pin = CONFIG.panel ? SLIDES.indexOf(`s-${CONFIG.panel}`) : -1;

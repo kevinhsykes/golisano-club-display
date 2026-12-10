@@ -607,6 +607,14 @@ export function moveHeadline(m) {
   return s;
 }
 
+// Share of a trade day's buys that its sales paid for (0..1): the public payload carries it; the full
+// payload has the dollar amounts it comes from (also used with ?amounts=hide).
+export function fundedBySales(m) {
+  if (m.funded_by_sales !== undefined && m.funded_by_sales !== null) return Number(m.funded_by_sales);
+  const b = Number(m.bought), p = Number(m.proceeds);
+  return b > 0 && Number.isFinite(p) ? Math.min(1, p / b) : null;
+}
+
 const KIND_LABEL = { exit: 'Sold all', trim: 'Trimmed', open: 'New position', add: 'Added to', mixed: 'Bought and sold' };
 export const kindLabel = k => KIND_LABEL[k] || k;
 
