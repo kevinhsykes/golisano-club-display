@@ -3,12 +3,12 @@
  "name": "State Street SPDR S&P 500 ETF Trust",
  "exchange": "NYSEArca",
  "currency": "USD",
- "as_of_utc": "2026-12-10T18:32:19Z",
- "price": 705.51,
+ "as_of_utc": "2026-12-10T19:03:48Z",
+ "price": 705.76,
  "previous_close": 683.04,
  "day_high": 725.58,
- "day_low": 705.398,
- "volume": 35023354,
+ "day_low": 704.88,
+ "volume": 38275805,
  "week52_high": 781.62,
  "week52_low": 629.28,
  "closes": [
@@ -1022,9 +1022,9 @@
   },
   {
    "date": "2026-12-10",
-   "close": 705.51
+   "close": 705.76
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T18:32:20Z"
+ "retrieved_at_utc": "2026-12-10T19:03:49Z"
 }
