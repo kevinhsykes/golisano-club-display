@@ -64,7 +64,9 @@ export function fillTip(tip, title, rows, note) {
   if (title) tip.append(h('div', 'ct-t', title));
   for (const r of rows) {
     const row = h('div', 'ct-r');
-    if (r.key) { const k = h('i', `ct-k ${r.key}`); row.append(k); }
+    // Always fill the swatch column: .ct-r reserves 14px for it, and a row without its cell put the
+    // value in that 14px track, printing it over the label (treemap, bars, heatmap, scatter tooltips).
+    row.append(h('i', r.key ? `ct-k ${r.key}` : 'ct-k none'));
     row.append(h('b', r.cls || '', r.value), h('span', '', r.label));
     tip.append(row);
   }
