@@ -28,8 +28,10 @@ jobs:
           python3 build.py --public --out web/data/portfolio.public.json
       - name: Screenshots
         # Every page and TV panel, with the Chrome already on the runner (tools/screens.py; README,
-        # "Checks"). Only a console error fails the checks, in "Screenshot result" below; a picture
-        # that cannot be taken is a warning. --no-sandbox: Ubuntu 24.04 runners block Chrome's
+        # "Checks"). A console error or a failed layout check (top bar links cut off, the page
+        # scrolling sideways, the line under the bar not starting with the price notice, the Menu
+        # not opening and closing) fails the checks, in "Screenshot result" below; a picture that
+        # cannot be taken is a warning. --no-sandbox: Ubuntu 24.04 runners block Chrome's
         # sandbox, and the pages are this repository's own.
         id: screens
         run: |
@@ -59,7 +61,7 @@ jobs:
             echo "**Download the screenshots:** [screenshots.zip]($ARTIFACT_URL) (sign in to GitHub first)." >> "$GITHUB_STEP_SUMMARY"
           fi
           if [ "$CODE" = 1 ]; then
-            echo "::error title=Screenshots::A page logged a console error. The job summary table names the page and the error."
+            echo "::error title=Screenshots::A page logged a console error or failed a layout check. The job summary table names the page and the problem."
             exit 1
           fi
       - name: Test

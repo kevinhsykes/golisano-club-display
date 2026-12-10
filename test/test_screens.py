@@ -101,3 +101,48 @@ class ConsoleErrors(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Layout(unittest.TestCase):
+    """layout_problems: the top bar and the notice line, from a LAYOUT_MEASURE result."""
+    GOOD = {"width": 1440, "pageWidth": 1440, "barHeight": 61, "mode": "inline", "links": 9, "clipped": [],
+            "menuAria": False, "notice": "Saved prices, not a live feed · Closing prices, Dec 9", "alarm": None}
+
+    def problems(self, **kw):
+        return screens.layout_problems({**self.GOOD, **kw})
+
+    def test_a_good_bar_and_a_page_without_one_pass(self):
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(self.problems(mode="menu", menuAria=True, width=390, pageWidth=390), [])
+        self.assertEqual(screens.layout_problems(None), [])  # TV pages have no top bar
+
+    def test_a_cut_off_link_fails_and_names_the_link(self):
+        out = self.problems(width=1280, pageWidth=1280, clipped=["Report"])
+        self.assertEqual(len(out), 1)
+        self.assertIn("Report", out[0])
+        self.assertIn("1280", out[0])
+
+    def test_sideways_scrolling_a_wrapped_bar_and_missing_links_fail(self):
+        self.assertIn("scrolls sideways", self.problems(width=390, pageWidth=718, mode="menu", menuAria=True)[0])
+        self.assertIn("wrapped", self.problems(barHeight=120)[0])
+        self.assertIn("8 page links", self.problems(links=8)[0])
+        self.assertIn("neither", self.problems(mode="none")[0])
+        self.assertIn("aria", self.problems(mode="menu", menuAria=False)[0])
+
+    def test_the_line_under_the_bar_and_the_alarm_start_with_the_notice(self):
+        self.assertEqual(screens.NOTICE, "Saved prices, not a live feed")
+        self.assertIn(screens.NOTICE, (ROOT / "web" / "core.js").read_text(encoding="utf-8"))
+        self.assertEqual(self.problems(notice="Saved prices, not a live feed"), [])  # before the data loads
+        self.assertIn("does not start", self.problems(notice="Market closed · Saved prices, not a live feed")[0])
+        self.assertIn("does not start", self.problems(notice="")[0])
+        self.assertEqual(self.problems(alarm="Saved prices, not a live feed. Prices stopped updating."), [])
+        self.assertIn("alarm banner", self.problems(alarm="Prices stopped updating.")[0])
+
+    def test_layout_plan_checks_every_web_page_at_1180_and_1280_plus_no_data_and_the_menu(self):
+        pages = {"tv.html": "", "board.html": "", "index.html": "", "risk.html": ""}
+        plan = screens.layout_plan(pages)
+        self.assertEqual({(s.page, s.width) for s in plan if not s.panel},
+                         {("index.html", 1180), ("index.html", 1280), ("risk.html", 1180), ("risk.html", 1280)})
+        self.assertEqual({s.panel: s.query for s in plan if s.panel}, {"no-data": "?data=data/missing.json", "menu": ""})
+        self.assertEqual([s.width for s in plan if s.panel == "menu"], [390])
+        self.assertEqual([s.page for s in screens.layout_plan(pages, "risk")], ["risk.html", "risk.html"])

@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 88,
-  "python": 203,
-  "why_last_change": "Tooltip fix raised python to 203 (test/test_tooltip_rows.py: every tooltip row keeps its swatch cell)."
+  "node": 89,
+  "python": 208,
+  "why_last_change": "The top-bar fix raised node to 89 (test/core.test.mjs: the line under the top bar starts with the notice) and python to 208 (test/test_screens.py: the top bar layout checks)."
 }

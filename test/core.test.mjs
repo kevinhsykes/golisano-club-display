@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
   raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey,
   monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths,
-  webChartView, tvChartMode } from '../web/core.js';
+  webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE } from '../web/core.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../web/data/${f}`, import.meta.url), 'utf8'));
 const full = () => load('portfolio.json');
@@ -116,6 +116,22 @@ test('freshness: live, stale during session, mid-session prices after close, clo
   const stuck = freshness(fresh, marketStatus(at('2026-10-09T15:30:00Z'), cal), at('2026-10-09T15:30:00Z'));
   assert.equal(stuck.level, 'stale');
   assert.match(stuck.reason, new RegExp('^' + fresh[3].symbol + ' has not updated'));
+});
+
+test('the line under the top bar starts with the notice: before data, with no quotes, ok, note and alarm (D7)', () => {
+  const p = oct9(), cal = p.calendar, q = p.quotes.items;
+  const n = iso => priceNotice(freshness(q, marketStatus(at(iso), cal), at(iso)), marketStatus(at(iso), cal));
+  const ok = n('2026-10-09T14:52:00Z'), note = n('2026-10-09T21:00:00Z'), alarm = n('2026-10-09T15:30:00Z');
+  assert.deepEqual([ok.tone, note.tone, alarm.tone], ['ok', 'note', 'alarm']);
+  assert.equal(SAVED_NOTICE, 'Saved prices, not a live feed');
+  assert.equal(noticeLine(null, null), SAVED_NOTICE);                                     // before the data loads
+  assert.equal(noticeLine({ quotes: { items: [] } }, null), SAVED_NOTICE);                // no quotes yet
+  for (const x of [ok, note, alarm]) assert.ok(noticeLine(p, x).startsWith(`${SAVED_NOTICE} · `), noticeLine(p, x));
+  assert.match(noticeLine(p, alarm), /^Saved prices, not a live feed · not updating · quotes /);
+  assert.ok(alarmText(p, alarm).startsWith(`${SAVED_NOTICE}. `), 'the alarm banner keeps the notice');
+  // A licensed feed's delay notice (README, "Display rules") takes the same first place.
+  const lic = { ...p, quotes: { ...p.quotes, meta: { delay_minutes: 15, attribution: 'Data provided by X' } } };
+  assert.ok(noticeLine(lic, ok).startsWith('Prices delayed 15 minutes · Data provided by X · '));
 });
 
 test('mergeQuotes keeps last good prices on incomplete or older snapshots', () => {

@@ -48,17 +48,9 @@ a:hover { text-decoration-color: currentColor; }
 .nav a { text-decoration: none; padding: 7px 12px; border-radius: 9px; font-weight: 550; color: var(--muted); }
 .nav a:hover { background: var(--surface2); color: var(--text); }
 .nav a[aria-current="page"] { color: var(--text); background: var(--surface2); }
-.status { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .mkt { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
 .mkt::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
 .mkt.open { color: var(--up); } .mkt.open::before { background: var(--up); }
-.chip-notice { border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); color: var(--gold); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
-@media (max-width: 860px) { .status .asof { display: none; } }
-@media (max-width: 640px) {
-  .topbar .wrap { height: auto; flex-wrap: wrap; gap: 6px 14px; padding-top: 10px; padding-bottom: 8px; }
-  .nav { order: 3; width: 100%; margin: 0 -10px; overflow-x: auto; }
-  .status { margin-left: auto; } .status .mkt { display: none; }
-}
 .notice-line { font-size: 13px; color: var(--muted); padding: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .notice-line.note { color: var(--amber); }
 .notice-line.note::before { content: "●"; font-size: 10px; }
@@ -277,7 +269,6 @@ html.modal-open { overflow: hidden; }
 
 /* top bar tools */
 .topbar .wrap { gap: 16px; }
-.nav { overflow-x: auto; scrollbar-width: none; } .nav::-webkit-scrollbar { display: none; }
 .nav a { padding: 7px 10px; white-space: nowrap; font-size: 14px; }
 .tools { display: flex; gap: 4px; align-items: center; }
 .ibtn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 34px; min-width: 34px; justify-content: center; padding: 0 8px; border-radius: 9px; color: var(--muted); cursor: pointer; border: 1px solid transparent; }
@@ -286,15 +277,6 @@ html.modal-open { overflow: hidden; }
 .ibtn kbd, .cmdk kbd { font: 600 11px var(--sans); color: var(--faint); border: 1px solid var(--line2); border-radius: 5px; padding: 1px 5px; }
 .kbtn { border-color: var(--line); padding: 0 10px; }
 #theme-btn svg { display: none; } #theme-btn[data-mode="light"] .i-light, #theme-btn[data-mode="dark"] .i-dark, #theme-btn[data-mode="system"] .i-system { display: block; }
-@media (max-width: 1280px) { .status .asof { display: none; } }
-@media (max-width: 1180px) { .status .chip-notice { display: none; } }
-@media (max-width: 980px) {
-  .topbar .wrap { height: auto; flex-wrap: wrap; gap: 6px 10px; padding-top: 10px; padding-bottom: 6px; }
-  .nav { order: 3; width: 100%; margin: 0 -10px; }
-  .status { margin-left: auto; } .kbtn kbd { display: none; }
-}
-@media (max-width: 640px) { .status { display: none; } .tools { margin-left: auto; } }
-.notice-line { justify-content: space-between; }
 
 /* page header */
 .ph { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; }
@@ -506,12 +488,9 @@ footer.site .flinks { margin-top: 10px; }
   a { text-decoration: none; }
   .learn-line { display: none !important; }
 }
-/* top bar fit: the full-width bar, status compact (the notice line under it carries the times) */
+/* top bar fit: the full-width bar */
 .topbar .wrap { max-width: 1440px; }
 .brand { white-space: nowrap; flex: none; }
-.topbar .status .asof { display: none; }
-.nav { flex: 1 1 auto; min-width: 0; }
-@media (max-width: 1360px) { .topbar .mkt { font-size: 0; gap: 0; } .topbar .mkt::before { width: 9px; height: 9px; } }
 @media (max-width: 760px) { .kpis > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .news .teaser { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .movers { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin-top: 16px; font-size: 13px; }
@@ -537,7 +516,6 @@ footer.site .flinks { margin-top: 10px; }
 .covbar em { position: absolute; top: -4px; bottom: -4px; width: 2.5px; background: var(--text); transform: translateX(-1px); border-radius: 1px; }
 .seg { flex-wrap: wrap; max-width: 100%; }
 .conectl > div, .controls > * { min-width: 0; }
-=======
 /* headlines */
 .news ul { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .news li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; align-items: baseline; padding: 12px 16px; border-top: 1px solid var(--line); }
@@ -548,5 +526,38 @@ footer.site .flinks { margin-top: 10px; }
 /* small treemap tiles keep their numbers: smaller type, never dropped (the tooltip has the rest) */
 .tcell.sm span { display: block; font-size: 10px; } .tcell.sm b { font-size: 11px; }
 .tcell.xs { padding: 3px 4px; } .tcell.xs b { display: block; font-size: 9.5px; } .tcell.xs span { display: block; font-size: 9px; }
-@media (max-width: 1520px) { .topbar .mkt { font-size: 0; gap: 0; } .topbar .mkt::before { width: 9px; height: 9px; } .kbtn kbd { display: none; } }
 .kbtn kbd { white-space: nowrap; }
+/* Top bar: brand, the 9 pages, tools. Nothing else competes with the pages for room: the market status
+   and the required "Saved prices, not a live feed" notice start the line under the bar (#notice-line).
+   Below 1180px the pages fold into the Menu panel (site.js, pageMenu); keep this width equal to COMPACT. */
+.topbar .wrap { position: relative; }
+.nav { flex: 0 1 auto; min-width: 0; overflow: visible; }
+.nav .nav-sub { display: none; }
+.menu-btn { display: none; }
+.tools { margin-left: auto; flex: none; }
+@media (max-width: 1299.98px) { .kbtn kbd { display: none; } }
+@media (max-width: 1179.98px) {
+  .menu-btn { display: inline-flex; margin-left: auto; border-color: var(--line); padding: 0 12px 0 9px; font-weight: 600; color: var(--text); }
+  .menu-btn[aria-expanded="true"] { background: var(--surface2); }
+  .tools { margin-left: 0; }
+  .nav { display: none; position: absolute; top: calc(100% + 6px); right: 24px; width: min(360px, calc(100vw - 32px)); flex-direction: column; gap: 2px;
+    padding: 8px; background: var(--surface); border: 1px solid var(--line2); border-radius: 14px; box-shadow: 0 18px 44px rgba(8, 20, 36, .22);
+    max-height: calc(100vh - 84px); overflow-y: auto; overscroll-behavior: contain; }
+  .topbar.menu-open .nav { display: flex; }
+  .nav a { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; white-space: normal; color: var(--text); font-size: 15px; }
+  .nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--gold); }
+  .nav .nav-sub { display: block; font-size: 12.5px; font-weight: 450; color: var(--muted); }
+}
+@media (max-width: 640px) {
+  .topbar .wrap { gap: 10px; }
+  .nav { left: 16px; right: 16px; width: auto; }
+  .menu-btn { padding: 0 8px; }
+  .menu-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* the line under the bar: market status, then the notice, then how old the prices are */
+.notice-line { display: block; }
+.notice-line .mkt { display: inline-flex; vertical-align: baseline; color: var(--muted); margin-right: 10px; padding-right: 10px; border-right: 1px solid var(--line2); white-space: nowrap; }
+.notice-line .mkt.open { color: var(--up); }
+.notice-line .mkt:empty { display: none; }
+.notice-line.note::before { content: none; }
+.notice-line.note .notice-text::before { content: "●"; font-size: 10px; margin-right: 6px; vertical-align: 1px; }
