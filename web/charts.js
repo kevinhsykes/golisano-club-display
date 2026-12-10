@@ -76,13 +76,15 @@ export function fillTip(tip, title, rows, note) {
   }
   if (note) tip.append(h('div', 'ct-n', note));
 }
-export function placeTip(tip, host, x, y) {
+// x, y: the point to sit beside (above it when there is room). yBelow: where to go when there is no room
+// above (defaults to y), so a card for a big mark never covers the mark.
+export function placeTip(tip, host, x, y, yBelow = y) {
   tip.hidden = false;
   const W = host.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
   let left = x + 14, top = y - th - 12;
   if (left + tw > W) left = x - tw - 14;
   if (left < 0) left = Math.max(0, Math.min(W - tw, x - tw / 2));
-  if (top < 0) top = y + 16;
+  if (top < 0) top = yBelow + 14;
   // and the bottom: a tall tooltip near the foot of the chart stays inside the chart box
   const H = host.clientHeight;
   if (H && top + th > H) top = Math.max(0, H - th);
@@ -134,11 +136,16 @@ export function markTip(host, node, build) {
   const show = e => {
     build(tip);
     const hb = host.getBoundingClientRect();
-    let x, y;
-    // A pointer event always has a position (0 at the window's left edge is a real one); focus has none.
-    if (e && typeof e.clientX === 'number') { x = e.clientX - hb.left; y = e.clientY - hb.top; }
-    else { const b = node.getBoundingClientRect(); x = b.left + b.width / 2 - hb.left; y = b.top - hb.top; }
-    placeTip(tip, host, x, y);
+    // A mouse gets the card beside the pointer (0 at the window's left edge is a real position). A finger
+    // or the keyboard gets it above the mark (or below it when there is no room), centred, so it never sits
+    // on the dot or box that was tapped.
+    if (e && isMouse(e) && typeof e.clientX === 'number') { placeTip(tip, host, e.clientX - hb.left, e.clientY - hb.top); }
+    else {
+      const b = (node.querySelector?.('.dot, .bar, rect:not(.hit)') || node).getBoundingClientRect();
+      tip.hidden = false;
+      const cx = b.left + b.width / 2 - hb.left;
+      placeTip(tip, host, cx - tip.offsetWidth / 2 - 14, b.top - hb.top, b.bottom - hb.top);
+    }
     node.classList.add('hot');
   };
   const hide = () => { tip.hidden = true; node.classList.remove('hot'); };
@@ -249,16 +256,37 @@ function render(host, o, state) {
     });
     if (d) svg.append(svgEl('path', { class: 'avgcost', d }));
   }
+  // gain/loss against average cost: where the price is above the cost line, the gap and the line are green;
+  // below it, red. Built from the same staircase segments as the dashed line.
+  let costClip = null;
+  if (o.costFill && o.steps?.length && vis[0]) {
+    const pts = o.steps.filter(p => p.y !== null), segs = [];
+    pts.forEach((p, i) => {
+      const xa = Math.max(padL, X(Math.max(p.t, t0))), xb = pts[i + 1] ? X(Math.min(pts[i + 1].t, t1)) : X(t1) + 6;
+      if (xb > padL && xa < W) segs.push([r1(xa), r1(Math.max(xa, xb)), r1(Y(p.y))]);
+    });
+    if (segs.length) {
+      const uid = `cf${Math.random().toString(36).slice(2, 8)}`, defs = svgEl('defs');
+      const clip = (id, part) => { const c = svgEl('clipPath', { id }); segs.forEach(([a, b, y]) => c.append(svgEl('rect', part === 'up' ? { x: a, y: -50, width: r1(b - a), height: r1(y + 50) } : { x: a, y, width: r1(b - a), height: r1(H - y + 50) }))); defs.append(c); };
+      clip(`${uid}u`, 'up'); clip(`${uid}d`, 'down'); svg.append(defs);
+      costClip = { up: `url(#${uid}u)`, down: `url(#${uid}d)` };
+    }
+  }
   // series
   const ends = [];
-  vis.forEach(s => {
+  vis.forEach((s, si) => {
     const d = s.pts.map((p, k) => `${k ? 'L' : 'M'}${r1(X(p.t))} ${r1(Y(p.y))}`).join('');
-    if (s.area) {
+    const xA = r1(X(s.pts[0].t)), xZ = r1(X(s.pts.at(-1).t));
+    if (costClip && si === 0) {
+      svg.append(svgEl('path', { class: 'area s-up gl', d: `${d}L${xZ} ${H - padB}L${xA} ${H - padB}Z`, 'clip-path': costClip.up }));
+      svg.append(svgEl('path', { class: 'area s-down gl', d: `${d}L${xZ} ${padT - 60}L${xA} ${padT - 60}Z`, 'clip-path': costClip.down }));
+    } else if (s.area) {
       const baseY = o.base !== null && o.base !== undefined ? Y(o.base) : H - padB;
-      svg.append(svgEl('path', { class: `area ${s.cls}`, d: `${d}L${r1(X(s.pts.at(-1).t))} ${r1(baseY)}L${r1(X(s.pts[0].t))} ${r1(baseY)}Z` }));
+      svg.append(svgEl('path', { class: `area ${s.cls}`, d: `${d}L${xZ} ${r1(baseY)}L${xA} ${r1(baseY)}Z` }));
     }
     const line = svgEl('path', { class: `sline ${s.cls}${s.dash ? ' dash' : ''}`, d, 'stroke-width': s.width || 2 });
     svg.append(line);
+    if (costClip && si === 0) for (const k of ['up', 'down']) svg.append(svgEl('path', { class: `sline s-${k}`, d, 'stroke-width': (s.width || 2) + 0.4, 'clip-path': costClip[k] }));
     if (!reduceMotion() && !state.drawn) {
       const len = line.getTotalLength?.() || 0;
       if (len) { line.style.strokeDasharray = s.dash ? '' : `${len}`; if (!s.dash) { line.style.strokeDashoffset = `${len}`; requestAnimationFrame(() => { line.style.transition = 'stroke-dashoffset .7s ease-out'; line.style.strokeDashoffset = '0'; }); } }
@@ -278,7 +306,8 @@ function render(host, o, state) {
       y = s ? nearestY(s.pts, m.t) : null;
     }
     if (!Number.isFinite(y)) continue;
-    const x = X(m.t), yy = Y(y), zz = narrow ? 5 : 6;
+    const x = X(m.t), yy = Y(y), zz = narrow ? 7 : 8.5;
+    if (m.kind === 'buy' || m.kind === 'sell') mk.append(svgEl('circle', { class: `mkhalo ${m.kind}`, cx: r1(x), cy: r1(yy), r: r1(zz * 1.9) }));
     let node;
     if (m.kind === 'buy') node = svgEl('path', { class: 'mk buy', d: `M${r1(x)} ${r1(yy - zz)}L${r1(x + zz)} ${r1(yy + zz * 0.8)}L${r1(x - zz)} ${r1(yy + zz * 0.8)}Z` });
     else if (m.kind === 'sell') node = svgEl('path', { class: 'mk sell', d: `M${r1(x)} ${r1(yy + zz)}L${r1(x + zz)} ${r1(yy - zz * 0.8)}L${r1(x - zz)} ${r1(yy - zz * 0.8)}Z` });
@@ -286,6 +315,10 @@ function render(host, o, state) {
     else node = svgEl('rect', { class: `mk ${m.kind}`, x: r1(x - zz * 0.7), y: r1(yy - zz * 0.7), width: r1(zz * 1.4), height: r1(zz * 1.4), transform: `rotate(45 ${r1(x)} ${r1(yy)})` });
     mk.append(node);
     markerPos.push({ m, x, y: yy });
+  }
+  if (o.stepLabel && o.steps?.length) {
+    const lastStep = o.steps.filter(p => p.y !== null && p.t <= t1).at(-1);
+    if (lastStep) ends.push({ s: { short: 'avg cost', cls: 's-gold', label: o.stepLabel }, y: Y(lastStep.y), x: X(t1) - 4 });
   }
   // end labels, nudged apart
   if (endLabels) {
@@ -320,7 +353,7 @@ function render(host, o, state) {
       rows.push({ key: s.cls, label: s.name, value: (o.tipFmt || o.yFmt)(p.y, s, p), y: p.y });
     });
     rows.sort((a, b) => b.y - a.y);
-    const near = markerPos.filter(mp => Math.abs(mp.x - x) < 7);
+    const near = markerPos.filter(mp => Math.abs(mp.x - x) < 11);
     const extra = (o.tipExtra ? o.tipExtra(t) : []) || [];
     fillTip(tip, (o.tipTitle || fmtTipDate)(t), [...rows, ...extra, ...near.map(mp => ({ key: `mkk ${mp.m.kind}`, label: mp.m.sub || '', value: mp.m.label }))], o.tipNote ? o.tipNote(t) : null);
     placeTip(tip, host, px ?? x, Math.min(...vis.map((s, k) => (dots[k].getAttribute('visibility') === 'visible' ? Number(dots[k].getAttribute('cy')) : H)), H / 2));
@@ -481,10 +514,13 @@ export function heatmap(host, labels, M, { colorOf, fmt, tip, cell = null } = {}
       svg.append(svgEl('text', { class: 'hlabel', x: 0, y: 0, 'text-anchor': 'start', 'font-size': c < 22 ? 9.5 : 11, transform: `translate(${r1(lab + i * c + c / 2 + 4)} ${lab - 6}) rotate(-90)` }, l));
     });
     M.forEach((row, i) => row.forEach((v, j) => {
-      const r = svgEl('rect', { class: 'hcell', x: r1(lab + j * c + 1), y: r1(lab + i * c + 1), width: r1(c - 2), height: r1(c - 2), rx: 2, fill: Number.isFinite(v) ? colorOf(v) : 'var(--surface2)' });
+      // the diagonal (a holding against itself, always 1) is drawn as a quiet empty cell so it does not
+      // shout louder than the real pairs
+      const diag = i === j && labels.length === row.length;
+      const r = svgEl('rect', { class: `hcell${diag ? ' diag' : ''}`, x: r1(lab + j * c + 1), y: r1(lab + i * c + 1), width: r1(c - 2), height: r1(c - 2), rx: 2, fill: diag ? 'var(--surface)' : Number.isFinite(v) ? colorOf(v) : 'var(--surface2)' });
       svg.append(r);
       if (c >= 30 && Number.isFinite(v) && i !== j) svg.append(svgEl('text', { class: `hval ${Math.abs(v) > 0.55 ? 'inv' : ''}`, x: r1(lab + j * c + c / 2), y: r1(lab + i * c + c / 2 + 4), 'text-anchor': 'middle', 'font-size': 10.5 }, fmt(v)));
-      if (tip) markTip(host, r, t => tip(t, i, j, v));
+      if (tip && !diag) markTip(host, r, t => tip(t, i, j, v));
     }));
     host.prepend(svg);
   };

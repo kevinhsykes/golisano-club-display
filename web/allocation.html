@@ -75,14 +75,16 @@ function render() {
   const rows = X.S.rows;
   // two-level treemap: groups, then holdings inside each group
   const host = $('tmap');
-  const W = Math.max(280, host.clientWidth), H = W < 560 ? 420 : 470;
+  const W = Math.max(280, host.clientWidth), H = W < 560 ? 420 : Math.round(Math.max(470, Math.min(620, W * 0.42)));
   host.innerHTML = '';
   const box = document.createElement('div'); box.className = 'tmap'; box.style.height = `${H}px`; host.append(box);
   const groups = new Map();
   for (const r of rows) { const g = group === 'none' ? '' : groupOf(r, group); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); }
   const gl = treemap([...groups.entries()].map(([g, rs]) => ({ g, rs, value: rs.reduce((a, r) => a + r.weight, 0) })), 0, 0, W, H);
   for (const G of gl) {
-    const inner = treemap(G.rs.map(r => ({ r, value: r.weight })), G.x, G.y + (group === 'none' ? 0 : 0), G.w, G.h);
+    // a named group gets a header band for its name (when the box is big enough to hold one)
+    const band = group !== 'none' && G.w > 70 && G.h > 60 ? 20 : 0;
+    const inner = treemap(G.rs.map(r => ({ r, value: r.weight })), G.x, G.y + band, G.w, G.h - band);
     for (const c of inner) {
       const r = c.r, a = document.createElement('a');
       a.className = `tcell ${c.w < 70 || c.h < 44 ? 'sm' : ''} ${c.w < 34 || c.h < 22 ? 'xs' : ''}`;
@@ -100,6 +102,7 @@ function render() {
     if (group !== 'none' && G.w > 60 && G.h > 30) {
       const gd = document.createElement('div'); gd.className = 'tgroup';
       Object.assign(gd.style, { left: `${G.x}px`, top: `${G.y}px`, width: `${G.w}px`, height: `${G.h}px` });
+      if (band) { const em = document.createElement('em'); em.textContent = `${G.g} · ${fmtWeight(G.value)}`; gd.append(em); }
       box.append(gd);
     }
   }

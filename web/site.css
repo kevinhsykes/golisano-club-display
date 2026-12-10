@@ -3,10 +3,11 @@
 @font-face { font-family: Inter; src: url(fonts/InterVariable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 :root {
   --bg: #f6f7f9; --surface: #ffffff; --surface2: #f1f3f6; --line: #e3e7ed; --line2: #d3d9e2;
-  --text: #0b1b2b; --muted: #5a6b80; --faint: #8a98aa;
-  --navy: #0e2a47; --gold: #a87a2a; --gold-soft: #f6ecd8;
-  --up: #0f8f63; --down: #d6334a; --up-bg: #e5f5ee; --down-bg: #fdecef;
-  --spy: #2f6fd6; --cash: #7b8aa0; --amber: #a86200; --amber-bg: #fff4e0; --alarm: #c81e1e; --alarm-bg: #fdeaea;
+  /* text colours all reach 4.5:1 on --bg, --surface and --surface2 (tools/ui_audit.py checks tooltips) */
+  --text: #0b1b2b; --muted: #4b5b70; --faint: #5f6e82;
+  --navy: #0e2a47; --gold: #8a6420; --gold-soft: #f6ecd8;
+  --up: #0b7a54; --down: #c22a40; --up-bg: #e5f5ee; --down-bg: #fdecef;
+  --spy: #2563c9; --cash: #7b8aa0; --amber: #a05c00; --amber-bg: #fff4e0; --alarm: #c81e1e; --alarm-bg: #fdeaea;
   --shadow: 0 1px 2px rgba(15, 35, 60, .05), 0 4px 16px rgba(15, 35, 60, .05);
   --radius: 16px;
   --sans: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -17,14 +18,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #070e18; --surface: #0d1826; --surface2: #122134; --line: #1c2c40; --line2: #26394f;
-    --text: #eef3f8; --muted: #9aabc0; --faint: #6c7e95; --navy: #e6eef8; --gold: #e3bd72; --gold-soft: #2a2416;
+    --text: #eef3f8; --muted: #9aabc0; --faint: #8496ad; --navy: #e6eef8; --gold: #e3bd72; --gold-soft: #2a2416;
     --up: #34d399; --down: #fb7185; --up-bg: #0d2a22; --down-bg: #2f1219; --spy: #7cb4ff; --cash: #a3b1c6;
     --amber: #fbbf24; --amber-bg: #2b2108; --alarm: #f87171; --alarm-bg: #3a1014; --shadow: none; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #070e18; --surface: #0d1826; --surface2: #122134; --line: #1c2c40; --line2: #26394f;
-  --text: #eef3f8; --muted: #9aabc0; --faint: #6c7e95; --navy: #e6eef8; --gold: #e3bd72; --gold-soft: #2a2416;
+  --text: #eef3f8; --muted: #9aabc0; --faint: #8496ad; --navy: #e6eef8; --gold: #e3bd72; --gold-soft: #2a2416;
   --up: #34d399; --down: #fb7185; --up-bg: #0d2a22; --down-bg: #2f1219; --spy: #7cb4ff; --cash: #a3b1c6;
   --amber: #fbbf24; --amber-bg: #2b2108; --alarm: #f87171; --alarm-bg: #3a1014; --shadow: none; color-scheme: dark;
 }
@@ -595,3 +596,24 @@ section { margin-top: clamp(22px, 1.8vw, 32px); }
 @media (min-width: 1100px) { .agenda { columns: 290px 2; column-gap: 28px; } .agenda li { break-inside: avoid; grid-template-columns: 64px minmax(0, 1fr) auto; } .agenda li:last-child { border-bottom: 1px solid var(--line); } }
 /* running text stays readable on a wide screen */
 .note, .ph p, footer.site p { max-width: 110ch; }
+
+/* ===============================================================================================
+   Charts: colour with meaning
+   =============================================================================================== */
+/* axis numbers keep a halo in the card colour, so a line passing behind them never hides them */
+.ichart .axis { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+/* price against average cost: the gap is shaded green above the cost, red below (charts.js costFill) */
+.ichart .area.gl { opacity: .16; }
+/* buy and sale markers: bigger, with a soft halo so they read against the line */
+.ichart .mkhalo { opacity: .2; pointer-events: none; } .ichart .mkhalo.buy { fill: var(--up); } .ichart .mkhalo.sell { fill: var(--down); }
+.ichart .mk { stroke-width: 2; }
+.ichart .avgcost { stroke-width: 2; stroke-dasharray: 8 5; }
+.ichart .endval.s-gold { fill: var(--gold); }
+.legend { font-size: 13px; gap: 8px 18px; }
+.legend .sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.legend .sw.up { background: color-mix(in srgb, var(--up) 55%, transparent); } .legend .sw.down { background: color-mix(in srgb, var(--down) 55%, transparent); }
+.legend .src { color: var(--faint); }
+/* treemap group names sit in a band above their boxes (allocation.html reserves 20px) */
+.tgroup em { left: 6px; right: 6px; top: 2px; color: var(--muted); font: 700 10.5px/16px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 1; }
+.heat .hcell.diag { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 2; }
+.scale { flex-wrap: wrap; } .scale b { color: var(--text); font-weight: 700; } .scale i { width: 180px; }

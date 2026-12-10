@@ -7,6 +7,8 @@ import { compute, marketStatus, freshness, mergeQuotes, historySeries, compariso
   monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths,
   webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE } from '../web/core.js';
 
+import { fitHeight } from '../web/charts.js';
+
 const load = f => JSON.parse(readFileSync(new URL(`../web/data/${f}`, import.meta.url), 'utf8'));
 const full = () => load('portfolio.json');
 // Tests pin the Oct 9 snapshot (now in history) so they don't change with each refresh.
@@ -1150,4 +1152,26 @@ test('day-move colour: a missing move is the neutral colour, never rgb(NaN,...)'
   for (const x of [NaN, undefined, null, Infinity]) assert.equal(moveColor(x), 'rgb(38,48,64)');
   assert.equal(moveColor(0), 'rgb(38,48,64)');
   assert.notEqual(moveColor(0.03), moveColor(-0.03));
+});
+
+// Design pass: a chart's height follows its width so a wide card does not flatten it into a strip.
+test('fitHeight: phone height under 560px, then 30% of the width between base and 1.5 x base', () => {
+  const h = fitHeight(240, 320);
+  assert.equal(h(400), 240);
+  assert.equal(h(700), 320);   // 30% is 210, below the base
+  assert.equal(h(1200), 360);  // 30% of 1200
+  assert.equal(h(2400), 480);  // capped at 1.5 x base
+});
+
+// Text colours are WCAG AA (4.5:1) on all three surfaces, light and dark (ui_audit low-contrast).
+test('site.css text colours reach 4.5:1 on bg, surface and surface2 in both themes', () => {
+  const css = readFileSync(new URL('../web/site.css', import.meta.url), 'utf8');
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const block = sel => { const i = css.indexOf(sel); const body = css.slice(css.indexOf('{', i) + 1, css.indexOf('}', i)); return Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)].map(m => [m[1], m[2]])); };
+  for (const theme of [block(':root {'), block(':root[data-theme="dark"] {')]) {
+    for (const t of ['text', 'muted', 'faint', 'up', 'down', 'gold']) {
+      for (const s of ['bg', 'surface', 'surface2']) assert.ok(ratio(theme[t], theme[s]) >= 4.5, `${t} on ${s}: ${ratio(theme[t], theme[s]).toFixed(2)}`);
+    }
+  }
 });

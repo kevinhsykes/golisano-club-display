@@ -73,7 +73,7 @@ function chart() {
   } else {
     timeChart(host, {
       series: [{ id: 'px', name: sym(SYM), cls: 's-px', area: true, width: 2, points: pts, label: `$${fmtPrice(pts.at(-1).y)}` }],
-      markers, steps, yFmt: v => `$${v >= 1000 ? v.toFixed(0) : v.toFixed(v < 20 ? 2 : 0)}`, tipFmt: v => `$${fmtPrice(v)}`, height: fitHeight(250, 340),
+      markers, steps, costFill: steps.length > 0, stepLabel: steps.length ? `$${fmtPrice(Number(row.avg_cost))}` : null, yFmt: v => `$${v >= 1000 ? v.toFixed(0) : v.toFixed(v < 20 ? 2 : 0)}`, tipFmt: v => `$${fmtPrice(v)}`, height: fitHeight(250, 340),
       tipExtra: t => {
         if (!row || !showAvg) return [];
         const st = pc.steps.filter(s => s.t <= t && s.y !== null).at(-1);
@@ -148,7 +148,7 @@ function render() {
     <section><div class="card chart-card"><div class="head"><h3>${vsSpy ? `${esc(sym(SYM))} against the S&amp;P 500` : 'Price, with our trades'}</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover for values</span></div>
       <div class="controls"><div id="c-range"></div><div id="c-opts"></div></div>
       <div id="chart" style="margin-top:8px"></div>
-      <div class="legend">${showTr ? '<span><b class="up">▲</b> buy</span><span><b class="down">▼</b> sale</span>' : ''}${row && showAvg && !vsSpy ? '<span><i class="lk s-gold dash"></i>our average cost after each trade</span>' : ''}<span>Daily closes, ${esc(hist?.source || 'saved history')}</span></div>
+      <div class="legend">${row && showAvg && !vsSpy ? '<span><i class="sw up"></i>above our average cost</span><span><i class="sw down"></i>below it</span><span><i class="lk s-gold dash"></i>our average cost after each trade</span>' : ''}${showTr ? '<span><b class="up">▲</b> buy</span><span><b class="down">▼</b> sale</span>' : ''}<span class="src">Daily closes, ${esc(hist?.source || 'saved history')}</span></div>
       ${hist?.week52_high && hasPx ? `<div class="note wk52">52-week range $${fmtPrice(hist.week52_low)} – $${fmtPrice(hist.week52_high)} · price is ${fmtPct(price / hist.week52_high - 1, 1)} from the high${dd ? ` · deepest fall in the past year ${fmtPct(dd.max, 1)}` : ''}</div>` : ''}</div></section>
     ${row ? `<section><div class="sec-h"><h2>Lots</h2><span class="aside">one row per purchase, the way Fidelity and Schwab show a position</span></div>${lotsHtml}</section>` : ''}
     ${news && news.items.length ? `<section><div class="sec-h"><h2>Headlines</h2><span class="aside">Yahoo Finance feed, last 14 days</span></div><div class="card pad"><ul class="news newscols" id="hnews"></ul></div></section>` : ''}
