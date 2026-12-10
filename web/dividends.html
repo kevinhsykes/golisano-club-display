@@ -28,7 +28,7 @@
     <div class="card pad"><div class="head"><h3>Calendar</h3><div class="mnav"><button id="m-prev" type="button" aria-label="Previous month">‹</button><b id="m-lab"></b><button id="m-next" type="button" aria-label="Next month">›</button></div></div>
       <div id="cal" style="margin-top:12px"></div>
       <div class="legend"><span><b class="pill2 gold">EX</b> ex-dividend date</span><span><b class="pill2 up">PAY</b> pay date</span></div></div>
-    <div class="card pad"><h3>Income by month</h3><div id="months" style="margin-top:10px"></div><h3 style="margin-top:20px">By holding</h3><div id="byh" style="margin-top:10px"></div></div>
+    <div class="card pad"><div class="head"><h3>Income by month</h3></div><div id="months" style="margin-top:10px"></div><h3 style="margin-top:20px">By holding</h3><p class="say" id="byh-say"></p><div id="byh" style="margin-top:10px"></div></div>
   </section>
   <section><div class="sec-h"><h2>Every payment</h2><span class="aside" id="div-aside"></span></div>
     <div class="card tcard"><div class="tbl-wrap"><table class="tbl" id="dtbl"></table></div></div>
@@ -39,7 +39,7 @@ import { dividendTotals, fmtUsd, fmtPct, fmtPerShare, dir, fmtYmd, etParts, sort
 import { esc } from './ui.js';
 import { incomeByMonth } from './analytics.js';
 import { columns, hbars, fillTip } from './charts.js';
-import { $, topbar, loadPayload, renderStatus, footer, link, state, applyLearn, term, now } from './site.js';
+import { $, say, topbar, loadPayload, renderStatus, footer, link, state, applyLearn, term, now } from './site.js';
 import { summary, sym, ymdLabel, renderMonth, shiftMonth, calendarEvents } from './club.js';
 
 topbar('dividends.html');
@@ -84,11 +84,16 @@ function render() {
   ];
   $('m-lab').textContent = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${ym}-15T12:00:00Z`));
   renderMonth($('cal'), ym, evs, P.calendar);
+  { const inM = e => e.date?.startsWith(ym), nEx = evs.filter(e => inM(e) && e.kind === 'ex').length, nPay = evs.filter(e => inM(e) && e.kind === 'pay').length;
+    say($('cal'), nEx + nPay ? `In ${esc($('m-lab').textContent)}: <b>${nEx} ex-dividend date${nEx === 1 ? '' : 's'}</b> and ${nPay} payment${nPay === 1 ? '' : 's'} for our holdings.` : `Nothing for our holdings in ${esc($('m-lab').textContent)}.`); }
   // by month & by holding
   const bm = incomeByMonth(rows.map(r => ({ ...r, v: val(r) })), 'v');
   const mname = k2 => new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(Date.parse(`${k2}-15T12:00:00Z`));
+  if (bm.length) { const top = bm.reduce((a, x) => (x.amount > a.amount ? x : a));
+    say($('months'), `The biggest month was <b>${mname(top.month)}</b>, ${fmtA(top.amount)}${bm.length > 1 ? `, of ${bm.length} months with income` : ''}.`); }
   columns($('months'), bm.map(x => ({ label: mname(x.month), value: x.amount, cls: 'gold', tip: t => fillTip(t, x.month, [{ label: 'by pay date (ex-date when none is listed)', value: fmtA(x.amount) }]) })), { fmt: fmtA, axisFmt: axisA, height: 170 });
   const bh = [...payers].map(s => ({ s, v: rows.filter(r => r.symbol === s).reduce((a, r) => a + val(r), 0), n: rows.filter(r => r.symbol === s).length })).sort((a, b) => b.v - a.v);
+  $('byh-say').innerHTML = bh.length ? `<b>${esc(sym(bh[0].s))}</b> paid the most: ${fmtA(bh[0].v)}${bh.length > 1 ? `, of ${bh.length} holdings that paid` : ''}.` : '';
   hbars($('byh'), bh.map(x => ({ label: sym(x.s), value: x.v, cls: x.s === 'SPY' ? 'spy' : 'gold', tip: t => fillTip(t, sym(x.s), [{ label: `${x.n} payment${x.n === 1 ? '' : 's'}`, value: fmtA(x.v) }, { label: counts ? 'share of all payments' : 'share of all dividends', value: total > 0 ? `${Math.round(100 * x.v / total)}%` : '—' }]) })), { fmt: fmtA, diverging: false, labelW: 60, height: 22, axisFmt: axisA });
   // table
   const cols = [['symbol', 'Holding'], ['ex', 'Ex-date'], ['pay', 'Paid'], ['ps', 'Per share'], ...(d ? [['sh', 'Shares'], ['amt', 'Amount']] : []), ['status', 'Status']];

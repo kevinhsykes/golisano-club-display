@@ -14,10 +14,10 @@
 <style>
 .conc { display: grid; gap: 0; }
 .conc > div { padding: 14px 0; border-top: 1px solid var(--line); } .conc > div:first-child { border-top: 0; padding-top: 0; }
-.conc .v { font: 720 26px/1.1 var(--sans); letter-spacing: -.02em; margin-top: 4px; }
+.conc .v { font: 720 var(--fs-stat)/1.1 var(--sans); letter-spacing: -.02em; margin-top: 4px; }
 .sbar2 { display: flex; height: 12px; border-radius: 4px; overflow: hidden; gap: 2px; margin-top: 10px; }
 .sbar2 i { display: block; } .sbar2 .a { background: var(--s-spy); } .sbar2 .b { background: var(--s-club); } .sbar2 .c { background: var(--cash); }
-.tm-legend { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
+.tm-legend { display: flex; align-items: center; gap: 10px; font-size: var(--fs-caption); color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
 .tm-legend .grad { width: 160px; height: 10px; border-radius: 3px; }
 </style>
 </head>
@@ -30,7 +30,7 @@
   <div class="controls"><span class="ctl-lab">Group</span><div id="c-group"></div><span class="ctl-lab">Colour</span><div id="c-color"></div></div>
   <section class="w21" style="margin-top:14px">
     <div class="card pad"><div id="tmap" class="chost"></div><div class="tm-legend" id="tm-legend"></div><div class="seclegend" id="tm-seclegend" hidden></div></div>
-    <div class="card pad"><h3>Concentration</h3><div class="conc" id="conc" style="margin-top:14px"></div></div>
+    <div class="card pad"><div class="head"><h3>Concentration</h3></div><div class="conc" id="conc" style="margin-top:14px"></div></div>
   </section>
   <section class="w2">
     <div class="card pad"><div class="head"><h3 id="gw-title">Weight by group</h3></div><p class="say" id="gw-say" hidden></p><div id="gw-super" hidden></div><div id="gw" style="margin-top:12px"></div><p class="note method" id="grp-note" data-label="Where groups come from"></p></div>
@@ -54,7 +54,7 @@ import { fmtPct, fmtWeight, fmtUsd, dir } from './core.js';
 import { esc, treemap } from './ui.js';
 import { concentration, sinceContrib } from './analytics.js';
 import { hbars, timeChart, fillTip, markTip, divColor, fitHeight } from './charts.js';
-import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term } from './site.js';
+import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, say } from './site.js';
 import { summary, groupOf, hasSectors, sym, superOf, secSwatch, secLegend, SUPER_LABEL, SUPER_SOURCE } from './club.js';
 
 topbar('allocation.html');
@@ -122,6 +122,7 @@ function render() {
     <div><div class="lab">Largest stock pick</div><div class="v">${fmtWeight(big.find(r => r.symbol !== 'SPY').weight)}</div><div class="note" style="margin:2px 0 0">${sym(big.find(r => r.symbol !== 'SPY').symbol)}</div></div>
     <div><div class="lab">${term('hhi', 'Effective number of holdings')}</div><div class="v">${c.effective.toFixed(1)}</div><div class="note" style="margin:2px 0 0">of ${rows.length}. SPY itself holds about 500 companies, so the look-through count is far higher.</div></div>
     <div><div class="lab">Stock picks only</div><div class="v">${concentration(rows.filter(r => r.symbol !== 'SPY').map(r => r.weight / (1 - spyW))).effective.toFixed(1)}</div><div class="note" style="margin:2px 0 0">effective holdings among the ${rows.length - 1} picks</div></div>`;
+  say($('conc'), `Five holdings hold <b>${fmtWeight(c.topN)}</b> of the money; SPY alone is ${fmtWeight(spyW)}.`);
   // weight by group
   const gws = [...groups.entries()].map(([g, rs]) => ({ g: g || 'All', w: rs.reduce((a, r) => a + r.weight, 0), n: rs.length, rs })).sort((a, b) => b.w - a.w);
   $('gw-title').textContent = group === 'none' ? 'Weight by holding' : `Weight by ${group}`;
@@ -172,10 +173,10 @@ function drawCoverage() {
       { k: 'tot', label: 'Ours in all' }, { k: 'bar', label: 'Ours (blue SPY, gold picks) · tick = S&amp;P 500', cls: 'l hide-md', sort: false }, { k: 'gap', label: 'Gap' }] });
   $('cov').innerHTML = `<thead>${covSort.head()}</thead><tbody>
     ${covSort.rows(covRows).map(({ g, sp, via, dir2, tot, gap, names }) =>
-      `<tr><td class="l"><b>${secSwatch(g)}${esc(g)}</b>${names.length ? `<div class="muted" style="font-size:12px">${esc(names.join(', '))}</div>` : `<div class="muted" style="font-size:12px">${unW > 0 ? 'no classified pick' : 'no direct pick'}</div>`}</td>
+      `<tr><td class="l"><b>${secSwatch(g)}${esc(g)}</b>${names.length ? `<div class="muted" style="font-size:var(--fs-caption)">${esc(names.join(', '))}</div>` : `<div class="muted" style="font-size:var(--fs-caption)">${unW > 0 ? 'no classified pick' : 'no direct pick'}</div>`}</td>
         <td>${fmtWeight(sp)}</td><td>${fmtWeight(via)}</td><td>${dir2 ? fmtWeight(dir2) : '<span class="muted">—</span>'}</td><td><b>${fmtWeight(tot)}</b></td>
         <td class="l hide-md">${bar(via, dir2, sp)}</td><td class="${gap === null ? 'muted' : gap >= 0 ? 'up' : 'down'}">${gap === null ? '—' : `${gap >= 0 ? '+' : '−'}${Math.abs(gap * 100).toFixed(1)} pts`}</td></tr>`).join('')}
-    ${unW ? `<tr><td class="l"><b>Not classified yet</b><div class="muted" style="font-size:12px">${esc(unclassified.map(r => sym(r.symbol)).join(', '))}</div></td><td>—</td><td>—</td><td>${fmtWeight(unW)}</td><td>${fmtWeight(unW)}</td><td class="l hide-md">${bar(0, unW, null)}</td><td></td></tr>` : ''}</tbody>`;
+    ${unW ? `<tr><td class="l"><b>Not classified yet</b><div class="muted" style="font-size:var(--fs-caption)">${esc(unclassified.map(r => sym(r.symbol)).join(', '))}</div></td><td>—</td><td>—</td><td>${fmtWeight(unW)}</td><td>${fmtWeight(unW)}</td><td class="l hide-md">${bar(0, unW, null)}</td><td></td></tr>` : ''}</tbody>`;
   covSort.bind($('cov'));
   const missing = GICS.filter(g => !direct[g]);
   $('cov-aside').textContent = `S&P 500 sector weights as of ${B.sectors.as_of}`;
@@ -200,6 +201,12 @@ function drawWeights() {
   const show = (wsel || def).filter(s => syms.includes(s));
   chips($('c-wsel'), syms.map(s => ({ v: s, label: sym(s) })), show, v => { wsel = v; state.set({ w: v }); drawWeights(); }, 'Holdings');
   const PAL = ['s-spy', 's-club', 's-qqq', 's-iwm', 's-rsp'];
+  { const n0 = D.t.length - (D.live ? 1 : 0) - 1;
+    const moves = show.map(x => ({ x, a: D.weight[x][0] || 0, b: D.weight[x][n0] || 0 })).sort((p, q) => Math.abs(q.b - q.a) - Math.abs(p.b - p.a));
+    const m = moves[0];
+    say($('wchart'), !m ? '' : m.a === 0 ? `Of the lines shown, <b>${esc(sym(m.x))}</b> moved most: none on Sept 22, ${fmtWeight(m.b)} now.`
+      : m.b === 0 ? `Of the lines shown, <b>${esc(sym(m.x))}</b> moved most: ${fmtWeight(m.a)} on Sept 22, sold since.`
+      : `Of the lines shown, <b>${esc(sym(m.x))}</b> moved most: ${fmtWeight(m.a)} of holdings on Sept 22, ${fmtWeight(m.b)} now.`); }
   const n = D.t.length - (D.live ? 1 : 0);
   timeChart($('wchart'), {
     series: show.slice(0, 8).map((s, k) => ({ id: s, name: sym(s), cls: PAL[k] || 's-muted', width: 2, points: D.t.slice(0, n).map((t, i) => ({ t, y: D.weight[s][i] })) })),

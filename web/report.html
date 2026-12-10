@@ -15,16 +15,16 @@
 .rep { max-width: 1400px; margin: 0 auto; }
 @media print { .rep { max-width: none; } }
 .rep-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid var(--gold); padding-bottom: 14px; margin-top: 24px; }
-.rep-h h1 { margin: 6px 0 0; font: 750 32px/1.1 var(--sans); letter-spacing: -.025em; }
+.rep-h h1 { margin: 6px 0 0; font: 750 var(--fs-title)/1.1 var(--sans); letter-spacing: -.025em; }
 .rep .kpis { margin-top: 16px; }
-.rep h2 { font: 700 17px var(--sans); margin: 26px 0 10px; letter-spacing: -.01em; }
-.rep table.r { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.rep h2 { font: 700 var(--fs-card) var(--sans); margin: 26px 0 10px; letter-spacing: -.01em; }
+.rep table.r { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
 .rep table.r th, .rep table.r td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; }
-.rep table.r th { font: 650 10.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rep table.r th { font: 650 var(--fs-label) var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .rep table.r th:first-child, .rep table.r td:first-child { text-align: left; }
 .rep .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 @media (max-width: 760px) { .rep .two { grid-template-columns: 1fr; } }
-.rep p.lead { font-size: 16px; line-height: 1.6; max-width: 110ch; }
+.rep p.lead { font-size: var(--fs-lead); line-height: 1.6; max-width: 110ch; }
 @media print { .rep-h { margin-top: 0; } .rep h2 { break-after: avoid; } .rep .kpis > div { padding: 8px 10px; } @page { margin: 14mm; } }
 </style>
 </head>

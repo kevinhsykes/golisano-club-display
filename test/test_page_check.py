@@ -489,6 +489,29 @@ class Tables(BrowserCase):
                 else:
                     self.assertTrue({"learn-btn", "theme-btn"} <= shown, shown)
 
+class LeadSentences(BrowserCase):
+    """Issue #93: cards lead with one sentence built from their figures; the sector legend shows only with sectors (#92)."""
+
+    SAYS = "[...document.querySelectorAll('.say')].filter(p => !p.hidden && p.offsetHeight > 0).map(p => p.textContent.trim())"
+
+    def test_cards_lead_with_a_sentence(self):
+        for page, n in (("performance.html", 4), ("allocation.html", 3), ("risk.html", 4), ("outlook.html", 2), ("dividends.html", 3), ("calendar.html", 2)):
+            with self.subTest(page=page):
+                r = self.check(page, probe=self.SAYS)
+                self.assertClean(r)
+                self.assertGreaterEqual(len(r.value), n, r.value)
+                for t in r.value:
+                    self.assertGreater(len(t), 20, t)
+
+    def test_the_sector_legend_shows_only_when_grouped_by_sector(self):
+        probe = "getComputedStyle(document.getElementById('bars-legend')).display"
+        r = self.check("performance.html", probe=probe)
+        self.assertClean(r)
+        self.assertEqual(r.value, "none")
+        r = self.check("performance.html?group=sector", probe=probe)
+        self.assertNotEqual(r.value, "none")
+
+
 class Touch(BrowserCase):
     """A phone tap shows a chart's card and keeps it (report 1, finding 2; tools/ui_audit.py no-tap-tooltip)."""
 

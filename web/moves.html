@@ -10,31 +10,31 @@
 /* The memo for one trade day. The TV's "Latest moves" QR code opens it. */
 .memo { max-width: var(--page-max); }
 .memo-head { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start; }
-.memo-head h1 { margin: 10px 0 0; max-width: 36ch; font: 760 clamp(29px, 2.6vw, 48px)/1.12 var(--sans); letter-spacing: -.03em; text-wrap: balance; }
-.memo-head .why { margin-top: 14px; font-size: 17px; line-height: 1.55; max-width: 90ch; }
+.memo-head h1 { margin: 10px 0 0; max-width: 36ch; font: 760 var(--fs-title)/1.12 var(--sans); letter-spacing: -.03em; text-wrap: balance; }
+.memo-head .why { margin-top: 14px; font-size: var(--fs-card); line-height: 1.55; max-width: 90ch; }
 .memo-head .why b { font-weight: 650; }
-.memo-qr { text-align: center; font-size: 11.5px; color: var(--muted); } .memo-qr .qr-mini { margin: 0 auto 6px; }
-@media (max-width: 640px) { .memo-head { grid-template-columns: 1fr; } .memo-head h1 { font-size: 29px; } .memo-qr { display: none; } }
+.memo-qr { text-align: center; font-size: var(--fs-caption); color: var(--muted); } .memo-qr .qr-mini { margin: 0 auto 6px; }
+@media (max-width: 640px) { .memo-head { grid-template-columns: 1fr; } .memo-head h1 { font-size: var(--fs-title); } .memo-qr { display: none; } }
 .sumstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-top: 22px; }
 .sumstrip > div { padding: 16px 18px; border-left: 1px solid var(--line); } .sumstrip > div:first-child { border-left: 0; }
-.sumstrip .v { font: 720 24px/1.15 var(--sans); letter-spacing: -.02em; margin-top: 6px; } .sumstrip .s { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.sumstrip .v { font: 720 var(--fs-stat)/1.15 var(--sans); letter-spacing: -.02em; margin-top: 6px; } .sumstrip .s { font-size: var(--fs-small); color: var(--muted); margin-top: 3px; }
 @media (max-width: 640px) { .sumstrip > div { border-left: 0; border-top: 1px solid var(--line); } .sumstrip > div:first-child { border-top: 0; } }
 .flowcard { padding: 22px 24px; }
 .cashrow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 14px; padding: 18px 22px; }
-.cashrow .v { font: 720 26px/1.15 var(--sans); letter-spacing: -.02em; margin-top: 6px; } .cashrow .s { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
-.cashrow .arrow { color: var(--faint); font-size: 20px; }
+.cashrow .v { font: 720 var(--fs-stat)/1.15 var(--sans); letter-spacing: -.02em; margin-top: 6px; } .cashrow .s { font-size: var(--fs-small); color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.cashrow .arrow { color: var(--faint); font-size: var(--fs-stat); }
 @media (max-width: 640px) { .cashrow { grid-template-columns: 1fr; } .cashrow .arrow { transform: rotate(90deg); justify-self: start; } }
 .leg { padding: 20px 22px; }
-.leg .k { font: 750 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.leg .k { font: 750 var(--fs-label) var(--sans); letter-spacing: .12em; text-transform: uppercase; }
 .leg .k.exit, .leg .k.trim { color: var(--down); } .leg .k.open, .leg .k.add { color: var(--up); }
-.leg .tline { margin-top: 10px; font-size: 15px; } .leg .tline b { font-weight: 680; }
-.leg .pn { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
-.lotlist { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 6px; }
+.leg .tline { margin-top: 10px; font-size: var(--fs-body); } .leg .tline b { font-weight: 680; }
+.leg .pn { font-size: var(--fs-small); color: var(--muted); margin-top: 4px; }
+.lotlist { width: 100%; border-collapse: collapse; font-size: var(--fs-small); margin-top: 6px; }
 .lotlist td { padding: 5px 0; border-bottom: 1px solid var(--line); } .lotlist td + td { text-align: right; }
 .lotlist tr.new td { color: var(--up); font-weight: 650; } .lotlist .unk { color: var(--muted); font-style: italic; }
-.lotcap { font: 650 10.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 14px; }
+.lotcap { font: 650 var(--fs-tag) var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 14px; }
 .lotlist caption.lotcap { caption-side: top; text-align: left; margin: 0; padding: 14px 0 0; }
-.since { margin-top: 14px; font-size: 14px; color: var(--muted); } .since b { font-weight: 700; }
+.since { margin-top: 14px; font-size: var(--fs-lead); color: var(--muted); } .since b { font-weight: 700; }
 .daylist { display: grid; gap: 8px; }
 .daylist a { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); text-decoration: none; background: var(--surface); }
 .daylist a[aria-current] { border-color: var(--navy); box-shadow: inset 3px 0 0 var(--gold); }

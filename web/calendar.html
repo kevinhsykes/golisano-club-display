@@ -15,7 +15,7 @@
 .mnav { display: flex; align-items: center; gap: 10px; }
 .mnav button { all: unset; cursor: pointer; width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 9px; border: 1px solid var(--line2); }
 .mnav button:hover { background: var(--surface2); } .mnav b { min-width: 140px; text-align: center; }
-.tagk { display: inline-block; min-width: 64px; text-align: center; font: 750 10px/1 var(--sans); letter-spacing: .08em; padding: 5px 6px; border-radius: 6px; text-transform: uppercase; }
+.tagk { display: inline-block; min-width: 64px; text-align: center; font: 750 var(--fs-tag)/1 var(--sans); letter-spacing: .08em; padding: 5px 6px; border-radius: 6px; text-transform: uppercase; }
 .tagk.ex { background: var(--gold-soft); color: var(--gold); } .tagk.pay { background: var(--up-bg); color: var(--up); } .tagk.earn { background: color-mix(in srgb, var(--s-iwm) 16%, var(--surface)); color: var(--s-iwm); } .tagk.mkt { background: var(--surface2); color: var(--muted); }
 </style>
 </head>
@@ -31,14 +31,14 @@
     <div class="card pad"><div class="head"><h3>Month</h3><div class="mnav"><button id="m-prev" type="button" aria-label="Previous month">‹</button><b id="m-lab"></b><button id="m-next" type="button" aria-label="Next month">›</button></div></div>
       <div id="cal" style="margin-top:12px"></div>
       <div class="legend"><span><span class="tagk earn">earnings</span></span><span><span class="tagk ex">ex-dividend</span></span><span><span class="tagk pay">pay date</span></span><span><span class="tagk mkt">trade day</span></span></div></div>
-    <div class="card pad"><h3>Next 60 days</h3><ul class="agenda" id="agenda" style="margin-top:8px"></ul></div>
+    <div class="card pad"><div class="head"><h3>Next 60 days</h3></div><ul class="agenda" id="agenda" style="margin-top:8px"></ul></div>
   </section>
   <p class="note method" id="src-note" data-label="Sources"></p>
 </main>
 <script type="module">
 import { fmtYmd } from './core.js';
 import { esc } from './ui.js';
-import { $, topbar, loadPayload, renderStatus, footer, link, state, chips, now } from './site.js';
+import { $, say, topbar, loadPayload, renderStatus, footer, link, state, chips, now } from './site.js';
 import { summary, sym, renderMonth, shiftMonth, calendarEvents } from './club.js';
 import { etParts, fmtPerShare } from './core.js';
 
@@ -67,6 +67,9 @@ function render() {
   renderMonth($('cal'), ym, shown.map(e => ({ ...e, kind: e.kind === 'mkt' ? 'trade' : e.kind })), P.calendar);
   const today = etParts(now()).ymd, end = new Date(`${today}T12:00:00Z`); end.setUTCDate(end.getUTCDate() + 60);
   const up = shown.filter(e => e.date >= today && e.date <= end.toISOString().slice(0, 10)).sort((a, b) => a.date.localeCompare(b.date));
+  { const inM = shown.filter(e => e.date.startsWith(ym)), nE = inM.filter(e => e.kind === 'earn').length, nX = inM.filter(e => e.kind === 'ex').length;
+    say($('cal'), inM.length ? `${esc($('m-lab').textContent)}: <b>${inM.length} date${inM.length === 1 ? '' : 's'}</b> with these filters, ${nE} earnings and ${nX} ex-dividend.` : `Nothing in ${esc($('m-lab').textContent)} with these filters.`);
+    say($('agenda'), up.length ? `Next up: <b>${esc(up[0].label)}</b> on ${esc(fmtYmd(up[0].date))}; ${up.length} date${up.length === 1 ? '' : 's'} in the next 60 days.` : ''); }
   $('agenda').innerHTML = up.map(e => `<li><span class="when">${esc(fmtYmd(e.date).replace(/^\w+, /, ''))}<br><small class="muted" style="font-weight:500">${esc(fmtYmd(e.date).split(',')[0])}</small></span>
       <span class="what">${e.href ? `<a href="${esc(e.href)}">${esc(e.label)}</a>` : esc(e.label)}<small>${e.detail}${e.src ? ` · <a href="${esc(e.src)}" target="_blank" rel="noopener">source</a>` : ''}</small></span><span class="tagk ${e.kind}">${e.kind === 'earn' ? 'earnings' : e.kind === 'ex' ? 'ex-div' : e.kind === 'pay' ? 'pay' : e.kind === 'trade' ? 'trade' : 'market'}</span></li>`).join('')
     || '<li><span></span><span class="what muted">Nothing in the next 60 days with these filters.</span><span></span></li>';

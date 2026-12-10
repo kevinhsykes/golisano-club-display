@@ -15,14 +15,14 @@
 <style>
 .tday { overflow: hidden; }
 .tday .dh { padding: 16px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; border-bottom: 1px solid var(--line); }
-.tday .dh h3 { margin: 4px 0 0; font: 700 19px/1.3 var(--sans); letter-spacing: -.01em; text-wrap: balance; }
-.tday .dh .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
-.tday .notes { padding: 10px 20px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+.tday .dh h3 { margin: 4px 0 0; font: 700 var(--fs-section)/1.3 var(--sans); letter-spacing: -.01em; text-wrap: balance; }
+.tday .dh .meta { font-size: var(--fs-small); color: var(--muted); margin-top: 4px; }
+.tday .notes { padding: 10px 20px 14px; font-size: var(--fs-small); color: var(--muted); border-top: 1px solid var(--line); }
 .tday .notes p { margin: 4px 0; }
 .tday tr.hide { display: none; }
 @media (max-width: 640px) { .tday .dh { grid-template-columns: 1fr; } }
-select.sel { font: 600 13px var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; height: 34px; padding: 0 10px; }
-.start { border: 1px dashed var(--line2); border-radius: 14px; padding: 14px 18px; font-size: 14px; color: var(--muted); }
+select.sel { font: 600 var(--fs-small) var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; height: 34px; padding: 0 10px; }
+.start { border: 1px dashed var(--line2); border-radius: 14px; padding: 14px 18px; font-size: var(--fs-lead); color: var(--muted); }
 .start b { color: var(--text); }
 /* the side column: tables tighten and drop company names when the column is narrow */
 .tside { container-type: inline-size; }
