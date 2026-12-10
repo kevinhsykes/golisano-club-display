@@ -78,12 +78,12 @@
   </section>
 </main>
 <script type="module">
-import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote, selectNews, fetchJson, ago,
-  fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtShortDate, fmtYmd, fmtTime, fmtDay, el } from './core.js';
+import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote, selectNews, fetchJson, ago, topAndBottom,
+  fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, arrow, dir, fmtShortDate, fmtYmd, fmtTime, fmtDay, el } from './core.js';
 import { esc, sparkline } from './ui.js';
-import { startIndex, rangeStart, rebase, drawdown, linkedContrib, concentration } from './analytics.js';
+import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
 import { timeChart } from './charts.js';
-import { $, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette } from './site.js';
+import { $, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections } from './site.js';
 import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel } from './club.js';
 
 topbar('index.html');
@@ -102,14 +102,8 @@ setInterval(async () => { if (await refresh(P)) render(); else renderStatus(P); 
 
 function render() {
   X = summary(P);
-  renderStatus(P);
-  renderHero();
-  renderPerf();
-  renderKpis();
-  renderMoves();
-  renderHoldings();
-  renderNews();
-  applyLearn(document);
+  // one section failing must not blank the ones after it (holdings, headlines)
+  sections(() => renderStatus(P), renderHero, renderPerf, renderKpis, renderMoves, renderHoldings, renderNews, () => applyLearn(document));
 }
 
 function renderHero() {
@@ -129,7 +123,8 @@ function renderHero() {
 }
 function movers() {
   const rs = [...X.S.rows].sort((a, c) => c.stockDayPct - a.stockDayPct);
-  const pick = [...rs.slice(0, 3), ...rs.slice(-3).reverse()];
+  const { top, bottom } = topAndBottom(rs, 3);   // a short list must not show one holding twice
+  const pick = [...top, ...bottom];
   return `<div class="lab" style="margin-top:18px">Biggest moves, ${renderStatus(P).fr.level === 'live' ? 'today' : fmtShortDate(X.tNow)}</div><div class="movers">${pick.map(r => `<a href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}"><b>${sym(r.symbol)}</b><span class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct, 1)}</span></a>`).join('')}</div>`;
 }
 function miniKv() {
@@ -195,8 +190,12 @@ async function renderPerf() {
   // summary of the range
   const last = series[0].points.at(-1).y;
   const clubR = lv.at(-1) / lv[i0] - 1;
-  const sp = levels.SPY && bench.includes('SPY') ? levels.SPY.at(-1) / levels.SPY[i0] - 1 : null;
-  const contrib = linkedContrib(D.ret, D.contrib, i0, D.ret.length - 1 - (D.live ? 1 : 0));
+  // a SPY level missing at either end (null) leaves the S&P 500 out of the sentence, as the chart does
+  const spRaw = levels.SPY && bench.includes('SPY') ? levels.SPY.at(-1) / levels.SPY[i0] - 1 : null;
+  const sp = Number.isFinite(spRaw) ? spRaw : null;
+  // lift and drag on the same footing as the line: dividends in when "Dividends" is on
+  const contrib = linkedContrib(D.ret, D.contrib, i0, D.ret.length - 1 - (D.live ? 1 : 0), divOn ? D.divContrib : {});
+  for (const [s, v] of Object.entries(contrib.dividends)) contrib.bySymbol[s] = (contrib.bySymbol[s] || 0) + v;
   const top = Object.entries(contrib.bySymbol).sort((a, b) => b[1] - a[1]);
   const fromLbl = i0 === 0 ? 'Sept 22' : ymdLabel(D.dates[i0]);
   $('rangesum').innerHTML = `<span>Since ${esc(fromLbl)}: club <b class="${dir(clubR)}">${fmtPct(clubR, 2)}</b>${usd && d ? ` (${fmtSignedUsd(last - baseVal)} in value, trades included)` : ''}</span>
@@ -226,10 +225,13 @@ function renderMoves() {
   $('moves-sec').hidden = !m;
   if (!m) return;
   const chip = l => {
-    const t = l.trades[0];
-    const extra = l.kind === 'exit' || l.kind === 'trim' ? (l.realized_pct ? ` <span class="${dir(Number(l.realized_pct))}">${fmtPct(Number(l.realized_pct), 0)}</span>` : '')
-      : ` <span class="muted">avg $${fmtPrice(Number(l.avg_after))}</span>`;
-    return `<span class="legchip"><span class="k ${l.kind}">${kindLabel(l.kind)}</span><b>${sym(l.symbol)}</b><span class="muted">at ${t.estimated ? '~' : ''}$${fmtPrice(Number(t.price))}</span>${extra}</span>`;
+    // A leg without a trade row, a price or an average cost (the percent-only payload has no average
+    // costs) leaves that part out instead of throwing or printing "avg $NaN".
+    const t = (l.trades || [])[0];
+    const extra = l.kind === 'exit' || l.kind === 'trim' ? (l.realized_pct != null && Number.isFinite(Number(l.realized_pct)) ? ` <span class="${dir(Number(l.realized_pct))}">${fmtPct(Number(l.realized_pct), 0)}</span>` : '')
+      : l.avg_after != null && Number(l.avg_after) > 0 ? ` <span class="muted">avg ${fmtDollarPrice(l.avg_after)}</span>` : '';
+    const at = t && Number(t.price) > 0 ? `<span class="muted">at ${t.estimated ? '~' : ''}${fmtDollarPrice(t.price)}</span>` : '';
+    return `<span class="legchip"><span class="k ${l.kind}">${kindLabel(l.kind)}</span><b>${sym(l.symbol)}</b>${at}${extra}</span>`;
   };
   $('moves').innerHTML = `<div><div class="kicker">Latest moves · ${esc(fmtYmd(m.date))}${m.time_note ? `, ${esc(m.time_note)}` : ''}</div>
     <h3>${esc(moveHeadline(m))}</h3><div class="legchips">${m.legs.map(chip).join('')}</div></div>
@@ -238,16 +240,19 @@ function renderMoves() {
 
 // ---------- holdings ----------
 function lotsTable(h, d) {
-  const rows = (h.lots || []).map(l => `<tr><td>${l.date ? esc(fmtYmd(l.date)) : '<span class="when-unknown">Before Sept 22, 2026 · date not on record</span>'}</td>
-    ${d ? `<td>${Number(l.remaining)}${Number(l.remaining) !== Number(l.shares) ? ` <span class="muted">of ${Number(l.shares)}</span>` : ''}</td>` : `<td>${fmtWeight(Number(l.remaining_frac))} left</td>`}
-    <td>$${fmtPrice(Number(l.price))}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td>` : ''}
-    <td class="${dir(h.price / Number(l.price) - 1)}">${fmtPct(h.price / Number(l.price) - 1, 1)}</td></tr>`).join('');
+  // The percent-only payload leaves out statement lots' price and every lot's share of the position
+  // (build.py: they would give the share counts back): those cells say so instead of "NaN% left $NaN".
+  const rows = (h.lots || []).map(l => { const px = l.price == null ? null : Number(l.price), since = px > 0 ? h.price / px - 1 : null;
+    return `<tr><td>${l.date ? esc(fmtYmd(l.date)) : '<span class="when-unknown">Before Sept 22, 2026 · date not on record</span>'}</td>
+    ${d ? `<td>${Number(l.remaining)}${Number(l.remaining) !== Number(l.shares) ? ` <span class="muted">of ${Number(l.shares)}</span>` : ''}</td>` : `<td>${l.remaining_frac == null ? '<span class="muted">—</span>' : `${fmtWeight(Number(l.remaining_frac))} left`}</td>`}
+    <td>${px > 0 ? fmtDollarPrice(px) : '<span class="muted">not in this data</span>'}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td>` : ''}
+    <td class="${since === null ? 'muted' : dir(since)}">${fmtPct(since, 1)}</td></tr>`; }).join('');
   const divs = (P.dividends || []).filter(x => x.symbol === h.symbol);
   const nx = nextEx(P, h.symbol);
   return `<div class="lots-in"><table><thead><tr><th>${term('lot', 'Lot')} bought</th><th>${d ? 'Shares' : 'Held'}</th><th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>${rows}
     <tr class="sum"><td>${term('avgcost', 'Average cost')}</td>${d ? `<td>${Number(h.shares)}</td>` : '<td></td>'}<td>$${fmtPrice(Number(h.avg_cost))}</td>${d ? `<td>${fmtUsd(h.cost, true)}</td>` : ''}<td class="${dir(h.costPct)}">${fmtPct(h.costPct, 1)}</td></tr></tbody></table>
-    <div class="ldiv">${divs.length ? `Dividends: ${divs.map(x => `$${Number(x.per_share)}/share${d ? ` = ${fmtUsd(Number(x.amount), true)}` : ''}, ${esc(x.status_text || ymdLabel(x.ex_date))}`).join(' · ')}.` : 'No dividends since Sept 22.'}
-      ${nx ? ` Next ${term('exdate', 'ex-dividend date')}: <b>${esc(ymdLabel(nx.date))}</b>${nx.amount ? ` ($${esc(nx.amount)} a share)` : ''}.` : ''}
+    <div class="ldiv">${divs.length ? `Dividends: ${divs.map(x => `${fmtPerShare(x.per_share)}/share${d ? ` = ${fmtUsd(Number(x.amount), true)}` : ''}, ${esc(x.status_text || ymdLabel(x.ex_date))}`).join(' · ')}.` : 'No dividends since Sept 22.'}
+      ${nx ? ` Next ${term('exdate', 'ex-dividend date')}: <b>${esc(ymdLabel(nx.date))}</b>${nx.amount ? ` (${esc(fmtPerShare(nx.amount))} a share)` : ''}.` : ''}
       <a href="${link(`holding.html?s=${encodeURIComponent(h.symbol)}`)}">Chart, trades, targets and news →</a></div></div>`;
 }
 
@@ -259,7 +264,7 @@ function renderHoldings() {
   const ps = projectionStatus(b, new Map(S.rows.map(r => [r.symbol, r.price])), newestQuote(P.quotes.items));
   const proj = new Map((ps?.rows || []).map(r => [r.symbol, r]));
   const D = X.daily;
-  const contrib = D ? linkedContrib(D.ret, D.contrib, 0, D.ret.length - 1 - (D.live ? 1 : 0)).bySymbol : {};
+  const contrib = sinceContrib(D);   // dividends included: the same figure as the holding page and performance
   const maxW = Math.max(...S.rows.map(r => r.weight));
   segmented($('c-group'), [{ v: 'none', label: 'None' }, ...(hasSectors(P) ? [{ v: 'sector', label: 'Sector' }] : []), { v: 'industry', label: 'Industry' }], group, v => { group = v; state.set({ group }); renderHoldings(); }, 'Group by');
   segmented($('c-show'), [{ v: 'all', label: 'All' }, { v: 'up', label: 'Gainers' }, { v: 'down', label: 'Losers' }, { v: 'picks', label: 'Stock picks' }], show, v => { show = v; state.set({ show }); renderHoldings(); }, 'Show');
@@ -314,7 +319,7 @@ function renderHoldings() {
   // phone list
   $('hlist').innerHTML = rows.map(r => `<details class="hitem" ${open.has(r.symbol) ? 'open' : ''} data-s="${esc(r.symbol)}"><summary>
       <div class="a"><b>${sym(r.symbol)}${tagFor(r)}</b><span>${nm(r)} · ${fmtWeight(r.weight)}${group !== 'none' ? ` · ${esc(groupOf(r, group))}` : ''}</span></div>
-      ${sparkline((r.spark || []).concat([r.price]), { w: 72, h: 28, stroke: 1.5 })}
+      ${sparkline((r.spark || []).concat([r.price]), { w: 72, h: 28, stroke: 1.5, base: Number(r.avg_cost) })}
       <div class="c"><b>$${fmtPrice(r.price)}</b><span class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct)}</span></div></summary>
       <div class="more"><div class="kv">${d ? `<div><span>Value</span><b>${fmtUsd(r.value)}</b></div><div><span>Shares</span><b>${Number(r.shares)}</b></div>` : ''}
         <div><span>Avg cost</span><b>$${fmtPrice(Number(r.avg_cost))}</b></div><div><span>Gain</span><b class="${dir(r.costPct)}">${fmtPct(r.costPct, 1)}</b></div>
@@ -323,7 +328,7 @@ function renderHoldings() {
         ${lotsTable(r, d).replace('class="lots-in"', 'class="lots-in" style="padding:12px 0 0"')}</div></details>`).join('') || `<p class="empty-note">No holding matches “${esc(q)}”.</p>`;
   $('hlist').querySelectorAll('details').forEach(x => x.addEventListener('toggle', () => { x.open ? open.add(x.dataset.s) : open.delete(x.dataset.s); state.set({ open: [...open] }); }));
   $('hold-aside').textContent = `${rows.length} of ${S.rows.length} holdings · click a row for its lots`;
-  $('hold-note').innerHTML = `"Today" is the stock's own move. Gain compares the price with our average cost; the dashed line on each sparkline is that average cost. Contribution: percentage points each holding added to the club's return since Sept 22 (they add up to the total; <a href="${link('performance.html')}">performance</a>).${(P.watch || []).length ? ` Sold in the last 90 days and still priced: ${P.watch.map(w => `<a href="${link(`holding.html?s=${encodeURIComponent(w.symbol)}`)}">${sym(w.symbol)}</a>`).join(', ')}.` : ''}`;
+  $('hold-note').innerHTML = `"Today" is the stock's own move. Gain compares the price with our average cost; the dashed line on each sparkline is that average cost. Contribution: percentage points each holding added to the club's return since Sept 22, dividends included (they add up to the total; <a href="${link('performance.html')}">performance</a>).${(P.watch || []).length ? ` Sold in the last 90 days and still priced: ${P.watch.map(w => `<a href="${link(`holding.html?s=${encodeURIComponent(w.symbol)}`)}">${sym(w.symbol)}</a>`).join(', ')}.` : ''}`;
 }
 $('q').addEventListener('input', () => { state.set({ q: $('q').value.trim() }); renderHoldings(); applyLearn($('rows')); });
 palette.extra.push({ group: 'Actions', label: 'Filter holdings', sub: 'focus the holdings filter', run: () => { $('q').focus(); $('q').scrollIntoView({ block: 'center' }); } });

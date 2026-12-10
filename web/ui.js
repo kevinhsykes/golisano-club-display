@@ -1,12 +1,15 @@
 // Drawing helpers shared by the TV and the web pages. Everything returns SVG markup strings sized by a
 // viewBox, so one function serves a 1920x1080 slide and a 390-wide phone. No dependencies.
-import { fmtShortDate } from './core.js';
+import { fmtShortDate, ratingsCount } from './core.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const r1 = x => Math.round(x * 10) / 10;
 
 // ---------- sparkline ----------
 export function sparkline(values, { w = 240, h = 56, stroke = 3, base = null, cls = '' } = {}) {
+  // base is a price (average cost, buy or sale price): one that is missing (NaN from Number(undefined))
+  // or 0 (Number(null)) is left out, instead of blanking the line (NaN range) or squashing it (0 to price).
+  if (!(Number.isFinite(base) && base > 0)) base = null;
   const ys = values.filter(Number.isFinite);
   if (ys.length < 2) return `<svg viewBox="0 0 ${w} ${h}" class="spark ${cls}"></svg>`;
   let lo = Math.min(...ys), hi = Math.max(...ys);
@@ -181,6 +184,7 @@ export function treemap(items, x, y, w, h) {
 
 // Diverging colour for a day move: -3% .. +3% from red through slate to green.
 export function moveColor(x, { max = 0.03 } = {}) {
+  if (!Number.isFinite(x)) return 'rgb(38,48,64)';   // no move on record: the neutral middle, never rgb(NaN,...)
   const t = Math.max(-1, Math.min(1, x / max));
   const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
   const mid = [38, 48, 64], up = [22, 150, 98], down = [196, 52, 64];
@@ -202,14 +206,17 @@ export function outlookSvg(rows, { w, rowH = 28, labelW = 120, lo = -0.3, hi = 1
   sorted.forEach((r, i) => {
     const y = top + i * rowH + rowH / 2;
     s += `<text class="lbl" x="0" y="${r1(y + 4.5)}">${esc(r.symbol.replace('/', '.'))}</text>`;
-    if (r.beta !== null && labelW > 90) s += `<text class="lbl2" x="${x0 - 12}" y="${r1(y + 4)}" text-anchor="end">β ${r.beta.toFixed(2)}</text>`;
+    // beta, capm and implied are null or a number (core.projectionStatus); != null also covers a caller
+    // that leaves one out.
+    if (r.beta != null && Number.isFinite(r.beta) && labelW > 90) s += `<text class="lbl2" x="${x0 - 12}" y="${r1(y + 4)}" text-anchor="end">β ${r.beta.toFixed(2)}</text>`;
     if (r.target) {
       const l = Number(r.target.low) / Number(r.price) - 1, h = Number(r.target.high) / Number(r.price) - 1;
-      s += `<line class="rng" x1="${r1(X(l))}" x2="${r1(X(h))}" y1="${r1(y)}" y2="${r1(y)}"/>`;
+      if (Number.isFinite(l) && Number.isFinite(h)) s += `<line class="rng" x1="${r1(X(l))}" x2="${r1(X(h))}" y1="${r1(y)}" y2="${r1(y)}"/>`;
       if (h > hi) s += `<text class="clip" x="${r1(x1 + 3)}" y="${r1(y + 4.5)}">›</text>`;
-      s += `<circle class="an" cx="${r1(X(r.implied))}" cy="${r1(y)}" r="${rowH * 0.24}"><title>${esc(r.symbol)}: analysts ${(r.implied * 100).toFixed(1)}% (${r.target.buy + r.target.hold + r.target.sell} ratings)</title></circle>`;
+      const n = ratingsCount(r.target);
+      if (r.implied != null && Number.isFinite(r.implied)) s += `<circle class="an" cx="${r1(X(r.implied))}" cy="${r1(y)}" r="${rowH * 0.24}"><title>${esc(r.symbol)}: analysts ${(r.implied * 100).toFixed(1)}%${n === null ? '' : ` (${n} ratings)`}</title></circle>`;
     } else s += `<text class="lbl2" x="${r1(x1)}" y="${r1(y + 4)}" text-anchor="end">${r.symbol === 'SPY' ? 'fund: no target' : 'no target listed'}</text>`;
-    if (r.capm !== null) { const c = X(r.capm), z = rowH * 0.17; s += `<rect class="cp" x="${r1(c - z)}" y="${r1(y - z)}" width="${r1(2 * z)}" height="${r1(2 * z)}" transform="rotate(45 ${r1(c)} ${r1(y)})"/>`; }
+    if (r.capm != null && Number.isFinite(r.capm)) { const c = X(r.capm), z = rowH * 0.17; s += `<rect class="cp" x="${r1(c - z)}" y="${r1(y - z)}" width="${r1(2 * z)}" height="${r1(2 * z)}" transform="rotate(45 ${r1(c)} ${r1(y)})"/>`; }
   });
   return s + '</svg>';
 }

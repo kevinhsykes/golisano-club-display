@@ -1061,3 +1061,93 @@ test('TV ?panel= and ?chart= pick the chart mode: the line by default, bars only
   assert.deepEqual(tvChartMode('movers', 'months'), { panel: 'movers', chart: 'months' });
   assert.deepEqual(tvChartMode('h2', 'nonsense'), { panel: 'h2', chart: 'line' });
 });
+
+// ---------- guards found by the local-model UI audit (Dec 10, 2026) ----------
+import { fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, fmtShortDate, fmtDay, fmtTime, MISSING,
+  moveHeadline, legSides, topAndBottom, ratingsCount, projectionStatus } from '../web/core.js';
+import { sparkline, moveColor, outlookSvg } from '../web/ui.js';
+
+test('formatters print a dash for a figure the payload does not carry, never NaN or a fake +0%', () => {
+  for (const x of [null, undefined, NaN, Infinity, -Infinity, '']) {
+    for (const f of [fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare]) assert.equal(f(x), MISSING, `${f.name}(${x})`);
+  }
+  assert.equal(fmtPct(0.0123, 1), '+1.2%');
+  assert.equal(fmtPct('-0.40', 0), '−40%');
+  assert.equal(fmtPrice('307.155'), '307.16');
+  assert.equal(fmtDollarPrice(96.03), '$96.03');
+  assert.equal(fmtUsd(4.32, true), '$4.32');
+  assert.equal(fmtPerShare('0.16875'), '$0.169');
+  assert.equal(fmtPerShare('1.5'), '$1.50');
+});
+
+test('dates not on record print a dash instead of throwing RangeError', () => {
+  for (const f of [fmtShortDate, fmtDay, fmtTime]) {
+    assert.equal(f(NaN), MISSING);
+    assert.equal(f(Date.parse('undefinedT16:00:00Z')), MISSING);
+    assert.equal(f(new Date('nope')), MISSING);
+  }
+  assert.equal(fmtShortDate(Date.parse('2026-12-09T16:00:00Z')), 'Dec 9');
+});
+
+test('a day that bought and sold one symbol is not "We made no trades", and both pages put it on the buy side', () => {
+  const leg = (symbol, kind) => ({ symbol, name: symbol, kind, trades: [{ type: 'buy', price: '1' }, { type: 'sell', price: '1' }] });
+  assert.equal(moveHeadline({ legs: [leg('AAPL', 'mixed')] }), 'We bought and sold AAPL.');
+  assert.match(moveHeadline({ legs: [leg('MSFT', 'exit'), leg('AAPL', 'mixed')] }), /^We sold MSFT, and bought and sold AAPL\.$/);
+  const m = { legs: [leg('MSFT', 'exit'), leg('SPY', 'trim'), leg('AAPL', 'mixed'), leg('MU', 'open'), leg('NVDA', 'add')] };
+  const { sold, bought } = legSides(m);
+  assert.deepEqual(sold.map(l => l.symbol), ['MSFT', 'SPY']);
+  assert.deepEqual(bought.map(l => l.symbol), ['AAPL', 'MU', 'NVDA']);
+  assert.equal(sold.length + bought.length, m.legs.length, 'every leg is shown on one side');
+});
+
+test('biggest and smallest movers never list one holding twice', () => {
+  const rows = ['A', 'B', 'C', 'D'];
+  const { top, bottom } = topAndBottom(rows, 3);
+  assert.deepEqual(top, ['A', 'B', 'C']);
+  assert.deepEqual(bottom, ['D']);
+  assert.equal(new Set([...top, ...bottom]).size, top.length + bottom.length);
+  assert.deepEqual(topAndBottom(['A', 'B', 'C', 'D', 'E', 'F', 'G'], 3).bottom, ['G', 'F', 'E']);
+  assert.deepEqual(topAndBottom([], 3), { top: [], bottom: [] });
+});
+
+test('ratings count: null when the target has no buy/hold/sell split (Sept 22 baseline shape)', () => {
+  assert.equal(ratingsCount({ buy: 15, hold: 8, sell: 6 }), 29);
+  assert.equal(ratingsCount({ mean: '346', analysts: 44 }), null);
+  assert.equal(ratingsCount(null), null);
+  assert.equal(ratingsCount({ buy: 3 }), 3);
+});
+
+test('projection rows: a field the record leaves out is null, not NaN', () => {
+  const p = full();
+  const rec = structuredClone(p.projections.at(-1));
+  for (const h of rec.holdings) { delete h.beta; delete h.capm_return; delete h.implied_return; }
+  const ps = projectionStatus({ ...p, projections: [rec] }, new Map(), Date.now());
+  assert.ok(ps.rows.every(r => r.beta === null && r.capm === null && r.implied === null));
+  assert.equal(ps.port.beta.value, null);
+  const svg = outlookSvg(ps.rows, { w: 700 });
+  assert.doesNotMatch(svg, /NaN|undefined/);
+});
+
+test('outlook dots: no "NaN ratings" for a target without a buy/hold/sell split', () => {
+  const rows = [{ symbol: 'AAPL', price: '300', beta: 1.1, capm: 0.08, implied: 0.1, target: { low: '250', high: '400', mean: '330', analysts: 40 } }];
+  const svg = outlookSvg(rows, { w: 700 });
+  assert.doesNotMatch(svg, /NaN|undefined/);
+  assert.match(svg, /AAPL: analysts 10\.0%</);
+});
+
+test('sparkline: a missing or zero base price is left out, so the line still draws', () => {
+  const vals = [10, 11, 12, 11.5];
+  for (const base of [NaN, Number(undefined), Number(null), null]) {
+    const s = sparkline(vals, { base });
+    assert.doesNotMatch(s, /NaN/, `base ${base}`);
+    assert.doesNotMatch(s, /spark-base/);
+    assert.match(s, /class="spark-line" d="M/);
+  }
+  assert.match(sparkline(vals, { base: 10.5 }), /spark-base/);
+});
+
+test('day-move colour: a missing move is the neutral colour, never rgb(NaN,...)', () => {
+  for (const x of [NaN, undefined, null, Infinity]) assert.equal(moveColor(x), 'rgb(38,48,64)');
+  assert.equal(moveColor(0), 'rgb(38,48,64)');
+  assert.notEqual(moveColor(0.03), moveColor(-0.03));
+});

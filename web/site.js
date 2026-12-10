@@ -224,16 +224,26 @@ export const palette = {
         let i = opts.findIndex(o => o.getAttribute('aria-selected') === 'true');
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); i = Math.max(0, Math.min(opts.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))); palette.sel(i); }
         else if (e.key === 'Enter') { e.preventDefault(); opts[i]?.click(); }
-        else if (e.key === 'Escape') { e.preventDefault(); palette.close(); }
       });
+      // Escape closes from anywhere in the dialog (a result row too), not only from the input.
+      dlg.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); palette.close(); } });
     }
+    if (!dlg.contains(document.activeElement)) palette._ret = document.activeElement;
     dlg.hidden = false;
     document.documentElement.classList.add('modal-open');
     $('cmdk-q').value = q;
     palette.draw();
     $('cmdk-q').focus();
   },
-  close() { const d = $('cmdk'); if (d) d.hidden = true; document.documentElement.classList.remove('modal-open'); },
+  close() {
+    const d = $('cmdk');
+    if (d) d.hidden = true;
+    document.documentElement.classList.remove('modal-open');
+    // back to where the reader was (the search button, a chart), not the top of the page
+    const r = palette._ret; palette._ret = null;
+    if (r && r !== document.body && r.isConnected && typeof r.focus === 'function') r.focus();
+  },
+  isOpen() { const d = $('cmdk'); return !!d && !d.hidden; },
   sel(i) {
     const opts = [...document.querySelectorAll('#cmdk .cmdk-item')];
     opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
@@ -274,8 +284,9 @@ function installKeys() {
   let g = 0;
   addEventListener('keydown', e => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('cmdk') && !$('cmdk').hidden ? palette.close() : palette.open(); return; }
-    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.isOpen() ? palette.close() : palette.open(); return; }
+    // The search dialog is modal: page shortcuts (t, l, g, /) must not act behind it.
+    if (typing || e.metaKey || e.ctrlKey || e.altKey || palette.isOpen()) return;
     if (Date.now() - g < 1200) {
       g = 0;
       const p = PAGES.find(x => x[2] === e.key.toLowerCase());
@@ -297,6 +308,14 @@ export function toast(msg) {
   if (!t) { t = el('div', { id: 'toast', class: 'toast', role: 'status' }); document.body.append(t); }
   t.textContent = msg; t.classList.add('on');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+// Run a page's sections one at a time: one that throws (or rejects) must not blank the sections after
+// it. The error still goes to the console, where tools/screens.py and the checks catch it.
+export function sections(...fns) {
+  for (const f of fns) {
+    try { const r = f(); if (r && typeof r.catch === 'function') r.catch(e => console.error(e)); } catch (e) { console.error(e); }
+  }
 }
 
 // ---------- data ----------
