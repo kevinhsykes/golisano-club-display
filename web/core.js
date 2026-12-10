@@ -127,11 +127,26 @@ export function freshness(items, status, now, delayMinutes = 0) {
 }
 
 // ---------- portfolio math ----------
-// Full payload: integer cents x whole shares, exact. Public payload: relative units.
+// Full payload: integer cents x whole shares, exact. Public payload: approximate (payload.approx,
+// build.py public_view): weights and gains rounded once per holdings period, moved by live prices.
+
+// The public payload's model: each holding's size in "share of the portfolio at the reference
+// prices" units, so size x price adds up to 1 at those prices. Null for the full payload.
+export function approxModel(payload) {
+  const a = payload.amounts !== 'shown' && payload.approx;
+  if (!a) return null;
+  const ref = a.ref.prices;
+  const wsum = payload.holdings.reduce((t, h) => t + Number(h.weight), 0);
+  const size = new Map(payload.holdings.map(h => [h.symbol, Number(h.weight) / wsum / Number(ref[h.symbol])]));
+  const avg = new Map(payload.holdings.map(h => [h.symbol, Number(ref[h.symbol]) / (1 + Number(h.gain_at_ref))]));
+  return { a, ref, size, avg };
+}
 
 export function compute(payload) {
   const quotes = new Map(payload.quotes.items.map(q => [q.symbol, q]));
   const dollars = payload.amounts === 'shown';
+  const model = approxModel(payload);
+  if (model) return computeApprox(payload, quotes, model);
   const tradeSize = t => Number(dollars ? t.shares : t.shares_units);
   const rows = payload.holdings.map(h => {
     const q = quotes.get(h.symbol);
@@ -182,6 +197,40 @@ export function compute(payload) {
   };
 }
 
+// Public payload: the same summary from the rounded weights. No trade sizes are known, so a holding's
+// day is the stock's move, and a position bought today counts from yesterday's close.
+function computeApprox(payload, quotes, model) {
+  const rows = payload.holdings.map(h => {
+    const q = quotes.get(h.symbol);
+    const price = Number(q.price), prev = Number(q.previous_close);
+    const size = model.size.get(h.symbol), avg = model.avg.get(h.symbol);
+    const value = size * price, openValue = size * prev, cost = size * avg;
+    return {
+      ...h, avg_cost: avg, price, prev, value, prevValue: openValue, openValue, boughtValue: 0, proceeds: 0, cost,
+      dayChange: price - prev, stockDayPct: price / prev - 1, dayValue: value - openValue, dayPct: price / prev - 1,
+      gainValue: value - cost, costPct: price / avg - 1, asOf: Date.parse(q.provider_update_at_utc),
+      boughtToday: false, tradedToday: false, ...positionNotes(h, price),
+    };
+  });
+  const sum = k => rows.reduce((a, r) => a + r[k], 0);
+  const total = sum('value'), cost = sum('cost'), dayBase = sum('openValue');
+  rows.forEach(r => { r.weight = r.value / total; });
+  const spy = rows.find(r => r.symbol === 'SPY');
+  return {
+    rows, dollars: false, approx: true, total, cost,
+    dayChange: sum('dayValue'), dayPct: sum('dayValue') / dayBase, dayBase,
+    gain: total - cost, gainPct: total / cost - 1,
+    spyDayPct: spy ? spy.stockDayPct : null,
+  };
+}
+
+// Formatters that say a figure is approximate (public payload): "≈5%" for a weight, "≈+12%" for a
+// holding's gain (rounded to 1%), "≈−3.2%" for a portfolio figure. Exact figures keep the usual ones.
+export const fmtWeightFor = s => (s.approx ? x => `≈${Math.round(x * 100)}%` : fmtWeight);
+export const fmtPctFor = (s, digits = 2) => (s.approx ? x => `≈${fmtPct(x, Math.min(digits, 1))}` : x => fmtPct(x, digits));
+export const fmtHoldingPctFor = s => (s.approx ? x => `≈${fmtPct(x, 0)}` : x => fmtPct(x, 1));
+export const fmtAvgCostFor = s => (s.approx ? x => `≈$${Number(x.toPrecision(3)).toLocaleString('en-US')}` : x => `$${fmtPrice(x)}`);
+
 // New positions and stop-loss rules recorded with a buy (build.py: holdings[].opened / .stop).
 // sinceBuy: price vs the first buy price. stopGap: how far the price is above the stop, as a
 // share of the price (0.12 = the stop is 12% below). stopLevel: ok | near (within 5%) | hit.
@@ -209,6 +258,8 @@ export const isNew = (r, now, days = 14) => r.openedAt !== undefined && now - r.
 // (history[].twr); the live link uses the trades recorded after the last saved point, so money
 // added for a purchase never shows up as gain.
 export function sinceStatement(payload, summary) {
+  const model = summary.approx && approxModel(payload);
+  if (model) return (1 + Number(model.a.twr)) * summary.total - 1;     // total is 1 at the reference prices
   const hist = payload.history;
   const last = hist[hist.length - 1];
   const dollars = summary.dollars;
@@ -323,6 +374,14 @@ export function costBasisStory(w, estimated = false, boughtEstimated = false) {
 // Gain including sales: unrealized gain on what we hold plus gain realized by sales up to the
 // newest quote. The percent is over the net money put in (see below).
 export function totalGain(payload, summary) {
+  const model = summary.approx && approxModel(payload);
+  if (model) {
+    // Over the net money put in, from the rounded gain at the reference prices. Realized gain is in it.
+    const pct = (1 + Number(model.a.gain)) * summary.total - 1;
+    const share = model.a.realized_share;
+    return { gain: pct, pct, realized: null, soldCost: null, realizedShare: share === null || share === undefined ? null : Number(share),
+      estimated: (payload.trades || []).some(t => t.type === 'sell' && t.estimated) };
+  }
   const newest = newestQuote(payload.quotes.items), d = summary.dollars;
   const sold = (payload.realized || []).filter(r => Date.parse(r.executed_at_utc) <= newest);
   const realized = sold.reduce((a, r) => a + Number(d ? r.gain : r.gain_units), 0);
@@ -335,18 +394,17 @@ export function totalGain(payload, summary) {
 
 // History as {t, y} points: dollars when shown, otherwise an index (statement = 100).
 // A live point is appended when quotes are newer than the last saved observation.
-// Public payload: units = shares / total cost, so statement.units_value is the
-// statement value in the same units and the index is total / units_value x 100.
 export function historySeries(payload, summary) {
+  // Public payload: the time-weighted return as an index (statement = 100); it has no value series.
   const pts = payload.history.map(h => ({
     t: Date.parse(h.as_of_utc),
-    y: summary.dollars ? Number(h.value) : Number(h.index),
+    y: summary.dollars ? Number(h.value) : 100 * (1 + Number(h.twr)),
     kind: h.kind,
   }));
   const newest = newestQuote(payload.quotes.items);
   const last = pts[pts.length - 1];
   if (!last || newest > last.t + 60000) {
-    const y = summary.dollars ? summary.total : (summary.total / Number(payload.statement.units_value)) * 100;
+    const y = summary.dollars ? summary.total : 100 * (1 + sinceStatement(payload, summary));
     pts.push({ t: newest, y, kind: 'live' });
   }
   return pts;
@@ -455,10 +513,11 @@ export function lineChart(points, { width, height, pad = 40, left: leftPad, unit
 // SPY position (the IPS benchmark), and the stock picks without SPY. Each point uses the cost
 // and SPY position held at that moment (build.py), so a new buy does not move earlier points.
 // Statement purchase dates are unknown, so this is unrealized gain on what was paid, not a
-// same-period benchmark return. Works for both payloads (the public one is in relative units).
+// same-period benchmark return. The public payload has its own (comparisonApprox).
 export function comparisonSeries(payload, summary) {
   const spyH = payload.holdings.find(h => h.symbol === 'SPY');
   const tg = totalGain(payload, summary);
+  if (summary.approx) return comparisonApprox(payload, summary, tg, spyH);
   if (!spyH) {
     // No SPY position (sold out): only the portfolio line.
     const pts = payload.history.map(h => ({ t: Date.parse(h.as_of_utc), y: (Number(summary.dollars ? h.value : (Number(h.index) / 100) * Number(payload.statement.units_value))
@@ -494,6 +553,26 @@ export function comparisonSeries(payload, summary) {
     { name: 'Stock picks', cls: 'picks',
       points: pts.map(p => ({ t: p.t, live: p.live, y: (p.total - p.spy * p.spySize) / (p.cost - p.spySize * p.spyAvg) - 1 })) },
   ];
+}
+
+// Public payload: build.py saved each point's model gains (gain, spy_gain, picks_gain); the live point
+// moves the rounded figures at the reference prices by today's prices.
+function comparisonApprox(payload, summary, tg, spyH) {
+  const model = approxModel(payload);
+  const newest = newestQuote(payload.quotes.items);
+  const hist = payload.history;
+  const live = !hist.length || newest > Date.parse(hist[hist.length - 1].as_of_utc) + 60000;
+  const line = (name, cls, key, now) => ({ name, cls, points: [
+    ...hist.filter(h => h[key] !== undefined).map(h => ({ t: Date.parse(h.as_of_utc), y: Number(h[key]) })),
+    ...(live ? [{ t: newest, live: true, y: now }] : []) ] });
+  const port = line('Portfolio', 'port', 'gain', tg.pct);
+  if (!spyH || model.a.picks_gain === null) return [port];
+  const picks = summary.rows.filter(r => r.symbol !== 'SPY');
+  const pv = picks.reduce((a, r) => a + r.value, 0);
+  const p0 = picks.reduce((a, r) => a + model.size.get(r.symbol) * Number(model.ref[r.symbol]), 0);
+  const spyRow = summary.rows.find(r => r.symbol === 'SPY');
+  return [port, line('SPY position', 'spy', 'spy_gain', spyRow.costPct),
+    line('Stock picks', 'picks', 'picks_gain', (1 + Number(model.a.picks_gain)) * pv / p0 - 1)];
 }
 
 // Same-period comparison since the Sept 22 statement, both lines from 0%:

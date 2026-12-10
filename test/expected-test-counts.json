@@ -1,5 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 69,
-  "python": 106
+  "python": 125,
+  "why_last_change": "PR #60 raised python to 125: test/test_public_privacy.py adds 9 attack tests on the public payload (node stays 69: its public tests were rewritten, not added)."
 }

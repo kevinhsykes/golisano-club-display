@@ -315,7 +315,7 @@ import { selectNews, ago,
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el, costBasisWalk,
   raceData, chartStatusKey, raceWindow, drawRace, weekBase, gapText, gapSigned, gapTrend, pointWhen, pct1, mdLabel,
   monthData, drawMonths, monthHeadline, monthLead, monthSpoken, webChartView,
-  sinceStatement, spySinceStatement, isNew, totalGain,
+  sinceStatement, spySinceStatement, isNew, totalGain, fmtWeightFor, fmtPctFor, fmtHoldingPctFor, fmtAvgCostFor,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate,
   STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
 } from './core.js';
@@ -333,6 +333,9 @@ if (params.get('theme')) document.documentElement.dataset.theme = params.get('th
 const now = () => CONFIG.now || new Date();
 const $ = id => document.getElementById(id);
 let payload, sortKey = 'weight', sortDir = -1;
+// Weight formatter for the payload on screen: "≈5%" for the approximate public payload (see setFormats).
+let fw = fmtWeight;
+const setFormats = s => { fw = fmtWeightFor(s); };
 let bootVersion = null;
 
 async function boot() {
@@ -405,7 +408,9 @@ function costKpi(s) {
 }
 
 function renderKpis(s, dollars) {
+  setFormats(s);
   const { fr, newest } = renderStatus();
+  const P = fmtPctFor(s);     // "≈" and one decimal for the approximate public payload
   const when = fr.level === 'live' ? 'Today' : `Day change, ${fmtShortDate(newest)}`;
   const since = sinceStatement(payload, s);
   const spySince = spySinceStatement(payload);
@@ -423,9 +428,9 @@ function renderKpis(s, dollars) {
     kpi(when, `${arrow(s.dayChange)} ${fmtSignedUsd(s.dayChange)}`, s.dayChange, fmtPct(s.dayPct)),
     kpi('Gain vs cost', fmtSignedUsd(tg.gain), tg.gain, tg.realized ? `${fmtPct(tg.pct)} · incl. ${fmtSignedUsd(tg.realized)} realized` : fmtPct(tg.pct)),
   ] : [
-    kpi('Gain vs cost', fmtPct(tg.pct), tg.pct),
-    kpi(when, `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, s.dayPct),
-    kpi('Return, all saved history', fmtPct(since), since),
+    kpi('Gain vs cost', P(tg.pct), tg.pct, s.approx ? 'approximate' : null, true),
+    kpi(when, `${arrow(s.dayPct)} ${P(s.dayPct)}`, s.dayPct, s.approx ? 'approximate' : null, true),
+    kpi('Return, all saved history', P(since), since, s.approx ? 'approximate, time-weighted' : null, true),
   ];
   const sec = [spyDay, ...(dollars ? [costKpi(s), kpi('Club, all saved history', fmtPct(since), since, 'time-weighted; purchases are not gain', true)] : []), ...spyKpi, ...betaKpi(kpi)];
   $('kpis').replaceChildren(el('div', { class: 'pri' }, pri), el('div', { class: 'sec' }, sec));
@@ -440,7 +445,7 @@ function betaKpi(kpi) {
   const excl = Number(r.excluded_weight || 0);
   const plain = r.portfolio_beta == null ? 'not enough price history yet'
     : `when the S&P 500 moves 1%, our holdings have tended to move about ${b}% (past year, daily)`
-      + (excl > 0 ? `; leaves out ${fmtWeight(excl)} of holdings (${r.excluded_symbols.map(x => x.replace('/', '.')).join(', ')}) with under a half-year of prices` : '');
+      + (excl > 0 ? `; leaves out ${fw(excl)} of holdings (${r.excluded_symbols.map(x => x.replace('/', '.')).join(', ')}) with under a half-year of prices` : '');
   const card = kpi('Portfolio beta', b, undefined, plain, true);
   card.classList.add('beta');
   card.title = `Beta vs ${r.market}, ${r.window_start} to ${r.window_end}: ${r.method}`;
@@ -676,7 +681,7 @@ function renderNew(s, dollars) {
     el('div', { class: 'grid' },
       stat('Bought at', `$${fmtPrice(r.buyPrice)}`), stat('Now', `$${fmtPrice(r.price)}`),
       stat('Since we bought', `${arrow(r.sinceBuy)} ${fmtPct(r.sinceBuy, 1)}`, r.sinceBuy),
-      dollars ? stat(`${r.shares} shares, worth`, fmtUsd(r.value)) : stat('Weight', fmtWeight(r.weight))),
+      dollars ? stat(`${r.shares} shares, worth`, fmtUsd(r.value)) : stat('Weight', fw(r.weight))),
     r.stopPrice === undefined ? null : el('div', { class: 'stop' }, [
       el('div', { class: r.stopLevel === 'hit' ? 'down' : r.stopLevel === 'near' ? 'warn-text' : '' },
         r.stopLevel === 'hit' ? `At or below the stop, $${fmtPrice(r.stopPrice)}` : `Stop $${fmtPrice(r.stopPrice)}: ${(r.stopGap * 100).toFixed(1)}% below the price`),
@@ -713,6 +718,8 @@ let phoneView = 'today';
 function renderTable(s, dollars) {
   const t = now().getTime();
   const tg = totalGain(payload, s);
+  setFormats(s);
+  const fh = fmtHoldingPctFor(s), fa = fmtAvgCostFor(s), P = fmtPctFor(s);
   // [key, label, cell text, class (string or function of the row), visibility class, header tooltip]
   // Body, header and footer all read this one list, so their cells always line up.
   const cols = [
@@ -727,24 +734,24 @@ function renderTable(s, dollars) {
       'The club\'s own day on this holding. A position bought today counts from the buy price, so it can differ from the stock\'s move.'],
     ['stockDayPct', 'Stock day %', r => `${arrow(r.stockDayPct)} ${fmtPct(r.stockDayPct)}`, r => dir(r.stockDayPct), 'hide-ph',
       'The stock\'s own move since the previous close, whatever we paid.'],
-    ['avg_cost', 'Avg cost', r => `$${fmtPrice(Number(r.avg_cost))}`, null, 'hide-ph hide-md'],
+    ['avg_cost', 'Avg cost', r => fa(Number(r.avg_cost)), null, 'hide-ph hide-md'],
     // Only adopted stop-losses reach the holdings; the column appears only when one exists.
     ...(s.rows.some(r => r.stopPrice !== undefined) ? [['stopPrice', 'Stop', r => (r.stopPrice === undefined ? '' : `$${fmtPrice(r.stopPrice)}`),
       r => (r.stopLevel === 'hit' ? 'down' : r.stopLevel === 'near' ? 'warn-text' : null), 'hide-ph']] : []),
     ...(dollars ? [['cost', 'Cost basis', r => fmtUsd(r.cost, true), null, 'hide-ph hide-md'], ['value', 'Value', r => fmtUsd(r.value, true), null, 'ph-weight'],
       ['gainValue', 'Gain $', r => fmtSignedUsd(r.gainValue, true), r => dir(r.gainValue), 'ph-gain']] : []),
-    ['costPct', 'Gain %', r => fmtPct(r.costPct, 1), r => dir(r.costPct), 'ph-gain'],
-    ['weight', 'Weight', r => fmtWeight(r.weight), null, 'ph-weight'],
+    ['costPct', 'Gain %', r => fh(r.costPct), r => dir(r.costPct), 'ph-gain'],
+    ['weight', 'Weight', r => fw(r.weight), null, 'ph-weight'],
     ...(payload.risk ? [['beta', 'Beta', r => fmtBeta(r.beta), null, 'ph-beta',
       'How much the stock has tended to move when the S&P 500 (SPY) moves 1%: past year of daily closes. 1.00 moves with the market; a dash means under a half-year of prices.']] : []),
   ];
   // Position weight, not look-through exposure: SPY itself holds hundreds of stocks.
   const spyW = s.rows.filter(r => r.symbol === 'SPY').reduce((a, r) => a + r.weight, 0), picks = s.rows.filter(r => r.symbol !== 'SPY').length;
   $('split').replaceChildren(...(spyW > 0 && picks ? [
-    el('div', { class: 'track', role: 'img', 'aria-label': `S&P 500 fund ${fmtWeight(spyW)} of holdings, ${picks} stock pick${picks === 1 ? '' : 's'} ${fmtWeight(1 - spyW)}` }, el('i', { style: `width:${spyW * 100}%` })),
+    el('div', { class: 'track', role: 'img', 'aria-label': `S&P 500 fund ${fw(spyW)} of holdings, ${picks} stock pick${picks === 1 ? '' : 's'} ${fw(1 - spyW)}` }, el('i', { style: `width:${spyW * 100}%` })),
     el('div', { class: 'legend' },
-      el('span', {}, el('i', { style: 'background:var(--spy, #3f7fd0)' }), el('b', {}, fmtWeight(spyW)), ' S&P 500 fund (SPY)'),
-      el('span', {}, el('i', { style: 'background:var(--picks, #7a5fc0)' }), el('b', {}, fmtWeight(1 - spyW)), ` ${picks} stock pick${picks === 1 ? '' : 's'}`)),
+      el('span', {}, el('i', { style: 'background:var(--spy, #3f7fd0)' }), el('b', {}, fw(spyW)), ' S&P 500 fund (SPY)'),
+      el('span', {}, el('i', { style: 'background:var(--picks, #7a5fc0)' }), el('b', {}, fw(1 - spyW)), ` ${picks} stock pick${picks === 1 ? '' : 's'}`)),
   ] : []));
   // Phone only: one pair of columns at a time beside symbol and price. Choosing a view also sorts by it,
   // so the column that sets the order is always one of the columns on screen.
@@ -759,8 +766,8 @@ function renderTable(s, dollars) {
   // Totals row: sums for dollar columns, portfolio-level percents. Gain cells are unrealized only.
   const totals = {
     symbol: 'Total', dayValue: fmtSignedUsd(s.dayChange, true),
-    dayPct: `${arrow(s.dayPct)} ${fmtPct(s.dayPct)}`, cost: fmtUsd(s.cost, true), value: fmtUsd(s.total, true),
-    gainValue: fmtSignedUsd(s.gain, true), costPct: fmtPct(s.gainPct, 1), weight: '100.0%',
+    dayPct: `${arrow(s.dayPct)} ${P(s.dayPct)}`, cost: fmtUsd(s.cost, true), value: fmtUsd(s.total, true),
+    gainValue: fmtSignedUsd(s.gain, true), costPct: s.approx ? P(s.gainPct) : fmtPct(s.gainPct, 1), weight: s.approx ? '100%' : '100.0%',
     beta: payload.risk ? fmtBeta(payload.risk.portfolio_beta) : '',
   };
   const tdir = { dayValue: s.dayChange, dayPct: s.dayPct, gainValue: s.gain, costPct: s.gainPct };
@@ -769,7 +776,9 @@ function renderTable(s, dollars) {
     totals[key] ?? '', unrealized.has(key) ? el('div', { class: 'sub' }, 'unrealized') : null))));
   $('table-note').textContent = `${s.rows.length} holdings.` + (tg.realized && dollars
     ? ` The Total row is unrealized gain only; ${fmtSignedUsd(tg.realized, true)} more was realized from sales.` : '')
-    + ' "Our day" counts shares bought today from the buy price; "Stock day" is the stock’s own move.';
+    + (s.approx
+      ? ` Approximate figures: weights are rounded to ${Number(payload.approx.weight_step) * 100} point and gains to 1% when the holdings change, so "Our day" is the stock’s own move.`
+      : ' "Our day" counts shares bought today from the buy price; "Stock day" is the stock’s own move.');
   $('head').replaceChildren(...cols.map(([key, label, , cls, vis, tip]) => {
     const th = el('th', { class: [typeof cls === 'string' ? cls : null, vis].filter(Boolean).join(' ') || null, scope: 'col', 'aria-sort': sortKey === key ? (sortDir > 0 ? 'ascending' : 'descending') : null },
       el('button', { type: 'button', title: tip || null }, label + (sortKey === key ? (sortDir > 0 ? ' ↑' : ' ↓') : '')));
@@ -826,9 +835,9 @@ function openDetail(symbol) {
     stat('Stock day', `${arrow(r.stockDayPct)} ${fmtPct(r.stockDayPct)}`, r.stockDayPct),
     ...(lastDollars ? [stat('Our day $', fmtSignedUsd(r.dayValue, true), r.dayValue), stat('Shares', String(r.shares)),
       stat('Cost basis', fmtUsd(r.cost, true)), stat('Value', fmtUsd(r.value, true)), stat('Gain $', fmtSignedUsd(r.gainValue, true), r.gainValue)] : []),
-    stat('Avg cost', `$${fmtPrice(Number(r.avg_cost))}`),
-    stat('Gain %', fmtPct(r.costPct, 1), r.costPct),
-    stat('Weight', fmtWeight(r.weight)),
+    stat('Avg cost', fmtAvgCostFor(lastSummary)(Number(r.avg_cost))),
+    stat('Gain %', fmtHoldingPctFor(lastSummary)(r.costPct), r.costPct),
+    stat('Weight', fw(r.weight)),
     ...(r.openedAt !== undefined ? [stat('Bought', `${fmtShortDate(r.openedAt)} at $${fmtPrice(r.buyPrice)}`), stat('Since we bought', fmtPct(r.sinceBuy, 1), r.sinceBuy)] : []),
     ...(r.stopPrice !== undefined ? [stat('Stop-loss', `$${fmtPrice(r.stopPrice)} (${(r.stopGap * 100).toFixed(1)}% below)`)] : []),
   );

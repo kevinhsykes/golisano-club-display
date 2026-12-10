@@ -168,7 +168,9 @@ function render() {
       kpi('Bought', fmtUsd(sum('buy', 'amount'), true)),
       kpi('Sold', fmtUsd(sum('sell', 'amount'), true)),
       kpi('Realized gain from sales', fmtSignedUsd(sum('sell', 'realized_gain'), true), sum('sell', 'realized_gain')),
-    ] : [kpi('Gain from sales', tg.realized ? fmtPct(tg.realized / (s.cost + tg.soldCost)) : '—', tg.realized, 'share of total cost')]),
+    ] : s.approx
+      ? [kpi('Gain from sales', tg.realizedShare === null ? '—' : `≈${fmtPct(tg.realizedShare, 1)}`, tg.realizedShare || 0, 'share of total cost, approximate')]
+      : [kpi('Gain from sales', tg.realized ? fmtPct(tg.realized / (s.cost + tg.soldCost)) : '—', tg.realized, 'share of total cost')]),
   );
 
   if (!trades.length) {
