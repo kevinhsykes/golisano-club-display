@@ -38,6 +38,11 @@
     </div>
     <p class="note" id="outlook-note"></p>
   </section>
+  <section class="news" id="news" hidden>
+    <div class="sec-h"><h2>Recent headlines</h2></div>
+    <ul id="news-list" class="card"></ul>
+    <p class="note" id="news-note"></p>
+  </section>
   <section id="div-sec" hidden>
     <div class="sec-h"><h2>Dividends</h2><span class="aside" id="div-aside"></span></div>
     <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Holding</th><th class="hide-md">Ex-date</th><th>Paid</th><th>Per share</th><th id="div-sh-h">Shares</th><th id="div-amt-h">Amount</th></tr></thead><tbody id="divs"></tbody></table></div></div>
@@ -45,7 +50,7 @@
   </section>
 </main>
 <script type="module">
-import { compute, totalGain, sinceStatement, spySinceStatement, dividendTotals, projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote,
+import { selectNews, ago, fetchJson, fmtTime, fmtDay, compute, totalGain, sinceStatement, spySinceStatement, dividendTotals, projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtShortDate, fmtYmd, el } from './core.js';
 import { esc, sparkline, timeChart, outlookSvg } from './ui.js';
 import { $, topbar, loadPayload, refresh, renderStatus, footer, dollarsShown, computeBase, link, now } from './site.js';
@@ -112,6 +117,31 @@ function render() {
   renderHoldings(b, d);
   renderOutlook(b);
   renderDividends(b, d);
+  renderNews(S);
+}
+
+// Headlines (web/data/news.json, tools/snapshot_news.py), unchanged from the previous page.
+let newsDoc;
+fetchJson('data/news.json').then(d => { newsDoc = d; if (S) renderNews(S); }).catch(() => {});
+function renderNews(s) {
+  try { renderNewsInner(s); } catch (e) { const sec = document.getElementById('news'); if (sec) sec.hidden = true; }
+}
+function renderNewsInner(s) {
+  if (newsDoc === undefined) return;
+  const t = Date.now();
+  const n = selectNews(newsDoc, t, { held: new Set(s.rows.map(r => r.symbol)) });
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  $('news-list').replaceChildren(...(!n ? [el('li', { class: 'none' }, 'Headlines are unavailable right now.')]
+    : !n.items.length ? [el('li', { class: 'none' }, 'No headlines about our holdings in the last 7 days.')]
+    : n.items.map(i => el('li', {},
+      el('span', { class: 'chip' }, i.symbol.replace('/', '.')),
+      el('a', { class: 'title', href: i.link, target: '_blank', rel: 'noopener' }, i.title),
+      typeof i.teaser === 'string' && i.teaser ? el('span', { class: 'teaser' }, i.teaser) : null,
+      el('span', { class: 'meta' }, [i.publisher || host(i.link), ago(Date.parse(i.published_utc), t)].filter(Boolean).join(' \u00b7 '))))));
+  $('news-note').replaceChildren(el('span', { class: 'credit' }, 'Headlines via ', el('a', { href: 'https://finance.yahoo.com/', target: '_blank', rel: 'noopener' }, 'Yahoo Finance')),
+    n ? ` \u00b7 Checked ${fmtTime(n.checked)}, ${fmtDay(n.checked)}.${n.failed ? ` ${n.failed} holding${n.failed === 1 ? '' : 's'} could not be checked.` : ''}` : '',
+    ' Funds such as SPY are not included. A headline does not explain a price change.');
+  $('news').hidden = false;
 }
 
 function renderMoves(d) {

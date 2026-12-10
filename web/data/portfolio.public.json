@@ -2955,11 +2955,11 @@
   {
    "symbol": "UPS",
    "ex_date": "2026-11-16",
-   "pay_date": null,
-   "record_date": null,
+   "pay_date": "2026-12-03",
+   "record_date": "2026-11-16",
    "per_share": "1.64",
-   "status": "pay date unknown",
-   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay date not found on Nasdaq's dividend history.",
+   "status": "paid",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay and record dates: StockAnalysis dividend history (stockanalysis.com).",
    "source_urls": [
     "https://finance.yahoo.com/quote/UPS/history/?filter=div",
     "https://www.nasdaq.com/market-activity/stocks/ups/dividend-history"
@@ -3371,6 +3371,466 @@
  ],
  "projections": [
   {
+   "date": "2026-09-22",
+   "kind": "baseline",
+   "as_of_utc": "2026-09-22T13:45:00Z",
+   "recorded_at_utc": "2026-12-10T00:03:40Z",
+   "horizon_days": 365,
+   "risk_free": {
+    "value": "0.0443",
+    "date": "2026-09-22",
+    "series": "1-year Treasury constant maturity (par yield curve)",
+    "source": "U.S. Treasury, Daily Treasury Par Yield Curve Rates",
+    "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv"
+   },
+   "market_premium": {
+    "value": "0.0414",
+    "date": "2026-09-01",
+    "series": "Implied equity risk premium, US, start of month (ERP (T12 m with sustainable payout))",
+    "source": "Aswath Damodaran, NYU Stern, implied ERP by month (ERPbymonth.xlsx)",
+    "source_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
+   },
+   "beta_method": "cov(r_i, r_m) / var(r_m) on daily simple returns over the past year, market SPY, dates where both have a close; at least 120 returns. Portfolio: market-value weighted, holdings without a beta excluded and the rest re-weighted. Window: the year of daily closes ending Sept 21, 2026 (Yahoo Finance chart API).",
+   "notes": [
+    "Recorded after the fact from sources dated on or before Sept 22, 2026; no later data is used.",
+    "Analyst targets are price targets: their implied return leaves out dividends.",
+    "Weights are the Sept 22 statement market values; symbols bought later have weight 0 here and enter the scorecard when bought."
+   ],
+   "holdings": [
+    {
+     "symbol": "AAPL",
+     "price": "341.8950",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.049788",
+     "beta": "0.6675",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "328.22205",
+      "median": "340",
+      "low": "215",
+      "high": "405",
+      "analysts": 39,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-21T14:13:05Z",
+      "source_url": "https://web.archive.org/web/20260921141305/https://finance.yahoo.com/quote/AAPL/"
+     },
+     "target_note": null,
+     "implied_return": "-0.039992",
+     "capm_return": "0.071936"
+    },
+    {
+     "symbol": "AMD",
+     "price": "615.4500",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.056015",
+     "beta": "3.1773",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "616.508",
+      "median": "616",
+      "low": "365",
+      "high": "1250",
+      "analysts": 50,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-22T02:19:22Z",
+      "source_url": "https://web.archive.org/web/20260922021922/https://finance.yahoo.com/quote/AMD/"
+     },
+     "target_note": null,
+     "implied_return": "0.001719",
+     "capm_return": "0.175841"
+    },
+    {
+     "symbol": "AMZN",
+     "price": "258.7500",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.021195",
+     "beta": "1.4388",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "329.20242",
+      "median": "328",
+      "low": "230",
+      "high": "405",
+      "analysts": 58,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-22T09:05:44Z",
+      "source_url": "https://web.archive.org/web/20260922090544/https://finance.yahoo.com/quote/AMZN/"
+     },
+     "target_note": null,
+     "implied_return": "0.272280",
+     "capm_return": "0.103866"
+    },
+    {
+     "symbol": "BRK/B",
+     "price": "503.8300",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.022928",
+     "beta": "0.0155",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "547.6667",
+      "median": "529",
+      "low": "510",
+      "high": "604",
+      "analysts": 3,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-21T04:12:33Z",
+      "source_url": "https://web.archive.org/web/20260921041233/https://finance.yahoo.com/quote/BRK-B/"
+     },
+     "target_note": null,
+     "implied_return": "0.087007",
+     "capm_return": "0.044941"
+    },
+    {
+     "symbol": "CEG",
+     "price": "262.6450",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.019124",
+     "beta": "1.3635",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "348.304",
+      "median": "350.5",
+      "low": "290",
+      "high": "441",
+      "analysts": 20,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-08-30T13:20:11Z",
+      "source_url": "https://web.archive.org/web/20260830132011/https://finance.yahoo.com/quote/CEG/"
+     },
+     "target_note": null,
+     "implied_return": "0.326140",
+     "capm_return": "0.100750"
+    },
+    {
+     "symbol": "DOCN",
+     "price": "147.1200",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.026780",
+     "beta": "2.5053",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "175.2",
+      "median": "175",
+      "low": "140",
+      "high": "200",
+      "analysts": 15,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-21T14:31:20Z",
+      "source_url": "https://web.archive.org/web/20260921143120/https://finance.yahoo.com/quote/DOCN/"
+     },
+     "target_note": null,
+     "implied_return": "0.190865",
+     "capm_return": "0.148020"
+    },
+    {
+     "symbol": "GOOGL",
+     "price": "361.6900",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.023043",
+     "beta": "1.3433",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "428.15927",
+      "median": "429",
+      "low": "340",
+      "high": "515",
+      "analysts": 54,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-20T07:36:30Z",
+      "source_url": "https://web.archive.org/web/20260920073630/https://finance.yahoo.com/quote/GOOGL/"
+     },
+     "target_note": null,
+     "implied_return": "0.183774",
+     "capm_return": "0.099914"
+    },
+    {
+     "symbol": "LIN",
+     "price": "457.0700",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.016640",
+     "beta": "0.0786",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "547.24",
+      "median": "550",
+      "low": "400",
+      "high": "612",
+      "analysts": 25,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-08-30T13:26:44Z",
+      "source_url": "https://web.archive.org/web/20260830132644/https://finance.yahoo.com/quote/LIN/"
+     },
+     "target_note": null,
+     "implied_return": "0.197278",
+     "capm_return": "0.047555"
+    },
+    {
+     "symbol": "META",
+     "price": "746.9956",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.061189",
+     "beta": "1.4605",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "758.0664",
+      "median": "750",
+      "low": "580",
+      "high": "1000",
+      "analysts": 56,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-22T11:44:48Z",
+      "source_url": "https://web.archive.org/web/20260922114448/https://finance.yahoo.com/quote/META/"
+     },
+     "target_note": null,
+     "implied_return": "0.014820",
+     "capm_return": "0.104766"
+    },
+    {
+     "symbol": "MKSI",
+     "price": "256.9600",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.014032",
+     "beta": "2.8322",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "411.30768",
+      "median": "420",
+      "low": "270",
+      "high": "600",
+      "analysts": 13,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-08-29T13:58:24Z",
+      "source_url": "https://web.archive.org/web/20260829135824/https://finance.yahoo.com/quote/MKSI/"
+     },
+     "target_note": null,
+     "implied_return": "0.600668",
+     "capm_return": "0.161553"
+    },
+    {
+     "symbol": "MSFT",
+     "price": "498.2900",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.022676",
+     "beta": "0.9654",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "572.91516",
+      "median": "555",
+      "low": "400",
+      "high": "870",
+      "analysts": 52,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-19T05:48:00Z",
+      "source_url": "https://web.archive.org/web/20260919054800/https://finance.yahoo.com/quote/MSFT/"
+     },
+     "target_note": null,
+     "implied_return": "0.149763",
+     "capm_return": "0.084268"
+    },
+    {
+     "symbol": "NFLX",
+     "price": "72.5445",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.021789",
+     "beta": "0.3071",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "93.88222",
+      "median": "93",
+      "low": "70",
+      "high": "135",
+      "analysts": 45,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-18T12:37:13Z",
+      "source_url": "https://web.archive.org/web/20260918123713/https://finance.yahoo.com/quote/NFLX/"
+     },
+     "target_note": null,
+     "implied_return": "0.294133",
+     "capm_return": "0.057013"
+    },
+    {
+     "symbol": "NVDA",
+     "price": "227.6100",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.024859",
+     "beta": "1.8959",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "327.7",
+      "median": "315",
+      "low": "180",
+      "high": "515",
+      "analysts": 59,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-22T14:42:30Z",
+      "source_url": "https://web.archive.org/web/20260922144230/https://finance.yahoo.com/quote/NVDA/"
+     },
+     "target_note": null,
+     "implied_return": "0.439743",
+     "capm_return": "0.122792"
+    },
+    {
+     "symbol": "RDDT",
+     "price": "158.2150",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.025920",
+     "beta": "2.0149",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "213.10303",
+      "median": "210",
+      "low": "130",
+      "high": "300",
+      "analysts": 33,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-07T05:00:46Z",
+      "source_url": "https://web.archive.org/web/20260907050046/https://finance.yahoo.com/quote/RDDT/"
+     },
+     "target_note": null,
+     "implied_return": "0.346921",
+     "capm_return": "0.127719"
+    },
+    {
+     "symbol": "SOFI",
+     "price": "17.3850",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.041140",
+     "beta": "2.6659",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "19.92105",
+      "median": "18.0",
+      "low": "12.0",
+      "high": "30.0",
+      "analysts": 19,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-08-25T22:46:11Z",
+      "source_url": "https://web.archive.org/web/20260825224611/https://finance.yahoo.com/quote/SOFI/"
+     },
+     "target_note": null,
+     "implied_return": "0.145876",
+     "capm_return": "0.154667"
+    },
+    {
+     "symbol": "SPY",
+     "price": "774.3461",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.500387",
+     "beta": "1.0000",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": null,
+     "target_note": "Funds have no analyst price target",
+     "implied_return": null,
+     "capm_return": "0.085700"
+    },
+    {
+     "symbol": "TSLA",
+     "price": "375.0600",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.023895",
+     "beta": "2.2354",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "396.93738",
+      "median": "415",
+      "low": "125",
+      "high": "600",
+      "analysts": 38,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-21T00:39:15Z",
+      "source_url": "https://web.archive.org/web/20260921003915/https://finance.yahoo.com/quote/TSLA/"
+     },
+     "target_note": null,
+     "implied_return": "0.058330",
+     "capm_return": "0.136845"
+    },
+    {
+     "symbol": "UPS",
+     "price": "95.2230",
+     "price_note": "statement price, 9:45 AM ET Sept 22, 2026",
+     "weight": "0.028600",
+     "beta": "0.7836",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "116.07692",
+      "median": "117.5",
+      "low": "76",
+      "high": "135",
+      "analysts": 26,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-06T22:42:02Z",
+      "source_url": "https://web.archive.org/web/20260906224202/https://finance.yahoo.com/quote/UPS/"
+     },
+     "target_note": null,
+     "implied_return": "0.219001",
+     "capm_return": "0.076743"
+    },
+    {
+     "symbol": "MU",
+     "price": "1043.9600",
+     "price_note": "close on 2026-09-21 (not held on Sept 22)",
+     "weight": "0",
+     "beta": "3.3177",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "1513.1111",
+      "median": "1540",
+      "low": "361",
+      "high": "2200",
+      "analysts": 45,
+      "source": "Yahoo Finance (financialData.targetMeanPrice), Wayback Machine capture",
+      "captured_utc": "2026-09-14T07:10:46Z",
+      "source_url": "https://web.archive.org/web/20260914071046/https://finance.yahoo.com/quote/MU/"
+     },
+     "target_note": null,
+     "implied_return": "0.449396",
+     "capm_return": "0.181651"
+    },
+    {
+     "symbol": "CAT",
+     "price": "816.5000",
+     "price_note": "close on 2026-09-21 (not held on Sept 22)",
+     "weight": "0",
+     "beta": "1.7287",
+     "beta_returns": 250,
+     "beta_window": "2025-09-22 to 2026-09-21",
+     "target": {
+      "mean": "1012.69",
+      "median": null,
+      "high": "1225.00",
+      "low": "882.00",
+      "analysts": 14,
+      "source": "TipRanks forecast page (average price target), Wayback Machine capture",
+      "captured_utc": "2026-09-10T05:14:21Z",
+      "source_url": "https://web.archive.org/web/20260910051421/https://www.tipranks.com/stocks/cat/forecast"
+     },
+     "target_note": null,
+     "implied_return": "0.240282",
+     "capm_return": "0.115866"
+    }
+   ]
+  },
+  {
    "date": "2026-12-09",
    "as_of_utc": "2026-12-09T21:00:02Z",
    "recorded_at_utc": "2026-12-09T22:12:29Z",
@@ -3741,6 +4201,387 @@
    ]
   }
  ],
+ "scorecard": {
+  "baseline_date": "2026-09-22",
+  "as_of_utc": "2026-09-22T13:45:00Z",
+  "risk_free": {
+   "value": "0.0443",
+   "date": "2026-09-22",
+   "series": "1-year Treasury constant maturity (par yield curve)",
+   "source": "U.S. Treasury, Daily Treasury Par Yield Curve Rates",
+   "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv"
+  },
+  "market_premium": {
+   "value": "0.0414",
+   "date": "2026-09-01",
+   "series": "Implied equity risk premium, US, start of month (ERP (T12 m with sustainable payout))",
+   "source": "Aswath Damodaran, NYU Stern, implied ERP by month (ERPbymonth.xlsx)",
+   "source_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
+  },
+  "method": "Scorecard math: are we beating what analysts and beta predicted?\n\nA recorded projection gives each symbol a 12-month expected return E (analysts: consensus target /\nprice - 1; CAPM: risk-free + beta x premium). The pace of a 12-month figure after `days` is\n(1 + E)^(days/365) - 1: the same annual rate, compounded over the time that has passed.\n\nThe portfolio's pace is chained over the same saved points as the club's time-weighted return.\nFor each period between two points the expected return is the weighted average of each holding's\npace over that period, with weights = the holdings at the START of the period valued at that\npoint's prices (no look-ahead; a symbol bought later enters at the first point after the buy).\nSymbols without an expectation (no dated analyst target) are left out and the remaining weights are\nscaled to sum to 1; the covered share is reported per period so thin coverage is visible.",
+  "points": [
+   {
+    "t": "2026-09-22T13:45:00Z",
+    "actual": 0.0,
+    "spy": 0.0,
+    "analyst": 0.0,
+    "capm": 0.0,
+    "analyst_coverage": 0.499613
+   },
+   {
+    "t": "2026-09-29T23:59:51Z",
+    "actual": -0.020753,
+    "spy": -0.013108,
+    "analyst": 0.002766,
+    "capm": 0.001907,
+    "analyst_coverage": 0.499613
+   },
+   {
+    "t": "2026-10-07T19:28:00Z",
+    "actual": -0.001618,
+    "spy": 0.003693,
+    "analyst": 0.005683,
+    "capm": 0.003916,
+    "analyst_coverage": 0.499613
+   },
+   {
+    "t": "2026-10-08T20:00:00Z",
+    "actual": -0.008257,
+    "spy": -0.000542,
+    "analyst": 0.006067,
+    "capm": 0.004179,
+    "analyst_coverage": 0.496949
+   },
+   {
+    "t": "2026-10-09T14:39:00Z",
+    "actual": -0.003556,
+    "spy": 0.002622,
+    "analyst": 0.006359,
+    "capm": 0.004378,
+    "analyst_coverage": 0.495718
+   },
+   {
+    "t": "2026-10-21T15:55:54Z",
+    "actual": -0.022815,
+    "spy": -0.00226,
+    "analyst": 0.010935,
+    "capm": 0.007476,
+    "analyst_coverage": 0.496508
+   },
+   {
+    "t": "2026-10-26T20:04:06Z",
+    "actual": -0.044749,
+    "spy": -0.011597,
+    "analyst": 0.012869,
+    "capm": 0.008794,
+    "analyst_coverage": 0.489085
+   },
+   {
+    "t": "2026-10-27T20:03:49Z",
+    "actual": -0.03036,
+    "spy": -0.006057,
+    "analyst": 0.013242,
+    "capm": 0.009048,
+    "analyst_coverage": 0.482245
+   },
+   {
+    "t": "2026-10-28T20:02:55Z",
+    "actual": -0.027153,
+    "spy": -0.002634,
+    "analyst": 0.013614,
+    "capm": 0.009304,
+    "analyst_coverage": 0.487069
+   },
+   {
+    "t": "2026-10-29T20:04:32Z",
+    "actual": -0.032085,
+    "spy": -0.006444,
+    "analyst": 0.013987,
+    "capm": 0.00956,
+    "analyst_coverage": 0.487
+   },
+   {
+    "t": "2026-10-30T20:03:23Z",
+    "actual": -0.060341,
+    "spy": -0.024059,
+    "analyst": 0.014356,
+    "capm": 0.009816,
+    "analyst_coverage": 0.486355
+   },
+   {
+    "t": "2026-10-30T20:03:23Z",
+    "actual": -0.060341,
+    "spy": -0.024059,
+    "analyst": 0.014356,
+    "capm": 0.009816,
+    "analyst_coverage": 0.48029
+   },
+   {
+    "t": "2026-11-02T21:04:22Z",
+    "actual": -0.067867,
+    "spy": -0.028734,
+    "analyst": 0.015471,
+    "capm": 0.010588,
+    "analyst_coverage": 0.48029
+   },
+   {
+    "t": "2026-11-03T21:00:03Z",
+    "actual": -0.061139,
+    "spy": -0.025828,
+    "analyst": 0.015839,
+    "capm": 0.01084,
+    "analyst_coverage": 0.478603
+   },
+   {
+    "t": "2026-11-04T21:01:26Z",
+    "actual": -0.044239,
+    "spy": -0.009724,
+    "analyst": 0.016211,
+    "capm": 0.011094,
+    "analyst_coverage": 0.480791
+   },
+   {
+    "t": "2026-11-05T21:00:03Z",
+    "actual": -0.093067,
+    "spy": -0.0534,
+    "analyst": 0.016579,
+    "capm": 0.011347,
+    "analyst_coverage": 0.481541
+   },
+   {
+    "t": "2026-11-06T21:00:02Z",
+    "actual": -0.085211,
+    "spy": -0.050352,
+    "analyst": 0.016949,
+    "capm": 0.011598,
+    "analyst_coverage": 0.477725
+   },
+   {
+    "t": "2026-11-06T21:03:25Z",
+    "actual": -0.085266,
+    "spy": -0.050442,
+    "analyst": 0.01695,
+    "capm": 0.011598,
+    "analyst_coverage": 0.480543
+   },
+   {
+    "t": "2026-11-09T21:05:01Z",
+    "actual": -0.055366,
+    "spy": -0.027972,
+    "analyst": 0.018058,
+    "capm": 0.012355,
+    "analyst_coverage": 0.480561
+   },
+   {
+    "t": "2026-11-10T21:01:15Z",
+    "actual": -0.059386,
+    "spy": -0.031549,
+    "analyst": 0.018423,
+    "capm": 0.012608,
+    "analyst_coverage": 0.485099
+   },
+   {
+    "t": "2026-11-11T20:32:08Z",
+    "actual": -0.044117,
+    "spy": -0.018403,
+    "analyst": 0.01878,
+    "capm": 0.012857,
+    "analyst_coverage": 0.484802
+   },
+   {
+    "t": "2026-11-12T21:03:45Z",
+    "actual": -0.047644,
+    "spy": -0.022251,
+    "analyst": 0.019234,
+    "capm": 0.013134,
+    "analyst_coverage": 0.587404
+   },
+   {
+    "t": "2026-11-13T21:00:01Z",
+    "actual": -0.055961,
+    "spy": -0.026009,
+    "analyst": 0.019674,
+    "capm": 0.013404,
+    "analyst_coverage": 0.587482
+   },
+   {
+    "t": "2026-11-13T21:02:26Z",
+    "actual": -0.055864,
+    "spy": -0.025802,
+    "analyst": 0.019675,
+    "capm": 0.013405,
+    "analyst_coverage": 0.585448
+   },
+   {
+    "t": "2026-11-16T21:03:53Z",
+    "actual": -0.081504,
+    "spy": -0.044424,
+    "analyst": 0.021,
+    "capm": 0.014215,
+    "analyst_coverage": 0.585402
+   },
+   {
+    "t": "2026-11-17T21:04:11Z",
+    "actual": -0.090363,
+    "spy": -0.054123,
+    "analyst": 0.021438,
+    "capm": 0.014484,
+    "analyst_coverage": 0.581737
+   },
+   {
+    "t": "2026-11-18T21:03:24Z",
+    "actual": -0.090579,
+    "spy": -0.057016,
+    "analyst": 0.021875,
+    "capm": 0.014753,
+    "analyst_coverage": 0.581949
+   },
+   {
+    "t": "2026-11-19T21:03:06Z",
+    "actual": -0.114366,
+    "spy": -0.075521,
+    "analyst": 0.022311,
+    "capm": 0.015022,
+    "analyst_coverage": 0.583129
+   },
+   {
+    "t": "2026-11-20T21:04:09Z",
+    "actual": -0.160823,
+    "spy": -0.109175,
+    "analyst": 0.022748,
+    "capm": 0.015291,
+    "analyst_coverage": 0.580312
+   },
+   {
+    "t": "2026-11-20T21:04:09Z",
+    "actual": -0.160823,
+    "spy": -0.109175,
+    "analyst": 0.022748,
+    "capm": 0.015291,
+    "analyst_coverage": 0.573202
+   },
+   {
+    "t": "2026-11-23T21:00:01Z",
+    "actual": -0.110199,
+    "spy": -0.066946,
+    "analyst": 0.02404,
+    "capm": 0.016086,
+    "analyst_coverage": 0.573202
+   },
+   {
+    "t": "2026-11-24T21:02:35Z",
+    "actual": -0.123874,
+    "spy": -0.071763,
+    "analyst": 0.024484,
+    "capm": 0.016355,
+    "analyst_coverage": 0.578403
+   },
+   {
+    "t": "2026-11-25T21:02:38Z",
+    "actual": -0.127692,
+    "spy": -0.07445,
+    "analyst": 0.024922,
+    "capm": 0.016621,
+    "analyst_coverage": 0.574033
+   },
+   {
+    "t": "2026-11-25T21:02:38Z",
+    "actual": -0.127692,
+    "spy": -0.07445,
+    "analyst": 0.024922,
+    "capm": 0.016621,
+    "analyst_coverage": 0.5734
+   },
+   {
+    "t": "2026-11-27T18:02:44Z",
+    "actual": -0.108211,
+    "spy": -0.059443,
+    "analyst": 0.025734,
+    "capm": 0.017119,
+    "analyst_coverage": 0.5734
+   },
+   {
+    "t": "2026-11-27T18:02:44Z",
+    "actual": -0.108211,
+    "spy": -0.059443,
+    "analyst": 0.025734,
+    "capm": 0.017119,
+    "analyst_coverage": 0.575953
+   },
+   {
+    "t": "2026-11-30T21:00:02Z",
+    "actual": -0.098544,
+    "spy": -0.05513,
+    "analyst": 0.027094,
+    "capm": 0.017951,
+    "analyst_coverage": 0.575953
+   },
+   {
+    "t": "2026-12-01T21:00:02Z",
+    "actual": -0.081164,
+    "spy": -0.045716,
+    "analyst": 0.027535,
+    "capm": 0.018219,
+    "analyst_coverage": 0.578577
+   },
+   {
+    "t": "2026-12-02T21:00:01Z",
+    "actual": -0.083417,
+    "spy": -0.045884,
+    "analyst": 0.027979,
+    "capm": 0.018489,
+    "analyst_coverage": 0.582429
+   },
+   {
+    "t": "2026-12-03T21:00:02Z",
+    "actual": -0.079096,
+    "spy": -0.045303,
+    "analyst": 0.028422,
+    "capm": 0.018758,
+    "analyst_coverage": 0.581463
+   },
+   {
+    "t": "2026-12-04T21:02:14Z",
+    "actual": -0.099217,
+    "spy": -0.059753,
+    "analyst": 0.02887,
+    "capm": 0.019029,
+    "analyst_coverage": 0.583147
+   },
+   {
+    "t": "2026-12-04T21:02:14Z",
+    "actual": -0.099217,
+    "spy": -0.059753,
+    "analyst": 0.02887,
+    "capm": 0.019029,
+    "analyst_coverage": 0.580287
+   },
+   {
+    "t": "2026-12-07T21:01:58Z",
+    "actual": -0.113505,
+    "spy": -0.068651,
+    "analyst": 0.030204,
+    "capm": 0.019836,
+    "analyst_coverage": 0.580287
+   },
+   {
+    "t": "2026-12-08T21:00:03Z",
+    "actual": -0.110813,
+    "spy": -0.064557,
+    "analyst": 0.030643,
+    "capm": 0.020104,
+    "analyst_coverage": 0.577551
+   },
+   {
+    "t": "2026-12-09T21:03:15Z",
+    "actual": -0.105418,
+    "spy": -0.064054,
+    "analyst": 0.031082,
+    "capm": 0.020372,
+    "analyst_coverage": 0.576979
+   }
+  ]
+ },
  "calendar": {
   "source": "exchange_calendars 4.13.2 XNYS",
   "range": [

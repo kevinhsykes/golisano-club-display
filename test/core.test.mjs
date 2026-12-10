@@ -366,14 +366,16 @@ test('$100 story: club and SPY per $100 in whole cents, with a gap that matches 
   assert.ok(h.clubPos > 0 && h.clubPos < h.spyPos && h.spyPos < 0.5);
 });
 
-test('$100 story: the full and public payloads tell the same story, and the slide says dividends are not counted', () => {
+test('$100 story: the full and public payloads tell the same story, and the slide says how dividends are counted', () => {
   const a = full(), b = load('portfolio.public.json');
   const ha = hundredStory(sinceStatement(a, compute(a)), spySinceStatement(a));
   const hb = hundredStory(sinceStatement(b, compute(b)), spySinceStatement(b));
   assert.deepEqual([ha.clubC, ha.spyC, ha.gapC], [hb.clubC, hb.spyC, hb.gapC]);
   assert.equal(ha.verdict, ha.gapC > 0 ? 'ahead' : ha.gapC < 0 ? 'behind' : 'level');
   const tv = readFileSync(new URL('../web/tv.html', import.meta.url), 'utf8');
-  assert.match(tv, /dividends are not counted/);
+  // The club line includes dividends (history[].twr_total) and so does the S&P 500 line (SPY price plus its dividends).
+  assert.match(tv, /dividends included/);
+  assert.match(tv, /SPY price plus its dividends/);
   assert.match(tv, /Past results do not predict future ones/);
 });
 

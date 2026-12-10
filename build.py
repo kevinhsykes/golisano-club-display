@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from holdings import holdings_at, transactions, trade_amount, flows_between, realized_gains  # noqa: E402
 import risk  # noqa: E402
 import extras  # noqa: E402
+import scorecard  # noqa: E402
 from holdings import lots as lots_of, avg_cost_steps  # noqa: E402
 SRC = ROOT / "data" / "source"
 HISTORY = ROOT / "web" / "data" / "history"
@@ -68,6 +69,38 @@ def write_version(out_dir):
         build = "unknown"
     built = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (out_dir / "version.json").write_text(json.dumps({"build": build, "built_at_utc": built}) + "\n", encoding="utf-8")
+
+
+def scorecard_block(history, records, spy_divs):
+    """The club's actual return since the baseline projection against the pace of its two forecasts.
+    Weights come from the start of each period between saved points (no look-ahead); a point without
+    per-symbol prices (the Sept 29 composite) keeps the previous weights."""
+    base = next((r for r in records if r.get("kind") == "baseline"), None)
+    if not base:
+        return None
+    an = {h["symbol"]: h["implied_return"] for h in base["holdings"]}
+    cp = {h["symbol"]: h["capm_return"] for h in base["holdings"]}
+    pts = [pt for pt in history if pt["as_of_utc"] >= base["as_of_utc"]]
+    spy0 = dec(pts[0]["spy"])
+    periods, w = [], pts[0].get("_w")
+    for a, b in zip(pts, pts[1:]):
+        w = a.get("_w") or w
+        days = (datetime.datetime.fromisoformat(b["as_of_utc"].replace("Z", "+00:00")) -
+                datetime.datetime.fromisoformat(a["as_of_utc"].replace("Z", "+00:00"))).total_seconds() / 86400
+        periods.append((days, w))
+    a_chain = scorecard.chain([(d, ww, an) for d, ww in periods])
+    c_chain = scorecard.chain([(d, ww, cp) for d, ww in periods])
+    r6 = lambda x: None if x is None else round(float(x), 6)
+    out = [{"t": pts[0]["as_of_utc"], "actual": 0.0, "spy": 0.0, "analyst": 0.0, "capm": 0.0,
+            "analyst_coverage": r6(sum(float(v) for s, v in pts[0]["_w"].items() if an.get(s) is not None))}]
+    for pt, (ac, acov), (cc, _) in zip(pts[1:], a_chain, c_chain):
+        sd = sum((d["per_share"] for d in spy_divs if extras.et_open_utc(d["ex_date"]) <= pt["as_of_utc"]), Decimal(0))
+        out.append({"t": pt["as_of_utc"], "actual": r6(pt["twr_total"]),
+                    "spy": r6((dec(pt["spy"]) + sd) / spy0 - 1) if pt.get("spy") else None,
+                    "analyst": r6(ac), "capm": r6(cc), "analyst_coverage": r6(acov)})
+    return {"baseline_date": base["date"], "as_of_utc": base["as_of_utc"],
+            "risk_free": base["risk_free"], "market_premium": base["market_premium"],
+            "method": scorecard.__doc__.strip(), "points": out}
 
 
 def spark(sym, n=66):
@@ -185,7 +218,9 @@ def main(public, out):
     # SPY on the statement date is implied from its statement value (value / shares).
     spy_statement = (dec(statement["SPY"]["statement_market_value"]) / open_shares["SPY"]).quantize(Decimal("0.01"))
     history = [{"date": "2026-09-22", "as_of_utc": "2026-09-22T13:45:00Z", "value": statement_value, "spy": str(spy_statement),
-                "kind": "statement", "note": "Sept 22 statement market value (PDF as of 9:45 AM ET)"}]
+                "kind": "statement", "note": "Sept 22 statement market value (PDF as of 9:45 AM ET)",
+                # _w: value weight of each holding at this point (scorecard only; not in the payload)
+                "_w": {s: dec(r["statement_market_value"]) / statement_value for s, r in statement.items()}}]
     history.append({**SEPT29, "value": dec(SEPT29["value"])})
     for snap in history_snaps + [current]:
         closed = all(q.get("session") == "closed" for q in snap["quotes"])
@@ -197,8 +232,10 @@ def main(public, out):
             # The time-weighted chain stays right because flows are summed between kept points.
             print(f"history point {latest} skipped: no quote for {sorted(set(held) - have)}", file=sys.stderr)
             continue
-        history.append({"date": latest[:10], "as_of_utc": latest,
-                        "value": snapshot_value(held, snap["quotes"], latest),
+        px = {q["symbol"]: dec(q["price"]) for q in snap["quotes"]}
+        val = snapshot_value(held, snap["quotes"], latest)
+        history.append({"date": latest[:10], "as_of_utc": latest, "_w": {s: held[s] * px[s] / val for s in held},
+                        "value": val,
                         "kind": "close" if closed else "intraday",
                         "spy": next((q["price"] for q in snap["quotes"] if q["symbol"] == "SPY"), None),
                         "note": "Shares held then x saved quotes"})
@@ -225,6 +262,10 @@ def main(public, out):
         pt["twr"] = str(twr.quantize(Decimal("1e-8"), ROUND_HALF_UP))
         pt["twr_total"] = str(twr_t.quantize(Decimal("1e-8"), ROUND_HALF_UP))
         prev = pt
+    score = scorecard_block(history, load("projections.json")["records"] if (SRC / "projections.json").exists() else [],
+                            [d for d in divs if d["symbol"] == "SPY"])
+    for pt in history:
+        pt.pop("_w", None)
 
     total_basis = sum(basis.values())
     open_total_basis = sum(open_basis.values())
@@ -384,6 +425,8 @@ def main(public, out):
         "moves": moves,
         "watch": watch,
         "projections": projections,
+        # Sept 22 baseline scorecard: actual vs the pace of analysts' targets and CAPM (tools/scorecard.py).
+        "scorecard": score,
         "calendar": load("xnys-calendar.json"),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
