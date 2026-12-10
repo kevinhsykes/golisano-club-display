@@ -32,25 +32,30 @@ body { font: 400 26px/1.3 var(--sans); color: var(--text); font-variant-numeric:
 .progress i.on::after { content: ""; position: absolute; inset: 0; background: var(--gold); transform-origin: 0 50%; animation: fill var(--dur, 20s) linear forwards; }
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-header.top { position: absolute; left: 72px; right: 72px; top: 50px; height: 96px; display: flex; justify-content: space-between; align-items: flex-start; }
-.brand .kicker { font: 600 20px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
-.brand h1 { margin: 12px 0 0; font: 700 54px/1 var(--sans); letter-spacing: -.025em; }
-.brand h1 small { font: 500 30px var(--sans); color: var(--muted); letter-spacing: -.01em; margin-left: 18px; }
-.status { text-align: right; white-space: nowrap; flex: none; }
+/* Two rows (issue #88): the club name with the market state and the price notice, then the slide title with
+   the prices' age and the clock. The title shares its row only with the clock, so a long feed notice ("Prices
+   delayed 15 minutes · not sourced from all markets · Data provided by …") never squeezes it. */
+header.top { position: absolute; left: 72px; right: 72px; top: 40px; height: 110px; display: flex; flex-direction: column; justify-content: space-between; }
+header.top .toprow { display: flex; justify-content: space-between; align-items: center; gap: 40px; min-width: 0; }
+header.top .toprow + .toprow { align-items: baseline; }
+header.top .kicker { font: 600 20px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+header.top h1 { margin: 0; font: 700 54px/1.1 var(--sans); letter-spacing: -.025em; }
+header.top h1 small { font: 500 30px var(--sans); color: var(--muted); letter-spacing: -.01em; margin-left: 18px; }
 /* The exchange delay notice and the clock must always be on screen (README "Display rules", D7): the
-   status never shrinks; a long slide title gives way (ellipsis) instead of pushing them off the stage. */
-.brand { min-width: 0; }
-.brand h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.status .row1 { display: flex; align-items: center; justify-content: flex-end; gap: 22px; }
+   status never shrinks; a title too long for its row gives way (ellipsis) instead of pushing them off the stage. */
+header.top .kicker, header.top h1 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header.top .row1, header.top .row2 { flex: none; white-space: nowrap; display: flex; justify-content: flex-end; gap: 22px; }
+header.top .row1 { align-items: center; }
 .mkt { font: 600 24px/1 var(--sans); color: var(--muted); display: inline-flex; align-items: center; gap: 10px; }
 .mkt::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--faint); }
 .mkt.open { color: var(--up); } .mkt.open::before { background: var(--up); box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); animation: ping 2s infinite; }
 @keyframes ping { 70% { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
 .notice { font: 600 22px/1 var(--sans); color: var(--gold2); border: 1.5px solid rgba(230, 194, 122, .45); padding: 9px 14px; border-radius: 999px; }
 .clock { font: 600 46px/1 var(--sans); letter-spacing: -.02em; min-width: 190px; }
-.status .row2 { margin-top: 14px; font: 500 22px/1 var(--sans); color: var(--muted); }
-.status .row2.note { color: var(--amber); }
-.status .row2.note::before { content: "●"; margin-right: 8px; font-size: 16px; vertical-align: 3px; }
+header.top .row2 { align-items: baseline; gap: 24px; }
+.pnote { font: 500 22px/1 var(--sans); color: var(--muted); }
+.pnote.note { color: var(--amber); }
+.pnote.note::before { content: "●"; margin-right: 8px; font-size: 16px; vertical-align: 3px; }
 /* Full alarm only when prices stop during market hours: a red band over the top of the slide area. */
 .alarm { position: absolute; left: 72px; right: 72px; top: 158px; z-index: 5; display: flex; align-items: center; gap: 18px;
   padding: 16px 24px; border-radius: 14px; background: #4a0d12; border: 2px solid var(--alarm); color: #ffe4e6; font: 600 28px/1.2 var(--sans); }
@@ -304,11 +309,10 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 <div id="stage"><div id="shift">
   <div class="progress" id="progress"></div>
   <header class="top">
-    <div class="brand"><div class="kicker">Golisano Institute · Investment Club</div><h1 id="title">Portfolio</h1></div>
-    <div class="status">
-      <div class="row1"><span class="mkt" id="mkt">…</span><span class="notice" id="notice">Saved prices, not a live feed</span><span class="clock" id="clock"></span></div>
-      <div class="row2" id="pricenote"></div>
-    </div>
+    <div class="toprow"><div class="kicker">Golisano Institute · Investment Club</div>
+      <div class="row1"><span class="mkt" id="mkt">…</span><span class="notice" id="notice">Saved prices, not a live feed</span></div></div>
+    <div class="toprow"><h1 id="title">Portfolio</h1>
+      <div class="row2"><span class="pnote" id="pricenote"></span><span class="clock" id="clock"></span></div></div>
   </header>
   <div class="alarm" id="alarm" role="alert" hidden></div>
   <main id="slides">
@@ -436,7 +440,7 @@ function renderStatus() {
   mkt.textContent = st.holiday ? 'Market holiday' : STATUS_LABEL[st.state] + (st.earlyClose && (st.state === 'pre' || st.state === 'open') ? ' · closes 1 PM' : '');
   $('notice').textContent = delayNotice(payload);
   const n = priceNotice(fr, st);
-  $('pricenote').className = `row2 ${n.tone === 'note' ? 'note' : ''}`;
+  $('pricenote').className = `pnote ${n.tone === 'note' ? 'note' : ''}`;
   $('pricenote').textContent = n.tone === 'alarm' ? 'Prices are not updating' : n.text;
   $('alarm').hidden = n.tone !== 'alarm';
   $('alarm').textContent = n.text;

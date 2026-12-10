@@ -1067,7 +1067,7 @@ test('TV ?panel= and ?chart= pick the chart mode: the line by default, bars only
 // ---------- guards found by the local-model UI audit (Dec 10, 2026) ----------
 import { fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, fmtShortDate, fmtDay, fmtTime, MISSING,
   moveHeadline, legSides, topAndBottom, ratingsCount, projectionStatus } from '../web/core.js';
-import { sparkline, moveColor, outlookSvg } from '../web/ui.js';
+import { sparkline, moveColor, outlookSvg, timeChart } from '../web/ui.js';
 
 test('formatters print a dash for a figure the payload does not carry, never NaN or a fake +0%', () => {
   for (const x of [null, undefined, NaN, Infinity, -Infinity, '']) {
@@ -1185,4 +1185,23 @@ test('sortRows: numbers as numbers, missing values last both ways, stable ties',
   assert.equal(sortRows([{ symbol: 'x', d: 'Dec 10' }, { symbol: 'y', d: 'Dec 9' }], r => r.d, 1).map(r => r.d).join(), 'Dec 9,Dec 10');
   assert.equal(sortRows([{ symbol: 'a', d: '' }, { symbol: 'b', d: '2026-12-14' }], r => r.d, 1)[0].symbol, 'b');
   assert.equal(rows[0].symbol, 'NVDA', 'the input is not reordered');
+});
+
+test('TV end labels stay inside the plot when many series end together (#88)', () => {
+  const w = 1200, h = 600, padT = 24, padB = 48, font = 22;
+  const days = [0, 1, 2, 3].map(i => Date.UTC(2026, 11, 1 + i));
+  // five series that all end at the lowest value: pushed apart, the stack used to run past the plot's foot
+  const series = [0, 1, 2, 3, 4].map(k => ({ id: `s${k}`, name: `Series ${k}`, cls: 'club',
+    points: days.map((t, i) => ({ t, y: i === 3 ? 0 : 10 + k })) }));
+  const svg = timeChart(series, { w, h, fmt: v => v.toFixed(1), padT, padB, font });
+  const ys = cls => [...svg.matchAll(new RegExp(`class="${cls} club" x="[^"]+" y="([^"]+)"`, 'g'))].map(m => Number(m[1]));
+  const values = ys('endvalue'), labels = ys('endlabel');
+  assert.equal(values.length, 5);
+  for (const y of values) assert.ok(y <= h - padB + 0.1, `value baseline ${y} past the plot's foot ${h - padB}`);
+  for (const y of labels) assert.ok(y >= padT, `label ${y} above the plot`);
+  const sorted = [...labels].sort((a, b) => a - b);
+  for (let i = 1; i < sorted.length; i++) assert.ok(sorted[i] - sorted[i - 1] >= font * 2.3 - 0.2, 'labels do not overlap');
+  // one series: the label sits beside its line's end, not moved
+  const one = timeChart([series[0]], { w, h, fmt: v => v.toFixed(1), padT, padB, font });
+  assert.match(one, /class="endvalue club"/);
 });

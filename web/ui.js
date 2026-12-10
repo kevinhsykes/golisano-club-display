@@ -98,11 +98,15 @@ export function timeChart(series, { w, h, fmt, padL = 0, padR = 220, padT = 24, 
       : `<path class="mk sell" d="M${r1(x)} ${r1(y + z)}L${r1(x + z)} ${r1(y - z * 0.8)}L${r1(x - z)} ${r1(y - z * 0.8)}Z"/>`;
   });
   if (endLabels) {
+    // Each label (name over value) needs font * 2.3 of height. Push overlapping labels down, then, if the
+    // lowest would pass the plot's foot, push the stack back up; never above the plot's top (issue #88).
     ends.sort((a, b) => a.y - b.y);
-    let prev = -1e9;
-    for (const e of ends) {
-      const y = Math.max(e.y, prev + font * 2.3);
-      prev = y;
+    const gap = font * 2.3, top = padT + font * 0.75, foot = h - padB - font * 1.05;
+    const ys = [];
+    ends.forEach((e, i) => ys.push(Math.max(e.y, i ? ys[i - 1] + gap : -1e9)));
+    for (let i = ys.length - 1; i >= 0; i--) ys[i] = Math.max(top, Math.min(ys[i], i === ys.length - 1 ? foot : ys[i + 1] - gap));
+    for (const [i, e] of ends.entries()) {
+      const y = ys[i];
       s += `<text class="endlabel ${e.se.cls}" x="${r1(e.x + font * 0.9)}" y="${r1(y - font * 0.15)}" font-size="${font * 0.9}">${esc(e.se.name)}</text>`;
       s += `<text class="endvalue ${e.se.cls}" x="${r1(e.x + font * 0.9)}" y="${r1(y + font * 1.05)}" font-size="${font * 1.35}">${esc(e.se.label ?? fmt(e.v))}</text>`;
     }

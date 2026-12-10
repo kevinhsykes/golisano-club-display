@@ -302,10 +302,13 @@ class Tv(BrowserCase):
     def test_delay_notice_and_clock_stay_on_screen_with_a_live_feed(self):
         # report 4, finding 1 (README "Display rules", D7): a long title pushed the notice and clock off
         fx = self.browser.fixture("live-feed.json", live_feed(full_payload()))
-        probe = """(() => { const r = id => document.getElementById(id).getBoundingClientRect(), n = document.getElementById('notice');
+        probe = """(() => { const r = id => document.getElementById(id).getBoundingClientRect(), n = document.getElementById('notice'),
+            t = document.getElementById('title'), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
           return { notice: Math.round(r('notice').right), clock: Math.round(r('clock').right), fine: Math.round(r('fine-r').right),
-                   cut: n.scrollWidth > n.clientWidth + 1, text: n.textContent }; })()"""
-        for panel in ("overview", "trades", "chart"):
+                   cut: n.scrollWidth > n.clientWidth + 1, text: n.textContent,
+                   title: t.textContent, titleCut: t.scrollWidth > t.clientWidth + 1,
+                   titleHits: ['notice', 'clock', 'pricenote', 'mkt'].filter(id => hit(r('title'), r(id))) }; })()"""
+        for panel in ("overview", "trades", "chart", "moves"):
             r = self.check(f"tv.html?panel={panel}&data={fx}", size=(1920, 1080), probe=probe)
             self.assertClean(r)
             v = r.value
@@ -314,6 +317,9 @@ class Tv(BrowserCase):
             self.assertLessEqual(v["clock"], self.STAGE_RIGHT, f"{panel}: clock past the edge {v}")
             self.assertLessEqual(v["fine"], self.STAGE_RIGHT, f"{panel}: quotes' age past the edge {v}")
             self.assertFalse(v["cut"], f"{panel}: notice text cut")
+            # issue #88: the notice has its own row, so the slide title keeps its full width
+            self.assertFalse(v["titleCut"], f"{panel}: title cut beside a long feed notice {v}")
+            self.assertEqual(v["titleHits"], [], f"{panel}: title overlaps {v}")
 
     def test_a_bought_and_sold_leg_shows_on_the_tv_and_in_the_headline(self):
         # report 4, finding 2: kind "mixed" was in neither column; the headline could say "no trades"
