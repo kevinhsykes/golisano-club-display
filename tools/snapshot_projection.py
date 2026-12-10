@@ -14,6 +14,7 @@ The record keeps the price, weight and every input with its source and date, and
 afterwards: a later run adds a new dated record (one per day; --replace overwrites today's).
 
 Run:  python3 tools/snapshot_projection.py [--replace]
+      python3 tools/snapshot_projection.py --add-medians YYYY-MM-DD   (add StockAnalysis medians to a record)
 """
 import csv
 import datetime
@@ -54,16 +55,44 @@ def treasury_1y(year):
             "source": "U.S. Treasury, Daily Treasury Par Yield Curve Rates", "source_url": url.split("?")[0].replace(".csv/" + str(year) + "/all", "")}
 
 
-def damodaran_erp():
-    url = "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm"
-    text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fetch(url, PLAIN))).split())
-    m = re.search(r"Implied ERP on ([A-Z][a-z]+ \d{1,2}, \d{4}) = ([\d.]+) ?%", text)
+def stockanalysis_target(sym):
+    """Low, average, MEDIAN and high 12-month targets and the analyst count from StockAnalysis's forecast
+    page (S&P Global data). The median keeps one very wide target from dominating the average."""
+    n = sym.replace("/", ".").lower()
+    url = f"https://stockanalysis.com/stocks/{n}/forecast/"
+    try:
+        t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fetch(url, BROWSER)))
+    except Exception as e:
+        print(f"WARNING {sym}: StockAnalysis forecast unavailable ({type(e).__name__}: {e})", file=sys.stderr)
+        return None
+    m = re.search(r"Target Low Average Median High Price \$([\d,.]+) \$([\d,.]+) \$([\d,.]+) \$([\d,.]+)", t)
+    k = re.search(r"([\d,]+) analysts? polled by ([^,]+?),", t)
     if not m:
-        raise SystemExit("Damodaran implied ERP not found on his home page; nothing written")
-    d = datetime.datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat()
-    return {"value": str(Decimal(m.group(2)) / 100), "date": d,
-            "series": "Implied equity risk premium, US (trailing 12 months, adjusted payout)",
-            "source": "Aswath Damodaran, NYU Stern (home page, monthly update)", "source_url": url}
+        print(f"WARNING {sym}: StockAnalysis forecast page has no target table", file=sys.stderr)
+        return None
+    c = lambda x: x.replace(",", "")
+    return {"low": c(m.group(1)), "mean": c(m.group(2)), "median": c(m.group(3)), "high": c(m.group(4)),
+            "analysts": int(c(k.group(1))) if k else None, "data_from": k.group(2).strip() if k else None,
+            "source": "StockAnalysis forecast page", "source_url": url}
+
+
+def add_medians(day):
+    """Add StockAnalysis targets (with medians) to the record of `day` without changing any recorded field."""
+    doc = json.loads(OUT.read_text())
+    rec = next(r for r in doc["records"] if r["date"] == day)
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for h in rec["holdings"]:
+        if h["symbol"] == "SPY" or h.get("target_sa"):
+            continue
+        sa = stockanalysis_target(h["symbol"])
+        if sa:
+            sa["retrieved_utc"] = now
+            sa["median_implied_return"] = str((Decimal(sa["median"]) / Decimal(h["price"]) - 1).quantize(Decimal("1e-6")))
+            h["target_sa"] = sa
+        time.sleep(0.8)
+    rec.setdefault("corrections", []).append(f"{now[:10]}: StockAnalysis targets with medians added as target_sa (retrieved {now}); recorded fields unchanged.")
+    OUT.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    print(f"added medians to {sum(1 for h in rec['holdings'] if h.get('target_sa'))} holdings of the {day} record")
 
 
 def nasdaq_target(sym):
@@ -101,11 +130,15 @@ def main(replace):
         pts = risk.load_closes(HISTORY, s, cal)
         b, n = risk.beta(risk.one_year(pts), market) if pts and market else (None, 0)
         target, why = (None, "Funds have no analyst price target") if s == "SPY" else nasdaq_target(s)
+        if why and s != "SPY":
+            print(f"WARNING {s}: {why}", file=sys.stderr)
+        sa = None if s == "SPY" else stockanalysis_target(s)
         price = Decimal(quotes[s]["price"])
         rows.append({"symbol": s, "price": str(price), "weight": str((values[s] / total).quantize(Decimal("1e-6"))),
                      "beta": None if b is None else f"{b:.4f}", "beta_returns": n,
                      "target": target, "target_note": why,
                      "implied_return": None if not target else str((Decimal(target["mean"]) / price - 1).quantize(Decimal("1e-6"))),
+                     "target_sa": None if not sa else sa | {"median_implied_return": str((Decimal(sa["median"]) / price - 1).quantize(Decimal("1e-6")))},
                      "capm_return": None if b is None else str((Decimal(rf["value"]) + Decimal(f"{b:.6f}") * Decimal(erp_["value"])).quantize(Decimal("1e-6")))})
         time.sleep(0.6)
     rec = {"date": today, "as_of_utc": as_of, "recorded_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -123,4 +156,7 @@ def main(replace):
 
 
 if __name__ == "__main__":
-    main("--replace" in sys.argv[1:])
+    if "--add-medians" in sys.argv[1:]:
+        add_medians(sys.argv[sys.argv.index("--add-medians") + 1])
+    else:
+        main("--replace" in sys.argv[1:])

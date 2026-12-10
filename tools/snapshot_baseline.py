@@ -78,34 +78,6 @@ def treasury_1y(day):
             "source": "U.S. Treasury, Daily Treasury Par Yield Curve Rates", "source_url": url}
 
 
-def damodaran_month(day):
-    url = "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
-    z = zipfile.ZipFile(io.BytesIO(get(url, raw=True)))
-    strs = ["".join(re.findall(r"<t[^>]*>([^<]*)</t>", x)) for x in re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode(), re.S)]
-    base = datetime.date(1904, 1, 1) if 'date1904="1"' in z.read("xl/workbook.xml").decode() else datetime.date(1899, 12, 30)
-    rows = re.findall(r"<row [^>]*>(.*?)</row>", z.read("xl/worksheets/sheet1.xml").decode(), re.S)
-    def cells(r):
-        out = {}
-        for c, a, v in re.findall(r'<c r="([A-Z]+)\d+"([^>]*?)(?:/>|>(?:<f[^>]*>[^<]*</f>|<f[^>]*/>)?(?:<v>([^<]*)</v>)?</c>)', r):
-            out[c] = strs[int(v)] if 't="s"' in a and v else v
-        return out
-    head = cells(rows[0])
-    col = next(k for k, v in head.items() if v.startswith("ERP (T12 m with sustainable payout)"))
-    best = None
-    for r in rows[1:]:
-        c = cells(r)
-        try:
-            d = base + datetime.timedelta(days=float(c["A"]))
-        except (KeyError, ValueError):
-            continue
-        if d.isoformat() <= day and c.get(col):
-            best = (d, c[col])
-    d, v = best
-    return {"value": str(Decimal(v).quantize(Decimal("1e-4"))), "date": d.isoformat(),
-            "series": f"Implied equity risk premium, US, start of month ({head[col]})",
-            "source": "Aswath Damodaran, NYU Stern, implied ERP by month (ERPbymonth.xlsx)", "source_url": url}
-
-
 def cdx(url, day):
     try:
         rows = json.loads(get(f"http://web.archive.org/cdx/search/cdx?url={urllib.request.quote(url, safe='')}&from=20260301&to={day.replace('-', '')}235959&output=json&fl=timestamp,original&filter=statuscode:200") or "[]")

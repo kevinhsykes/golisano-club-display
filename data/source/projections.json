@@ -510,7 +510,19 @@
      },
      "target_note": null,
      "implied_return": "-0.015925",
-     "capm_return": "0.072764"
+     "capm_return": "0.072764",
+     "target_sa": {
+      "low": "250",
+      "mean": "349.41",
+      "median": "360",
+      "high": "425",
+      "analysts": 44,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/aapl/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.021943"
+     }
     },
     {
      "symbol": "AMD",
@@ -530,7 +542,19 @@
      },
      "target_note": null,
      "implied_return": "0.528971",
-     "capm_return": "0.200788"
+     "capm_return": "0.200788",
+     "target_sa": {
+      "low": "500",
+      "mean": "646.82",
+      "median": "650",
+      "high": "1250",
+      "analysts": 54,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/amd/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.484527"
+     }
     },
     {
      "symbol": "AMZN",
@@ -550,7 +574,19 @@
      },
      "target_note": null,
      "implied_return": "0.261541",
-     "capm_return": "0.104864"
+     "capm_return": "0.104864",
+     "target_sa": {
+      "low": "230",
+      "mean": "326.65",
+      "median": "326",
+      "high": "405",
+      "analysts": 63,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/amzn/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.265774"
+     }
     },
     {
      "symbol": "BRK/B",
@@ -561,7 +597,19 @@
      "target": null,
      "target_note": "Nasdaq lists no analyst price target",
      "implied_return": null,
-     "capm_return": "0.050130"
+     "capm_return": "0.050130",
+     "target_sa": {
+      "low": "510",
+      "mean": "564.67",
+      "median": "556",
+      "high": "628",
+      "analysts": 4,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/brk.b/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "-0.027105"
+     }
     },
     {
      "symbol": "CEG",
@@ -581,7 +629,19 @@
      },
      "target_note": null,
      "implied_return": "0.426667",
-     "capm_return": "0.109675"
+     "capm_return": "0.109675",
+     "target_sa": {
+      "low": "240",
+      "mean": "337.3",
+      "median": "346",
+      "high": "399",
+      "analysts": 25,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/ceg/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.427864"
+     }
     },
     {
      "symbol": "GOOGL",
@@ -601,7 +661,19 @@
      },
      "target_note": null,
      "implied_return": "0.402598",
-     "capm_return": "0.105107"
+     "capm_return": "0.105107",
+     "target_sa": {
+      "low": "300",
+      "mean": "392.67",
+      "median": "390",
+      "high": "500",
+      "analysts": 60,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/googl/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.380336"
+     }
     },
     {
      "symbol": "LIN",
@@ -621,7 +693,19 @@
      },
      "target_note": null,
      "implied_return": "0.096104",
-     "capm_return": "0.053820"
+     "capm_return": "0.053820",
+     "target_sa": {
+      "low": "420",
+      "mean": "557.2",
+      "median": "565",
+      "high": "601",
+      "analysts": 29,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/lin/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.086622"
+     }
     },
     {
      "symbol": "META",
@@ -641,7 +725,19 @@
      },
      "target_note": null,
      "implied_return": "0.306064",
-     "capm_return": "0.110408"
+     "capm_return": "0.110408",
+     "target_sa": {
+      "low": "685",
+      "mean": "842.92",
+      "median": "850",
+      "high": "1050",
+      "analysts": 63,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/meta/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.305343"
+     }
     },
     {
      "symbol": "MKSI",
@@ -661,7 +757,19 @@
      },
      "target_note": null,
      "implied_return": "0.456133",
-     "capm_return": "0.176472"
+     "capm_return": "0.176472",
+     "target_sa": {
+      "low": "195",
+      "mean": "337.71",
+      "median": "310.5",
+      "high": "499",
+      "analysts": 14,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/mksi/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.535608"
+     }
     },
     {
      "symbol": "MSFT",
@@ -681,7 +789,19 @@
      },
      "target_note": null,
      "implied_return": "0.382188",
-     "capm_return": "0.090379"
+     "capm_return": "0.090379",
+     "target_sa": {
+      "low": "440",
+      "mean": "636.55",
+      "median": "630",
+      "high": "870",
+      "analysts": 58,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/msft/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.375876"
+     }
     },
     {
      "symbol": "NFLX",
@@ -701,7 +821,19 @@
      },
      "target_note": null,
      "implied_return": "0.395896",
-     "capm_return": "0.064151"
+     "capm_return": "0.064151",
+     "target_sa": {
+      "low": "57",
+      "mean": "84.08",
+      "median": "81.5",
+      "high": "126",
+      "analysts": 52,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/nflx/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.359693"
+     }
     },
     {
      "symbol": "NVDA",
@@ -721,7 +853,19 @@
      },
      "target_note": null,
      "implied_return": "0.711414",
-     "capm_return": "0.160993"
+     "capm_return": "0.160993",
+     "target_sa": {
+      "low": "130",
+      "mean": "235.63",
+      "median": "230",
+      "high": "369",
+      "analysts": 65,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/nvda/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.731667"
+     }
     },
     {
      "symbol": "SOFI",
@@ -741,7 +885,19 @@
      },
      "target_note": null,
      "implied_return": "0.512378",
-     "capm_return": "0.144001"
+     "capm_return": "0.144001",
+     "target_sa": {
+      "low": "12",
+      "mean": "20.6",
+      "median": "20.4",
+      "high": "30",
+      "analysts": 24,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/sofi/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.530383"
+     }
     },
     {
      "symbol": "SPY",
@@ -772,7 +928,19 @@
      },
      "target_note": null,
      "implied_return": "0.185949",
-     "capm_return": "0.146243"
+     "capm_return": "0.146243",
+     "target_sa": {
+      "low": "128.11",
+      "mean": "409.74",
+      "median": "437.5",
+      "high": "600",
+      "analysts": 46,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/tsla/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.253510"
+     }
     },
     {
      "symbol": "UPS",
@@ -792,7 +960,19 @@
      },
      "target_note": null,
      "implied_return": "0.014411",
-     "capm_return": "0.079482"
+     "capm_return": "0.079482",
+     "target_sa": {
+      "low": "76",
+      "mean": "116.27",
+      "median": "119.5",
+      "high": "135",
+      "analysts": 29,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/ups/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.050088"
+     }
     },
     {
      "symbol": "MU",
@@ -812,7 +992,19 @@
      },
      "target_note": null,
      "implied_return": "1.029293",
-     "capm_return": "0.208423"
+     "capm_return": "0.208423",
+     "target_sa": {
+      "low": "361",
+      "mean": "1451",
+      "median": "1500",
+      "high": "3000",
+      "analysts": 49,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/mu/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "1.029550"
+     }
     },
     {
      "symbol": "CAT",
@@ -832,11 +1024,24 @@
      },
      "target_note": null,
      "implied_return": "0.415103",
-     "capm_return": "0.130445"
+     "capm_return": "0.130445",
+     "target_sa": {
+      "low": "575",
+      "mean": "802.84",
+      "median": "792.5",
+      "high": "1027",
+      "analysts": 28,
+      "data_from": "S&amp;P Global",
+      "source": "StockAnalysis forecast page",
+      "source_url": "https://stockanalysis.com/stocks/cat/forecast/",
+      "retrieved_utc": "2026-12-10T01:49:32Z",
+      "median_implied_return": "0.378573"
+     }
     }
    ],
    "corrections": [
-    "2026-12-09: market premium re-sourced to the single series in tools/erp.py (ERP (T12 m with sustainable payout), 2026-12-01); was 0.0462 from Aswath Damodaran, NYU Stern (home page, monthly update). The value is unchanged."
+    "2026-12-09: market premium re-sourced to the single series in tools/erp.py (ERP (T12 m with sustainable payout), 2026-12-01); was 0.0462 from Aswath Damodaran, NYU Stern (home page, monthly update). The value is unchanged.",
+    "2026-12-10: StockAnalysis targets with medians added as target_sa (retrieved 2026-12-10T01:49:32Z); recorded fields unchanged."
    ]
   }
  ]

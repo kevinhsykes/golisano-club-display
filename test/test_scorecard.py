@@ -129,6 +129,49 @@ class MovesAndWatch(unittest.TestCase):
         self.assertEqual(watch_symbols(p, "2027-03-02T00:00:00Z"), [])
 
 
+class StopLoss(unittest.TestCase):
+    """Only a stop-loss the club ADOPTED reaches the holdings (TV and portfolio page). None is adopted
+    today, so a fixture flips MU's recorded proposal to adopted in a scratch copy of data/source."""
+
+    def build_with(self, status):
+        import shutil, tempfile, importlib
+        tmp = Path(tempfile.mkdtemp(prefix="club-stop-"))
+        try:
+            src = tmp / "source"
+            shutil.copytree(ROOT / "data" / "source", src)
+            pos = json.loads((src / "positions.json").read_text())
+            for tr in pos["transactions"]:
+                if tr["symbol"] == "MU" and tr.get("stop_loss"):
+                    tr["stop_loss"]["status"] = status
+            (src / "positions.json").write_text(json.dumps(pos))
+            sys.path.insert(0, str(ROOT))
+            build = importlib.import_module("build")
+            old = build.SRC
+            build.SRC = src
+            try:
+                out = tmp / "p.json"
+                build.main(public=False, out=out)
+                return json.loads(out.read_text())
+            finally:
+                build.SRC = old
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_adopted_stop_reaches_the_holdings(self):
+        mu = next(h for h in self.build_with("adopted")["holdings"] if h["symbol"] == "MU")
+        self.assertEqual(mu["stop"]["price"], "659.76")
+
+    def test_proposed_stop_does_not(self):
+        mu = next(h for h in self.build_with("proposed")["holdings"] if h["symbol"] == "MU")
+        self.assertNotIn("stop", mu)
+
+    def test_tv_draws_the_stop_on_holdings_and_new_positions(self):
+        tv = (ROOT / "web" / "tv.html").read_text(encoding="utf-8")
+        self.assertIn("stopLine(r)", tv)
+        self.assertRegex(tv, r"stop-\$\{r\.stopLevel\}")
+        self.assertIn("Stop-loss $${fmtPrice(r.stopPrice)}", tv)
+
+
 class BuiltPayloads(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

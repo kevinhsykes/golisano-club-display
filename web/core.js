@@ -657,7 +657,9 @@ export function projectionStatus(payload, prices, nowMs) {
   const rows = rec.holdings.map(h => {
     const p = prices.get(h.symbol);
     const actual = p > 0 ? (p + divAfter(h.symbol)) / Number(h.price) - 1 : null;
+    const med = h.target_sa?.median_implied_return;
     return { ...h, w: Number(h.weight), implied: h.implied_return === null ? null : Number(h.implied_return),
+      medianImplied: med === undefined || med === null ? null : Number(med),
       capm: h.capm_return === null ? null : Number(h.capm_return), beta: h.beta === null ? null : Number(h.beta),
       actual, analystPace: pace(h.implied_return), capmPace: pace(h.capm_return) };
   });
@@ -666,10 +668,21 @@ export function projectionStatus(payload, prices, nowMs) {
     const w = xs.reduce((a, r) => a + r.w, 0);
     return w > 0 ? { value: xs.reduce((a, r) => a + r.w * r[k], 0) / w, coverage: w } : { value: null, coverage: 0 };
   };
-  const port = { implied: wavg('implied'), capm: wavg('capm'), beta: wavg('beta'), actual: wavg('actual') };
+  const port = { implied: wavg('implied'), medianImplied: wavg('medianImplied'), capm: wavg('capm'), beta: wavg('beta'), actual: wavg('actual') };
+  port.typical = weightedMedian(rows.filter(r => r.implied !== null).map(r => [r.implied, r.w]));
   port.analystPace = pace(port.implied.value);
   port.capmPace = pace(port.capm.value);
   return { rec, days, rows, port };
+}
+
+// The value at which half the weight lies below: one holding with a very wide target cannot move it far.
+export function weightedMedian(pairs) {
+  const xs = pairs.filter(([v, w]) => Number.isFinite(v) && w > 0).sort((a, b) => a[0] - b[0]);
+  const total = xs.reduce((a, [, w]) => a + w, 0);
+  if (!total) return null;
+  let acc = 0;
+  for (const [v, w] of xs) { acc += w; if (acc >= total / 2) return v; }
+  return xs.at(-1)[0];
 }
 
 // Price chart data for one holding: daily closes plus markers for each trade and the average cost
