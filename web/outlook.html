@@ -52,7 +52,7 @@
     <p class="note method" id="o-note" data-label="Sources and method"></p></section>
 </main>
 <script type="module">
-import { projectionStatus, newestQuote, fmtPct, fmtPrice, fmtUsd, fmtWeight, dir, fmtYmd, fmtShortDate, ratingsCount } from './core.js';
+import { projectionStatus, newestQuote, fmtPct, fmtPrice, fmtUsd, fmtWeight, dir, fmtYmd, fmtShortDate, ratingsCount, sortRows } from './core.js';
 import { esc, outlookSvg } from './ui.js';
 import { coneSeries, cone, probBelow, closeMaps, alignedReturns, basketReturns, annualVol, betaOf, DAY } from './analytics.js';
 import { timeChart } from './charts.js';
@@ -181,8 +181,9 @@ function drawTable() {
   const w = Math.max(300, $('odots').clientWidth || 700);
   $('odots').innerHTML = outlookSvg(rows, { w, rowH: w < 500 ? 24 : 28, labelW: w < 500 ? 56 : 120 });
   const cols = [['symbol', 'Holding'], ['w', 'Weight'], ['price', 'Price at record'], ['target', 'Target'], ['implied', 'Analysts'], ['ratings', 'Ratings'], ['beta', 'Beta'], ['capm', 'CAPM'], ['gap', 'Analysts − CAPM'], ['actual', 'Since record']];
-  const val = (r, k) => k === 'target' ? Number(r.target?.mean ?? -1) : k === 'gap' ? (r.implied ?? -9) - (r.capm ?? 0) : k === 'ratings' ? (ratingsCount(r.target) ? Number(r.target.buy || 0) / ratingsCount(r.target) : -1) : k === 'price' ? Number(r.price) : r[k] ?? -9;
-  const sorted = [...rows].sort((a, b) => (sortK === 'symbol' ? a.symbol.localeCompare(b.symbol) : val(a, sortK) - val(b, sortK)) * sortD);
+  // missing values (BRK.B and SPY have no analyst target) are null so they sort last either way (core.js sortRows)
+  const val = (r, k) => k === 'symbol' ? r.symbol : k === 'target' ? (r.target ? Number(r.target.mean) : null) : k === 'gap' ? (r.implied == null || r.capm == null ? null : r.implied - r.capm) : k === 'ratings' ? (ratingsCount(r.target) ? Number(r.target.buy || 0) / ratingsCount(r.target) : null) : k === 'price' ? Number(r.price) : r[k] ?? null;
+  const sorted = sortRows(rows, r => val(r, sortK), sortD);
   $('otbl').innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th class="${k === 'symbol' ? 'l' : ''}" ${sortK === k ? `aria-sort="${sortD > 0 ? 'ascending' : 'descending'}"` : ''}><button data-k="${k}">${l}${sortK === k ? (sortD > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>
     ${sorted.map(r => { const t = r.target, n = ratingsCount(t) || 0, gap = r.implied === null || r.capm === null ? null : r.implied - r.capm;
       return `<tr><td><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}"><b>${sym(r.symbol)}</b></a></td><td>${fmtWeight(r.w)}</td><td>$${fmtPrice(Number(r.price))}</td>
@@ -192,7 +193,7 @@ function drawTable() {
         <td>${r.beta === null ? '—' : r.beta.toFixed(2)}</td><td>${r.capm === null ? '—' : fmtPct(r.capm, 1)}</td>
         <td class="${gap === null ? 'muted' : dir(gap)}">${gap === null ? '—' : fmtPct(gap, 1).replace('%', ' pts')}</td>
         <td class="${r.actual === null ? 'muted' : dir(r.actual)}">${r.actual === null ? '—' : fmtPct(r.actual, 1)}</td></tr>`; }).join('')}</tbody>`;
-  $('otbl').querySelectorAll('th button').forEach(b => b.onclick = () => { const k = b.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; state.set({ sort: sortK, dir: String(sortD) }); drawTable(); });
+  $('otbl').querySelectorAll('th button').forEach(b => b.onclick = () => { const k = b.dataset.k; sortD = sortK === k ? -sortD : k === 'symbol' ? 1 : -1; sortK = k; state.set({ sort: sortK, dir: String(sortD) }); drawTable(); });
   $('o-note').innerHTML = `Targets: ${esc(rows.find(r => r.target)?.target.source || 'Nasdaq.com analyst consensus')}, recorded ${fmtYmd(ps.rec.date)}; ratings are buy / hold / sell counts. Analyst targets are price targets and leave out dividends; CAPM is an expected total return for market risk alone. A large "Analysts − CAPM" gap means analysts expect far more (or less) than the stock's market risk alone would earn. ${esc(ps.rec.beta_method)}`;
 }
 footer(P, [document.createRange().createContextualFragment(`<p>Sources: risk-free rate, ${esc(ps?.rec.risk_free.source || '')}; market premium, ${esc(ps?.rec.market_premium.source || '')}; targets, Nasdaq.com. <a href="${link('methods.html#outlook')}">Methods</a>.</p>`)]);

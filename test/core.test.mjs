@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
   raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey,
   monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths,
-  webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE } from '../web/core.js';
+  webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE, sortRows } from '../web/core.js';
 
 import { fitHeight } from '../web/charts.js';
 
@@ -1174,4 +1174,15 @@ test('site.css text colours reach 4.5:1 on bg, surface and surface2 in both them
       for (const s of ['bg', 'surface', 'surface2']) assert.ok(ratio(theme[t], theme[s]) >= 4.5, `${t} on ${s}: ${ratio(theme[t], theme[s]).toFixed(2)}`);
     }
   }
+});
+
+// Design pass: every sortable table (holdings, outlook, dividends) sorts through sortRows.
+test('sortRows: numbers as numbers, missing values last both ways, stable ties', () => {
+  const rows = [{ symbol: 'NVDA', v: 2 }, { symbol: 'BRK/B', v: null }, { symbol: 'AAPL', v: 10 }, { symbol: 'AMD', v: 2 }, { symbol: 'SPY', v: NaN }];
+  const ids = (dir, get = r => r.v) => sortRows(rows, get, dir).map(r => r.symbol).join(' ');
+  assert.equal(ids(1), 'AMD NVDA AAPL BRK/B SPY');    // 2, 2, 10 (not "10" before "2"), then the blanks
+  assert.equal(ids(-1), 'AAPL AMD NVDA BRK/B SPY');   // blanks stay last; ties stay by symbol
+  assert.equal(sortRows([{ symbol: 'x', d: 'Dec 10' }, { symbol: 'y', d: 'Dec 9' }], r => r.d, 1).map(r => r.d).join(), 'Dec 9,Dec 10');
+  assert.equal(sortRows([{ symbol: 'a', d: '' }, { symbol: 'b', d: '2026-12-14' }], r => r.d, 1)[0].symbol, 'b');
+  assert.equal(rows[0].symbol, 'NVDA', 'the input is not reordered');
 });

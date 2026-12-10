@@ -35,7 +35,7 @@
     <p class="note method" data-label="Sources">Ex-dividend dates and amounts: Yahoo Finance chart API. Pay, record and declaration dates: Nasdaq's dividend history (not listed there for NYSE stocks, so "not listed"). Upcoming declared dividends appear here once the calendar data (tools/snapshot_calendar.py) is in the build. Cash on hand is the balance a member reported; dividends paid after that report are not in it.</p></section>
 </main>
 <script type="module">
-import { dividendTotals, fmtUsd, fmtPct, fmtPerShare, dir, fmtYmd, etParts } from './core.js';
+import { dividendTotals, fmtUsd, fmtPct, fmtPerShare, dir, fmtYmd, etParts, sortRows } from './core.js';
 import { esc } from './ui.js';
 import { incomeByMonth } from './analytics.js';
 import { columns, hbars, fillTip } from './charts.js';
@@ -92,13 +92,14 @@ function render() {
   hbars($('byh'), bh.map(x => ({ label: sym(x.s), value: x.v, cls: x.s === 'SPY' ? 'spy' : 'gold', tip: t => fillTip(t, sym(x.s), [{ label: `${x.n} payment${x.n === 1 ? '' : 's'}`, value: fmtA(x.v) }, { label: counts ? 'share of all payments' : 'share of all dividends', value: total > 0 ? `${Math.round(100 * x.v / total)}%` : '—' }]) })), { fmt: fmtA, diverging: false, labelW: 60, height: 22, axisFmt: axisA });
   // table
   const cols = [['symbol', 'Holding'], ['ex', 'Ex-date'], ['pay', 'Paid'], ['ps', 'Per share'], ...(d ? [['sh', 'Shares'], ['amt', 'Amount']] : []), ['status', 'Status']];
-  const v2 = (r, k2) => k2 === 'symbol' ? r.symbol : k2 === 'ex' ? r.ex_date : k2 === 'pay' ? (r.pay_date || '') : k2 === 'ps' ? Number(r.per_share) : k2 === 'sh' ? Number(r.shares) : k2 === 'amt' ? Number(r.amount) : r.status;
-  const sorted = [...rows].sort((a, b) => { const x = v2(a, sortK), y = v2(b, sortK); return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * sortD; });
+  // a payment with no listed pay date sorts last either way (core.js sortRows); ties by ex-date, then symbol
+  const v2 = (r, k2) => k2 === 'symbol' ? r.symbol : k2 === 'ex' ? r.ex_date : k2 === 'pay' ? (r.pay_date || null) : k2 === 'ps' ? Number(r.per_share) : k2 === 'sh' ? Number(r.shares) : k2 === 'amt' ? Number(r.amount) : r.status;
+  const sorted = sortRows(rows, r => v2(r, sortK), sortD, r => `${r.ex_date} ${r.symbol}`);
   $('dtbl').innerHTML = `<thead><tr>${cols.map(([k2, l]) => `<th class="${k2 === 'symbol' ? 'l' : ''}" ${sortK === k2 ? `aria-sort="${sortD > 0 ? 'ascending' : 'descending'}"` : ''}><button data-k="${k2}">${l}${sortK === k2 ? (sortD > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>
     ${sorted.map(r => `<tr><td><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}"><b>${esc(sym(r.symbol))}</b></a></td><td>${esc(fmtYmd(r.ex_date))}</td><td>${r.pay_date ? esc(ymdLabel(r.pay_date)) : '<span class="muted">not listed</span>'}</td>
       <td>${fmtPerShare(r.per_share)}</td>${d ? `<td>${Number(r.shares)}</td><td><b>${fmtUsd(Number(r.amount), true)}</b></td>` : ''}
       <td><span class="pill2 ${r.status === 'paid' ? 'up' : 'gold'}">${esc(r.status_text || r.status)}</span></td></tr>`).join('')}</tbody>`;
-  $('dtbl').querySelectorAll('th button').forEach(b => b.onclick = () => { const k2 = b.dataset.k; sortD = sortK === k2 ? -sortD : -1; sortK = k2; state.set({ sort: sortK, dir: String(sortD) }); render(); });
+  $('dtbl').querySelectorAll('th button').forEach(b => b.onclick = () => { const k2 = b.dataset.k; sortD = sortK === k2 ? -sortD : k2 === 'symbol' ? 1 : -1; sortK = k2; state.set({ sort: sortK, dir: String(sortD) }); render(); });
   $('div-aside').textContent = `${rows.length} payments since Sept 22`;
   applyLearn(document);
 }
