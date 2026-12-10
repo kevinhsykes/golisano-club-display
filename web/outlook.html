@@ -55,7 +55,7 @@
 import { projectionStatus, newestQuote, fmtPct, fmtPrice, fmtUsd, fmtWeight, dir, fmtYmd, fmtShortDate, ratingsCount, sortRows } from './core.js';
 import { esc, outlookSvg } from './ui.js';
 import { coneSeries, cone, probBelow, closeMaps, alignedReturns, basketReturns, annualVol, betaOf, DAY } from './analytics.js';
-import { timeChart } from './charts.js';
+import { timeChart, markTip, fillTip } from './charts.js';
 import { $, say, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term, histories } from './site.js';
 import { summary, sym } from './club.js';
 
@@ -182,6 +182,24 @@ function drawTable() {
   const rows = ps.rows;
   const w = Math.max(300, $('odots').clientWidth || 700);
   $('odots').innerHTML = outlookSvg(rows, { w, rowH: w < 500 ? 24 : 28, labelW: w < 500 ? 56 : 120 });
+  // a card per row, on hover, focus and tap (issue #100: the dot's numbers were only in an SVG title)
+  $('odots').classList.add('chost');
+  const bySym = new Map(rows.map(r => [r.symbol, r]));
+  $('odots').querySelectorAll('g.orow').forEach(g => {
+    const r = bySym.get(g.dataset.sym);
+    if (!r) return;
+    markTip($('odots'), g, tip => {
+      const t = r.target, n = ratingsCount(t);
+      const lo = t ? Number(t.low) / Number(r.price) - 1 : null, hi = t ? Number(t.high) / Number(r.price) - 1 : null;
+      // short row labels (a phone card is 280px wide); the dollar figures go in the note, which wraps
+      fillTip(tip, sym(r.symbol), [
+        { key: 'k-an', label: 'analysts', value: r.implied == null ? '—' : fmtPct(r.implied, 1) },
+        ...(t && Number.isFinite(lo) && Number.isFinite(hi) ? [{ label: 'target range', value: `${fmtPct(lo, 0)} to ${fmtPct(hi, 0)}` }] : []),
+        { key: 'k-cp', label: r.beta == null ? 'CAPM' : `CAPM, beta ${r.beta.toFixed(2)}`, value: r.capm == null ? '—' : fmtPct(r.capm, 1) },
+      ], t ? `Mean target $${fmtPrice(Number(t.mean))}, range $${fmtPrice(Number(t.low))} to $${fmtPrice(Number(t.high))}, against $${fmtPrice(Number(r.price))} at record${n ? `; ${n} ratings` : ''}.`
+        : (r.symbol === 'SPY' ? 'A fund: no analyst target.' : 'No analyst target listed.'));
+    });
+  });
   const cols = [['symbol', 'Holding'], ['w', 'Weight'], ['price', 'Price at record'], ['target', 'Target'], ['implied', 'Analysts'], ['ratings', 'Ratings'], ['beta', 'Beta'], ['capm', 'CAPM'], ['gap', 'Analysts − CAPM'], ['actual', 'Since record']];
   // missing values (BRK.B and SPY have no analyst target) are null so they sort last either way (core.js sortRows)
   const val = (r, k) => k === 'symbol' ? r.symbol : k === 'target' ? (r.target ? Number(r.target.mean) : null) : k === 'gap' ? (r.implied == null || r.capm == null ? null : r.implied - r.capm) : k === 'ratings' ? (ratingsCount(r.target) ? Number(r.target.buy || 0) / ratingsCount(r.target) : null) : k === 'price' ? Number(r.price) : r[k] ?? null;

@@ -413,8 +413,21 @@ export function chips(host, options, selected, onChange, label) {
   host.setAttribute('role', 'group');
   if (label) host.setAttribute('aria-label', label);
   const sel = new Set(selected);
+  // Drawn again with the same chips (a page redraws after every toggle): update them in place. Replacing the
+  // buttons lost the keyboard focus and left a chip's card (o.tip) pointing at a button no longer on the page.
+  const sig = JSON.stringify(options.map(o => [o.v, o.label, o.cls || '', o.tip || '']));
+  if (host.dataset.chips === sig && host.children.length === options.length) {
+    [...host.children].forEach((b, i) => {
+      const o = options[i];
+      b.setAttribute('aria-pressed', String(sel.has(o.v)));
+      b.onclick = () => { sel.has(o.v) ? sel.delete(o.v) : sel.add(o.v); b.setAttribute('aria-pressed', String(sel.has(o.v))); onChange([...sel]); };
+    });
+    return;
+  }
+  host.dataset.chips = sig;
+  // o.tip: a short card (web/cards.js) on hover, focus and tap; a tap also toggles the chip (issue #100)
   host.replaceChildren(...options.map(o => {
-    const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(sel.has(o.v)), title: o.title || null }, o.cls ? el('i', { class: `ck ${o.cls}` }) : null, o.label);
+    const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(sel.has(o.v)), title: o.title || null, 'data-tip': o.tip || null }, o.cls ? el('i', { class: `ck ${o.cls}` }) : null, o.label);
     b.onclick = () => { sel.has(o.v) ? sel.delete(o.v) : sel.add(o.v); b.setAttribute('aria-pressed', String(sel.has(o.v))); onChange([...sel]); };
     return b;
   }));

@@ -336,11 +336,26 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
 
 
+def same_term(a: dict, b: dict) -> bool:
+    """Both targets are links to the same glossary term (data-learn) on one page. Each link shows that
+    term's one card, so the same text is expected, not a stale card (issue #100)."""
+    return bool(a.get("term")) and a.get("term") == b.get("term") and a.get("page_label") == b.get("page_label")
+
+
+def same_thing(a: dict, b: dict) -> bool:
+    """The two records point at the same thing (the target-like element under the point, which ua.prep
+    resolves a grid point to). A grid cell lands on different things at different sizes (the chart at
+    1440, the legend under the shorter chart at 390; a dot at 1440, blank plot at 390), so its desktop
+    tooltip says nothing about what a tap on that cell should show."""
+    return (a.get("thing") or a.get("selector", "")) == (b.get("thing") or b.get("selector", ""))
+
+
 def cross_flags(records: list[dict]) -> None:
     """Add stale, no-tap-tooltip and phone-title-only flags. records: every hover of one page (all
     sizes). Changes the records in place. A record's "thing" is the element hovered (for a grid
     point, the target-like element under it), so a grid point over a target is not a different
-    target. Stale needs two different labels: a blank spot of a chart has none to compare."""
+    target. Stale needs two different labels: a blank spot of a chart has none to compare. Two links to
+    the same glossary term on one page share that term's card by design, so they are not stale."""
     by_size: dict[str, list[dict]] = defaultdict(list)
     for r in records:
         by_size[r["size"]].append(r)
@@ -354,6 +369,8 @@ def cross_flags(records: list[dict]) -> None:
             seen = first.get(text)
             if seen is None:
                 first[text] = r
+            elif same_term(seen, r):
+                continue
             elif (seen["key"] != r["key"] and seen.get("thing", seen["key"]) != r.get("thing", r["key"])
                   and _norm(seen.get("label")) and _norm(r.get("label"))
                   and _norm(seen.get("label")) != _norm(r.get("label"))):
@@ -364,12 +381,14 @@ def cross_flags(records: list[dict]) -> None:
         if r["input"] != "touch":
             continue
         d = mouse.get(r["key"])
-        if not d or not d.get("tooltip"):
+        if not d or not d.get("tooltip") or (r.get("source") == "grid" and not same_thing(d, r)):
             continue
         kind = d["tooltip"].get("kind")
         has = r.get("tooltip") and r["tooltip"].get("kind") == "dom"
         if kind == "dom" and not has:
             r["flags"].append(flag("no-tap-tooltip", f"desktop #{d['n']} shows: {_norm(d['tooltip']['text'])[:80]}"))
+        elif kind == "aria" and (r.get("tooltip") or {}).get("on_page"):
+            continue  # aria-describedby names text already shown on the page (the what-if slider's result)
         elif kind in ("title", "aria") and not has:
             r["flags"].append(flag("phone-title-only", f"title text: {_norm(d['tooltip']['text'])[:80]}"))
 
@@ -504,6 +523,8 @@ AGENT_JS = r"""
     if (row) { const t = textOf(row); if (t && t.length <= 160) return t; }
     return '';
   };
+  // the glossary term a target links to (<span data-learn="beta">), '' for anything else
+  const termOf = n => { const e = n && n.closest && n.closest('[data-learn]'); return e ? e.getAttribute('data-learn') : ''; };
   const titleFor = n => {
     for (let e = n, i = 0; e && e.nodeType === 1 && i < 4; e = e.parentElement, i++) {
       if (e.hasAttribute('title') && e.getAttribute('title').trim()) return { kind: 'title', text: e.getAttribute('title') };
@@ -579,6 +600,9 @@ AGENT_JS = r"""
     else {
       pts = [[r.x + r.w / 2, r.y + r.h / 2]];
       for (const fy of [0.3, 0.5, 0.7]) for (const fx of [0.25, 0.5, 0.75]) pts.push([r.x + r.w * fx, r.y + r.h * fy]);
+      // a term that wraps onto two lines has a wide box mostly over other text: try each line's middle too
+      const lines = [...t.el.getClientRects()];
+      if (lines.length > 1) for (const b of lines) if (b.width > 0 && b.height > 0) pts.push([b.left + b.width / 2, b.top + b.height / 2]);
     }
     let hit = null, onScreen = false;
     for (const [x, y] of pts) {
@@ -595,12 +619,12 @@ AGENT_JS = r"""
         }
         return { ok: true, x, y, rect: t.src === 'grid' && o ? rectOf(o) : r, selector: cssPath(t.el),
                  hit: o ? cssPath(o) : '', thing: t.src === 'grid' ? (o ? cssPath(o) : '') : cssPath(t.el), label: t.src === 'grid' ? (o && o !== t.el && !(o instanceof SVGSVGElement) ? labelFor(o) : '') : labelFor(t.el),
-                 why: t.why, src: t.src, cell: t.cell || '', iframe: !!(e && e.tagName === 'IFRAME') };
+                 why: t.why, src: t.src, cell: t.cell || '', iframe: !!(e && e.tagName === 'IFRAME'), term: termOf(t.src === 'grid' ? o : t.el) };
       }
     }
     if (!onScreen) return { ok: false, why: 'off screen even after scrolling (inside a clipped or scrolled box)' };
     return { ok: true, unreachable: true, x: r.x + r.w / 2, y: r.y + r.h / 2, rect: r, selector: cssPath(t.el), hit: hit ? cssPath(hit) : '', thing: cssPath(t.el),
-             label: labelFor(t.el), why: t.why, src: t.src, cell: '' };
+             label: labelFor(t.el), why: t.why, src: t.src, cell: '', term: termOf(t.el) };
   };
   const tipCandidates = () => {
     const c = new Set([...document.querySelectorAll('[role=tooltip], [data-tooltip], [class*="tip"], [class*="popover"]')].filter(isTipLike));
@@ -674,11 +698,13 @@ AGENT_JS = r"""
     if (tip) {
       ua.tip = tip;
       res.tooltip = { kind: 'dom', selector: cssPath(tip), text: (tip.innerText || tip.textContent || '').trim(), rect: rectOf(tip), styles: textStyles(tip), clippers: clippers(tip) };
+      // a glossary card (web/cards.js) marks the term it belongs to; a tap may snap to a term next to the point
+      if (tip.id) { const a = document.querySelector(`[aria-describedby~="${esc(tip.id)}"]`); if (a) res.tooltip.term = termOf(a); }
     } else {
       ua.tip = null;
       const nat = hitEl && titleFor(hitEl);
       if (nat) res.tooltip = { kind: 'title', text: nat.text.trim(), rect: null };
-      else if (desc) { const d = document.getElementById(desc.split(/\s+/)[0]); if (d) res.tooltip = { kind: 'aria', text: textOf(d), rect: null }; }
+      else if (desc) { const d = document.getElementById(desc.split(/\s+/)[0]); if (d) res.tooltip = { kind: 'aria', text: textOf(d), rect: null, on_page: visible(d) }; }
     }
     return res;
   };
@@ -835,7 +861,7 @@ def audit_page(cdp: screens.CDP, base: str, page_file: str, query: str, label: s
                 "input": "touch" if p.touch else "mouse", "source": prep["src"], "why": prep["why"],
                 "selector": prep["selector"], "hit": prep.get("hit", ""), "thing": prep.get("thing") or prep["selector"],
                 "key": prep["selector"] + ("@" + prep["cell"] if prep.get("cell") else "|" + (prep.get("label") or "")[:60]),
-                "label": prep.get("label") or "", "target_rect": prep["rect"], "point": {"x": x, "y": y},
+                "label": prep.get("label") or "", "term": (m.get("tooltip") or {}).get("term") or prep.get("term") or "", "target_rect": prep["rect"], "point": {"x": x, "y": y},
                 "unreachable": bool(prep.get("unreachable")), "tooltip": m.get("tooltip"),
                 "inside_viewport": None, "overlaps_target": None, "covers_cursor": None, "sticky": False,
             }
