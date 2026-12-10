@@ -145,7 +145,7 @@ function drawSuper(rows) {
   const w = Object.fromEntries(kinds.map(k => [k, rows.filter(r => superOf(groupOf(r, 'sector')) === k).reduce((a, r) => a + r.weight, 0)]));
   const picks = w.cyclical + w.sensitive + w.defensive;
   const top = ['cyclical', 'sensitive', 'defensive'].sort((a, b) => w[b] - w[a])[0];
-  $('gw-say').innerHTML = picks > 0 ? `${fmtWeight(w[top] / picks)} of our stock picks are in <span data-learn="supersector"><b>${SUPER_LABEL[top].toLowerCase()}</b> sectors</span>, which ${MOVES[top]}.` : '';
+  $('gw-say').innerHTML = picks > 0 ? `${fmtWeight(w[top] / picks)} of our stock picks are in <span class="nobr" data-learn="supersector"><b>${SUPER_LABEL[top].toLowerCase()}</b> sectors</span>, which ${MOVES[top]}.` : '';
   $('gw-super').innerHTML = `<div class="superbar" role="img" aria-label="${kinds.filter(k => w[k] > 0).map(k => `${SUPER_LABEL[k]} ${fmtWeight(w[k])}`).join(', ')}">${kinds.filter(k => w[k] > 0).map(k => `<i class="sec-${k}" style="flex:${w[k]}"></i>`).join('')}</div>
     <div class="seclegend">${kinds.filter(k => w[k] > 0).map(k => `<span><i class="secsw sec-${k}" aria-hidden="true"></i>${SUPER_LABEL[k]} <b>${fmtWeight(w[k])}</b></span>`).join('')}<span class="faint">groups by <a href="${SUPER_SOURCE}" target="_blank" rel="noopener">Morningstar</a></span></div>`;
 }
@@ -170,7 +170,7 @@ function drawCoverage() {
         <td>${fmtWeight(sw[g] || 0)}</td><td>${fmtWeight(via)}</td><td>${dir2 ? fmtWeight(dir2) : '<span class="muted">—</span>'}</td><td><b>${fmtWeight(tot)}</b></td>
         <td class="l hide-md">${bar(via, dir2, sw[g] || 0)}</td><td class="${unW ? 'muted' : gap >= 0 ? 'up' : 'down'}">${unW ? '—' : `${gap >= 0 ? '+' : '−'}${Math.abs(gap * 100).toFixed(1)} pts`}</td></tr>`; }).join('')}
     ${unW ? `<tr><td class="l"><b>Not classified yet</b><div class="muted" style="font-size:12px">${esc(unclassified.map(r => sym(r.symbol)).join(', '))}</div></td><td>—</td><td>—</td><td>${fmtWeight(unW)}</td><td>${fmtWeight(unW)}</td><td class="l hide-md">${bar(0, unW, null)}</td><td></td></tr>` : ''}</tbody>`;
-  $('cov-legend').innerHTML = `<span>Square = how the sector moves with the economy (<span data-learn="supersector">Morningstar's groups</span>):</span>${secLegend(['cyclical', 'sensitive', 'defensive'])}`;
+  $('cov-legend').innerHTML = `<span>Square = how the sector moves with the economy (<a href="${SUPER_SOURCE}" target="_blank" rel="noopener">Morningstar's groups</a>):</span>${secLegend(['cyclical', 'sensitive', 'defensive'])}`;
   const missing = GICS.filter(g => !direct[g]);
   $('cov-aside').textContent = `S&P 500 sector weights as of ${B.sectors.as_of}`;
   $('cov-note').innerHTML = `Through SPY (${fmtWeight(spyW)} of holdings) the club already owns a slice of all 11 sectors. ${unW ? `Our stock picks have no GICS sector in the data yet (it is being added with a source for each company, issue #41), so the "direct picks" column shows only classified picks and the rest sit in "Not classified yet". ` : `Sectors with no direct pick: ${missing.length ? esc(missing.join(', ')) : 'none'}. `}Gap = ours in all − the S&amp;P 500's weight; it is shown once every pick has a sector. Source: <a href="${esc(B.sectors.source_url)}" target="_blank" rel="noopener">${esc(B.sectors.source)}</a>.`;
