@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>https://kevinhsykes.github.io/golisano-club-display/feed.xml</id>
+  <title>Golisano Investment Club: trade days</title>
+  <subtitle>Every trade day of the club's portfolio, with a link to its memo. Educational display, not investment advice.</subtitle>
+  <link rel="self" type="application/atom+xml" href="https://kevinhsykes.github.io/golisano-club-display/feed.xml"/>
+  <link rel="alternate" type="text/html" href="https://kevinhsykes.github.io/golisano-club-display/trades.html"/>
+  <updated>2026-12-09T17:35:00Z</updated>
+  <author><name>Golisano Institute Investment Club</name></author>
+  <entry>
+    <id>https://kevinhsykes.github.io/golisano-club-display/moves.html?d=2026-12-09</id>
+    <title>Dec 9, 2026: sold RDDT, DOCN; bought GOOGL, NVDA</title>
+    <link rel="alternate" type="text/html" href="https://kevinhsykes.github.io/golisano-club-display/moves.html?d=2026-12-09"/>
+    <updated>2026-12-09T17:35:00Z</updated>
+    <published>2026-12-09T17:35:00Z</published>
+    <summary type="text">Added to GOOGL (Alphabet Class A) at $281.13. Added to NVDA (NVIDIA) at $132.36. Sold all of RDDT (Reddit Class A) at about $96.03. Sold all of DOCN (DigitalOcean) at about $79.19. Some prices are estimates until the brokerage fill is recorded.</summary>
+  </entry>
+  <entry>
+    <id>https://kevinhsykes.github.io/golisano-club-display/moves.html?d=2026-11-11</id>
+    <title>Nov 11, 2026: sold SPY; bought MU, CAT</title>
+    <link rel="alternate" type="text/html" href="https://kevinhsykes.github.io/golisano-club-display/moves.html?d=2026-11-11"/>
+    <updated>2026-11-11T17:54:00Z</updated>
+    <published>2026-11-11T17:54:00Z</published>
+    <summary type="text">Opened MU (Micron Technology) at $824.70. Opened CAT (Caterpillar) at $608.54. Trimmed SPY (SPDR S&amp;P 500 ETF Trust) at about $761.31. Some prices are estimates until the brokerage fill is recorded.</summary>
+  </entry>
+</feed>

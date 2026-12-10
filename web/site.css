@@ -544,3 +544,6 @@ footer.site .flinks { margin-top: 10px; }
 .news .chip { justify-self: start; font: 700 12px/1 var(--sans); padding: 4px 7px; border-radius: 6px; background: var(--surface2); }
 .news .title { overflow-wrap: anywhere; font-weight: 550; } .news .teaser { grid-column: 2; color: var(--muted); font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
 .news .meta { grid-column: 2; color: var(--muted); font-size: 13px; } .news .credit { color: var(--muted); }
+/* small treemap tiles keep their numbers: smaller type, never dropped (the tooltip has the rest) */
+.tcell.sm span { display: block; font-size: 10px; } .tcell.sm b { font-size: 11px; }
+.tcell.xs { padding: 3px 4px; } .tcell.xs b { display: block; font-size: 9.5px; } .tcell.xs span { display: block; font-size: 9px; }

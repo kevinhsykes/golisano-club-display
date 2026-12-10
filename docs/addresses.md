@@ -16,6 +16,17 @@ Site today: `https://kevinhsykes.github.io/golisano-club-display/`, written `SIT
 | `SITE/index.html` | Portfolio page for phones and laptops: value with cash, day change, gain, beta, charts, holdings | Club members, through the Canvas link |
 | `SITE/tv.html` | The cafe TV: rotating panels at 1920x1080 | Yodeck screens |
 | `SITE/trades.html` | Every trade since the Sept 22 statement, with realized results and cost-basis steps | Members |
+| `SITE/holding.html?s=NVDA` | One holding: price with our trades, lots, targets, beta, dividends, headlines (`?s=` any symbol) | Members (from the holdings table) |
+| `SITE/performance.html` | What moved the return: contribution by holding, benchmarks, month by month, switch checks | Members |
+| `SITE/allocation.html` | Where the money is: treemap, concentration, sector coverage against the S&P 500, SPY look-through | Members |
+| `SITE/risk.html` | Beta, drawdown, volatility, correlation, market-vs-stock split, what-if | Members |
+| `SITE/outlook.html` | Analyst targets and CAPM, scorecard (from Sept 22), range of outcomes | Members |
+| `SITE/dividends.html` | Every dividend, calendar, income by month and by holding | Members |
+| `SITE/calendar.html` | Earnings, ex-dividend and pay dates, trade days, market holidays; .ics download | Members |
+| `SITE/report.html?m=2026-11` | Printable monthly report (`?m=` any month since Sept 2026) | Members, advisers |
+| `SITE/methods.html` | How every number is made, and the glossary | Anyone checking a number |
+| `SITE/feed.xml` | Atom feed of trade days (prices and symbols only) | Feed readers |
+| `SITE/og/` | Share-card images for each page (`tools/og_images.py`) | Link previews |
 | `SITE/screens.html` | Every TV address with a copy button, for whoever sets up Yodeck | Institute signage staff |
 | `SITE/board.html` | Prices-only board (TradingView widgets, no portfolio math) | Fallback public screen while the feed is open (O2) |
 | `SITE/api/quotes` | The saved quotes as JSON (static file) | The pages |
