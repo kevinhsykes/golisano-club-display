@@ -1,5 +1,7 @@
 # Golisano Investment Club — portfolio display
 
+**New here? Read [`START_HERE.md`](START_HERE.md)** (school laptop setup and working with Claude, no coding needed).
+
 A cafe TV view and a web page (linked from the club's Canvas course) showing the club's
 holdings (18 since the Dec 9, 2026 trades). Today the prices are a saved snapshot (see "Hosting
 today"). GitHub's schedule asks for a refresh every 15 minutes while the market is open, but

@@ -2,6 +2,7 @@
 "test" hold across the repository. A doc that brings back an overturned rule fails here, with the
 decision that overturned it."""
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -102,6 +103,27 @@ class ConfirmedDecisionsHold(unittest.TestCase):
     def test_agents_md_stays_short(self):
         # Every AI session loads it in full (D10), so it must stay a page, not a manual.
         self.assertLessEqual(len((ROOT / "AGENTS.md").read_text(encoding="utf-8").split()), 700)
+
+
+class Onboarding(unittest.TestCase):
+    def test_start_here_is_short_and_linked(self):
+        text = (ROOT / "START_HERE.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(text.split()), 450, "START_HERE.md is for a first visit: keep it one screen")
+        for must in ("Code", "Local", "Open folder", "pull request", "docs/decisions.md"):
+            self.assertIn(must, text)
+        self.assertIn("START_HERE.md", (ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn("START_HERE.md", (ROOT / "AGENTS.md").read_text(encoding="utf-8"))
+
+    def test_shared_claude_settings_never_allow_pushing_to_main(self):
+        settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        allow, deny = settings["permissions"]["allow"], settings["permissions"]["deny"]
+        self.assertFalse([r for r in allow if "push" in r or "reset" in r or "rm " in r], allow)
+        for rule in ("Bash(git push origin main)", "Bash(git push --force *)"):
+            self.assertIn(rule, deny)
+
+    def test_preview_config_has_no_personal_path(self):
+        launch = (ROOT / ".claude" / "launch.json").read_text(encoding="utf-8")
+        self.assertNotRegex(launch, r"[A-Za-z]:[/\\\\]Users|/home/", "launch.json must work on any laptop")
 
 
 class Addresses(unittest.TestCase):
