@@ -29,6 +29,7 @@ from holdings import holdings_at, transactions, trade_amount, flows_between, rea
 import risk  # noqa: E402
 import extras  # noqa: E402
 import daily as daily_mod  # noqa: E402
+import feed  # noqa: E402
 from holdings import lots as lots_of, avg_cost_steps, symbols_ever  # noqa: E402
 SRC = ROOT / "data" / "source"
 HISTORY = ROOT / "web" / "data" / "history"
@@ -483,11 +484,15 @@ def main(public, out):
         "calendar": calendar,
         # Newest daily close in web/data/history/SPY.json (the chart and risk figures use these files).
         "price_history": price_history,
+        # What the S&P 500 benchmark holds (State Street; tools/snapshot_benchmark.py): sector and constituent weights.
+        "benchmark": load("benchmark-spy.json") if (SRC / "benchmark-spy.json").exists() else None,
         # One point per trading day since the statement, rebuilt from saved closes (tools/daily.py).
         "daily": daily_block(positions, statement, calendar, divs, public, open_total_basis),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=1, default=str), encoding="utf-8")
+    # Atom feed of trade days: prices and symbols only, never shares or dollars (tools/feed.py).
+    (ROOT / "web" / "feed.xml").write_text(feed.atom(extras.moves_by_day(positions, names, None), os.environ.get("SITE_URL", feed.SITE_URL)), encoding="utf-8")
     write_version(ROOT / "web")
     print(f"wrote {out} ({'public' if public else 'full'}): "
           f"{len(holdings)} holdings, {len(history)} history points")
