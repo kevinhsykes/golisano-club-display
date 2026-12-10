@@ -27,7 +27,7 @@ function applyTheme(t) {
 }
 export function setTheme(t) {
   store.set('theme', t === 'system' ? null : t);
-  if (params.get('theme')) { params.delete('theme'); history.replaceState(null, '', `${location.pathname}${params.toString() ? '?' + params : ''}${location.hash}`); }
+  if (params.get('theme')) { params.delete('theme'); window.history.replaceState(null, '', `${location.pathname}${params.toString() ? '?' + params : ''}${location.hash}`); }
   applyTheme(t);
   dispatchEvent(new CustomEvent('club:theme', { detail: t }));
 }
@@ -35,7 +35,7 @@ applyTheme(theme());
 export const learnOn = () => (params.get('learn') ? params.get('learn') === '1' : store.get('learn') === '1');
 export function setLearn(on) {
   store.set('learn', on ? '1' : null);
-  if (params.has('learn')) { params.delete('learn'); history.replaceState(null, '', `${location.pathname}${params.toString() ? '?' + params : ''}${location.hash}`); }
+  if (params.has('learn')) { params.delete('learn'); window.history.replaceState(null, '', `${location.pathname}${params.toString() ? '?' + params : ''}${location.hash}`); }
   document.documentElement.classList.toggle('learn', on);
   const b = document.getElementById('learn-btn');
   if (b) b.setAttribute('aria-pressed', String(on));
@@ -68,7 +68,7 @@ export const state = {
       if (s === null || s === undefined || s === def || s === '') p.delete(k); else p.set(k, s);
     }
     const q = p.toString();
-    history.replaceState(null, '', `${location.pathname}${q ? '?' + q : ''}${location.hash}`);
+    window.history.replaceState(null, '', `${location.pathname}${q ? '?' + q : ''}${location.hash}`);
   },
 };
 
