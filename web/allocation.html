@@ -37,6 +37,14 @@
       <p class="note">A weight moves when the price moves (a winner grows) and when we trade. Daily, at each close.</p></div>
   </section>
   <p class="note" id="grp-note"></p>
+
+  <section id="cov-sec" hidden><div class="sec-h"><h2>Sector coverage against the S&amp;P 500</h2><span class="aside" id="cov-aside"></span></div>
+    <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl cov" id="cov"></table></div></div>
+    <p class="note" id="cov-note"></p></section>
+
+  <section id="lt-sec" hidden><div class="sec-h"><h2>Look-through: what we own, counting SPY</h2><span class="aside" id="lt-aside"></span></div>
+    <div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl" id="lt"></table></div></div>
+    <p class="note" id="lt-note"></p></section>
 </main>
 <script type="module">
 import { fmtPct, fmtWeight, fmtUsd, dir } from './core.js';
@@ -115,7 +123,41 @@ function render() {
   $('grp-note').innerHTML = group === 'sector' ? 'Sectors: GICS sector names from each company\'s public listing (instrument profiles).'
     : group === 'industry' ? `Industry: each company's own description of its business, from its latest 10-K (instrument profiles).${hasSectors(P) ? '' : ' GICS sectors are not in the data yet; when they are, a Sector grouping appears here.'}` : '';
   drawWeights();
+  drawCoverage();
   applyLearn(document);
+}
+// 11 GICS sectors: the S&P 500's weight, what our SPY position carries of it, and what our direct picks add.
+const GICS = ['Information Technology', 'Financials', 'Health Care', 'Consumer Discretionary', 'Communication Services', 'Industrials', 'Consumer Staples', 'Energy', 'Utilities', 'Real Estate', 'Materials'];
+function drawCoverage() {
+  const B = P.benchmark;
+  $('cov-sec').hidden = $('lt-sec').hidden = !B;
+  if (!B) return;
+  const rows = X.S.rows, spyW = rows.find(r => r.symbol === 'SPY')?.weight ?? 0;
+  const sw = Object.fromEntries(Object.entries(B.sectors.weights).map(([k, v]) => [k, Number(v) / 100]));
+  const picks = rows.filter(r => r.symbol !== 'SPY');
+  const direct = Object.fromEntries(GICS.map(g => [g, picks.filter(r => r.sector === g).reduce((a, r) => a + r.weight, 0)]));
+  const unclassified = picks.filter(r => !r.sector || !GICS.includes(r.sector));
+  const unW = unclassified.reduce((a, r) => a + r.weight, 0);
+  const maxV = Math.max(...GICS.map(g => Math.max(sw[g] || 0, spyW * (sw[g] || 0) + direct[g]))) * 1.05;
+  const bar = (a, b, mark) => `<span class="covbar" aria-hidden="true"><i class="a" style="width:${100 * a / maxV}%"></i><i class="b" style="width:${Math.min(100 - 100 * a / maxV, 100 * b / maxV)}%"></i>${mark !== null ? `<em style="left:${100 * mark / maxV}%"></em>` : ''}</span>`;
+  $('cov').innerHTML = `<thead><tr><th class="l">Sector</th><th>S&amp;P 500</th><th>Via our SPY</th><th>Our direct picks</th><th>Ours in all</th><th class="l hide-md">Ours (blue SPY, gold picks) · tick = S&amp;P 500</th><th>Gap</th></tr></thead><tbody>
+    ${GICS.map(g => { const via = spyW * (sw[g] || 0), dir2 = direct[g], tot = via + dir2, gap = tot - (sw[g] || 0);
+      const names = picks.filter(r => r.sector === g).map(r => sym(r.symbol));
+      return `<tr><td class="l"><b>${esc(g)}</b>${names.length ? `<div class="muted" style="font-size:12px">${esc(names.join(', '))}</div>` : `<div class="muted" style="font-size:12px">${unW > 0 ? 'no classified pick' : 'no direct pick'}</div>`}</td>
+        <td>${fmtWeight(sw[g] || 0)}</td><td>${fmtWeight(via)}</td><td>${dir2 ? fmtWeight(dir2) : '<span class="muted">—</span>'}</td><td><b>${fmtWeight(tot)}</b></td>
+        <td class="l hide-md">${bar(via, dir2, sw[g] || 0)}</td><td class="${unW ? 'muted' : gap >= 0 ? 'up' : 'down'}">${unW ? '—' : `${gap >= 0 ? '+' : '−'}${Math.abs(gap * 100).toFixed(1)} pts`}</td></tr>`; }).join('')}
+    ${unW ? `<tr><td class="l"><b>Not classified yet</b><div class="muted" style="font-size:12px">${esc(unclassified.map(r => sym(r.symbol)).join(', '))}</div></td><td>—</td><td>—</td><td>${fmtWeight(unW)}</td><td>${fmtWeight(unW)}</td><td class="l hide-md">${bar(0, unW, null)}</td><td></td></tr>` : ''}</tbody>`;
+  const missing = GICS.filter(g => !direct[g]);
+  $('cov-aside').textContent = `S&P 500 sector weights as of ${B.sectors.as_of}`;
+  $('cov-note').innerHTML = `Through SPY (${fmtWeight(spyW)} of holdings) the club already owns a slice of all 11 sectors. ${unW ? `Our stock picks have no GICS sector in the data yet (it is being added with a source for each company, issue #41), so the "direct picks" column shows only classified picks and the rest sit in "Not classified yet". ` : `Sectors with no direct pick: ${missing.length ? esc(missing.join(', ')) : 'none'}. `}Gap = ours in all − the S&amp;P 500's weight; it is shown once every pick has a sector. Source: <a href="${esc(B.sectors.source_url)}" target="_blank" rel="noopener">${esc(B.sectors.source)}</a>.`;
+  // look-through: our exposure to each company = direct weight + SPY weight × its weight in SPY
+  const hw = Object.fromEntries(Object.entries(B.holdings.weights).map(([k, v]) => [k.replace('.', '/'), v / 100]));
+  const names = new Set([...Object.keys(hw), ...picks.map(r => r.symbol)]);
+  const lt = [...names].map(s2 => { const d2 = rows.find(r => r.symbol === s2)?.weight || 0, v = spyW * (hw[s2] || 0); return { s: s2, d: d2, v, t: d2 + v }; }).sort((a, b) => b.t - a.t).slice(0, 15);
+  $('lt').innerHTML = `<thead><tr><th class="l">Company</th><th>Direct</th><th>Through SPY</th><th>In all</th><th class="l hide-md">Share through SPY</th></tr></thead><tbody>${lt.map(x => `<tr><td class="l">${rows.some(r => r.symbol === x.s) ? `<a class="tick" href="${link(`holding.html?s=${encodeURIComponent(x.s)}`)}"><b>${esc(sym(x.s))}</b></a>` : `<b>${esc(sym(x.s))}</b> <span class="pill2">via SPY only</span>`}</td>
+    <td>${x.d ? fmtWeight(x.d) : '—'}</td><td>${fmtWeight(x.v)}</td><td><b>${fmtWeight(x.t)}</b></td><td class="l hide-md"><span class="wbar"><span class="trk" style="width:120px"><i style="width:${100 * x.v / x.t}%"></i></span>${Math.round(100 * x.v / x.t)}%</span></td></tr>`).join('')}</tbody>`;
+  $('lt-aside').textContent = `SPY holdings as of ${B.holdings.as_of}`;
+  $('lt-note').innerHTML = `Our 15 biggest company exposures when SPY is opened up: direct weight + our SPY weight × the company's weight in SPY. NVIDIA, Apple and Microsoft are large in SPY, so we own more of them than the direct holdings show. Source: <a href="${esc(B.holdings.source_url)}" target="_blank" rel="noopener">${esc(B.holdings.source)}</a> (weights for companies we have held and SPY's 25 largest).`;
 }
 function drawWeights() {
   if (!D) return;

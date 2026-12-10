@@ -520,3 +520,18 @@ footer.site .flinks { margin-top: 10px; }
 :root { --tm-mid: #6b7b90; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tm-mid: #34465c; } }
 :root[data-theme="dark"] { --tm-mid: #34465c; }
+.scat .sdot { cursor: pointer; } .scat .hit { fill: transparent; }
+.scat .dot { fill: color-mix(in srgb, var(--c, var(--s-club)) 70%, transparent); stroke: var(--surface); stroke-width: 1.5; }
+.scat .sdot.above { --c: var(--up); } .scat .sdot.below { --c: var(--down); } .scat .sdot.spy { --c: var(--s-spy); } .scat .sdot.club { --c: var(--s-club); }
+.scat .sdot.hot .dot { stroke: var(--text); stroke-width: 2; }
+.scat .slabel { fill: var(--text); font-family: var(--sans); font-weight: 650; pointer-events: none; }
+.scat .refline { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.scat .reflabel { fill: var(--muted); font-family: var(--sans); font-weight: 600; }
+.bars .tot { stroke: var(--text); stroke-width: 2.5; }
+.clusters { display: grid; gap: 8px; margin-top: 12px; }
+.clusters .cl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.clusters .cl b { font-weight: 700; min-width: 96px; color: var(--muted); font-size: 12px; }
+.clusters .cl a { padding: 2px 8px; border-radius: 999px; background: var(--surface2); text-decoration: none; font-weight: 650; }
+.covbar { position: relative; display: flex; height: 12px; width: 220px; overflow: visible; background: var(--surface2); border-radius: 3px; gap: 1px; }
+.covbar i { display: block; height: 100%; } .covbar i.a { background: var(--s-spy); border-radius: 3px 0 0 3px; } .covbar i.b { background: var(--s-club); }
+.covbar em { position: absolute; top: -4px; bottom: -4px; width: 2.5px; background: var(--text); transform: translateX(-1px); border-radius: 1px; }

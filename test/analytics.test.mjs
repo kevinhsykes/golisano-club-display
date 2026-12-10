@@ -160,3 +160,28 @@ test('dailyFrom appends a live point that agrees with the headline return', () =
   assert.equal(d.t.length, 3); near(d.ret[2], 1.0201 / 1.01 - 1); near(d.level[2], 1.0201); assert.equal(d.live, true);
   assert.equal(dailyFrom({ daily: null }), null);
 });
+
+import { marketSplit, corrClusters } from '../web/analytics.js';
+
+test('market part and own part add up to the return', () => {
+  const s = marketSplit(-0.10, 3, -0.064);
+  near(s.market, -0.192); near(s.own, 0.092); near(s.market + s.own, -0.10);
+  assert.equal(marketSplit(0.1, NaN, 0.01), null);
+});
+
+test('moves-together groups merge only above the threshold, by average correlation', () => {
+  // A, B, C move together; D and E together; F alone
+  const M = [
+    [1, .8, .7, .1, .0, .2],
+    [.8, 1, .75, .0, .1, .1],
+    [.7, .75, 1, .1, .1, .0],
+    [.1, .0, .1, 1, .6, .1],
+    [.0, .1, .1, .6, 1, .2],
+    [.2, .1, .0, .1, .2, 1],
+  ];
+  const g = corrClusters(M, 0.5);
+  assert.deepEqual(g.map(x => x.members), [[0, 1, 2], [3, 4], [5]]);
+  near(g[0].avg, (0.8 + 0.7 + 0.75) / 3);
+  assert.equal(g[2].avg, null);
+  assert.equal(corrClusters(M, 0.95).every(x => x.members.length === 1), true);
+});

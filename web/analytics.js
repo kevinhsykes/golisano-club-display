@@ -257,3 +257,36 @@ export function monthlyReturns(dates, levels) {
   out.push({ month: cur, ret: levels.at(-1) / startLevel - 1, partial: true });
   return out;
 }
+
+// ---------- market part and own part ----------
+// Over one period: a holding's return r, its beta b and the market's return m. The market part is b × m
+// (what beta alone predicts); the holding's own part is everything else, r − b × m. Arithmetic split, so the
+// two parts add up to r exactly. Over a long, volatile period the compounding cross-term ends up in the
+// own part; the page says so.
+export function marketSplit(r, b, m) {
+  if (!Number.isFinite(r) || !Number.isFinite(b) || !Number.isFinite(m)) return null;
+  return { total: r, market: b * m, own: r - b * m };
+}
+
+// ---------- "moves together" groups ----------
+// Average-linkage agglomerative clustering on a correlation matrix: repeatedly merge the two groups with
+// the highest average pairwise correlation while it is at least `threshold`. Returns groups of indices
+// (largest first, singletons last) with their average inner correlation. Purely from prices: no labels.
+export function corrClusters(M, threshold = 0.5) {
+  let groups = M.map((_, i) => [i]);
+  const link = (a, b) => { let s = 0, n = 0; for (const i of a) for (const j of b) if (Number.isFinite(M[i][j])) { s += M[i][j]; n++; } return n ? s / n : -Infinity; };
+  for (;;) {
+    let best = null, bv = -Infinity;
+    for (let x = 0; x < groups.length; x++) for (let y = x + 1; y < groups.length; y++) { const v = link(groups[x], groups[y]); if (v > bv) { bv = v; best = [x, y]; } }
+    if (!best || bv < threshold) break;
+    const [x, y] = best;
+    groups = [...groups.filter((_, k) => k !== x && k !== y), [...groups[x], ...groups[y]]];
+  }
+  const inner = g => {
+    if (g.length < 2) return null;
+    let s = 0, n = 0;
+    for (const i of g) for (const j of g) if (i < j && Number.isFinite(M[i][j])) { s += M[i][j]; n++; }
+    return n ? s / n : null;
+  };
+  return groups.map(g => ({ members: [...g].sort((a, b) => a - b), avg: inner(g) })).sort((a, b) => b.members.length - a.members.length || (b.avg ?? 0) - (a.avg ?? 0));
+}

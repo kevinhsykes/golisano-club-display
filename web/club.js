@@ -104,3 +104,31 @@ export const hasSectors = P => P.holdings.some(h => h.sector);
 
 export const ymdLabel = ymd => fmtShortDate(Date.parse(`${ymd}T16:00:00Z`));
 export const sym = s => s.replace('/', '.');
+
+// ---------- month calendar ----------
+// events: [{ date: 'YYYY-MM-DD', kind: 'ex'|'pay'|'earn'|'trade', label, title?, href? }]
+import { monthGrid } from './analytics.js';
+import { etParts as _et } from './core.js';
+export function renderMonth(host, ym, events, cal) {
+  const [y, m] = ym.split('-').map(Number);
+  const today = _et(now()).ymd;
+  const by = new Map();
+  for (const e of events) { if (!by.has(e.date)) by.set(e.date, []); by.get(e.date).push(e); }
+  const dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const esc2 = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let h = `<div class="cal" role="grid" aria-label="${esc2(new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, 15)))}">${dows.map(d => `<div class="dow">${d}</div>`).join('')}`;
+  for (const wk of monthGrid(y, m - 1)) for (const d of wk) {
+    if (!d) { h += '<div class="d off"></div>'; continue; }
+    const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
+    const holiday = cal?.weekday_holidays?.includes(d), early = cal?.early_closes?.[d];
+    const evs = by.get(d) || [];
+    h += `<div class="d ${d === today ? 'today' : ''} ${wd % 6 === 0 || holiday ? 'closed' : ''}" role="gridcell"><span class="n">${Number(d.slice(8))}${holiday ? ' · closed' : early ? ` · closes ${early}` : ''}</span>
+      ${evs.map(e => `<a class="ev ${e.kind}" ${e.href ? `href="${esc2(e.href)}"` : ''} title="${esc2(e.title || e.label)}">${esc2(e.label)}</a>`).join('')}</div>`;
+  }
+  host.innerHTML = h + '</div>';
+}
+export function shiftMonth(ym, k) {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + k, 15));
+  return d.toISOString().slice(0, 7);
+}

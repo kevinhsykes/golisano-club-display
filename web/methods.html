@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methods and sources · Investment Club</title>
+<meta property="og:title" content="How the Investment Club site makes every number">
+<meta property="og:description" content="Methods and sources for returns, attribution, beta, risk, projections and dividends.">
+<meta property="og:image" content="og/methods.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="notice-line" id="notice-line"></div>
+  <div class="alarm" id="alarm" role="alert" hidden></div>
+  <div class="ph"><div><div class="kicker">Methods and sources</div><h1>How every number is made</h1>
+    <p>Nothing on this site is typed in by hand except the trades themselves, and each trade quotes its source. Everything else is computed from the files in the repository, by the code named here.</p></div></div>
+  <nav class="toc" style="margin-top:16px" aria-label="On this page"><a href="#data">Data</a><a href="#returns">Returns</a><a href="#attribution">Attribution</a><a href="#risk">Risk</a><a href="#outlook">Outlook</a><a href="#dividends">Dividends</a><a href="#privacy">Privacy</a><a href="#glossary">Glossary</a></nav>
+  <article class="prose">
+    <h2 id="data">Data and where it comes from</h2>
+    <ul>
+      <li><b>Holdings</b>: the Sept 22, 2026 brokerage statement (<code>data/source/statement-20260922.csv</code>, frozen) plus every recorded trade in <code>data/source/positions.json</code>. Each trade row quotes where its fill came from; prices marked EST are estimates until the brokerage fill is recorded.</li>
+      <li><b>Prices</b>: a Yahoo Finance snapshot saved every 15 minutes in market hours (<code>tools/snapshot_quotes.py</code>). <b>Saved prices, not a live feed.</b> Personal-use data; a licensed feed replaces it for the public screen (README, "Which feed").</li>
+      <li><b>Daily closes</b>: Yahoo Finance chart API, one file per symbol in <code>web/data/history/</code> (<code>tools/snapshot_history.py</code>), including symbols sold since the statement and three benchmark funds: QQQ (Nasdaq-100), IWM (Russell 2000) and RSP (S&amp;P 500 equal weight).</li>
+      <li><b>Dividends</b>: ex-dates and amounts from Yahoo Finance's chart API; pay, record and declaration dates from Nasdaq's dividend history (<code>tools/snapshot_dividends.py</code>).</li>
+      <li><b>Analyst targets</b>: Nasdaq.com consensus price targets; <b>risk-free rate</b>: U.S. Treasury daily par yield curve, 1-year; <b>market risk premium</b>: Aswath Damodaran (NYU Stern), implied equity risk premium. Recorded with their dates in <code>data/source/projections.json</code> and never edited.</li>
+      <li><b>Industries</b>: each company's own description of its business in its latest 10-K (<code>data/source/instrument-profiles.json</code>). GICS sectors are added there with a source link per company; until then, grouping uses industries.</li>
+      <li><b>Headlines</b>: Yahoo Finance's per-symbol RSS feeds, titles shown exactly as given (<code>tools/snapshot_news.py</code>).</li>
+      <li><b>Calendar</b>: NYSE holidays and early closes from <code>exchange_calendars</code>; upcoming earnings and ex-dividend dates from <code>tools/snapshot_calendar.py</code> when the build includes them, each with its source link.</li>
+    </ul>
+
+    <h2 id="returns">Returns</h2>
+    <p><b>Time-weighted return (since Sept 22).</b> Money a trade moves in or out is not gain or loss. For each period between two saved points, r = value at the end ÷ (value at the start + money moved by trades in the period) − 1, and the periods are chained: (1 + r₁)(1 + r₂)… − 1. "Dividends included" adds each dividend on its ex-date to that day's end value.</p>
+    <p><b>The daily series</b> (<code>tools/daily.py</code>) values the shares held at each day's close with that day's saved close, starting from the statement's own market values. It is checked against the chain of saved snapshots and agrees to within 0.0001%.</p>
+    <p><b>Benchmarks.</b> The S&amp;P 500 is SPY: its price from the statement (value ÷ shares on the statement), plus its dividends per share when dividends are counted. QQQ, IWM and RSP are price only and start at the Sept 22 close. Every line in a chart starts from the same point.</p>
+    <p><b>Gain, all in</b> = unrealized gain on what we hold + gain realized by sales + dividends. <b>Gain vs cost</b> divides by the net money put in, so selling one holding to buy another does not change the percentage.</p>
+
+    <h2 id="attribution">Attribution</h2>
+    <p>On each day, a holding's contribution is its profit or loss that day (value at the close − value at the previous close − money its trades moved) ÷ (the portfolio's value at the previous close + money moved that day). The contributions add up to the day's return exactly. Over a range they are linked: each day's contribution is multiplied by the portfolio's growth before that day inside the range, so they add up to the range's compound return exactly (<code>web/analytics.js</code>, <code>linkedContrib</code>; tested in <code>test/analytics.test.mjs</code>).</p>
+    <p><b>Switch check.</b> For a trade day that both sold and bought: the price change since the trade of what was sold, weighted by each sale's share of the proceeds, against the same for what was bought, weighted by each buy's share of the purchases. Price only.</p>
+
+    <h2 id="risk">Risk</h2>
+    <ul>
+      <li><b>Beta</b> (<code>tools/risk.py</code>): cov(daily returns, SPY) ÷ var(SPY) over the past year of saved closes, on dates where both have a close, at least 120 returns. Portfolio beta: holdings weighted by market value. "As it happened" is the same formula on the club's own daily returns since Sept 22.</li>
+      <li><b>Volatility</b>: sample standard deviation of daily returns × √252. Rolling windows of 10, 20 or 60 trading days.</li>
+      <li><b>Drawdown</b>: value ÷ its highest value so far − 1. Maximum drawdown is the lowest point of that line.</li>
+      <li><b>Correlation</b>: Pearson correlation of daily returns on the trading days both symbols have a close, over 3 months or 1 year. The heatmap order puts similar holdings next to each other (greedy nearest neighbour).</li>
+      <li><b>"Today's holdings, past year"</b>: today's weights held fixed over the past year of daily closes. It shows what these holdings did together, not what the club did.</li>
+      <li><b>What-if</b>: club move ≈ portfolio beta × market move; the page also lists what the club did on days the S&amp;P 500 moved by about that much.</li>
+    </ul>
+
+    <h2 id="outlook">Outlook</h2>
+    <ul>
+      <li><b>Analysts imply</b>: consensus target ÷ price at the record − 1, weighted by holding, on the part of the portfolio with a target. Price only.</li>
+      <li><b>CAPM</b>: expected return = risk-free rate + beta × market risk premium.</li>
+      <li><b>Pace</b>: (1 + a 12-month figure)^(days since the record ÷ 365) − 1, so the scorecard can compare on any day.</li>
+      <li><b>Range of outcomes</b>: lognormal growth with yearly expected return E and volatility σ (today's holdings over the past year): median = exp((ln(1 + E) − σ²/2)·t) − 1; bands at the 5th, 25th, 75th and 95th percentiles; the chance of a loss is the normal probability that log growth is below zero. Real returns have fatter tails, and E and σ change.</li>
+    </ul>
+
+    <h2 id="dividends">Dividends</h2>
+    <p>The club receives no statements. A dividend counts when we held the shares at the start of its ex-date (9:30 AM ET): shares then × amount per share, rounded to the cent. "Paid" means the pay date is on or before today; NYSE pay dates are often not listed by Nasdaq, so those show "not listed".</p>
+
+    <h2 id="privacy">Privacy and amounts</h2>
+    <p>Add <code>?amounts=hide</code> to any page to show percentages only. The public payload (<code>build.py --public</code>) leaves out shares, cost and dollars entirely; values are then an index (Sept 22 = 100) and contributions, weights and returns are unchanged. The site loads no third-party scripts, sets no cookies and has no analytics. Theme and learn mode are remembered in your browser only.</p>
+
+    <h2 id="glossary">Glossary</h2>
+    <dl id="gloss"></dl>
+    <p class="note">Educational display, not investment advice. Past results do not predict future ones.</p>
+  </article>
+</main>
+<script type="module">
+import { el } from './core.js';
+import { $, topbar, loadPayload, renderStatus, footer, GLOSSARY } from './site.js';
+topbar('methods.html');
+$('gloss').replaceChildren(...Object.values(GLOSSARY).sort((a, b) => a[0].localeCompare(b[0])).flatMap(([t, d]) => [el('dt', { style: 'font-weight:700;margin-top:12px' }, t), el('dd', { style: 'margin:2px 0 0' }, d)]));
+const P = await loadPayload();
+renderStatus(P);
+footer(P);
+</script>
+</body>
+</html>

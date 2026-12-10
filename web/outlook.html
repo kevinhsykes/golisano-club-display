@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outlook · Investment Club</title>
+<meta property="og:title" content="What analysts and beta expect for the Investment Club">
+<meta property="og:description" content="Analyst targets against CAPM, a scorecard since they were recorded, and a range of outcomes with its method stated.">
+<meta property="og:image" content="og/outlook.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+.rat { display: inline-flex; height: 8px; width: 90px; border-radius: 3px; overflow: hidden; gap: 1px; vertical-align: middle; }
+.rat i { display: block; height: 100%; } .rat .b { background: var(--up); } .rat .h { background: var(--line2); } .rat .s { background: var(--down); }
+.conectl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 28px; align-items: end; }
+@media (max-width: 760px) { .conectl { grid-template-columns: 1fr; } }
+.cone-read { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 14px; }
+.cone-read > div { padding: 12px 14px; border-left: 1px solid var(--line); } .cone-read > div:first-child { border-left: 0; }
+.cone-read .v { font: 720 20px var(--sans); margin-top: 4px; }
+@media (max-width: 760px) { .cone-read { grid-template-columns: 1fr 1fr; } .cone-read > div:nth-child(3) { border-left: 0; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="notice-line" id="notice-line"></div>
+  <div class="alarm" id="alarm" role="alert" hidden></div>
+  <div class="ph"><div><div class="kicker">Outlook</div><h1>What analysts and beta expect</h1>
+    <p>Two very different guesses at the next 12 months, recorded with their date and never edited, so the club can check them later. Neither is advice.</p></div><span class="aside note" id="rec-aside"></span></div>
+  <div class="card kpis" id="kpis"></div>
+
+  <section class="card pad">
+    <div class="head"><h3>Range of outcomes</h3><span class="chart-hint">hover for values</span></div>
+    <div class="conectl" style="margin-top:12px">
+      <div><span class="ctl-lab">Expected return from</span><div id="c-basis" style="margin-top:6px"></div></div>
+      <div><label class="ctl-lab" for="hz">Horizon: <output id="hz-v">12 months</output></label><input type="range" id="hz" min="1" max="36" value="12" style="margin-top:8px"></div>
+    </div>
+    <div id="cone" style="margin-top:12px"></div>
+    <div class="cone-read" id="cone-read"></div>
+    <p class="note" id="cone-note"></p>
+  </section>
+
+  <section><div class="sec-h"><h2>Scorecard</h2><span class="aside" id="sc-aside"></span></div>
+    <div class="card pad"><div id="score"></div><p class="note" id="score-note"></p></div></section>
+
+  <section><div class="sec-h"><h2>Holding by holding</h2><span class="aside">click a column to sort</span></div>
+    <div class="card pad dots"><div id="odots"></div>
+      <div class="legend"><span><b style="color:var(--gold)">●</b> analyst consensus target</span><span><b style="color:var(--spy)">◇</b> CAPM expected return</span><span><i style="border-color:color-mix(in srgb,var(--gold) 40%,transparent);border-top-width:4px"></i>lowest to highest analyst target</span></div></div>
+    <div class="card" style="overflow:hidden;margin-top:16px"><div class="tbl-wrap"><table class="tbl" id="otbl"></table></div></div>
+    <p class="note" id="o-note"></p></section>
+</main>
+<script type="module">
+import { projectionStatus, newestQuote, fmtPct, fmtPrice, fmtUsd, fmtWeight, dir, fmtYmd, fmtShortDate } from './core.js';
+import { esc, outlookSvg } from './ui.js';
+import { coneSeries, cone, probBelow, closeMaps, alignedReturns, basketReturns, annualVol, DAY } from './analytics.js';
+import { timeChart } from './charts.js';
+import { $, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term, histories } from './site.js';
+import { summary, sym } from './club.js';
+
+topbar('outlook.html');
+const P = await loadPayload();
+const X = summary(P);
+renderStatus(P);
+const ps = projectionStatus(X.b, new Map(X.S.rows.map(r => [r.symbol, r.price])), newestQuote(P.quotes.items));
+let basis = state.get('basis', 'capm'), sortK = state.get('sort', 'implied'), sortD = Number(state.get('dir', '-1'));
+$('hz').value = state.get('hz', '12');
+const held = X.S.rows.map(r => r.symbol);
+const files = await histories(held);
+const yearAgo = new Date(Date.now() - 366 * DAY).toISOString().slice(0, 10);
+const AR = alignedReturns(closeMaps(files), held, yearAgo);
+const sigma = annualVol(basketReturns(AR.rets, Object.fromEntries(X.S.rows.map(r => [r.symbol, r.weight]))));
+
+if (!ps) { $('kpis').innerHTML = '<div><p class="note">No projection has been recorded yet.</p></div>'; }
+else render();
+
+function render() {
+  const { rec, port } = ps;
+  const rf = Number(rec.risk_free.value), mrp = Number(rec.market_premium.value);
+  $('rec-aside').textContent = `Recorded ${fmtYmd(rec.date)} · day ${Math.floor(ps.days)}`;
+  const k = (l, v, cls, s) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s}</div></div>`;
+  $('kpis').innerHTML = [
+    k(term('target', 'Analysts imply'), fmtPct(port.implied.value, 1), '', `12-month price return on the ${fmtWeight(port.implied.coverage)} with a target`),
+    k(term('capm', 'CAPM expects'), fmtPct(port.capm.value, 1), '', `${(rf * 100).toFixed(2)}% + beta ${port.beta.value.toFixed(2)} × ${(mrp * 100).toFixed(2)}%`),
+    k(term('riskfree', 'Risk-free rate'), `${(rf * 100).toFixed(2)}%`, '', `1-year Treasury, ${fmtShortDate(Date.parse(rec.risk_free.date + 'T16:00:00Z'))}`),
+    k(term('premium', 'Market premium'), `${(mrp * 100).toFixed(2)}%`, '', `Damodaran implied ERP, ${fmtShortDate(Date.parse(rec.market_premium.date + 'T16:00:00Z'))}`),
+    k(term('vol', 'Volatility'), `${(sigma * 100).toFixed(1)}%`, '', `today's holdings, past year (${AR.dates.length} days)`),
+  ].join('');
+  drawCone();
+  drawScore();
+  drawTable();
+  applyLearn(document);
+}
+
+function drawCone() {
+  const { port } = ps;
+  const E = basis === 'capm' ? port.capm.value : basis === 'analysts' ? port.implied.value : Number(ps.rec.risk_free.value);
+  segmented($('c-basis'), [{ v: 'capm', label: `CAPM ${fmtPct(port.capm.value, 1)}` }, { v: 'analysts', label: `Analysts ${fmtPct(port.implied.value, 1)}` }, { v: 'rf', label: `Risk-free only ${fmtPct(Number(ps.rec.risk_free.value), 1)}` }], basis, v => { basis = v; state.set({ basis }); drawCone(); }, 'Expected return');
+  const months = Number($('hz').value);
+  $('hz-v').textContent = `${months} month${months === 1 ? '' : 's'}`;
+  const start = X.tNow, base = X.d ? X.S.total : 0;
+  const tf = years => start + years * 365.25 * DAY;
+  const toY = g => (X.d ? base * (1 + g) : g);
+  const cs = coneSeries(E, sigma, months, Math.max(12, months * 2));
+  const fmt = X.d ? (v => fmtUsd(v)) : (v => fmtPct(v, 0));
+  timeChart($('cone'), {
+    series: [{ id: 'm', name: 'Median', cls: 's-club', width: 2.4, points: cs.map(c => ({ t: tf(c.years), y: toY(c.p50) })) }],
+    bands: [{ cls: 'outer s-club', points: cs.map(c => ({ t: tf(c.years), lo: toY(c.p05), hi: toY(c.p95) })) }, { cls: 'inner s-club', points: cs.map(c => ({ t: tf(c.years), lo: toY(c.p25), hi: toY(c.p75) })) }],
+    base: X.d ? base : 0, yFmt: fmt, endFmt: fmt, height: w => (w < 560 ? 240 : 300), zoom: false,
+    tipExtra: t => { const y = (t - start) / (365.25 * DAY), c = cone(E, sigma, y); return [{ key: 's-muted', label: 'middle half', value: `${fmt(toY(c.p25))} to ${fmt(toY(c.p75))}` }, { key: 's-muted', label: '90% of paths', value: `${fmt(toY(c.p05))} to ${fmt(toY(c.p95))}` }]; },
+  });
+  const y = months / 12, c = cone(E, sigma, y), pl = probBelow(E, sigma, y, 0);
+  $('cone-read').innerHTML = `<div><div class="lab">Median</div><div class="v">${fmt(toY(c.p50))}</div><div class="note" style="margin:0">${fmtPct(c.p50, 1)}</div></div>
+    <div><div class="lab">Middle half</div><div class="v">${fmtPct(c.p25, 0)} to ${fmtPct(c.p75, 0)}</div></div>
+    <div><div class="lab">9 in 10 paths</div><div class="v">${fmtPct(c.p05, 0)} to ${fmtPct(c.p95, 0)}</div></div>
+    <div><div class="lab">Chance of a loss</div><div class="v">${Math.round(pl * 100)}%</div><div class="note" style="margin:0">after ${months} months</div></div>`;
+  $('cone-note').innerHTML = `Method: the value follows a random walk with a yearly expected return of ${fmtPct(E, 1)} (${basis === 'capm' ? 'CAPM' : basis === 'analysts' ? 'analyst targets, which leave out dividends and cover only part of the portfolio' : 'the 1-year Treasury rate, as if stocks earned no premium'}) and a yearly ${term('vol', 'volatility')} of ${(sigma * 100).toFixed(1)}% (today's holdings at today's weights over the past year of daily closes). Growth is lognormal: median = exp((ln(1 + E) − σ²/2)·t) − 1, bands at the 5th, 25th, 75th and 95th percentiles. Real markets have fatter tails than this model, weights change, and volatility does not stay put. ${X.d ? 'Starts from the holdings value (no cash).' : ''} Educational, not a forecast.`;
+}
+$('hz').addEventListener('input', () => { state.set({ hz: $('hz').value }); drawCone(); applyLearn($('cone-note')); });
+
+function drawScore() {
+  const { rec, port, rows } = ps;
+  $('sc-aside').textContent = `since ${fmtYmd(rec.date)} · ${Math.floor(ps.days)} days`;
+  const line = (l, v, sub, cls = '') => `<tr><td>${l}<div class="note" style="margin:2px 0 0">${sub}</div></td><td class="${cls}" style="font:720 20px var(--sans)">${v === null ? '—' : fmtPct(v, 2)}</td></tr>`;
+  const beat = port.actual.value !== null && port.analystPace !== null ? port.actual.value - port.analystPace : null;
+  $('score').innerHTML = `<table class="money">${line('Holdings, actual', port.actual.value, 'price plus dividends since the record, at the recorded weights', dir(port.actual.value ?? 0))}
+    ${line("Analysts' pace", port.analystPace, `${fmtPct(port.implied.value, 1)} a year, scaled to ${Math.floor(ps.days)} days`)}
+    ${line('CAPM pace', port.capmPace, `${fmtPct(port.capm.value, 1)} a year, scaled the same way`)}</table>
+    ${ps.days < 1 ? '<p class="note">Day 0: the scorecard starts counting from the next close.</p>' : beat === null ? '' : `<p class="verdict-line ${dir(beat)}">${beat >= 0 ? 'Ahead of' : 'Behind'} the analysts' pace by ${Math.abs(beat * 100).toFixed(2)} points.</p>`}`;
+  const best = rows.filter(r => r.actual !== null).sort((a, b) => b.actual - a.actual);
+  $('score-note').innerHTML = `Pace = (1 + yearly figure)^(days ÷ 365) − 1, so a 12-month expectation can be compared on any day. ${best.length && ps.days >= 1 ? `Best since the record: ${sym(best[0].symbol)} ${fmtPct(best[0].actual, 1)}; worst: ${sym(best.at(-1).symbol)} ${fmtPct(best.at(-1).actual, 1)}.` : ''} A new record is added, never edited, when the club refreshes the targets.`;
+}
+
+function drawTable() {
+  const rows = ps.rows;
+  const w = Math.max(300, $('odots').clientWidth || 700);
+  $('odots').innerHTML = outlookSvg(rows, { w, rowH: w < 500 ? 24 : 28, labelW: w < 500 ? 56 : 120 });
+  const cols = [['symbol', 'Holding'], ['w', 'Weight'], ['price', 'Price at record'], ['target', 'Target'], ['implied', 'Analysts'], ['ratings', 'Ratings'], ['beta', 'Beta'], ['capm', 'CAPM'], ['gap', 'Analysts − CAPM'], ['actual', 'Since record']];
+  const val = (r, k) => k === 'target' ? Number(r.target?.mean ?? -1) : k === 'gap' ? (r.implied ?? -9) - (r.capm ?? 0) : k === 'ratings' ? (r.target ? r.target.buy / (r.target.buy + r.target.hold + r.target.sell) : -1) : k === 'price' ? Number(r.price) : r[k] ?? -9;
+  const sorted = [...rows].sort((a, b) => (sortK === 'symbol' ? a.symbol.localeCompare(b.symbol) : val(a, sortK) - val(b, sortK)) * sortD);
+  $('otbl').innerHTML = `<thead><tr>${cols.map(([k, l]) => `<th class="${k === 'symbol' ? 'l' : ''}" ${sortK === k ? `aria-sort="${sortD > 0 ? 'ascending' : 'descending'}"` : ''}><button data-k="${k}">${l}${sortK === k ? (sortD > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>
+    ${sorted.map(r => { const t = r.target, n = t ? t.buy + t.hold + t.sell : 0, gap = r.implied === null || r.capm === null ? null : r.implied - r.capm;
+      return `<tr><td><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}"><b>${sym(r.symbol)}</b></a></td><td>${fmtWeight(r.w)}</td><td>$${fmtPrice(Number(r.price))}</td>
+        <td>${t ? `$${fmtPrice(Number(t.mean))} <span class="muted">(${fmtPrice(Number(t.low))}–${fmtPrice(Number(t.high))})</span>` : `<span class="muted">${esc(r.target_note || 'none listed')}</span>`}</td>
+        <td class="${r.implied === null ? 'muted' : dir(r.implied)}">${r.implied === null ? '—' : fmtPct(r.implied, 1)}</td>
+        <td>${t ? `<span class="rat" title="${t.buy} buy, ${t.hold} hold, ${t.sell} sell"><i class="b" style="width:${100 * t.buy / n}%"></i><i class="h" style="width:${100 * t.hold / n}%"></i><i class="s" style="width:${100 * t.sell / n}%"></i></span> <span class="muted">${t.buy}/${t.hold}/${t.sell}</span>` : '—'}</td>
+        <td>${r.beta === null ? '—' : r.beta.toFixed(2)}</td><td>${r.capm === null ? '—' : fmtPct(r.capm, 1)}</td>
+        <td class="${gap === null ? 'muted' : dir(gap)}">${gap === null ? '—' : fmtPct(gap, 1).replace('%', ' pts')}</td>
+        <td class="${r.actual === null ? 'muted' : dir(r.actual)}">${r.actual === null ? '—' : fmtPct(r.actual, 1)}</td></tr>`; }).join('')}</tbody>`;
+  $('otbl').querySelectorAll('th button').forEach(b => b.onclick = () => { const k = b.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; state.set({ sort: sortK, dir: String(sortD) }); drawTable(); });
+  $('o-note').innerHTML = `Targets: ${esc(rows.find(r => r.target)?.target.source || 'Nasdaq.com analyst consensus')}, recorded ${fmtYmd(ps.rec.date)}; ratings are buy / hold / sell counts. Analyst targets are price targets and leave out dividends; CAPM is an expected total return for market risk alone. A large "Analysts − CAPM" gap means analysts expect far more (or less) than the stock's market risk alone would earn. ${esc(ps.rec.beta_method)}`;
+}
+footer(P, [document.createRange().createContextualFragment(`<p>Sources: risk-free rate, ${esc(ps?.rec.risk_free.source || '')}; market premium, ${esc(ps?.rec.market_premium.source || '')}; targets, Nasdaq.com. <a href="${link('methods.html#outlook')}">Methods</a>.</p>`)]);
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => ps && drawTable(), 200); });
+</script>
+</body>
+</html>

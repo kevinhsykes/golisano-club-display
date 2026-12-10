@@ -441,3 +441,81 @@ export function seqColor(v, max, hue = 'var(--spy)', mid = 'var(--surface2)') {
   const t = Math.max(0, Math.min(1, v / max));
   return `color-mix(in oklab, ${hue} ${Math.round(12 + t * 80)}%, ${mid})`;
 }
+
+// ---------- scatter with a reference line (beta against return) ----------
+// pts: [{ x, y, r?: weight 0-1, label, cls?, href?, tip: (tip) => void }]; line: { slope, intercept, label }
+export function scatter(host, pts, { xFmt, yFmt, xLabel = '', yLabel = '', line = null, height } = {}) {
+  host.classList.add('chost');
+  const draw = () => {
+    host.querySelectorAll(':scope > svg').forEach(n => n.remove());
+    const W = Math.max(280, host.clientWidth || 600), narrow = W < 560;
+    const H = height || (narrow ? 300 : 380), padL = 46, padR = 16, padT = 16, padB = 40;
+    const xs = pts.map(p => p.x).concat(0), ys = pts.map(p => p.y).concat(0);
+    if (line) ys.push(line.intercept + line.slope * Math.min(...xs), line.intercept + line.slope * Math.max(...xs));
+    let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const px = (x1 - x0) * 0.08 || 0.1, py = (y1 - y0) * 0.1 || 0.01;
+    x0 -= px; x1 += px; y0 -= py; y1 += py;
+    const tx = niceTicks(x0, x1, narrow ? 4 : 6), ty = niceTicks(y0, y1, narrow ? 4 : 5);
+    x0 = Math.min(x0, tx.ticks[0]); x1 = Math.max(x1, tx.ticks.at(-1)); y0 = Math.min(y0, ty.ticks[0]); y1 = Math.max(y1, ty.ticks.at(-1));
+    const X = v => padL + (v - x0) / (x1 - x0) * (W - padL - padR), Y = v => padT + (1 - (v - y0) / (y1 - y0)) * (H - padT - padB);
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'ichart scat', role: 'img' });
+    for (const v of tx.ticks) { svg.append(svgEl('line', { class: v === 0 ? 'zero' : 'grid', x1: r1(X(v)), x2: r1(X(v)), y1: padT, y2: H - padB })); svg.append(svgEl('text', { class: 'axis', x: r1(X(v)), y: H - padB + 16, 'text-anchor': 'middle', 'font-size': 11 }, xFmt(v))); }
+    for (const v of ty.ticks) { svg.append(svgEl('line', { class: v === 0 ? 'zero' : 'grid', x1: padL, x2: W - padR, y1: r1(Y(v)), y2: r1(Y(v)) })); svg.append(svgEl('text', { class: 'axis', x: padL - 6, y: r1(Y(v) + 4), 'text-anchor': 'end', 'font-size': 11 }, yFmt(v))); }
+    svg.append(svgEl('text', { class: 'axis', x: W - padR, y: H - 6, 'text-anchor': 'end', 'font-size': 11.5 }, xLabel));
+    svg.append(svgEl('text', { class: 'axis', x: padL, y: padT - 4, 'font-size': 11.5 }, yLabel));
+    if (line) {
+      const a = x0, b = x1;
+      svg.append(svgEl('line', { class: 'refline', x1: r1(X(a)), y1: r1(Y(line.intercept + line.slope * a)), x2: r1(X(b)), y2: r1(Y(line.intercept + line.slope * b)) }));
+      const lx = narrow ? x1 - (x1 - x0) * 0.02 : x1 - (x1 - x0) * 0.02;
+      svg.append(svgEl('text', { class: 'reflabel', x: r1(X(lx)), y: r1(Y(line.intercept + line.slope * lx) + (line.slope < 0 ? -8 : 16)), 'text-anchor': 'end', 'font-size': 11.5 }, line.label));
+    }
+    // dots, biggest first so small ones stay on top; labels nudged away from each other
+    const placed = [];
+    [...pts].sort((a, b) => (b.r || 0) - (a.r || 0)).forEach(p => {
+      const cx = X(p.x), cy = Y(p.y), rr = 4 + Math.sqrt(p.r || 0) * (narrow ? 22 : 30);
+      const g = svgEl('g', { class: `sdot ${p.cls || ''}` });
+      g.append(svgEl('circle', { class: 'hit', cx: r1(cx), cy: r1(cy), r: Math.max(12, rr + 4) }));
+      g.append(svgEl('circle', { class: 'dot', cx: r1(cx), cy: r1(cy), r: r1(rr) }));
+      let ly = cy - rr - 4;
+      for (const q of placed) if (Math.abs(q.x - cx) < 34 && Math.abs(q.y - ly) < 12) ly = q.y - 12;
+      placed.push({ x: cx, y: ly });
+      g.append(svgEl('text', { class: 'slabel', x: r1(cx), y: r1(ly), 'text-anchor': 'middle', 'font-size': narrow ? 10.5 : 11.5 }, p.label));
+      if (p.href) g.addEventListener('click', () => { location.href = p.href; });
+      svg.append(g);
+      if (p.tip) markTip(host, g, p.tip);
+    });
+    host.prepend(svg);
+  };
+  draw(); watchWidth(host, draw);
+}
+
+// ---------- split bars: two parts per row (market part, own part) and a tick for the total ----------
+// rows: [{ label, a, b, total, tip }] a = first part (e.g. market), b = second part (own)
+export function splitBars(host, rows, { fmt, labelW = 64, height = 30, aCls = 'spy', bCls = 'club', axisFmt } = {}) {
+  host.classList.add('chost');
+  const draw = () => {
+    host.querySelectorAll(':scope > svg').forEach(n => n.remove());
+    const W = Math.max(280, host.clientWidth || 600), vw = 62, H = rows.length * height + 24;
+    const vals = rows.flatMap(r => [r.a, r.b, r.total, 0]);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const { ticks } = niceTicks(lo, hi, W < 520 ? 3 : 5);
+    lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks.at(-1));
+    const x0 = labelW + 6, x1 = W - vw, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'ichart bars', role: 'img' });
+    for (const v of ticks) { svg.append(svgEl('line', { class: v === 0 ? 'zero' : 'grid', x1: r1(X(v)), x2: r1(X(v)), y1: 0, y2: H - 20 })); svg.append(svgEl('text', { class: 'axis', x: r1(X(v)), y: H - 5, 'text-anchor': 'middle', 'font-size': 11 }, (axisFmt || fmt)(v))); }
+    rows.forEach((r, i) => {
+      const y = i * height, g = svgEl('g', { class: 'barrow' }), bh = Math.min(9, (height - 10) / 2);
+      g.append(svgEl('rect', { class: 'hit', x: 0, y, width: W, height }));
+      g.append(svgEl('text', { class: 'blabel', x: 0, y: y + height / 2 + 4.5 }, r.label));
+      const bar = (v, yy, cls) => { const a = X(Math.min(0, v)), b = X(Math.max(0, v)); g.append(svgEl('rect', { class: `bar ${cls}`, x: r1(a), y: r1(yy), width: r1(Math.max(1.5, b - a)), height: bh, rx: 2 })); };
+      bar(r.a, y + height / 2 - bh - 1, aCls);
+      bar(r.b, y + height / 2 + 1, bCls);
+      g.append(svgEl('line', { class: 'tot', x1: r1(X(r.total)), x2: r1(X(r.total)), y1: r1(y + 3), y2: r1(y + height - 3) }));
+      g.append(svgEl('text', { class: 'bval', x: W, y: y + height / 2 + 4.5, 'text-anchor': 'end' }, fmt(r.total)));
+      svg.append(g);
+      if (r.tip) markTip(host, g, r.tip);
+    });
+    host.prepend(svg);
+  };
+  draw(); watchWidth(host, draw);
+}
