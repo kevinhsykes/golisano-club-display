@@ -230,6 +230,16 @@ not a live feed", even before the data loads. At 390 it opens and closes the Men
 lists each page, and **Artifacts > screenshots** downloads the pictures. A page that logs a console
 error or fails a layout check fails the checks; a picture that cannot be taken is only a warning.
 
+`python3 tools/ui_audit.py` hovers every tooltip target on every page in `docs/addresses.md` (at
+1440x900 with the mouse, at 390x844 with taps, `tv.html` panels and `board.html` at 1920x1080), plus a
+5x5 grid of points over each chart and treemap. It flags broken tooltips: off-screen or clipped,
+empty, NaN/undefined/`$-` text, text drawn over other text, the same tooltip on different targets,
+no tooltip on a phone tap, font under 11px, contrast under 4.5:1, a tooltip that stays after the
+pointer leaves, and numbers that disagree with the label next to the target. It writes
+`report.json`, `report.md` and a cropped picture per hover to `~/snapshots/golisano-ui-audit/`
+(`--out`). Options: `--base URL` (a site you already serve), `--page allocation`, `--size 390`. It
+is a triage tool, not part of the `checks` job. `test/test_ui_audit.py` covers its flag rules.
+
 ## TV setup
 
 The school's screens run **Yodeck**. Add each page as a Web Page media item (Media > Web Pages >
