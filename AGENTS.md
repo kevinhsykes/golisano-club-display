@@ -29,7 +29,8 @@ The goal is the best investment club site in the world (decision D1). We usually
   ticket. When there is a small fix and a bold one, describe both and recommend one.
 - A big change starts as a spike: a draft PR marked "do not merge", with no size limit, aiming for
   10/10, with before and after screenshots. What the club keeps lands as small PRs with
-  screenshots and passing checks, split by a different model family (decision D2).
+  screenshots and passing checks, split by a fresh session that did not write the spike: a new
+  Claude chat is enough, since every member has a Golisano Claude account (decision D2).
 - Ambition never loosens the hard rules below.
 
 ## Hard rules
@@ -51,8 +52,8 @@ The goal is the best investment club site in the world (decision D1). We usually
 1. Run `python3 tools/snapshot_quotes.py` if you added a new symbol.
 2. Run `python3 build.py` and `python3 build.py --public --out web/data/portfolio.public.json`.
 3. Run `npm test` and `python3 -m unittest discover -s test -p 'test_*.py'`. All tests must pass.
-4. For a change to a page, open it at the TV size (1920x1080) and at phone width, and put a
-   screenshot in the pull request.
+4. For a change to a page, put screenshots in the pull request: a TV page (`tv.html`,
+   `board.html`) at 1920x1080 only; a web page at 1440 wide and at phone width (390).
 
 ## How the club works here
 

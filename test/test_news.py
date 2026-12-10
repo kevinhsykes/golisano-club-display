@@ -289,13 +289,16 @@ class FetchDeadline(unittest.TestCase):
             threading.Thread(target=run, daemon=True).start()
             return srv.getsockname()[1]
 
-        for chunked in (False, True, "extension"):
-            with self.subTest(chunked=chunked):
-                port = serve(chunked)
-                started = sn.time.monotonic()
-                with self.assertRaises(TimeoutError):
-                    sn.get(f"http://127.0.0.1:{port}/feed", deadline=0.3)
-                self.assertLess(sn.time.monotonic() - started, 3.0)   # deadline 0.3 s; generous for slow CI
+        # alarm=False is the Windows path (no SIGALRM): it must time out too, not end in IncompleteRead.
+        for alarm in (True, False):
+            for chunked in (False, True, "extension"):
+                patch = mock.patch.object(sn, "_alarm_available", return_value=False) if not alarm else mock.MagicMock()
+                with self.subTest(alarm=alarm, chunked=chunked), patch:
+                    port = serve(chunked)
+                    started = sn.time.monotonic()
+                    with self.assertRaises(TimeoutError):
+                        sn.get(f"http://127.0.0.1:{port}/feed", deadline=0.3)
+                    self.assertLess(sn.time.monotonic() - started, 3.0)   # deadline 0.3 s; generous for slow CI
 
     def test_size_cap(self):
         class Big:

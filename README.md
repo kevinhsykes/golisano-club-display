@@ -190,6 +190,15 @@ missed split before trusting the beta.
 daylight saving), freshness rules, the public payload's privacy, and the Worker's refresh
 logic against a fake feed and fake storage.
 
+`python3 tools/screens.py` takes a screenshot of every page and every TV panel into `screens-out/`
+(git-ignored): the TV pages (`tv.html`, one picture per panel, and `board.html`) at 1920x1080 only,
+and the web pages at 1440x900 and 390x844, light and dark, with and without `?amounts=hide`. It
+prints each page, its size and any console errors. It needs Chromium or Chrome (on the PATH, or
+`--chromium PATH`); run `python3 build.py` first. Options: `--only tv|web`, `--page index`,
+`--out DIR`. The `checks` job runs it on every pull request: on the run's Summary page, the table
+lists each page, and **Artifacts > screenshots** downloads the pictures. A page that logs a console
+error fails the checks; a picture that cannot be taken is only a warning.
+
 ## TV setup
 
 The school's screens run **Yodeck**. Add each page as a Web Page media item (Media > Web Pages >

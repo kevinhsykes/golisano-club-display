@@ -62,12 +62,29 @@ jobs:
           python3 -m unittest discover -s test -p 'test_*.py'
       - name: Commit refreshed prices
         if: github.event_name != 'push'
+        env:
+          # A deploy key with write access (Settings > Deploy keys, "price-refresh"). The "main needs
+          # checks" ruleset lets deploy keys bypass it; the workflow's own GITHUB_TOKEN cannot bypass
+          # a ruleset, so without this key the push is rejected once the ruleset is active.
+          DEPLOY_KEY: ${{ secrets.PRICE_REFRESH_DEPLOY_KEY }}
         run: |
           git config user.name "price-refresh[bot]"
           git config user.email "price-refresh@users.noreply.github.com"
           git add -A data/source web/data web/api
           git diff --cached --quiet || git commit -m "Price snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          if [ -n "$DEPLOY_KEY" ]; then
+            install -m 700 -d ~/.ssh
+            printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/price_refresh
+            chmod 600 ~/.ssh/price_refresh
+            # GitHub's published SSH host key (docs.github.com, "GitHub's SSH key fingerprints").
+            echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
+            GIT_SSH_COMMAND="ssh -i ~/.ssh/price_refresh -o IdentitiesOnly=yes" \
+              git push "git@github.com:${GITHUB_REPOSITORY}.git" HEAD:main
+            echo "Pushed with the price-refresh deploy key."
+          else
+            echo "::warning::PRICE_REFRESH_DEPLOY_KEY is not set; pushing with GITHUB_TOKEN (rejected if the main ruleset is active)."
+            git push
+          fi
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: web

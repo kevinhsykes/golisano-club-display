@@ -7,3 +7,5 @@ web/version.json
 # Claude Code: personal settings and agent worktrees stay local; .claude/settings.json is shared.
 .claude/settings.local.json
 .claude/worktrees/
+# tools/screens.py output
+screens-out/

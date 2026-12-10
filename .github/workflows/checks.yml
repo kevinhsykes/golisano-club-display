@@ -26,7 +26,47 @@ jobs:
           # the snapshot is thrown away; the scheduled pages run saves real snapshots on main.
           python3 build.py || { python3 tools/snapshot_quotes.py && python3 build.py; }
           python3 build.py --public --out web/data/portfolio.public.json
-      - name: Test
+      - name: Screenshots
+        # Every page and TV panel, with the Chrome already on the runner (tools/screens.py; README,
+        # "Checks"). Only a console error fails the checks, in "Screenshot result" below; a picture
+        # that cannot be taken is a warning. --no-sandbox: Ubuntu 24.04 runners block Chrome's
+        # sandbox, and the pages are this repository's own.
+        id: screens
         run: |
-          node --test test/core.test.mjs test/worker.test.mjs
-          python3 -m unittest discover -s test -p 'test_*.py'
+          echo "**Where are the pictures?** At the bottom of this run's Summary page, under Artifacts, click **screenshots** to download a zip of every PNG (sign in to GitHub first)." >> "$GITHUB_STEP_SUMMARY"
+          set +e
+          python3 tools/screens.py --no-sandbox --out screens-out --summary "$GITHUB_STEP_SUMMARY"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" = 2 ]; then
+            echo "::warning title=Screenshots::Some screenshots could not be taken (see the job summary). This does not fail the checks."
+          fi
+          exit 0
+      - name: Upload screenshots
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: screens-out/*.png
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Screenshot result
+        env:
+          CODE: ${{ steps.screens.outputs.code }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          if [ -n "$ARTIFACT_URL" ]; then
+            echo "**Download the screenshots:** [screenshots.zip]($ARTIFACT_URL) (sign in to GitHub first)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$CODE" = 1 ]; then
+            echo "::error title=Screenshots::A page logged a console error. The job summary table names the page and the error."
+            exit 1
+          fi
+      - name: Test
+        # bash on Actions runs with pipefail, so a failing test run stays red through `| tee`.
+        shell: bash
+        run: |
+          node --test test/core.test.mjs test/worker.test.mjs 2>&1 | tee node-tests.log
+          python3 -m unittest discover -s test -p 'test_*.py' 2>&1 | tee python-tests.log
+          # Fewer tests than test/expected-test-counts.json fails the job: a deleted test cannot fail.
+          python3 tools/check_test_counts.py node-tests.log python-tests.log

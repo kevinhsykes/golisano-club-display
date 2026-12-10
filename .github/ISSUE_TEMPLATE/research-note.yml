@@ -1,0 +1,45 @@
+name: Research note
+description: A question the club researched or wants researched. Feeds a note in research/.
+title: "Research: "
+labels: ["research"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A research note explains where a number came from and how it was checked (research/README.md has the rules). **Only club records and public sources count. Nothing is invented:** every number needs a dated public source, and an AI summary counts only after a member checked it against the source.
+        This repository is public. No member's personal details, coursework, private files or account numbers. Never record a trade here; use the "Record a trade" form.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: The question in plain words.
+      placeholder: What did analysts expect for MU on Sept 22, 2026?
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources, with dates and links
+      description: One line each. For a page that changes (an analyst target, a fund's holdings), link a dated archived copy, such as a Wayback Machine capture.
+      placeholder: |
+        - Company investor relations page, 2026-09-22: https://...
+        - Wayback Machine capture of ..., 2026-09-22: https://web.archive.org/...
+    validations:
+      required: true
+  - type: textarea
+    id: checked
+    attributes:
+      label: How it was checked
+      description: What was compared with what, and who or which tool did each check. "Two sources agree within 1%" is useful; "verified" alone is not.
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: Answer
+      description: Leave empty if the question is still open.
+  - type: textarea
+    id: disagreements
+    attributes:
+      label: Open disagreements
+      description: Sources or members that disagree. Write both numbers, which one the club uses and why. Do not delete the one that lost.

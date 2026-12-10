@@ -44,6 +44,9 @@ OVERTURNED = [
     (r"fill this in from the brokerage confirmation", "D4"),
     (r"compares? every number with the brokerage", "D4"),
     (r"excludes cash", "D5"),
+    (r"monthly: compare with the brokerage statement", "D12"),
+    (r"once a month, or when a new statement arrives", "D12"),
+    (r"who receives the (brokerage )?statements", "D12"),
 ]
 
 
@@ -91,7 +94,7 @@ class ConfirmedDecisionsHold(unittest.TestCase):
         self.assertEqual(len(section), 2, "AGENTS.md needs a '## How we aim' section (D1, D2)")
         body = section[1].split("\n## ", 1)[0].lower()
         for phrase in ("best investment club site in the world", "10/10", "spike", "do not merge",
-                       "different model family", "never loosens the hard rules"):
+                       "fresh session that did not write the spike", "never loosens the hard rules"):
             self.assertIn(phrase, body)
 
     def test_d7_the_saved_prices_notice_stays(self):
@@ -139,8 +142,10 @@ class Addresses(unittest.TestCase):
             self.assertTrue((ROOT / "web" / path).exists(), f"docs/addresses.md lists SITE/{path}, which is not in web/")
 
     def test_every_tv_panel_is_listed(self):
-        tv = (ROOT / "web" / "tv.html").read_text(encoding="utf-8")
-        panels = set(re.findall(r'id="p-([a-z0-9]+)"', tv)) | {"h1", "h2", "months"}
+        from test_links import tv_panels  # reads p-, s- and data-panel slides
+        static, _ = tv_panels()
+        self.assertTrue(static, "no panels found in web/tv.html")
+        panels = static | {"h1", "h2", "months"}
         for name in sorted(panels):
             self.assertTrue(f"`?panel={name}`" in self.text, f"add ?panel={name} to docs/addresses.md")
 

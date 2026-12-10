@@ -10099,5 +10099,228 @@
    }
   ],
   "note": "Snapshot for internal club review and demos; not a licensed feed for public display."
+ },
+ {
+  "schema": "portfolio-quotes.v1",
+  "collected_at_utc": "2026-12-09T21:17:00Z",
+  "quotes": [
+   {
+    "symbol": "AAPL",
+    "price": "352.27",
+    "previous_close": "354.05",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/AAPL/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "AMD",
+    "price": "437.85",
+    "previous_close": "418.96",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/AMD/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "AMZN",
+    "price": "257.55",
+    "previous_close": "259.43",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/AMZN/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "BRK/B",
+    "price": "571.49",
+    "previous_close": "577.37",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:02Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/BRK-B/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "CEG",
+    "price": "242.32",
+    "previous_close": "240.12",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/CEG/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "GOOGL",
+    "price": "282.54",
+    "previous_close": "284.55",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/GOOGL/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "LIN",
+    "price": "519.96",
+    "previous_close": "517.40",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/LIN/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "META",
+    "price": "651.17",
+    "previous_close": "660.62",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/META/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "MKSI",
+    "price": "202.20",
+    "previous_close": "198.66",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/MKSI/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "MSFT",
+    "price": "457.89",
+    "previous_close": "476.88",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/MSFT/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "NFLX",
+    "price": "59.94",
+    "previous_close": "59.46",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/NFLX/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "NVDA",
+    "price": "132.82",
+    "previous_close": "129.86",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/NVDA/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "SOFI",
+    "price": "13.33",
+    "previous_close": "13.08",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:00Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/SOFI/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "SPY",
+    "price": "724.75",
+    "previous_close": "724.36",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:00Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/SPY/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "TSLA",
+    "price": "349.02",
+    "previous_close": "364.70",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:00Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/TSLA/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "UPS",
+    "price": "113.80",
+    "previous_close": "114.55",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:00Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/UPS/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "MU",
+    "price": "739.08",
+    "previous_close": "665.05",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:01Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/MU/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   },
+   {
+    "symbol": "CAT",
+    "price": "574.87",
+    "previous_close": "563.40",
+    "currency": "USD",
+    "provider_update_at_utc": "2026-12-09T21:00:02Z",
+    "retrieved_at_utc": "2026-12-09T21:17:00Z",
+    "session": "closed",
+    "provider": "Yahoo Finance (snapshot)",
+    "source_url": "https://finance.yahoo.com/quote/CAT/",
+    "delay_label": "Snapshot of Yahoo Finance's quote page; personal-use data, not licensed for public display"
+   }
+  ],
+  "note": "Snapshot for internal club review and demos; not a licensed feed for public display."
  }
 ]
