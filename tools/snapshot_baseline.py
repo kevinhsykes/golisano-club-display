@@ -34,6 +34,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from holdings import symbols_ever  # noqa: E402
 import risk  # noqa: E402
+import erp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "source"
@@ -172,7 +173,7 @@ def main(replace):
     with open(SRC / "statement-20260922.csv", newline="", encoding="utf-8") as fh:
         stmt = {r["symbol"]: r for r in csv.DictReader(fh)}
     total = sum(Decimal(r["statement_market_value"]) for r in stmt.values())
-    rf, erp = treasury_1y(DAY), damodaran_month(DAY)
+    rf, erp_ = treasury_1y(DAY), erp.premium_on(DAY)
     market = closes_until("SPY")
     rows = []
     for s in symbols_ever(positions):
@@ -191,11 +192,11 @@ def main(replace):
                      "target": target,
                      "target_note": None if target else ("Funds have no analyst price target" if s == "SPY" else "No Wayback capture with a consensus target on or before Sept 22, 2026"),
                      "implied_return": None if not target else str((Decimal(target["mean"]) / price - 1).quantize(Decimal("1e-6"))),
-                     "capm_return": None if b is None else str((Decimal(rf["value"]) + Decimal(f"{b:.6f}") * Decimal(erp["value"])).quantize(Decimal("1e-6")))})
+                     "capm_return": None if b is None else str((Decimal(rf["value"]) + Decimal(f"{b:.6f}") * Decimal(erp_["value"])).quantize(Decimal("1e-6")))})
         print(f"{s}: beta {rows[-1]['beta']} ({n}), target {target and target['mean']} {target and target['captured_utc']}", file=sys.stderr)
     rec = {"date": DAY, "kind": "baseline", "as_of_utc": AS_OF,
            "recorded_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "horizon_days": 365, "risk_free": rf, "market_premium": erp,
+           "horizon_days": 365, "risk_free": rf, "market_premium": erp_,
            "beta_method": risk.METHOD + " Window: the year of daily closes ending Sept 21, 2026 (Yahoo Finance chart API).",
            "notes": ["Recorded after the fact from sources dated on or before Sept 22, 2026; no later data is used.",
                      "Analyst targets are price targets: their implied return leaves out dividends.",
@@ -204,7 +205,7 @@ def main(replace):
     doc["records"] = sorted([r for r in doc["records"] if r["date"] != DAY] + [rec], key=lambda r: r["date"])
     OUT.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     cov = sum(Decimal(r["weight"]) for r in rows if r["target"])
-    print(f"recorded baseline {DAY}: rf {rf['value']}, premium {erp['value']} ({erp['date']}), analyst coverage {cov:.1%} of the statement value")
+    print(f"recorded baseline {DAY}: rf {rf['value']}, premium {erp_['value']} ({erp_['date']}), analyst coverage {cov:.1%} of the statement value")
 
 
 if __name__ == "__main__":

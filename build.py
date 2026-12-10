@@ -353,7 +353,8 @@ def main(public, out):
         h["lots"] = [{"id": l["id"], "date": l["date"], "date_note": l["date_note"], "executed_at_utc": l["executed_at_utc"],
                       "price": str(l["price"].quantize(Decimal("1e-4"), ROUND_HALF_UP)), "estimated": bool(l.get("estimated")),
                       "remaining_frac": str((l["remaining"] / l["shares"]).quantize(Decimal("1e-6"))),
-                      **({} if public else {"shares": str(l["shares"]), "remaining": str(l["remaining"]), "cost": money(l["cost"])})}
+                      **({} if public else {"shares": str(l["shares"]), "remaining": str(l["remaining"].normalize()),
+                                            "cost": money(l["cost"]), "cost_remaining": money(l["cost_remaining"])})}
                      for l in all_lots.get(sym, []) if l["remaining"] > 0]
         h["spark"] = spark(sym)
         h["avg_cost_steps"] = [{"at_utc": at, "avg_cost": None if a is None else str(a.quantize(Decimal("1e-4"), ROUND_HALF_UP))}

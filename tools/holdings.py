@@ -98,11 +98,12 @@ def flows_between(positions, t0, t1):
 
 # ---------- lots ----------
 # Every buy is its own lot. The Sept 22 statement positions are one lot each whose purchase date
-# is not on record (date None; the pages say so and never show a made-up date). A sale takes
-# shares from the oldest lot first (FIFO) for the lot list only; the club's cost basis and
-# realized gain stay on average cost (see _walk), which is how they are recorded.
+# is not on record (date None; the pages say so and never show a made-up date). A sale follows the
+# same average-cost rule as _walk: it takes the same fraction of every open lot's shares and cost, so
+# the lots' remaining cost always adds up to the position's cost basis.
 def lots(positions, ts=None):
-    """{symbol: [lot, ...]} with lot = {id, date, executed_at_utc, shares, price, cost, remaining, source}.
+    """{symbol: [lot, ...]} with lot = {id, date, executed_at_utc, shares, price, cost, remaining,
+    cost_remaining, source}. shares/cost are as bought; remaining/cost_remaining after sales.
     Symbols that were sold out keep their lots with remaining 0."""
     out = {}
     for p in positions["opening_positions"]:
@@ -111,7 +112,7 @@ def lots(positions, ts=None):
             "id": f"statement-{p['symbol']}", "date": None, "executed_at_utc": None,
             "date_note": "Bought before the Sept 22, 2026 statement; the purchase date is not on record.",
             "shares": sh, "price": dec(p["cost_basis"]) / sh, "cost": dec(p["cost_basis"]),
-            "remaining": sh, "source": "statement"})
+            "remaining": sh, "cost_remaining": dec(p["cost_basis"]), "source": "statement"})
     for t in transactions(positions):
         if ts is not None and t["executed_at_utc"] > ts:
             break
@@ -120,15 +121,13 @@ def lots(positions, ts=None):
             out.setdefault(s, []).append({
                 "id": t.get("id"), "date": t["trade_date"], "executed_at_utc": t["executed_at_utc"], "date_note": None,
                 "shares": n, "price": dec(t["price"]), "cost": trade_amount(t), "remaining": n,
-                "source": "trade", "estimated": bool(t.get("estimated"))})
+                "cost_remaining": trade_amount(t), "source": "trade", "estimated": bool(t.get("estimated"))})
         else:
-            left = n
+            held = sum((l["remaining"] for l in out.get(s, [])), Decimal(0))
             for lot in out.get(s, []):
-                take = min(lot["remaining"], left)
-                lot["remaining"] -= take
-                left -= take
-                if left == 0:
-                    break
+                if lot["remaining"] > 0:
+                    lot["remaining"] -= lot["remaining"] * n / held
+                    lot["cost_remaining"] -= lot["cost_remaining"] * n / held
     return out
 
 

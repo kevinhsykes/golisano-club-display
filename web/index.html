@@ -166,7 +166,7 @@ function lotsTable(h, d) {
     <td class="${dir(h.price / Number(l.price) - 1)}">${fmtPct(h.price / Number(l.price) - 1, 1)}</td></tr>`).join('');
   return `<div class="lots-in"><table><thead><tr><th>Lot bought</th><th>${d ? 'Shares' : 'Held'}</th><th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>${rows}
     <tr class="sum"><td>Average cost</td>${d ? `<td>${Number(h.shares)}</td>` : '<td></td>'}<td>$${fmtPrice(Number(h.avg_cost))}</td>${d ? `<td>${fmtUsd(h.cost, true)}</td>` : ''}<td class="${dir(h.costPct)}">${fmtPct(h.costPct, 1)}</td></tr></tbody></table>
-    <p class="note" style="margin:10px 0 0">Every buy is its own lot. ${h.lots.some(l => !l.date) ? 'The Sept 22 statement shows one combined position with no purchase date, so it is one lot with no date. ' : ''}A sale takes shares from the oldest lot first in this list; gain and average cost use the club's average-cost records. <a href="${link(`holding.html?s=${encodeURIComponent(h.symbol)}`)}">Chart and details →</a></p></div>`;
+    <p class="note" style="margin:10px 0 0">Every buy is its own lot. ${h.lots.some(l => !l.date) ? 'The Sept 22 statement shows one combined position with no purchase date, so it is one lot with no date. ' : ''}A sale takes the same share of every lot, the average-cost rule the club's gain uses. <a href="${link(`holding.html?s=${encodeURIComponent(h.symbol)}`)}">Chart and details →</a></p></div>`;
 }
 
 function renderHoldings(b, d) {

@@ -59,13 +59,26 @@ class Weighting(unittest.TestCase):
 
 
 class Lots(unittest.TestCase):
-    def test_statement_lot_has_no_date_and_fifo_sale(self):
+    def test_statement_lot_has_no_date_and_sale_is_pro_rata(self):
+        # 10 at $100 (statement) + 5 bought at $120 = 15 shares, $1,600. Selling 12 (80%) leaves 20% of
+        # every lot: 2 + 1 shares and $200 + $120 of cost, which is the average-cost basis $320.
         p = positions([t("b1", "buy", "AAA", "5", "120", "2026-10-01T15:00:00Z"),
                        t("s1", "sell", "AAA", "12", "130", "2026-11-01T15:00:00Z")])
         aaa = lots(p)["AAA"]
         self.assertIsNone(aaa[0]["date"])
         self.assertIn("not on record", aaa[0]["date_note"])
-        self.assertEqual([l["remaining"] for l in aaa], [Decimal(0), Decimal(3)])   # oldest first
+        self.assertEqual([l["remaining"] for l in aaa], [Decimal(2), Decimal(1)])
+        self.assertEqual([l["cost_remaining"] for l in aaa], [Decimal(200), Decimal(120)])
+        from holdings import holdings_at
+        self.assertEqual(sum(l["cost_remaining"] for l in aaa), holdings_at(p)[1]["AAA"])
+
+    def test_lots_add_up_to_the_basis_in_the_real_data(self):
+        from holdings import holdings_at
+        p = json.loads((ROOT / "data" / "source" / "positions.json").read_text())
+        _, basis = holdings_at(p)
+        for sym, ls in lots(p).items():
+            if sym in basis:
+                self.assertEqual(sum(l["cost_remaining"] for l in ls).quantize(Decimal("0.01")), basis[sym].quantize(Decimal("0.01")), sym)
 
     def test_average_cost_steps(self):
         p = positions([t("b1", "buy", "AAA", "10", "120", "2026-10-01T15:00:00Z")])

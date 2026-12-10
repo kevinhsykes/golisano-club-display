@@ -17,7 +17,8 @@
    "market_premium": {
     "value": "0.0414",
     "date": "2026-09-01",
-    "series": "Implied equity risk premium, US, start of month (ERP (T12 m with sustainable payout))",
+    "series": "Implied equity risk premium, US, start of month",
+    "column": "ERP (T12 m with sustainable payout)",
     "source": "Aswath Damodaran, NYU Stern, implied ERP by month (ERPbymonth.xlsx)",
     "source_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
    },
@@ -48,7 +49,7 @@
      },
      "target_note": null,
      "implied_return": "-0.039992",
-     "capm_return": "0.071936"
+     "capm_return": "0.071934"
     },
     {
      "symbol": "AMD",
@@ -70,7 +71,7 @@
      },
      "target_note": null,
      "implied_return": "0.001719",
-     "capm_return": "0.175841"
+     "capm_return": "0.175840"
     },
     {
      "symbol": "AMZN",
@@ -114,7 +115,7 @@
      },
      "target_note": null,
      "implied_return": "0.087007",
-     "capm_return": "0.044941"
+     "capm_return": "0.044942"
     },
     {
      "symbol": "CEG",
@@ -136,7 +137,7 @@
      },
      "target_note": null,
      "implied_return": "0.326140",
-     "capm_return": "0.100750"
+     "capm_return": "0.100749"
     },
     {
      "symbol": "DOCN",
@@ -158,7 +159,7 @@
      },
      "target_note": null,
      "implied_return": "0.190865",
-     "capm_return": "0.148020"
+     "capm_return": "0.148019"
     },
     {
      "symbol": "GOOGL",
@@ -180,7 +181,7 @@
      },
      "target_note": null,
      "implied_return": "0.183774",
-     "capm_return": "0.099914"
+     "capm_return": "0.099913"
     },
     {
      "symbol": "LIN",
@@ -202,7 +203,7 @@
      },
      "target_note": null,
      "implied_return": "0.197278",
-     "capm_return": "0.047555"
+     "capm_return": "0.047554"
     },
     {
      "symbol": "META",
@@ -224,7 +225,7 @@
      },
      "target_note": null,
      "implied_return": "0.014820",
-     "capm_return": "0.104766"
+     "capm_return": "0.104765"
     },
     {
      "symbol": "MKSI",
@@ -290,7 +291,7 @@
      },
      "target_note": null,
      "implied_return": "0.294133",
-     "capm_return": "0.057013"
+     "capm_return": "0.057014"
     },
     {
      "symbol": "NVDA",
@@ -312,7 +313,7 @@
      },
      "target_note": null,
      "implied_return": "0.439743",
-     "capm_return": "0.122792"
+     "capm_return": "0.122790"
     },
     {
      "symbol": "RDDT",
@@ -334,7 +335,7 @@
      },
      "target_note": null,
      "implied_return": "0.346921",
-     "capm_return": "0.127719"
+     "capm_return": "0.127717"
     },
     {
      "symbol": "SOFI",
@@ -356,7 +357,7 @@
      },
      "target_note": null,
      "implied_return": "0.145876",
-     "capm_return": "0.154667"
+     "capm_return": "0.154668"
     },
     {
      "symbol": "SPY",
@@ -391,7 +392,7 @@
      },
      "target_note": null,
      "implied_return": "0.058330",
-     "capm_return": "0.136845"
+     "capm_return": "0.136846"
     },
     {
      "symbol": "UPS",
@@ -413,7 +414,7 @@
      },
      "target_note": null,
      "implied_return": "0.219001",
-     "capm_return": "0.076743"
+     "capm_return": "0.076741"
     },
     {
      "symbol": "MU",
@@ -435,7 +436,7 @@
      },
      "target_note": null,
      "implied_return": "0.449396",
-     "capm_return": "0.181651"
+     "capm_return": "0.181653"
     },
     {
      "symbol": "CAT",
@@ -457,8 +458,11 @@
      },
      "target_note": null,
      "implied_return": "0.240282",
-     "capm_return": "0.115866"
+     "capm_return": "0.115868"
     }
+   ],
+   "corrections": [
+    "2026-12-09: market premium re-sourced to the single series in tools/erp.py (ERP (T12 m with sustainable payout), 2026-09-01); was 0.0414 from Aswath Damodaran, NYU Stern, implied ERP by month (ERPbymonth.xlsx). The value is unchanged."
    ]
   },
   {
@@ -476,9 +480,10 @@
    "market_premium": {
     "value": "0.0462",
     "date": "2026-12-01",
-    "series": "Implied equity risk premium, US (trailing 12 months, adjusted payout)",
-    "source": "Aswath Damodaran, NYU Stern (home page, monthly update)",
-    "source_url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm"
+    "series": "Implied equity risk premium, US, start of month",
+    "column": "ERP (T12 m with sustainable payout)",
+    "source": "Aswath Damodaran, NYU Stern, implied ERP by month (ERPbymonth.xlsx)",
+    "source_url": "https://pages.stern.nyu.edu/~adamodar/pc/implprem/ERPbymonth.xlsx"
    },
    "beta_method": "cov(r_i, r_m) / var(r_m) on daily simple returns over the past year, market SPY, dates where both have a close; at least 120 returns. Portfolio: market-value weighted, holdings without a beta excluded and the rest re-weighted.",
    "notes": [
@@ -829,6 +834,9 @@
      "implied_return": "0.415103",
      "capm_return": "0.130445"
     }
+   ],
+   "corrections": [
+    "2026-12-09: market premium re-sourced to the single series in tools/erp.py (ERP (T12 m with sustainable payout), 2026-12-01); was 0.0462 from Aswath Damodaran, NYU Stern (home page, monthly update). The value is unchanged."
    ]
   }
  ]

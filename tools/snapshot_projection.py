@@ -7,8 +7,8 @@ analysts and beta predicted?":
   2. A CAPM expected return: risk-free rate + beta x market risk premium, where
        risk-free = the 1-year Treasury constant-maturity yield for the newest date on the US
                    Treasury's daily par yield curve (home.treasury.gov), matching the 12-month horizon;
-       premium   = Aswath Damodaran's implied equity risk premium for the US (NYU Stern home page,
-                   "Implied ERP on <date> = x%", trailing-12-month with adjusted payout);
+       premium   = Aswath Damodaran's implied equity risk premium for the US, one series for every
+                   record (tools/erp.py: ERPbymonth.xlsx, "ERP (T12 m with sustainable payout)");
        beta      = tools/risk.py (daily returns vs SPY over the past year of saved closes).
 The record keeps the price, weight and every input with its source and date, and is never edited
 afterwards: a later run adds a new dated record (one per day; --replace overwrites today's).
@@ -30,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from holdings import holdings_at  # noqa: E402
 import risk  # noqa: E402
+import erp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "source"
@@ -91,7 +92,7 @@ def main(replace):
     if any(r["date"] == today for r in doc["records"]) and not replace:
         print(f"a projection for {today} is already recorded; pass --replace to overwrite it")
         return
-    rf, erp = treasury_1y(today[:4]), damodaran_erp()
+    rf, erp_ = treasury_1y(today[:4]), erp.premium_on(today)
     market = risk.one_year(risk.load_closes(HISTORY, risk.MARKET, cal) or [])
     values = {s: shares[s] * Decimal(quotes[s]["price"]) for s in shares}
     total = sum(values.values())
@@ -105,10 +106,10 @@ def main(replace):
                      "beta": None if b is None else f"{b:.4f}", "beta_returns": n,
                      "target": target, "target_note": why,
                      "implied_return": None if not target else str((Decimal(target["mean"]) / price - 1).quantize(Decimal("1e-6"))),
-                     "capm_return": None if b is None else str((Decimal(rf["value"]) + Decimal(f"{b:.6f}") * Decimal(erp["value"])).quantize(Decimal("1e-6")))})
+                     "capm_return": None if b is None else str((Decimal(rf["value"]) + Decimal(f"{b:.6f}") * Decimal(erp_["value"])).quantize(Decimal("1e-6")))})
         time.sleep(0.6)
     rec = {"date": today, "as_of_utc": as_of, "recorded_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "horizon_days": 365, "risk_free": rf, "market_premium": erp,
+           "horizon_days": 365, "risk_free": rf, "market_premium": erp_,
            "beta_method": risk.METHOD,
            "notes": ["Analyst targets are price targets: their implied return leaves out dividends.",
                      "CAPM gives an expected total return (price plus dividends) for the holding's market risk alone.",
@@ -117,7 +118,7 @@ def main(replace):
     doc["records"] = [r for r in doc["records"] if r["date"] != today] + [rec]
     OUT.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     covered = sum(1 for r in rows if r["target"])
-    print(f"recorded projection {today}: rf {rf['value']} ({rf['date']}), premium {erp['value']} ({erp['date']}), "
+    print(f"recorded projection {today}: rf {rf['value']} ({rf['date']}), premium {erp_['value']} ({erp_['date']}), "
           f"{covered} of {len(rows)} holdings with an analyst target")
 
 
