@@ -35,7 +35,7 @@
   <article class="rep" id="rep"></article>
 </main>
 <script type="module">
-import { moveHeadline, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, dir, fmtYmd, delayNotice } from './core.js';
+import { moveHeadline, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPerShare, dir, fmtYmd, delayNotice } from './core.js';
 import { esc } from './ui.js';
 import { linkedContrib, drawdown, annualVol, startIndex } from './analytics.js';
 import { timeChart } from './charts.js';
@@ -55,7 +55,10 @@ if (!D) {
     + `<a href="${link('index.html')}">Back to the portfolio</a>.</p></section>`;
   await new Promise(() => {});   // stop here; nothing below can run without the series
 }
-const months = [...new Set(D.dates.slice(1).map(x => x.slice(0, 7)))];
+// Months with a saved close: the live point (today, before its close is saved) is not one. On the first
+// trading day of a month it used to add a month with no close, and the page opened blank on it.
+const nClosed = D.t.length - (D.live ? 1 : 0);
+const months = [...new Set(D.dates.slice(1, nClosed).map(x => x.slice(0, 7)))];
 let ym = state.get('m', months.at(-1));
 if (!months.includes(ym)) ym = months.at(-1);
 const mName = k => new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${k}-15T12:00:00Z`));
@@ -71,26 +74,29 @@ async function render() {
   const lv = D.levelTotal;
   const club = lv[i1] / lv[i0] - 1, clubP = D.level[i1] / D.level[i0] - 1;
   const lvl = await benchLevels(P, D, ['SPY'], true);
-  const spy = lvl.SPY[i1] / lvl.SPY[i0] - 1;
+  // a SPY level not on record (null) is left out, not read as 0 (which made the S&P 500 −100%)
+  const spyOk = lvl.SPY && lvl.SPY[i0] > 0 && lvl.SPY[i1] > 0;
+  const spy = spyOk ? lvl.SPY[i1] / lvl.SPY[i0] - 1 : null;
   const L = linkedContrib(D.ret, D.contrib, i0, i1, D.divContrib);
   const by = Object.entries(L.bySymbol).map(([s, v]) => [s, v + (L.dividends[s] || 0)]).sort((a, b) => b[1] - a[1]);
   const seg = D.levelTotal.slice(i0, i1 + 1);
-  const dd = drawdown(seg), vol = annualVol(D.ret.slice(i0 + 1, i1 + 1));
+  const win = D.ret.slice(i0 + 1, i1 + 1);
+  const dd = drawdown(seg), vol = win.length >= 2 ? annualVol(win) : null;   // one return has no volatility
   const trades = (P.moves || []).filter(m => m.date.slice(0, 7) === ym);
   const divs = (P.dividends || []).filter(r => r.ex_date.slice(0, 7) === ym);
   const val0 = d ? Number(D.value[i0]) : null, val1 = d ? Number(D.value[i1]) : null;
   const w1 = Object.entries(D.weight).map(([s, w]) => [s, w[i1]]).filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1]);
   const k = (l, v, cls, s) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s}</div></div>`;
-  const ahead = club - spy;
+  const ahead = spy === null ? null : club - spy;
   $('rep').innerHTML = `<header class="rep-h"><div><div class="kicker">Golisano Institute · Investment Club</div><h1>${esc(mName(ym))}${partial ? ' (to date)' : ''}</h1></div>
       <div class="note" style="text-align:right">${esc(ymdLabel(D.dates[i0]))} close to ${esc(ymdLabel(D.dates[i1]))} close<br>${esc(delayNotice(P))}</div></header>
-    <p class="lead">The club ${club >= 0 ? 'gained' : 'lost'} <b class="${dir(club)}">${fmtPct(Math.abs(club), 2).replace(/^[+−]/, '')}</b> in ${esc(mName(ym).split(' ')[0])}${partial ? ' so far' : ''}, ${ahead >= 0 ? 'ahead of' : 'behind'} the S&amp;P 500 (${fmtPct(spy, 2)}) by ${Math.abs(ahead * 100).toFixed(2)} points. ${by.length ? `${esc(sym(by[0][0]))} helped most (${fmtPct(by[0][1], 2).replace('%', ' pts')}); ${esc(sym(by.at(-1)[0]))} hurt most (${fmtPct(by.at(-1)[1], 2).replace('%', ' pts')}).` : ''} ${trades.length ? `${trades.length} trade day${trades.length === 1 ? '' : 's'}: ${trades.map(m => esc(moveHeadline(m))).join(' ')}` : 'No trades this month.'}</p>
+    <p class="lead">The club ${club >= 0 ? 'gained' : 'lost'} <b class="${dir(club)}">${fmtPct(Math.abs(club), 2).replace(/^[+−]/, '')}</b> in ${esc(mName(ym).split(' ')[0])}${partial ? ' so far' : ''}${ahead === null ? '.' : `, ${ahead >= 0 ? 'ahead of' : 'behind'} the S&amp;P 500 (${fmtPct(spy, 2)}) by ${Math.abs(ahead * 100).toFixed(2)} points.`} ${by.length ? `${esc(sym(by[0][0]))} helped most (${fmtPct(by[0][1], 2).replace('%', ' pts')}); ${esc(sym(by.at(-1)[0]))} hurt most (${fmtPct(by.at(-1)[1], 2).replace('%', ' pts')}).` : ''} ${trades.length ? `${trades.length} trade day${trades.length === 1 ? '' : 's'}: ${trades.map(m => esc(moveHeadline(m))).join(' ')}` : 'No trades this month.'}</p>
     <div class="card kpis">
       ${k('Club return', fmtPct(club, 2), dir(club), `dividends included · price only ${fmtPct(clubP, 2)}`)}
       ${k('S&amp;P 500', fmtPct(spy, 2), dir(spy), 'SPY with dividends')}
-      ${k('Difference', `${fmtPct(ahead, 2).replace('%', ' pts')}`, dir(ahead), ahead >= 0 ? 'ahead' : 'behind')}
+      ${k('Difference', `${fmtPct(ahead, 2).replace('%', ' pts')}`, dir(ahead), ahead === null ? 'S&amp;P 500 close not on record' : ahead >= 0 ? 'ahead' : 'behind')}
       ${d ? k('Holdings value', fmtUsd(val1), '', `${fmtSignedUsd(val1 - val0)} in the month, trades included`) : k('Since Sept 22', fmtPct(lv[i1] - 1, 1), dir(lv[i1] - 1), 'time-weighted, dividends in')}
-      ${k('Worst dip', fmtPct(dd.max, 1), dd.max < 0 ? 'down' : '', `volatility ${(vol * 100).toFixed(0)}% a year`)}
+      ${k('Worst dip', fmtPct(dd.max, 1), dd.max < 0 ? 'down' : '', vol === null ? 'too few days to measure volatility' : `volatility ${(vol * 100).toFixed(0)}% a year`)}
     </div>
     <h2>Growth of $100 over the month</h2><div class="card pad"><div id="rchart"></div></div>
     <div class="two">
@@ -102,12 +108,12 @@ async function render() {
     </div>
     <div class="two">
       <div><h2>Trades</h2>${trades.length ? `<table class="r"><thead><tr><th>Day</th><th>Trade</th><th>Price</th></tr></thead><tbody>${trades.flatMap(m => m.legs.flatMap(l => l.trades.map(t => `<tr><td>${esc(ymdLabel(m.date))}</td><td>${t.type === 'buy' ? 'Bought' : 'Sold'} <b>${esc(sym(l.symbol))}</b>${d && t.shares ? ` · ${esc(t.shares)} sh` : ''}</td><td>${t.estimated ? '~' : ''}$${Number(t.price).toFixed(2)}</td></tr>`))).join('')}</tbody></table>` : '<p class="note">No trades this month.</p>'}</div>
-      <div><h2>Dividends (by ex-date)</h2>${divs.length ? `<table class="r"><thead><tr><th>Holding</th><th>Ex-date</th><th>Per share</th>${d ? '<th>Amount</th>' : ''}</tr></thead><tbody>${divs.map(r => `<tr><td><b>${esc(sym(r.symbol))}</b></td><td>${esc(ymdLabel(r.ex_date))}</td><td>$${r.per_share}</td>${d ? `<td>${fmtUsd(Number(r.amount), true)}</td>` : ''}</tr>`).join('')}</tbody></table>` : '<p class="note">No dividends with an ex-date this month.</p>'}</div>
+      <div><h2>Dividends (by ex-date)</h2>${divs.length ? `<table class="r"><thead><tr><th>Holding</th><th>Ex-date</th><th>Per share</th>${d ? '<th>Amount</th>' : ''}</tr></thead><tbody>${divs.map(r => `<tr><td><b>${esc(sym(r.symbol))}</b></td><td>${esc(ymdLabel(r.ex_date))}</td><td>${fmtPerShare(r.per_share)}</td>${d ? `<td>${fmtUsd(Number(r.amount), true)}</td>` : ''}</tr>`).join('')}</tbody></table>` : '<p class="note">No dividends with an ex-date this month.</p>'}</div>
     </div>
     <h2>Notes</h2><p class="note">Club: time-weighted return from the daily series (shares held at each close × saved closes), so money moved by a trade is not gain or loss; dividends count on their ex-date. S&amp;P 500: SPY price plus its dividends. Contributions are each holding's share of the club's return and add up to it. ${esc(P.disclosure)} Saved prices, not a live feed. Prepared from the club's public site, ${new Date().toISOString().slice(0, 10)}. <span class="noprint"><a href="${link('methods.html')}">Methods and sources</a>.</span></p>`;
   const t = D.t.slice(i0, i1 + 1);
   timeChart($('rchart'), { series: [{ id: 'c', name: 'Club', cls: 's-club', area: true, width: 2.4, points: t.map((x, j) => ({ t: x, y: 100 * lv[i0 + j] / lv[i0] })) },
-    { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: t.map((x, j) => ({ t: x, y: 100 * lvl.SPY[i0 + j] / lvl.SPY[i0] })) }],
+    ...(spyOk ? [{ id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: t.map((x, j) => ({ t: x, y: lvl.SPY[i0 + j] > 0 ? 100 * lvl.SPY[i0 + j] / lvl.SPY[i0] : NaN })) }] : [])],
   base: 100, yFmt: v => `$${v.toFixed(0)}`, tipFmt: v => `$${v.toFixed(2)}`, endFmt: v => `$${v.toFixed(2)}`, height: 220, zoom: false });
 }
 $('print').onclick = () => window.print();

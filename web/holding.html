@@ -27,9 +27,9 @@
   <div id="page"><p class="note" style="margin-top:30px">Loading…</p></div>
 </main>
 <script type="module">
-import { compute, projectionStatus, positionChart, shortName, newestQuote, fetchJson, selectNews, ago, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtShortDate, fmtYmd, el } from './core.js';
+import { compute, projectionStatus, positionChart, shortName, newestQuote, fetchJson, selectNews, ago, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, arrow, dir, fmtShortDate, fmtYmd, el } from './core.js';
 import { esc } from './ui.js';
-import { linkedContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart } from './analytics.js';
+import { sinceContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart } from './analytics.js';
 import { timeChart } from './charts.js';
 import { $, params, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, history, palette } from './site.js';
 import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym } from './club.js';
@@ -60,7 +60,7 @@ function chart() {
   let pts = pc.pts.filter(p => p.t >= from);
   const livePx = row ? row.price : Number(watch?.price);
   if (livePx > 0 && newestQuote(P.quotes.items) > last + 3600e3) pts.push({ t: newestQuote(P.quotes.items), y: livePx });
-  const markers = showTr ? pc.markers.filter(m => m.t >= from).map(m => ({ ...m, label: `${m.type === 'buy' ? 'Bought' : 'Sold'} at ${m.estimated ? '~' : ''}$${fmtPrice(m.y)}`, sub: fmtShortDate(m.t) })) : [];
+  const markers = showTr ? pc.markers.filter(m => m.t >= from).map(m => ({ ...m, kind: m.type, label: `${m.type === 'buy' ? 'Bought' : 'Sold'} at ${m.estimated ? '~' : ''}$${fmtPrice(m.y)}`, sub: fmtShortDate(m.t) })) : [];
   const steps = row && showAvg ? pc.steps.map(s => ({ ...s, t: Math.max(s.t, pts[0]?.t ?? s.t) })) : [];
   if (vsSpy && spyHist) {
     const sm = new Map(spyHist.closes.map(c => [c.date, Number(c.close)]));
@@ -83,13 +83,18 @@ function chart() {
 
 function render() {
   const name = row?.name || watch?.name || SYM;
-  const price = row ? row.price : Number(watch?.price);
-  const day = row ? row.stockDayPct : (watch ? Number(watch.price) / Number(watch.previous_close) - 1 : null);
+  // A symbol we neither hold nor watch, or a watched one with no saved quote (price null), has no price:
+  // the page says so instead of printing "$NaN" and "−NaN% on the day".
+  const price = row ? row.price : (watch?.price == null ? NaN : Number(watch.price));
+  const hasPx = Number.isFinite(price) && price > 0;
+  const day = row ? row.stockDayPct : (hasPx && Number(watch?.previous_close) > 0 ? price / Number(watch.previous_close) - 1 : null);
+  const since = px => (hasPx && Number(px) > 0 ? price / Number(px) - 1 : null);
   const ps = projectionStatus(b, new Map(S.rows.map(r => [r.symbol, r.price])), newestQuote(P.quotes.items));
   const pj = ps?.rows.find(r => r.symbol === SYM);
   const divs = (P.dividends || []).filter(x => x.symbol === SYM);
   const D = X.daily;
-  const contrib = D && D.contrib[SYM] ? linkedContrib(D.ret, { [SYM]: D.contrib[SYM] }, 0, D.ret.length - 1 - (D.live ? 1 : 0)).bySymbol[SYM] : null;
+  // dividends included: the same figure as the overview table, performance and the monthly report
+  const contrib = D && D.contrib[SYM] ? sinceContrib(D)[SYM] ?? null : null;
   const closes = (hist?.closes || []).map(c => Number(c.close));
   const vol = closes.length > 60 ? annualVol(returnsOf(closes.slice(-253))) : null;
   const dd = closes.length > 2 ? drawdown(closes.slice(-253)) : null;
@@ -102,21 +107,25 @@ function render() {
       ${stat(term('contrib', 'Contribution'), contrib === null ? '—' : fmtPct(contrib, 2).replace('%', ' pts'), dir(contrib ?? 0), 'to the club\'s return since Sept 22')}
       ${stat(term('beta', 'Beta'), row.beta ? Number(row.beta).toFixed(2) : '—', '', vol ? `1-year ${term('vol', 'volatility')} ${(vol * 100).toFixed(0)}%` : 'vs S&amp;P 500, 1 year')}
     </div>` : watch ? `<div class="card pad" style="margin-top:18px"><div class="kicker">Since we sold</div><p style="margin:8px 0 0;font-size:17px">We sold all of ${esc(sym(SYM))} on <b>${esc(fmtYmd(watch.exit_date))}</b> at ${watch.estimated ? 'about ' : ''}$${fmtPrice(Number(watch.exit_price))}.
-      Since then the stock is <b class="${dir(price / Number(watch.exit_price) - 1)}">${fmtPct(price / Number(watch.exit_price) - 1, 1)}</b>${price / Number(watch.exit_price) - 1 > 0 ? ': selling cost us that move' : ': selling avoided that move'}. We keep pricing it for 90 days after the sale.</p></div>` : '<p class="note">Not a current holding.</p>';
+      ${since(watch.exit_price) === null ? 'There is no saved price for it since then.' : `Since then the stock is <b class="${dir(since(watch.exit_price))}">${fmtPct(since(watch.exit_price), 1)}</b>${since(watch.exit_price) > 0 ? ': selling cost us that move' : ': selling avoided that move'}.`} We keep pricing it for 90 days after the sale.</p></div>` : '<p class="note">Not a current holding.</p>';
   const lotsHtml = row ? `<div class="card" style="overflow:hidden"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${term('lot', 'Lot')} bought</th>${d ? '<th>Shares</th>' : '<th>Held</th>'}<th>Price paid</th>${d ? '<th>Cost</th><th>Value</th>' : ''}<th>Since</th></tr></thead><tbody>
-      ${row.lots.map(l => `<tr><td>${l.date ? esc(fmtYmd(l.date)) : '<span class="muted"><i>Before Sept 22, 2026 · date not on record</i></span>'}</td>
-        <td>${d ? Number(l.remaining) + (Number(l.remaining) !== Number(l.shares) ? ` <span class="muted">of ${Number(l.shares)}</span>` : '') : fmtWeight(Number(l.remaining_frac)) + ' left'}</td>
-        <td>$${fmtPrice(Number(l.price))}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td><td>${fmtUsd(price * Number(l.remaining), true)}</td>` : ''}
-        <td class="${dir(price / Number(l.price) - 1)}">${fmtPct(price / Number(l.price) - 1, 1)}</td></tr>`).join('')}
+      ${row.lots.map(l => { const px = l.price == null ? null : Number(l.price), s0 = since(px);
+        // the percent-only payload leaves out statement lots' price and every lot's share (build.py)
+        return `<tr><td>${l.date ? esc(fmtYmd(l.date)) : '<span class="muted"><i>Before Sept 22, 2026 · date not on record</i></span>'}</td>
+        <td>${d ? Number(l.remaining) + (Number(l.remaining) !== Number(l.shares) ? ` <span class="muted">of ${Number(l.shares)}</span>` : '') : l.remaining_frac == null ? '<span class="muted">—</span>' : fmtWeight(Number(l.remaining_frac)) + ' left'}</td>
+        <td>${px > 0 ? fmtDollarPrice(px) : '<span class="muted">not in this data</span>'}${l.estimated ? '<span class="est">EST</span>' : ''}</td>${d ? `<td>${fmtUsd(Number(l.cost) * Number(l.remaining) / Number(l.shares), true)}</td><td>${fmtUsd(price * Number(l.remaining), true)}</td>` : ''}
+        <td class="${s0 === null ? 'muted' : dir(s0)}">${fmtPct(s0, 1)}</td></tr>`; }).join('')}
       </tbody><tfoot><tr><td>Position</td><td>${d ? Number(row.shares) : ''}</td><td>$${fmtPrice(Number(row.avg_cost))} avg</td>${d ? `<td>${fmtUsd(row.cost, true)}</td><td>${fmtUsd(row.value, true)}</td>` : ''}<td class="${dir(row.costPct)}">${fmtPct(row.costPct, 1)}</td></tr></tfoot></table></div></div>
       <p class="note">Every buy is a lot. The Sept 22 statement shows one combined position per holding with no purchase date, so it is one lot with the date marked unknown. Sales come off the oldest lot first in this list; the club's gain and average cost use average cost.</p>` : '';
-  const tradeRows = trades.length ? `<table class="mini">${trades.map(t => `<tr><td><span class="side ${t.type}">${t.type.toUpperCase()}</span> ${esc(fmtYmd(t.trade_date))}</td><td>${d && t.shares ? `${Number(t.shares)} at ` : ''}${t.estimated ? '~' : ''}$${fmtPrice(Number(t.price))}</td><td class="${dir(price / Number(t.price) - 1)}">${fmtPct(price / Number(t.price) - 1, 1)} since</td><td><a href="${link(`moves.html?d=${t.trade_date}`)}">memo →</a></td></tr>`).join('')}</table>` : '<p class="note" style="margin:0">No trades since the Sept 22 statement.</p>';
+  const tradeRows = trades.length ? `<table class="mini">${trades.map(t => `<tr><td><span class="side ${t.type}">${t.type.toUpperCase()}</span> ${esc(fmtYmd(t.trade_date))}</td><td>${d && t.shares ? `${Number(t.shares)} at ` : ''}${t.estimated ? '~' : ''}$${fmtPrice(Number(t.price))}</td><td class="${since(t.price) === null ? 'muted' : dir(since(t.price))}">${since(t.price) === null ? '' : `${fmtPct(since(t.price), 1)} since`}</td><td><a href="${link(`moves.html?d=${t.trade_date}`)}">memo →</a></td></tr>`).join('')}</table>` : '<p class="note" style="margin:0">No trades since the Sept 22 statement.</p>';
   // analyst range bar: price, mean, low-high, CAPM-implied price
   let rangeBar = '';
-  if (pj?.target) {
-    const lo = Math.min(Number(pj.target.low), price) * 0.97, hi = Math.max(Number(pj.target.high), price) * 1.03;
-    const X2 = v => `${((v - lo) / (hi - lo) * 100).toFixed(2)}%`;
+  if (pj?.target && hasPx) {
+    // the scale takes in every tick drawn on it (the CAPM price could sit past the bar's end), clamped
     const capmPx = pj.capm !== null ? Number(pj.price) * (1 + pj.capm) : null;
+    const vals = [Number(pj.target.low), Number(pj.target.high), price, capmPx].filter(v => v > 0);
+    const lo = Math.min(...vals) * 0.97, hi = Math.max(...vals) * 1.03;
+    const X2 = v => `${Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)).toFixed(2)}%`;
     rangeBar = `<div class="rbar" aria-label="Analyst target range against the price">
       <div class="trk" style="left:${X2(Number(pj.target.low))};right:calc(100% - ${X2(Number(pj.target.high))})"></div>
       <div class="pt mean" style="left:${X2(Number(pj.target.mean))}"></div>${capmPx ? `<div class="pt capm" style="left:${X2(capmPx)}"></div>` : ''}<div class="pt price" style="left:${X2(price)}"></div>
@@ -131,19 +140,19 @@ function render() {
   const idx = order.indexOf(SYM), prev = order[(idx - 1 + order.length) % order.length], next = order[(idx + 1) % order.length];
   $('page').innerHTML = `
     <div class="h-head"><div><div class="kicker">${esc(row ? `${industryOf(row)}${row.sector ? ' · ' + row.sector : ''}` : (watch ? 'Sold · still priced' : ''))}</div><h1>${esc(sym(SYM))}<span>${esc(name)}</span></h1></div>
-      <div class="h-px"><b>$${fmtPrice(price)}</b><div class="${dir(day ?? 0)}">${day === null ? '' : `${arrow(day)} ${fmtPct(day)} on the day`}</div></div></div>
+      <div class="h-px"><b>${hasPx ? fmtDollarPrice(price) : '<span class="muted">no saved price</span>'}</b><div class="${dir(day ?? 0)}">${day === null || !Number.isFinite(day) ? '' : `${arrow(day)} ${fmtPct(day)} on the day`}</div></div></div>
     ${pos}
     <section><div class="card chart-card"><div class="head"><h3>${vsSpy ? `${esc(sym(SYM))} against the S&amp;P 500` : 'Price, with our trades'}</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover for values</span></div>
       <div class="controls"><div id="c-range"></div><div id="c-opts"></div></div>
       <div id="chart" style="margin-top:8px"></div>
       <div class="legend">${showTr ? '<span><b class="up">▲</b> buy</span><span><b class="down">▼</b> sale</span>' : ''}${row && showAvg && !vsSpy ? '<span><i class="lk s-gold dash"></i>our average cost after each trade</span>' : ''}<span>Daily closes, ${esc(hist?.source || 'saved history')}</span></div>
-      ${hist?.week52_high ? `<div class="note wk52">52-week range $${fmtPrice(hist.week52_low)} – $${fmtPrice(hist.week52_high)} · price is ${fmtPct(price / hist.week52_high - 1, 1)} from the high${dd ? ` · deepest fall in the past year ${fmtPct(dd.max, 1)}` : ''}</div>` : ''}</div></section>
+      ${hist?.week52_high && hasPx ? `<div class="note wk52">52-week range $${fmtPrice(hist.week52_low)} – $${fmtPrice(hist.week52_high)} · price is ${fmtPct(price / hist.week52_high - 1, 1)} from the high${dd ? ` · deepest fall in the past year ${fmtPct(dd.max, 1)}` : ''}</div>` : ''}</div></section>
     ${row ? `<section><div class="sec-h"><h2>Lots</h2><span class="aside">one row per purchase, the way Fidelity and Schwab show a position</span></div>${lotsHtml}</section>` : ''}
     <section class="g2">
       <div>
         <div class="sec-h"><h2>Our trades</h2></div><div class="card pad">${tradeRows}</div>
         ${pitches.length ? `<div class="sec-h" style="margin-top:22px"><h2>Pitches</h2></div><div class="card pad">${pitches.map(p => `<p style="margin:0 0 10px"><b>${esc(fmtYmd(p.date))}</b> · ${esc(p.side || '')}${p.vote?.result ? ` · vote ${esc(p.vote.result)}` : ''}<br>${esc(p.thesis || '')}</p>`).join('')}</div>` : ''}
-        <div class="sec-h" style="margin-top:22px"><h2>${term('dividend', 'Dividends')}</h2><span class="aside">${nx ? `next ${term('exdate', 'ex-date')} ${esc(ymdLabel(nx.date))}` : ''}</span></div><div class="card pad">${divs.length ? `<table class="mini" style="margin:0"><tr><th>Ex-date</th><th>Status</th><th>Per share</th>${d ? '<th>Amount</th>' : ''}</tr>${divs.map(x => `<tr><td>${esc(ymdLabel(x.ex_date))}</td><td>${esc(x.status_text || '')}</td><td>$${Number(x.per_share)}</td>${d ? `<td>${fmtUsd(Number(x.amount), true)}</td>` : ''}</tr>`).join('')}</table>` : '<p class="note" style="margin:0">No dividends since Sept 22.</p>'}
+        <div class="sec-h" style="margin-top:22px"><h2>${term('dividend', 'Dividends')}</h2><span class="aside">${nx ? `next ${term('exdate', 'ex-date')} ${esc(ymdLabel(nx.date))}` : ''}</span></div><div class="card pad">${divs.length ? `<table class="mini" style="margin:0"><tr><th>Ex-date</th><th>Status</th><th>Per share</th>${d ? '<th>Amount</th>' : ''}</tr>${divs.map(x => `<tr><td>${esc(ymdLabel(x.ex_date))}</td><td>${esc(x.status_text || '')}</td><td>${fmtPerShare(x.per_share)}</td>${d ? `<td>${fmtUsd(Number(x.amount), true)}</td>` : ''}</tr>`).join('')}</table>` : '<p class="note" style="margin:0">No dividends since Sept 22.</p>'}
           ${ne ? `<p class="note">Next earnings: <b>${esc(ymdLabel(ne.date))}</b>${ne.time ? `, ${esc(ne.time)}` : ''}${ne.confirmed === false ? ' (expected, not confirmed)' : ''}.</p>` : ''}</div>
       </div><div>
         ${pj ? `<div class="sec-h"><h2>What analysts and beta expect</h2><span class="aside">recorded ${esc(fmtYmd(ps.rec.date))}</span></div><div class="card pad">
