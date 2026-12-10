@@ -35,7 +35,7 @@
     <p class="note">Ex-dividend dates and amounts: Yahoo Finance chart API. Pay, record and declaration dates: Nasdaq's dividend history (not listed there for NYSE stocks, so "not listed"). Upcoming declared dividends appear here once the calendar data (tools/snapshot_calendar.py) is in the build. Cash on hand is the balance a member reported; dividends paid after that report are not in it.</p></section>
 </main>
 <script type="module">
-import { dividendTotals, fmtUsd, fmtPct, dir, fmtYmd } from './core.js';
+import { dividendTotals, fmtUsd, fmtPct, fmtPerShare, dir, fmtYmd, etParts } from './core.js';
 import { esc } from './ui.js';
 import { incomeByMonth } from './analytics.js';
 import { columns, hbars, fillTip } from './charts.js';
@@ -48,12 +48,16 @@ const X = summary(P);
 renderStatus(P);
 const d = X.d;
 const rows = P.dividends || [];
-// amounts: dollars, or in the hidden view basis points of the statement cost (amount_units is amount / statement cost)
-const amt = r => Number(d ? r.amount : (r.amount_units ?? (r.amount !== undefined ? NaN : NaN)));
+// Amounts: dollars; with ?amounts=hide, basis points of the statement cost (the dollars are still in
+// the payload). The percent-only payload carries no dividend amounts at all (build.py drops them: they
+// would give the share counts back), so its charts count payments instead of showing NaN or zeros.
 const hiddenFull = P.amounts === 'shown-hidden';
-const val = r => (d ? Number(r.amount) : hiddenFull ? Number(r.amount) / Number(P.statement.basis) : Number(r.amount_units));
-const fmtA = v => (d ? fmtUsd(v, true) : `${(v * 1e4).toFixed(2)} bp`);
-let ym = state.get('m', new Date(now()).toISOString().slice(0, 7));
+const counts = !d && !hiddenFull;
+const val = r => (counts ? 1 : d ? Number(r.amount) : Number(r.amount) / Number(P.statement.basis));
+const fmtA = v => (counts ? `${v} payment${v === 1 ? '' : 's'}` : d ? fmtUsd(v, true) : `${(v * 1e4).toFixed(2)} bp`);
+const axisA = v => (counts ? `${Math.round(v)}` : d ? `$${Math.round(v)}` : `${(v * 1e4).toFixed(1)}`);
+// the month shown first is this month in New York, the same clock the grid's "today" uses
+let ym = state.get('m', etParts(now()).ymd.slice(0, 7));
 let sortK = state.get('sort', 'ex'), sortD = Number(state.get('dir', '-1'));
 
 function render() {
@@ -63,33 +67,36 @@ function render() {
   const k = (l, v, cls, s) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s}</div></div>`;
   const payers = new Set(rows.map(r => r.symbol));
   $('kpis').innerHTML = [
-    k('Earned since Sept 22', d ? fmtUsd(dv.total, true) : `${dv.count} payments`, '', d ? `${dv.count} payments` : 'amounts hidden; bar sizes are shares of the statement cost'),
+    k('Earned since Sept 22', d ? fmtUsd(dv.total, true) : `${dv.count} payments`, '', d ? `${dv.count} payments` : counts ? 'amounts not in this data; bars count payments' : 'amounts hidden; bar sizes are shares of the statement cost'),
     k('Paid per public records', d ? fmtUsd(dv.paid, true) : String(rows.filter(r => r.status === 'paid').length), '', 'public pay date on or before today'),
     k('Still to be paid', d ? fmtUsd(dv.owed, true) : String(rows.filter(r => r.status !== 'paid').length), '', 'earned, pay date ahead or not listed'),
     k('Paying holdings', `${[...payers].filter(s => X.S.rows.some(r => r.symbol === s)).length} of ${X.S.rows.length}`, '', [...payers].map(sym).join(', ')),
-    k('Return from dividends', fmtPct(X.club - X.clubPrice, 2).replace('%', ' pts'), 'up', `of the club's ${term('twr', 'return')} since Sept 22`),
+    // no dividend-inclusive series (percent-only payload): not a measured +0.00
+    ...(P.history.at(-1)?.twr_total === undefined ? [k('Return from dividends', '—', '', 'not in this data')]
+      : [k('Return from dividends', fmtPct(X.club - X.clubPrice, 2).replace('%', ' pts'), dir(X.club - X.clubPrice), `of the club's ${term('twr', 'return')} since Sept 22`)]),
   ].join('');
   // calendar
   const evs = [
-    ...rows.map(r => ({ date: r.ex_date, kind: 'ex', label: `${sym(r.symbol)} ex`, title: `${sym(r.symbol)} ex-dividend: $${r.per_share} a share`, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`) })),
-    ...rows.filter(r => r.pay_date).map(r => ({ date: r.pay_date, kind: 'pay', label: `${sym(r.symbol)} ${d ? fmtUsd(Number(r.amount), true) : 'paid'}`, title: `${sym(r.symbol)} pays $${r.per_share} a share`, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`) })),
-    ...upcoming.filter(e => !rows.some(r => r.symbol === e.symbol && r.ex_date === e.date)).map(e => ({ date: e.date, kind: 'ex', label: `${sym(e.symbol)} ex`, title: `${sym(e.symbol)} ex-dividend${e.amount ? `: $${e.amount} a share` : ''} (declared)` })),
+    ...rows.map(r => ({ date: r.ex_date, kind: 'ex', label: `${sym(r.symbol)} ex`, title: `${sym(r.symbol)} ex-dividend: ${fmtPerShare(r.per_share)} a share`, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`) })),
+    // "paid" only for a dividend already paid; an owed one "pays" (its status, not just a pay date)
+    ...rows.filter(r => r.pay_date).map(r => ({ date: r.pay_date, kind: 'pay', label: `${sym(r.symbol)} ${d ? fmtUsd(Number(r.amount), true) : r.status === 'paid' ? 'paid' : 'pays'}`, title: `${sym(r.symbol)} ${r.status === 'paid' ? 'paid' : 'pays'} ${fmtPerShare(r.per_share)} a share`, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`) })),
+    ...upcoming.filter(e => !rows.some(r => r.symbol === e.symbol && r.ex_date === e.date)).map(e => ({ date: e.date, kind: 'ex', label: `${sym(e.symbol)} ex`, title: `${sym(e.symbol)} ex-dividend${e.amount ? `: ${fmtPerShare(e.amount)} a share` : ''} (declared)` })),
   ];
   $('m-lab').textContent = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${ym}-15T12:00:00Z`));
   renderMonth($('cal'), ym, evs, P.calendar);
   // by month & by holding
   const bm = incomeByMonth(rows.map(r => ({ ...r, v: val(r) })), 'v');
   const mname = k2 => new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(Date.parse(`${k2}-15T12:00:00Z`));
-  columns($('months'), bm.map(x => ({ label: mname(x.month), value: x.amount, cls: 'gold', tip: t => fillTip(t, x.month, [{ label: 'by pay date (ex-date when none is listed)', value: fmtA(x.amount) }]) })), { fmt: fmtA, axisFmt: v => (d ? `$${Math.round(v)}` : `${(v * 1e4).toFixed(1)}`), height: 170 });
+  columns($('months'), bm.map(x => ({ label: mname(x.month), value: x.amount, cls: 'gold', tip: t => fillTip(t, x.month, [{ label: 'by pay date (ex-date when none is listed)', value: fmtA(x.amount) }]) })), { fmt: fmtA, axisFmt: axisA, height: 170 });
   const bh = [...payers].map(s => ({ s, v: rows.filter(r => r.symbol === s).reduce((a, r) => a + val(r), 0), n: rows.filter(r => r.symbol === s).length })).sort((a, b) => b.v - a.v);
-  hbars($('byh'), bh.map(x => ({ label: sym(x.s), value: x.v, cls: x.s === 'SPY' ? 'spy' : 'gold', tip: t => fillTip(t, sym(x.s), [{ label: `${x.n} payment${x.n === 1 ? '' : 's'}`, value: fmtA(x.v) }, { label: 'share of all dividends', value: `${Math.round(100 * x.v / total)}%` }]) })), { fmt: fmtA, diverging: false, labelW: 60, height: 22, axisFmt: v => (d ? `$${Math.round(v)}` : `${(v * 1e4).toFixed(1)}`) });
+  hbars($('byh'), bh.map(x => ({ label: sym(x.s), value: x.v, cls: x.s === 'SPY' ? 'spy' : 'gold', tip: t => fillTip(t, sym(x.s), [{ label: `${x.n} payment${x.n === 1 ? '' : 's'}`, value: fmtA(x.v) }, { label: counts ? 'share of all payments' : 'share of all dividends', value: total > 0 ? `${Math.round(100 * x.v / total)}%` : '—' }]) })), { fmt: fmtA, diverging: false, labelW: 60, height: 22, axisFmt: axisA });
   // table
   const cols = [['symbol', 'Holding'], ['ex', 'Ex-date'], ['pay', 'Paid'], ['ps', 'Per share'], ...(d ? [['sh', 'Shares'], ['amt', 'Amount']] : []), ['status', 'Status']];
   const v2 = (r, k2) => k2 === 'symbol' ? r.symbol : k2 === 'ex' ? r.ex_date : k2 === 'pay' ? (r.pay_date || '') : k2 === 'ps' ? Number(r.per_share) : k2 === 'sh' ? Number(r.shares) : k2 === 'amt' ? Number(r.amount) : r.status;
   const sorted = [...rows].sort((a, b) => { const x = v2(a, sortK), y = v2(b, sortK); return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * sortD; });
   $('dtbl').innerHTML = `<thead><tr>${cols.map(([k2, l]) => `<th class="${k2 === 'symbol' ? 'l' : ''}" ${sortK === k2 ? `aria-sort="${sortD > 0 ? 'ascending' : 'descending'}"` : ''}><button data-k="${k2}">${l}${sortK === k2 ? (sortD > 0 ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>
     ${sorted.map(r => `<tr><td><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}"><b>${esc(sym(r.symbol))}</b></a></td><td>${esc(fmtYmd(r.ex_date))}</td><td>${r.pay_date ? esc(ymdLabel(r.pay_date)) : '<span class="muted">not listed</span>'}</td>
-      <td>$${Number(r.per_share).toFixed(Number(r.per_share) < 1 ? 3 : 2)}</td>${d ? `<td>${Number(r.shares)}</td><td><b>${fmtUsd(Number(r.amount), true)}</b></td>` : ''}
+      <td>${fmtPerShare(r.per_share)}</td>${d ? `<td>${Number(r.shares)}</td><td><b>${fmtUsd(Number(r.amount), true)}</b></td>` : ''}
       <td><span class="pill2 ${r.status === 'paid' ? 'up' : 'gold'}">${esc(r.status_text || r.status)}</span></td></tr>`).join('')}</tbody>`;
   $('dtbl').querySelectorAll('th button').forEach(b => b.onclick = () => { const k2 = b.dataset.k; sortD = sortK === k2 ? -sortD : -1; sortK = k2; state.set({ sort: sortK, dir: String(sortD) }); render(); });
   $('div-aside').textContent = `${rows.length} payments since Sept 22`;

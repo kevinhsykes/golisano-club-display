@@ -192,5 +192,92 @@ class Analytics(BrowserCase):
         self.assertGreater(r.value[1], 5)
 
 
+class HoldingTradesDividends(BrowserCase):
+    """holding, trades, dividends, calendar, report (report 5)."""
+
+    def test_holding_lots_on_the_percent_only_payload(self):
+        # report 5, finding 1: "NaN% left", "$NaN", "−NaN%" in every statement lot
+        r = self.check(f"holding.html?s=AAPL&{PUBLIC_Q}", probe="document.querySelector('.tbl tbody')?.innerText || ''")
+        self.assertClean(r)
+        self.assertIn("not in this data", r.value)
+
+    def test_trade_markers_are_buy_and_sell_shapes(self):
+        # report 5, finding 4: markers had `type`, charts.js reads `kind`, so every marker was a black rect
+        r = self.check("holding.html?s=GOOGL", probe="[document.querySelectorAll('#chart .mk.buy, #chart .mk.sell').length, document.querySelectorAll('#chart .mk.undefined').length]")
+        self.assertClean(r)
+        self.assertGreater(r.value[0], 0)
+        self.assertEqual(r.value[1], 0)
+
+    def test_unknown_symbol_has_no_nan_price(self):
+        # report 5, finding 5: holding.html?s=<not held> printed "$NaN"
+        r = self.check("holding.html?s=ZZZZ", probe="document.querySelector('.h-px').innerText")
+        # data/history/ZZZZ.json does not exist: that 404 is expected; nothing may throw
+        r.errors = [e for e in r.errors if not e.startswith("network:")]
+        self.assertClean(r)
+        self.assertIn("no saved price", r.value)
+
+    def test_watched_symbol_without_a_quote(self):
+        # report 5, findings 5 and 6: watch price null read as $0 and "−100%" (a fall avoided)
+        p = full_payload()
+        w = p["watch"][0]
+        w["price"] = None
+        w["previous_close"] = None
+        fx = self.browser.fixture("watch-no-quote.json", p)
+        r = self.check(f"holding.html?s={w['symbol']}&data={fx}", probe="document.getElementById('page').innerText")
+        self.assertClean(r)
+        self.assertIn("no saved price for it", r.value)
+        r = self.check(f"trades.html?data={fx}", probe="document.getElementById('since').innerText")
+        self.assertClean(r)
+        self.assertNotIn("100.0%", r.value)
+        self.assertIn("no saved price", r.value)
+
+    def test_dividend_charts_on_the_percent_only_payload(self):
+        # report 5, finding 2: no amounts in that payload, so bars were "—" and tooltips "NaN bp"
+        act = """(() => { const g = document.querySelector('#byh .barrow'); g.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+          window.__tip = document.querySelector('#byh .ctip').textContent; })()"""
+        r = self.check(f"dividends.html?{PUBLIC_Q}", act=act, probe="""({ tip: window.__tip, bars: [...document.querySelectorAll('#byh .bval')].map(t => t.textContent),
+          ret: [...document.querySelectorAll('#kpis > div')].at(-1).querySelector('.v').textContent })""")
+        self.assertClean(r)
+        self.assertIn("payment", r.value["tip"])
+        self.assertNotIn("—", r.value["bars"])
+        # report 5, finding 11: "Return from dividends +0.00 pts" was a fake zero
+        self.assertEqual(r.value["ret"], "—")
+
+    def test_owed_dividends_say_pays_not_paid(self):
+        # report 5, finding 7: with amounts hidden, every pay date said "paid"
+        p = full_payload()
+        owed = next(x for x in p["dividends"] if x["status"] != "paid" and x.get("pay_date"))
+        r = self.check(f"dividends.html?amounts=hide&m={owed['pay_date'][:7]}",
+                       probe=f"[...document.querySelectorAll('#cal .ev.pay')].map(e => e.textContent).filter(t => t.startsWith('{owed['symbol'].replace('/', '.')} '))")
+        self.assertClean(r)
+        self.assertTrue(r.value)
+        self.assertTrue(all(t.endswith("pays") for t in r.value), r.value)
+
+    def test_calendars_open_on_new_yorks_month(self):
+        # report 5, finding 14: 10 PM ET on Nov 30 is Dec 1 in UTC, and the calendars opened on December
+        for page in ("calendar.html", "dividends.html"):
+            r = self.check(f"{page}?now=2026-12-01T03:00:00Z", probe="document.getElementById('m-lab').textContent")
+            self.assertClean(r)
+            self.assertEqual(r.value, "November 2026", page)
+
+    def test_calendar_chips_without_a_link_can_be_focused(self):
+        # report 5, finding 12: "Market closed" and declared ex-dates were dead chips
+        r = self.check("calendar.html?m=2026-11", probe="""[...document.querySelectorAll('#cal .ev')].filter(e => !e.hasAttribute('href')).map(e => { e.focus(); return document.activeElement === e; })""")
+        self.assertClean(r)
+        self.assertTrue(r.value, "no chip without a link in November")
+        self.assertTrue(all(r.value), "a chip without a link cannot take focus")
+
+    def test_report_on_a_month_whose_only_point_is_live(self):
+        # report 5, finding 3: the first trading day of a month opened the report blank (RangeError)
+        p = full_payload()
+        for q in p["quotes"]["items"]:
+            q["provider_update_at_utc"] = "2027-01-04T15:30:00Z"
+        fx = self.browser.fixture("new-month.json", p)
+        r = self.check(f"report.html?data={fx}", wait=1.5, probe="[document.querySelector('#rep h1')?.textContent || '', [...document.querySelectorAll('#c-month button')].map(b => b.textContent)]")
+        self.assertClean(r)
+        self.assertIn("December 2026", r.value[0])
+        self.assertNotIn("Jan", r.value[1])
+
+
 if __name__ == "__main__":
     unittest.main()
