@@ -3,12 +3,12 @@
  "name": "Tesla, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-11T20:54:23Z",
- "price": 348.383,
+ "as_of_utc": "2026-12-11T21:00:01Z",
+ "price": 349.17,
  "previous_close": 451.45,
  "day_high": 352.95,
  "day_low": 343.6,
- "volume": 24314366,
+ "volume": 30871900,
  "week52_high": 498.83,
  "week52_low": 297.38,
  "closes": [
@@ -1022,9 +1022,9 @@
   },
   {
    "date": "2026-12-11",
-   "close": 348.3829
+   "close": 349.17
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-11T20:54:23Z"
+ "retrieved_at_utc": "2026-12-11T21:17:33Z"
 }
