@@ -3,12 +3,12 @@
  "name": "Micron Technology, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-10T21:00:00Z",
- "price": 709.77,
- "previous_close": 252.42,
- "day_high": 776.73,
- "day_low": 706.5,
- "volume": 46066851,
+ "as_of_utc": "2026-12-11T14:32:26Z",
+ "price": 726.28,
+ "previous_close": 263.71,
+ "day_high": 733.34,
+ "day_low": 722.63,
+ "volume": 3926142,
  "week52_high": 1255.0,
  "week52_low": 221.69,
  "closes": [
@@ -1019,8 +1019,12 @@
   {
    "date": "2026-12-10",
    "close": 709.77
+  },
+  {
+   "date": "2026-12-11",
+   "close": 726.28
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-11T10:50:18Z"
+ "retrieved_at_utc": "2026-12-11T14:32:27Z"
 }
