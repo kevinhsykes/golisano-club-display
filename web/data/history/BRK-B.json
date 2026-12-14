@@ -3,23 +3,15 @@
  "name": "Berkshire Hathaway Inc.",
  "exchange": "NYSE",
  "currency": "USD",
- "as_of_utc": "2026-12-11T21:00:02Z",
- "price": 560.72,
- "previous_close": 490.43,
- "day_high": 565.14,
- "day_low": 559.62,
- "volume": 4707896,
+ "as_of_utc": "2026-12-14T14:32:20Z",
+ "price": 562.53,
+ "previous_close": 499.52,
+ "day_high": 562.9,
+ "day_low": 561.56,
+ "volume": 110660,
  "week52_high": 596.92,
  "week52_low": 464.01,
  "closes": [
-  {
-   "date": "2025-12-11",
-   "close": 495.85
-  },
-  {
-   "date": "2025-12-12",
-   "close": 499.52
-  },
   {
    "date": "2025-12-15",
    "close": 506.38
@@ -1019,8 +1011,12 @@
   {
    "date": "2026-12-11",
    "close": 560.72
+  },
+  {
+   "date": "2026-12-14",
+   "close": 562.53
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-12T10:56:23Z"
+ "retrieved_at_utc": "2026-12-14T14:32:22Z"
 }
