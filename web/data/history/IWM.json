@@ -3,12 +3,12 @@
  "name": "iShares Russell 2000 ETF",
  "exchange": "NYSEArca",
  "currency": "USD",
- "as_of_utc": "2026-12-14T21:00:00Z",
- "price": 260.92,
+ "as_of_utc": "2026-12-15T14:32:22Z",
+ "price": 261.26,
  "previous_close": 253.85,
- "day_high": 266.02,
- "day_low": 260.87,
- "volume": 30209275,
+ "day_high": 261.4,
+ "day_low": 260.89,
+ "volume": 1090754,
  "week52_high": 305.18,
  "week52_low": 238.69,
  "closes": [
@@ -1015,8 +1015,12 @@
   {
    "date": "2026-12-14",
    "close": 260.92
+  },
+  {
+   "date": "2026-12-15",
+   "close": 261.26
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-15T11:15:36Z"
+ "retrieved_at_utc": "2026-12-15T14:32:24Z"
 }
