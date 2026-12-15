@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-15T10:57:54Z",
+ "checked_at_utc": "2026-12-15T11:15:36Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -24,6 +24,27 @@
  "symbols_failed": [],
  "symbols_empty": [],
  "items": [
+  {
+   "symbol": "AMZN",
+   "title": "Nvidia Extends AI Chip Payment Terms for Amazon and Meta, Financial Times Reports",
+   "link": "https://investorshub.advfn.com/market-news/article/41844/nvidia-extends-ai-chip-payment-terms-for-amazon-and-meta-financial-times-reports?.tsrc=rss",
+   "published_utc": "2026-12-15T10:52:37Z",
+   "teaser": "Nvidia (NASDAQ:NVDA) has reportedly introduced longer payment periods for some of its largest customers as the semiconductor manufacturer seeks to maintain demand for its artificial intelligence processors while reducing the immediate financial pressures associated with substantial data centre investments. According to a Financial Times report published on Tuesday, Amazon (NASDAQ:AMZN) was granted 364 days to pay for advanced graphics processing units supplied under a contract signed earlier thi"
+  },
+  {
+   "symbol": "CAT",
+   "title": "Truist Cut Its Caterpillar Target to $781 From $1,027. It Still Sees 47% Upside",
+   "link": "https://www.tikr.com/blog/truist-cut-its-caterpillar-target-to-781-from-1027-it-still-sees-47-upside?ref=yahoofinance&tlnk=yf-261215-4423jxr7&.tsrc=rss",
+   "published_utc": "2026-12-15T10:52:31Z",
+   "teaser": "Key TakeawaysTruist cut its Caterpillar price target to $781 from $1,027 on Dec. 14 and kept its Buy rating."
+  },
+  {
+   "symbol": "MU",
+   "title": "Is Micron Stock a Buy at $740? Here's What I'm Watching When It Reports Earnings on Dec. 17",
+   "link": "https://www.fool.com/investing/2026/12/15/is-micron-stock-a-buy-at-740-here-s-what-im-watching-when-it-reports-earnings-on-dec-17/?.tsrc=rss",
+   "published_utc": "2026-12-15T10:52:02Z",
+   "teaser": "Micron has more than doubled this year, and Wall Street's average target implies much more upside."
+  },
   {
    "symbol": "NVDA",
    "title": "Stock Futures Rise Ahead Of PPI Data — NVDA, ORCL, AZN, ZEC In Focus",
@@ -58,6 +79,13 @@
    "link": "https://www.fool.com/coverage/better-buy/2026/12/15/apple-vs-intel-as-ai-stocks-face-growing-scrutiny-which-tech-giant-offers-better-value-for-2027/?.tsrc=rss",
    "published_utc": "2026-12-15T10:20:02Z",
    "teaser": "Apple's enormous cash-generating business and Intel's ambitious semiconductor turnaround present two very different investment opportunities as the technology industry heads into 2027."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Congress Is Racing to Restrict Foreign Chip Sales. What It Means for Nvidia.",
+   "link": "https://finance.yahoo.com/m/58f1a887-d6e2-307f-aa12-2e3a1a066136/congress-is-racing-to.html?.tsrc=rss",
+   "published_utc": "2026-12-15T10:15:00Z",
+   "teaser": "Representatives will begin voting this week on the National Defense Authorization Act, which includes three provision to restrict advanced AI chip exports to foreign adversaries."
   },
   {
    "symbol": "AMZN",
@@ -149,13 +177,6 @@
    "link": "https://stocktwits.com/news-articles/markets/equity/evercore--top-picks-2027-amazon-meta-netflix-stocks-ai-spending-cash-flow/cN5UvaBRaG8?.tsrc=rss",
    "published_utc": "2026-12-15T08:10:32Z",
    "teaser": "Evercore’s Mark Mahaney lists improving cash flow, easing AI spending concerns and fresh product launches as catalysts for stock gains."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Nvidia Reportedly Extends AI Chip Payment Terms For Top Customers – Stops Sale Of Approved Chips To Chinese Customers",
-   "link": "https://stocktwits.com/news-articles/markets/equity/nvidia-reportedly-extends-ai-chip-payment-terms-for-top-customers-stop-sale-of-approved-chips-to-chinese-customers/cN5UujcRaGF?.tsrc=rss",
-   "published_utc": "2026-12-15T07:42:00Z",
-   "teaser": "Nvidia is reportedly offering Amazon 364 days and Meta 90 days to pay – greater than its typical payment schedules – for AI chips, the Financial Times reported."
   },
   {
    "symbol": "AMZN",
@@ -529,13 +550,6 @@
    "teaser": "According to Tesla’s website, the three-row Model Y L is now priced at $63,990, after being launched with a starting price of $61,990 earlier this year."
   },
   {
-   "symbol": "TSLA",
-   "title": "A Small China Update Sends Tesla Stock 5% Higher After SpaceX Merger Collapse",
-   "link": "https://beincrypto.com/why-tesla-stock-rising-spacex-merger/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
-   "published_utc": "2026-12-14T18:35:33Z",
-   "teaser": "Tesla stock rose after China joined its self-driving subscription list. See if Tuesday's EU vote can keep the rally alive."
-  },
-  {
    "symbol": "NFLX",
    "title": "Netflix set for biggest live sports push with World Cup rights deal",
    "link": "https://www.proactiveinvestors.com/companies/news/1103513/netflix-set-for-biggest-live-sports-push-with-world-cup-rights-deal-1103513.html?.tsrc=rss",
@@ -856,13 +870,6 @@
    "link": "https://finance.yahoo.com/markets/stocks/articles/caterpillar-cat-backlog-takes-hit-191038173.html?.tsrc=rss",
    "published_utc": "2026-12-11T19:10:38Z",
    "teaser": "Caterpillar (NYSE:CAT) faces a hit to its power-systems backlog after Nscale paused construction at the Monarch Compute Campus AI data center project. The project had included plans for Caterpillar to supply two gigawatts of natural gas generators for Nscale's facility. Nscale's pause comes as lenders and investors reassess funding conditions for large AI infrastructure builds and related heavy equipment orders. The Nscale Monarch Compute Campus construction pause on Caterpillar's two..."
-  },
-  {
-   "symbol": "CAT",
-   "title": "Caterpillar Stocks Fall 7.77% as Nscale Halts the Campus Behind a 2-Gigawatt Order",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/caterpillar-stocks-fall-7-77-174400600.html?.tsrc=rss",
-   "published_utc": "2026-12-11T17:44:00Z",
-   "teaser": "Power generation reached 16.5% of Caterpillar's third-quarter sales, which is why a single data-center pause moved the shares."
   },
   {
    "symbol": "UPS",
