@@ -40,7 +40,7 @@ import { esc } from './ui.js';
 import { sinceContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
 import { $, sortable, params, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, history, palette } from './site.js';
-import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym, superOf, secSwatch, priceChart } from './club.js';
+import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym, superOf, secSwatch, priceChart, SINCE_START } from './club.js';
 
 topbar('');
 let lotSort = null;
@@ -65,20 +65,18 @@ function chart() {
   const holding = row || { symbol: SYM, avg_cost_steps: [] };
   const pc = positionChart(hist.closes, holding, trades);
   const last = pc.pts.at(-1)?.t || Date.now();
-  const from = range === 'since' ? Date.parse('2026-09-21T00:00:00Z') : rangeStart(range, last, pc.pts[0].t);
-  let pts = pc.pts.filter(p => p.t >= from);
+  const from = range === 'since' ? SINCE_START : rangeStart(range, last, pc.pts[0].t);
   const livePx = row ? row.price : Number(watch?.price);
+  if (!(vsSpy && spyHist)) { priceChart(host, { P, symbol: SYM, row, hist, livePx, from, showAvg, showTr, height: fitHeight(250, 340) }); return; }
+  // vs the S&P 500: both lines as a return from the range start
+  const pts = pc.pts.filter(p => p.t >= from);
   if (livePx > 0 && newestQuote(P.quotes.items) > last + 3600e3) pts.push({ t: newestQuote(P.quotes.items), y: livePx });
   const markers = showTr ? pc.markers.filter(m => m.t >= from).map(m => ({ ...m, kind: m.type, label: `${m.type === 'buy' ? 'Bought' : 'Sold'} at ${m.estimated ? '~' : ''}$${fmtPrice(m.y)}`, sub: fmtShortDate(m.t) })) : [];
-  if (vsSpy && spyHist) {
-    const sm = new Map(spyHist.closes.map(c => [c.date, Number(c.close)]));
-    const p0 = pts[0].y, s0 = sm.get(pts[0].ymd) ?? [...sm.values()][0];
-    const series = [{ id: 'px', name: sym(SYM), cls: 's-club', area: true, width: 2.4, points: pts.map(p => ({ t: p.t, y: p.y / p0 - 1 })) },
-      { id: 'spy', name: 'S&P 500 (SPY)', short: 'S&P 500', cls: 's-spy', dash: true, points: pts.filter(p => p.ymd && sm.get(p.ymd)).map(p => ({ t: p.t, y: sm.get(p.ymd) / s0 - 1 })) }];
-    timeChart(host, { series, markers: markers.map(m => ({ ...m, y: undefined, series: 'px' })), base: 0, yFmt: v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: fitHeight(250, 340) });
-  } else {
-    priceChart(host, { P, symbol: SYM, row, hist, livePx, from, showAvg, showTr, height: fitHeight(250, 340) });
-  }
+  const sm = new Map(spyHist.closes.map(c => [c.date, Number(c.close)]));
+  const p0 = pts[0].y, s0 = sm.get(pts[0].ymd) ?? [...sm.values()][0];
+  const series = [{ id: 'px', name: sym(SYM), cls: 's-club', area: true, width: 2.4, points: pts.map(p => ({ t: p.t, y: p.y / p0 - 1 })) },
+    { id: 'spy', name: 'S&P 500 (SPY)', short: 'S&P 500', cls: 's-spy', dash: true, points: pts.filter(p => p.ymd && sm.get(p.ymd)).map(p => ({ t: p.t, y: sm.get(p.ymd) / s0 - 1 })) }];
+  timeChart(host, { series, markers: markers.map(m => ({ ...m, y: undefined, series: 'px' })), base: 0, yFmt: v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: fitHeight(250, 340) });
 }
 
 // 52-week range as a bar: where today's price sits between the year's low and high

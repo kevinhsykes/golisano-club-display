@@ -158,6 +158,9 @@ export function shiftMonth(ym, k) {
   return d.toISOString().slice(0, 7);
 }
 
+// Start of the "Since Sept 22" price charts: the day before the statement, so Sept 22 has a point.
+export const SINCE_START = Date.parse('2026-09-21T00:00:00Z');
+
 // A holding's daily closes from `from` on, with our average cost as a step line and buy/sell
 // markers. The holding page and the open row of the overview's holdings table both draw it.
 // hist: saved daily closes (site.js history()); row: the holding from summary(), or null for a sold
