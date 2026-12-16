@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-16T06:55:39Z",
+ "checked_at_utc": "2026-12-16T09:28:43Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -24,6 +24,97 @@
  "symbols_failed": [],
  "symbols_empty": [],
  "items": [
+  {
+   "symbol": "AMZN",
+   "title": "Amazon expands 30-minute delivery service to 300 US locations",
+   "link": "https://www.retail-insight-network.com/news/amazon-30-minute-delivery-300-us-locations/?.tsrc=rss",
+   "published_utc": "2026-12-16T09:07:51Z",
+   "teaser": "The expanded footprint covers major metropolitan areas including Los Angeles, Chicago, Houston, Miami, Washington, DC, and Nashville."
+  },
+  {
+   "symbol": "MSFT",
+   "title": "Microsoft Stock Has Finished Lower in Only 10 Calendar Years. With 2026 Set to Be the 11th, History Says What Usually Came Next.",
+   "link": "https://www.fool.com/investing/2026/12/16/microsoft-stock-has-finished-lower-in-only-10-calendar-years-with-2026-set-to-be-the-11th-history-says-what-usually-came-next/?.tsrc=rss",
+   "published_utc": "2026-12-16T09:07:02Z",
+   "teaser": "This year's loss looks a lot more like 2010's than 2022's, and what followed those two years was very different."
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "Google Unveils New Flow Agent to Expand AI Video Creation",
+   "link": "https://finance.yahoo.com/technology/ai/articles/google-unveils-flow-agent-expand-090126699.html?.tsrc=rss",
+   "published_utc": "2026-12-16T09:01:26Z",
+   "teaser": "The new feature allows users to create and edit AI-generated videos lasting up to 60 seconds."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "AMZN, GOOGL, ORCL, Other Cloud Stocks In Focus As Pentagon Reportedly Seeks $50B Infusion To Expand Compute Capacity",
+   "link": "https://stocktwits.com/news-articles/markets/equity/amzn-googl-orcl-other-cloud-stocks-in-focus-as-pentagon-reportedly-seeks-50-b-infusion-to-expand-compute-capacity/cNdGcnIRaRM?.tsrc=rss",
+   "published_utc": "2026-12-16T08:56:14Z",
+   "teaser": "The Pentagon is seeking the funds mainly for compute to support AI used in combat operations, intelligence collection and analysis, The Washington Post reported."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Where Will Nvidia Stock Be in 3 Years?",
+   "link": "https://www.fool.com/investing/2026/12/16/where-will-nvidia-stock-be-in-3-years/?.tsrc=rss",
+   "published_utc": "2026-12-16T08:30:02Z",
+   "teaser": "The next phase of AI growth could be enormously lucrative for the chipmaker."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Nvidia shares down 50% from peak as reports of further Huang affairs emerge",
+   "link": "https://www.euronews.com/2026/12/16/nvidia-shares-down-50-from-peak-as-reports-of-further-huang-affairs-emerge?.tsrc=rss",
+   "published_utc": "2026-12-16T08:06:36Z",
+   "teaser": "Nvidia shares fell a further 3.6% on Tuesday, bringing the company's losses to half its market value since October's record high. CEO Jensen Huang reportedly admitted to multiple affairs with foreign nationals at a closed-door congressional hearing last week.View on euronews"
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Nvidia Is Now Down More Than 50%. History Says This Is What Happens Next",
+   "link": "https://www.fool.com/investing/2026/12/16/nvidia-is-now-down-more-than-50-history-says-this-is-when-it-will-recover-those-losse/?.tsrc=rss",
+   "published_utc": "2026-12-16T08:05:02Z",
+   "teaser": "Nvidia has bounced back from past drawdowns, but it could take a while."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Zacks Investment Ideas feature highlights: Anthropic, Google, Meta, Microsoft, Amazon and Oracle",
+   "link": "https://finance.yahoo.com/technology/ai/articles/zacks-investment-ideas-feature-highlights-075000502.html?.tsrc=rss",
+   "published_utc": "2026-12-16T07:50:00Z",
+   "teaser": "Despite record-low AI sentiment, surging hyperscaler spending, resilient GPU demand and improving cash flow prospects signal long-term growth potential."
+  },
+  {
+   "symbol": "AMD",
+   "title": "NVDA, AVGO, MU, AMD Jump Overnight: China Reportedly Says Trump Is Open To More Chip Exports — Nvidia Misses BofA’s Top 5 For 2027",
+   "link": "https://stocktwits.com/news-articles/markets/equity/nvda-avgo-mu-amd-china-trump-chip-exports-nvidia-misses-bofa-top-5-2027/cNdGbpxRaRp?.tsrc=rss",
+   "published_utc": "2026-12-16T07:44:36Z",
+   "teaser": "Micron made BofA’s top five alongside Marvell, Coherent and Synopsys despite a price target cut ahead of Thursday’s earnings."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "The Zacks Analyst Blog Highlights Amazon, Morgan Stanley, Applied Materials and Alpha Pro Tech",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/zacks-analyst-blog-highlights-amazon-073900961.html?.tsrc=rss",
+   "published_utc": "2026-12-16T07:39:00Z",
+   "teaser": "AMZN, MS, AMAT and APT offer growth opportunities backed by AI demand, expanding wealth management operations and improving profitability."
+  },
+  {
+   "symbol": "AMD",
+   "title": "The Zacks Analyst Blog Highlights NVIDIA, AMD, Micron Technology and Sandisk",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/zacks-analyst-blog-highlights-nvidia-073600464.html?.tsrc=rss",
+   "published_utc": "2026-12-16T07:36:00Z",
+   "teaser": "MU and SNDK could emerge as the next AI success stories in 2027, fueled by surging memory demand, tight supply and robust earnings growth prospects."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Nvidia’s Huang Faces Fresh Scrutiny As New York Reportedly Probes Board Oversight — Lutnick Defends Export Controls",
+   "link": "https://stocktwits.com/news-articles/markets/equity/nvidia-s-huang-faces-fresh-scrutiny-as-new-york-reportedly-probes-board-oversight-lutnick-defends-export-controls/cNdGb9JRaRV?.tsrc=rss",
+   "published_utc": "2026-12-16T07:27:21Z",
+   "teaser": "The state’s attorney general is investigating whether Nvidia’s board knew about CEO Jensen Huang’s extramarital affairs and the company’s dealings with Megaspeed."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Nvidia Stock Must Double, and Retail Investors Expect a Long Wait",
+   "link": "https://beincrypto.com/nvidia-stock-retail-investors-long-wait/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
+   "published_utc": "2026-12-16T07:00:00Z",
+   "teaser": "Nvidia stock must double to regain its high. Only 25% of surveyed retail investors expect that within a year."
+  },
   {
    "symbol": "GOOGL",
    "title": "MSFT, GOOGL, CAT, MDLZ, BAC, SCHW: Analyst Says Wall Street Is Overlooking These 6 Discounted Blue-Chip Giants For 2027",
@@ -67,34 +158,6 @@
    "teaser": "Dip buyers face a major test before 2027."
   },
   {
-   "symbol": "NVDA",
-   "title": "Dow, S&P 500, Nasdaq Futures Climb Overnight After Steep Market Loss On Oil Plunge — SPY, NVDA, QQQ, ANT In Focus",
-   "link": "https://stocktwits.com/news-articles/markets/equity/dow-s-and-p-500-nasdaq-futures-climb-overnight-after-steep-market-loss-on-oil-plunge-spy-nvda-qqq-ant-in-focus/cN56xckRaR9?.tsrc=rss",
-   "published_utc": "2026-12-16T04:50:25Z",
-   "teaser": "Broader concerns around technology names persisted early this week, even as Nvidia shares plunged to a 20-month low."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Report: Nvidia CEO Jensen Huang admits to sex with more foreign nationals",
-   "link": "https://www.cnn.com/2026/12/15/business/video/nvidia-huang-congress-testimony?cid=external-feeds_iluminar_yahoo&.tsrc=rss",
-   "published_utc": "2026-12-16T04:45:32Z",
-   "teaser": "The New York Times reported that Nvidia CEO Jensen Huang admitted during a closed-door congressional hearing last week to having sexual relationships with more foreign nationals than previously acknowledged, including at least one woman in Taiwan. CNN’s Will Ripley reports from Taipei on AC360."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Nvidia Stock: Hold Your Breath and Sell. The Stock Could Drop to $100.",
-   "link": "https://finance.yahoo.com/m/4ab5ffdd-02e4-3c8f-b4ff-3aeb2c98834d/nvidia-stock%3A-hold-your.html?.tsrc=rss",
-   "published_utc": "2026-12-16T04:30:00Z",
-   "teaser": "Time to take losses and move on. We’re pulling our Nvidia pick."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Dow Jones Futures: Techs Signal Another Strong Open After Dow, Nvidia Hit New Lows",
-   "link": "https://finance.yahoo.com/m/b6d32695-5725-3fdd-affc-b5d61500670b/dow-jones-futures%3A-techs.html?.tsrc=rss",
-   "published_utc": "2026-12-16T04:09:47Z",
-   "teaser": "Another solid open fizzled, with the Dow Jones and Nvidia setting fresh lows. Anthropic and Cloudflare were winners."
-  },
-  {
    "symbol": "NFLX",
    "title": "Netflix is betting big on something subscribers barely watch",
    "link": "https://www.thestreet.com/investing/netflix-live-sports-bet-subscribers-pay?.tsrc=rss",
@@ -116,32 +179,11 @@
    "teaser": "Evercore’s Mark Mahaney sees a potential turning point for internet stocks if investors gain confidence that heavy AI spending will eventually pay off."
   },
   {
-   "symbol": "NVDA",
-   "title": "‘Good Buy Signal’: Ross Gerber Sees Potential Opportunity as Nvidia Stock Crashes to 19-Month Low",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/good-buy-signal-ross-gerber-024211940.html?.tsrc=rss",
-   "published_utc": "2026-12-16T02:42:11Z",
-   "teaser": "Investor Ross Gerber said Tuesday that it is typically a good sign to buy when sentiment sours, as investors dump Nvidia Corp. (NASDAQ:NVDA) shares to their lowest level in more than a year and a half. Barron’s Closes Its Nvidia Call Barron’s told readers it is closing out its recommendation to buy shares in the “GPU giant” and will re-evaluate when the stock hits $100, according to a post on X by CNBC’s Carl Quintanilla. “It’s time to admit defeat—and our mistakes,” Barron’s said, just days ear"
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Prediction: Nvidia Stock Will Recover Its October Record High by June 2028",
-   "link": "https://www.fool.com/investing/2026/12/15/prediction-nvidia-stock-will-recover-its-october-record-high-by-june-2028/?.tsrc=rss",
-   "published_utc": "2026-12-16T02:20:02Z",
-   "teaser": "Nvidia's business is firing on every cylinder, but I think the stock only gets its record back once the company fixes the six things that sent it down 47%."
-  },
-  {
    "symbol": "MU",
    "title": "Micron Reports on Thursday. History Says What Sandisk Stock Usually Does the Day After.",
    "link": "https://www.fool.com/investing/2026/12/15/micron-reports-on-thursday-history-says-what-sandisk-stock-usually-does-the-day-after/?.tsrc=rss",
    "published_utc": "2026-12-16T02:20:02Z",
    "teaser": "Five gains in seven tries looks like a pattern until it's compared with the flash memory specialist's ordinary days."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "NVDA Stock Drops To 20-Month Low: CEO Jensen Huang Reportedly Revealed More Affairs Than Previously Disclosed",
-   "link": "https://stocktwits.com/news-articles/markets/equity/nvda-stock-drops-to-20-month-low-ceo-jensen-huang-reportedly-revealed-more-affairs-than-previously-disclosed/cN56tzyRaRP?.tsrc=rss",
-   "published_utc": "2026-12-16T02:15:52Z",
-   "teaser": "The reported disclosure raises fresh national security concerns over potential exposure to foreign intelligence agencies."
   },
   {
    "symbol": "MU",
@@ -312,13 +354,6 @@
    "teaser": "Netflix (NFLX) closed the most recent trading day at $58.57, moving 1.41% from the previous trading session."
   },
   {
-   "symbol": "MSFT",
-   "title": "Microsoft (MSFT) Stock Moves -1.30%: What You Should Know",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/microsoft-msft-stock-moves-1-214502679.html?.tsrc=rss",
-   "published_utc": "2026-12-15T21:45:02Z",
-   "teaser": "Microsoft (MSFT) concluded the recent trading session at $422.62, signifying a -1.3% move from its prior day's close."
-  },
-  {
    "symbol": "BRK/B",
    "title": "Combs Dishes on Berkshire Hathaway. He Says Munger Ignored Musk and Won.",
    "link": "https://finance.yahoo.com/m/63e9ffbe-4403-3a15-af08-f51b6e139d20/combs-dishes-on-berkshire.html?.tsrc=rss",
@@ -347,13 +382,6 @@
    "teaser": "\"In The Loop\" host Ejaaz Ahamadeen sits down with Deirdre Bosa to take a closer look at  OpenAI's (OPAI.PVT) Skydive — in particular, its connection to Apple (AAPL)."
   },
   {
-   "symbol": "AMZN",
-   "title": "Prediction: Amazon Stock Will Be Worth This Much by the End of 2027",
-   "link": "https://www.fool.com/investing/2026/12/15/prediction-amazon-stock-worth-this-much-by-end-2027/?.tsrc=rss",
-   "published_utc": "2026-12-15T21:24:01Z",
-   "teaser": "Investors are understandably waiting for something that isn’t likely to happen. They should start realizing it before the end of next year."
-  },
-  {
    "symbol": "SOFI",
    "title": "What Changed BofA’s Mind on SoFi (SOFI)?",
    "link": "https://finance.yahoo.com/markets/stocks/articles/changed-bofa-mind-sofi-sofi-172055900.html?.tsrc=rss",
@@ -368,25 +396,11 @@
    "teaser": "Key TakeawaysEU member states voted to approve Tesla’s supervised FSD, and the European Commission plans to adopt its decision in January. To earn $1 billion a year from Europe at €99 a month, Tesla would need about 840,000 paying owners."
   },
   {
-   "symbol": "MSFT",
-   "title": "Microsoft Stock Called Oversold After Service Outages",
-   "link": "https://finance.yahoo.com/m/57501c44-f7b4-3111-b457-0a739dc95267/microsoft-stock-called.html?.tsrc=rss",
-   "published_utc": "2026-12-15T21:18:56Z",
-   "teaser": "JPMorgan believes the pullback in Microsoft stock after its recent service outages offers an attractive entry point to the software giant."
-  },
-  {
    "symbol": "TSLA",
    "title": "Is Tesla Stock a Smart Buy After Its Failed SpaceX Merger?",
    "link": "https://www.fool.com/investing/2026/12/15/is-tesla-stock-a-smart-buy-after-its-failed-spacex-merger/?.tsrc=rss",
    "published_utc": "2026-12-15T21:15:01Z",
    "teaser": "Is Tesla stronger as a standalone company?"
-  },
-  {
-   "symbol": "MSFT",
-   "title": "Microsoft Copilot hits 80M weekly users, more than doubling YoY",
-   "link": "https://finance.yahoo.com/technology/ai/articles/microsoft-copilot-hits-80m-weekly-211322614.html?.tsrc=rss",
-   "published_utc": "2026-12-15T21:13:22Z",
-   "teaser": "Investing.com -- Microsoft Copilot now has more than 80 million commercial weekly active users, more than double the number from a year ago, according to a Bloomberg report Tuesday citing an executive who spoke at an internal company meeting Tuesday."
   },
   {
    "symbol": "TSLA",
@@ -459,13 +473,6 @@
    "teaser": "Berkshire collected 53 cents on each of its 400 million Coke shares, a payout that adds up to $848 million this year."
   },
   {
-   "symbol": "META",
-   "title": "JPMorgan Loves Meta Stock for 2027. Muse Could Make It Even More Attractive.",
-   "link": "https://www.barchart.com/story/news/9297100/jpmorgan-loves-meta-stock-for-2027-muse-could-make-it-even-more-attractive?.tsrc=rss",
-   "published_utc": "2026-12-15T19:40:32Z",
-   "teaser": "Meta's strategy of giving away personal AI assistants and charging for additional computing power could help the company build a multibillion-dollar subscription business and reduce its dependence on advertising."
-  },
-  {
    "symbol": "TSLA",
    "title": "Tesla gets approval for cars to go hands-free in Europe, a big win as it tries to revive sales there",
    "link": "https://finance.yahoo.com/technology/articles/tesla-gets-approval-cars-hands-193913227.html?.tsrc=rss",
@@ -536,20 +543,6 @@
    "teaser": "Mark Gibbens, CIO of Gibbens Capital Management, sees opportunity in beaten-down AI stocks, though his choices carry different risks."
   },
   {
-   "symbol": "TSLA",
-   "title": "Michael Burry doubles down on BYD as Tesla faces new questions",
-   "link": "https://www.thestreet.com/investing/stocks/michael-burry-doubles-down-on-byd-as-tesla-faces-new-questions?.tsrc=rss",
-   "published_utc": "2026-12-15T18:33:00Z",
-   "teaser": "Burry has spent months questioning expensive stocks. His latest automotive call adds another dimension."
-  },
-  {
-   "symbol": "MU",
-   "title": "Why Micron Stock Keeps Going Up",
-   "link": "https://www.fool.com/investing/2026/12/15/why-micron-is-gaining-again/?.tsrc=rss",
-   "published_utc": "2026-12-15T18:27:01Z",
-   "teaser": "Micron Technology stock is climbing ahead of Thursday's earnings."
-  },
-  {
    "symbol": "AAPL",
    "title": "What Is Apple (AAPL) Planning With Six IPhones, Smart Glasses And Houston Assembly?",
    "link": "https://finance.yahoo.com/markets/stocks/articles/apple-aapl-planning-six-iphones-180740240.html?.tsrc=rss",
@@ -562,20 +555,6 @@
    "link": "https://finance.yahoo.com/technology/articles/royaland-rlndf-extends-mobile-lineup-180000790.html?.tsrc=rss",
    "published_utc": "2026-12-15T18:00:00Z",
    "teaser": "In-game image 1 In-game image 1 In-game image 2 In-game image 2 In-game image 3 In-game image 3 Naples, Italy and Hamilton, Bermuda, Dec. 15, 2026 (GLOBE NEWSWIRE) -- The RoyaLand Company Ltd. (the “Company” or “RoyaLand”) (OTCQB: RLNDF), a Bermuda holding company focused on creating immersive, fantasy-based royalty-themed games and growing its Italian professional football club Savoia 1908 FC (“Savoia” or the “Club”), today announced that its free to play card game Regalia: Crazy 8 Card Game is"
-  },
-  {
-   "symbol": "MU",
-   "title": "Micron Just Unlocked a $35 Billion Buyback Days Before December 17 Earnings",
-   "link": "https://247wallst.com/investing/2026/12/15/micron-just-unlocked-a-35-billion-buyback-days-before-december-17-earnings/?.tsrc=rss",
-   "published_utc": "2026-12-15T17:45:05Z",
-   "teaser": "A two-year restriction just expired, and Micron suddenly has room to buy back a slice of its own stock while shares sit well below their June peak. One investor explains why every dip sends him back to buy more."
-  },
-  {
-   "symbol": "MU",
-   "title": "Memory Prices Backing “90% Gross Margins” Aren’t Sustainable, per SemiAnalysis. Micron and Sandisk Owners Should Plan for Less",
-   "link": "https://www.tikr.com/blog/memory-prices-backing-90-gross-margins-arent-sustainable-per-semianalysis-micron-and-sandisk-owners-should-plan-for-less?ref=yahoofinance&tlnk=yf-261215-v9wm74jf&.tsrc=rss",
-   "published_utc": "2026-12-15T17:27:02Z",
-   "teaser": "Key TakeawaysSemiAnalysis warned on Dec. 10 that memory prices high enough to support 90% gross margins can’t last, and Micron’s Dec."
   },
   {
    "symbol": "CAT",
