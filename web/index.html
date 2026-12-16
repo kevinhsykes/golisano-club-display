@@ -29,6 +29,12 @@
 .perf .controls { margin: 12px 0 6px; }
 .rangesum { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-small); margin-top: 8px; }
 .rangesum b { font-weight: 700; }
+.lots-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 36px; align-items: start; }
+.lots-fig { margin: 0; min-width: 0; }
+.lots-fig figcaption { font-size: var(--fs-small); color: var(--muted); margin-bottom: 4px; }
+@media (max-width: 1100px) { .lots-grid { grid-template-columns: minmax(0, 1fr); } }
+.lots-grid > div:first-child { min-width: 0; overflow-x: auto; }
+@media (max-width: 560px) { .lots-in th, .lots-in td { padding-right: 10px; } }
 .hold-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; }
 .newsgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 28px; }
 .news .sym { font: 750 var(--fs-caption) var(--sans); letter-spacing: .06em; color: var(--gold); margin-right: 8px; }
@@ -84,8 +90,8 @@ import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuot
 import { esc, sparkline } from './ui.js';
 import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
-import { $, sortMenu, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections } from './site.js';
-import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel, secSwatch } from './club.js';
+import { $, sortMenu, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections, history } from './site.js';
+import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel, secSwatch, priceChart } from './club.js';
 
 topbar('index.html');
 let P, X, newsDoc = null;
@@ -250,11 +256,12 @@ function lotsTable(h, d) {
     <td class="${since === null ? 'muted' : dir(since)}">${fmtPct(since, 1)}</td></tr>`; }).join('');
   const divs = (P.dividends || []).filter(x => x.symbol === h.symbol);
   const nx = nextEx(P, h.symbol);
-  return `<div class="lots-in"><table><thead><tr><th>${term('lot', 'Lot')} bought</th><th>${d ? 'Shares' : 'Held'}</th><th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>${rows}
+  return `<div class="lots-in"><div class="lots-grid"><div><table><thead><tr><th>${term('lot', 'Lot')} bought</th><th>${d ? 'Shares' : 'Held'}</th><th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>${rows}
     <tr class="sum"><td>${term('avgcost', 'Average cost')}</td>${d ? `<td>${Number(h.shares)}</td>` : '<td></td>'}<td>$${fmtPrice(Number(h.avg_cost))}</td>${d ? `<td>${fmtUsd(h.cost, true)}</td>` : ''}<td class="${dir(h.costPct)}">${fmtPct(h.costPct, 1)}</td></tr></tbody></table>
     <div class="ldiv">${divs.length ? `Dividends: ${divs.map(x => `${fmtPerShare(x.per_share)}/share${d ? ` = ${fmtUsd(Number(x.amount), true)}` : ''}, ${esc(x.status_text || ymdLabel(x.ex_date))}`).join(' · ')}.` : 'No dividends since Sept 22.'}
       ${nx ? ` Next ${term('exdate', 'ex-dividend date')}: <b>${esc(ymdLabel(nx.date))}</b>${nx.amount ? ` (${esc(fmtPerShare(nx.amount))} a share)` : ''}.` : ''}
-      <a href="${link(`holding.html?s=${encodeURIComponent(h.symbol)}`)}">Chart, trades, targets and news →</a></div></div>`;
+      <a href="${link(`holding.html?s=${encodeURIComponent(h.symbol)}`)}">Full chart, trades, targets and news →</a></div></div>
+    <figure class="lots-fig"><figcaption>${sym(h.symbol)} price since Sept 22${Number(h.avg_cost) > 0 ? ' · dashed line: our average cost' : ''}</figcaption><div class="lots-chart" data-s="${esc(h.symbol)}"></div></figure></div></div>`;
 }
 
 function renderHoldings() {
@@ -331,9 +338,22 @@ function renderHoldings() {
         <div><span>Contribution</span><b class="${dir(contrib[r.symbol] || 0)}">${contrib[r.symbol] === undefined ? '—' : fmtPct(contrib[r.symbol], 2).replace('%', ' pts')}</b></div>
         <div><span>Beta</span><b>${r.beta ? Number(r.beta).toFixed(2) : '—'}</b></div><div><span>Analysts</span><b>${proj.get(r.symbol)?.implied == null ? '—' : fmtPct(proj.get(r.symbol).implied, 0)}</b></div></div>
         ${lotsTable(r, d).replace('class="lots-in"', 'class="lots-in" style="padding:12px 0 0"')}</div></details>`).join('') || `<p class="empty-note">No holding matches “${esc(q)}”.</p>`;
-  $('hlist').querySelectorAll('details').forEach(x => x.addEventListener('toggle', () => { x.open ? open.add(x.dataset.s) : open.delete(x.dataset.s); state.set({ open: [...open] }); }));
-  $('hold-aside').textContent = `${rows.length} of ${S.rows.length} holdings · click a row for its lots`;
+  $('hlist').querySelectorAll('details').forEach(x => x.addEventListener('toggle', () => { x.open ? open.add(x.dataset.s) : open.delete(x.dataset.s); state.set({ open: [...open] }); fillCharts(x); }));
+  fillCharts($('rows')); fillCharts($('hlist'));
+  $('hold-aside').textContent = `${rows.length} of ${S.rows.length} holdings · click a row for its chart and lots`;
   $('hold-note').innerHTML = `"Today" is the stock's own move. Gain compares the price with our average cost; the dashed line on each sparkline is that average cost. Contribution: percentage points each holding added to the club's return since Sept 22, dividends included (they add up to the total; <a href="${link('performance.html')}">performance</a>).${(P.watch || []).length ? ` Sold in the last 90 days and still priced: ${P.watch.map(w => `<a href="${link(`holding.html?s=${encodeURIComponent(w.symbol)}`)}">${sym(w.symbol)}</a>`).join(', ')}.` : ''}`;
+}
+// The price chart in an open row: drawn only for open rows (the phone list holds every row's lots).
+async function fillCharts(root) {
+  const from = Date.parse('2026-09-21T00:00:00Z');   // the holding page's "Since Sept 22"
+  await Promise.all([...root.querySelectorAll('.lots-chart[data-s]')].map(async host => {
+    const s = host.dataset.s;
+    if (!open.has(s) || host.dataset.drawn) return;
+    host.dataset.drawn = '1';
+    const row = X.S.rows.find(r => r.symbol === s);
+    const hist = await history(s);
+    if (host.isConnected) priceChart(host, { P, symbol: s, row, hist, livePx: row?.price, from, height: 210 });
+  }));
 }
 $('q').addEventListener('input', () => { state.set({ q: $('q').value.trim() }); renderHoldings(); applyLearn($('rows')); });
 palette.extra.push({ group: 'Actions', label: 'Filter holdings', sub: 'focus the holdings filter', run: () => { $('q').focus(); $('q').scrollIntoView({ block: 'center' }); } });

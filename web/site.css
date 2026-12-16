@@ -167,7 +167,7 @@ tr.open .caret { transform: rotate(90deg); }
 .wbar { display: inline-flex; align-items: center; gap: 8px; }
 .wbar .trk { display: inline-block; width: 46px; height: 6px; border-radius: 3px; background: var(--surface2); overflow: hidden; } .wbar i { display: block; height: 100%; border-radius: 3px; background: var(--spy); opacity: .8; }
 .tbl tfoot td { font-weight: 700; background: var(--surface2); }
-.tbl tr.lots td { background: var(--surface2); padding: 0; }
+.tbl tr.lots > td { background: var(--surface2); padding: 0; }
 .lots-in { padding: 14px 20px 18px 48px; }
 .lots-in table { border-collapse: collapse; font-size: var(--fs-small); }
 .lots-in th, .lots-in td { padding: 6px 18px 6px 0; text-align: right; border: 0; }
