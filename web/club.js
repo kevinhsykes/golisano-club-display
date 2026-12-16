@@ -1,7 +1,8 @@
 // Portfolio-level numbers several pages share: headline returns, the daily series with a live point,
 // benchmark lines, upcoming events and grouping. Built on core.js (TV and web) and analytics.js.
-import { compute, totalGain, sinceStatement, spySinceStatement, dividendTotals, newestQuote, etParts, fmtShortDate } from './core.js';
+import { compute, totalGain, sinceStatement, spySinceStatement, dividendTotals, newestQuote, etParts, fmtShortDate, positionChart, fmtPrice } from './core.js';
 import { dailyFrom } from './analytics.js';
+import { timeChart } from './charts.js';
 import { histories, computeBase, dollarsShown, now } from './site.js';
 
 // Return since Sept 22 with dividends (history[].twr_total), carried to the newest quote.
@@ -155,4 +156,33 @@ export function shiftMonth(ym, k) {
   const [y, m] = ym.split('-').map(Number);
   const d = new Date(Date.UTC(y, m - 1 + k, 15));
   return d.toISOString().slice(0, 7);
+}
+
+// Start of the "Since Sept 22" price charts: the day before the statement, so Sept 22 has a point.
+export const SINCE_START = Date.parse('2026-09-21T00:00:00Z');
+
+// A holding's daily closes from `from` on, with our average cost as a step line and buy/sell
+// markers. The holding page and the open row of the overview's holdings table both draw it.
+// hist: saved daily closes (site.js history()); row: the holding from summary(), or null for a sold
+// symbol; livePx: the newest quote, added as a last point when it is newer than the last close.
+export function priceChart(host, { P, symbol, row, hist, livePx, from, showAvg = true, showTr = true, height }) {
+  if (!hist) { host.innerHTML = '<p class="note">No saved price history for this symbol.</p>'; return; }
+  const trades = (P.trades || []).filter(t => t.symbol === symbol);
+  const pc = positionChart(hist.closes, row || { symbol, avg_cost_steps: [] }, trades);
+  const last = pc.pts.at(-1)?.t || Date.now();
+  const pts = pc.pts.filter(p => p.t >= from);
+  if (!pts.length) { host.innerHTML = '<p class="note">No saved prices in this range.</p>'; return; }
+  if (livePx > 0 && newestQuote(P.quotes.items) > last + 3600e3) pts.push({ t: newestQuote(P.quotes.items), y: livePx });
+  const markers = showTr ? pc.markers.filter(m => m.t >= from).map(m => ({ ...m, kind: m.type, label: `${m.type === 'buy' ? 'Bought' : 'Sold'} at ${m.estimated ? '~' : ''}$${fmtPrice(m.y)}`, sub: fmtShortDate(m.t) })) : [];
+  const steps = row && showAvg ? pc.steps.map(s => ({ ...s, t: Math.max(s.t, pts[0].t) })) : [];
+  timeChart(host, {
+    series: [{ id: 'px', name: sym(symbol), cls: 's-px', area: true, width: 2, points: pts, label: `$${fmtPrice(pts.at(-1).y)}` }],
+    markers, steps, costFill: steps.length > 0, stepLabel: steps.length ? `$${fmtPrice(Number(row.avg_cost))}` : null,
+    yFmt: v => `$${v >= 1000 ? v.toFixed(0) : v.toFixed(v < 20 ? 2 : 0)}`, tipFmt: v => `$${fmtPrice(v)}`, height,
+    tipExtra: t => {
+      if (!steps.length) return [];
+      const st = pc.steps.filter(s => s.t <= t && s.y !== null).at(-1);
+      return st ? [{ key: 's-gold', label: 'our average cost then', value: `$${fmtPrice(st.y)}` }] : [];
+    },
+  });
 }
