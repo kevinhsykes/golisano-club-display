@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-15T15:21:06Z",
+ "checked_at_utc": "2026-12-16T06:46:11Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -25,32 +25,620 @@
  "symbols_empty": [],
  "items": [
   {
-   "symbol": "NVDA",
-   "title": "Nvidia stopping shipments of approved AI chips to China: Report",
-   "link": "https://finance.yahoo.com/technology/article/nvidia-stopping-shipments-of-approved-ai-chips-to-china-report-150941191.html?.tsrc=rss",
-   "published_utc": "2026-12-15T15:09:41Z",
-   "teaser": "Nvidia stops shipments of approved chips to China."
-  },
-  {
-   "symbol": "MSFT",
-   "title": "Hyper-Automation Market Forecast to Grow from $16.91 Billion (2026) to $39.40 Billion by 2030, Profiling IBM, Microsoft, UiPath & 12 Other Key Players",
-   "link": "https://finance.yahoo.com/technology/ai/articles/hyper-automation-market-forecast-grow-150900548.html?.tsrc=rss",
-   "published_utc": "2026-12-15T15:09:00Z",
-   "teaser": "Robotic process automation is the largest technology segment at $5.8 billion in 2026, while artificial intelligence is forecast to reach $11.28 billion by 2030.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Hyper-Automation Market by Technologies, Solutions and Use Cases 2026-2030\" has been added to ResearchAndMarkets.com's offering. The global hyper-automation market is estimated at $16.91 billion in 2026 and is projected to reach $39.40 billion by 2030. The report examines how enterprises combine"
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Data Center Build-Outs Are “Really Slowing Down” After the Midterms, per Dan Niles. Nvidia Feels It First",
-   "link": "https://www.tikr.com/blog/data-center-build-outs-are-really-slowing-down-after-the-midterms-per-dan-niles-nvidia-feels-it-first?ref=yahoofinance&tlnk=yf-261215-9qqm55fh&.tsrc=rss",
-   "published_utc": "2026-12-15T15:04:03Z",
-   "teaser": "Key TakeawaysDan Niles said on CNBC on Dec. 11 that data center build-outs are “really slowing down” after the midterms."
+   "symbol": "GOOGL",
+   "title": "MSFT, GOOGL, CAT, MDLZ, BAC, SCHW: Analyst Says Wall Street Is Overlooking These 6 Discounted Blue-Chip Giants For 2027",
+   "link": "https://stocktwits.com/news-articles/markets/equity/msft-googl-cat-mdlz-bac-schw-6-discounted-blue-chip-giants-for-2027/cN56CTQRaRi?.tsrc=rss",
+   "published_utc": "2026-12-16T06:03:27Z",
+   "teaser": "Morningstar cites wide competitive advantages, attractive valuations and earnings potential."
   },
   {
    "symbol": "MU",
-   "title": "GDDR7 for AI Inference GPU Market Forecast to Grow from $890 Million (2026) to $5.03 Billion by 2031, Profiling Samsung Electronics, SK hynix, Micron & 7 Other Key Players",
-   "link": "https://finance.yahoo.com/technology/ai/articles/gddr7-ai-inference-gpu-market-150300810.html?.tsrc=rss",
-   "published_utc": "2026-12-15T15:03:00Z",
-   "teaser": "16 Gb devices held 63.8% of 2025 revenue and North America 45.9%, while 32 Gb and above grows fastest as inference workloads demand more bandwidth and power efficiency.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"GDDR7 for AI Inference GPU - Market Share Analysis, Industry Trends & Statistics, Growth Forecasts (2026-2031)\" has been added to ResearchAndMarkets.com's offering. GDDR7 for AI Inference GPU Market to Reach USD 5.03 Billion by 2031 The global GDDR7 for AI inference GPU market is projecte"
+   "title": "MU, SKHY, SNDK Rise Overnight Ahead Of Micron Earnings: Sam Altman Says AI Could Make ‘Lots Of Cheap RAM’",
+   "link": "https://stocktwits.com/news-articles/markets/equity/mu-skhy-sndk-micron-earnings-sam-altman-ai-cheap-ram/cN56yuvRaRL?.tsrc=rss",
+   "published_utc": "2026-12-16T05:56:47Z",
+   "teaser": "Elon Musk sees signs of cheaper RAM, although Omdia expects DRAM prices to rise another 30% in 2027 before falling in 2028."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron Results: Analysts Cut Price Targets Ahead Of Q1 Report As Memory Boom Faces Durability Test",
+   "link": "https://stocktwits.com/news-articles/markets/equity/micron-results-analysts-cut-price-targets-ahead-of-q1-report-as-memory-boom-faces-durability-test/cN56yQTRaRW?.tsrc=rss",
+   "published_utc": "2026-12-16T05:37:37Z",
+   "teaser": "The calls point to growing caution over the sustainability of record sales, amid expectations of strong memory demand and easing prices next year."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Nvidia vs. Micron: Which Artificial Intelligence (AI) Stock Is the Better Buy Right Now?",
+   "link": "https://www.fool.com/investing/2026/12/16/nvidia-vs-micron-which-artificial-intelligence-ai-stock-is-the-better-buy-right-now/?.tsrc=rss",
+   "published_utc": "2026-12-16T05:20:02Z",
+   "teaser": "Nvidia and Micron have become a lot more affordable due to the recent correction, and their fundamentals point to a big rebound in 2027."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Bank of America aggressively revamps Nvidia stock target for 2027",
+   "link": "https://www.thestreet.com/investing/stocks/bank-of-america-aggressively-cuts-nvidia-stock-target-for-2027?.tsrc=rss",
+   "published_utc": "2026-12-16T05:03:00Z",
+   "teaser": "Dip buyers face a major test before 2027."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Dow, S&P 500, Nasdaq Futures Climb Overnight After Steep Market Loss On Oil Plunge — SPY, NVDA, QQQ, ANT In Focus",
+   "link": "https://stocktwits.com/news-articles/markets/equity/dow-s-and-p-500-nasdaq-futures-climb-overnight-after-steep-market-loss-on-oil-plunge-spy-nvda-qqq-ant-in-focus/cN56xckRaR9?.tsrc=rss",
+   "published_utc": "2026-12-16T04:50:25Z",
+   "teaser": "Broader concerns around technology names persisted early this week, even as Nvidia shares plunged to a 20-month low."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Report: Nvidia CEO Jensen Huang admits to sex with more foreign nationals",
+   "link": "https://www.cnn.com/2026/12/15/business/video/nvidia-huang-congress-testimony?cid=external-feeds_iluminar_yahoo&.tsrc=rss",
+   "published_utc": "2026-12-16T04:45:32Z",
+   "teaser": "The New York Times reported that Nvidia CEO Jensen Huang admitted during a closed-door congressional hearing last week to having sexual relationships with more foreign nationals than previously acknowledged, including at least one woman in Taiwan. CNN’s Will Ripley reports from Taipei on AC360."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Nvidia Stock: Hold Your Breath and Sell. The Stock Could Drop to $100.",
+   "link": "https://finance.yahoo.com/m/4ab5ffdd-02e4-3c8f-b4ff-3aeb2c98834d/nvidia-stock%3A-hold-your.html?.tsrc=rss",
+   "published_utc": "2026-12-16T04:30:00Z",
+   "teaser": "Time to take losses and move on. We’re pulling our Nvidia pick."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Dow Jones Futures: Techs Signal Another Strong Open After Dow, Nvidia Hit New Lows",
+   "link": "https://finance.yahoo.com/m/b6d32695-5725-3fdd-affc-b5d61500670b/dow-jones-futures%3A-techs.html?.tsrc=rss",
+   "published_utc": "2026-12-16T04:09:47Z",
+   "teaser": "Another solid open fizzled, with the Dow Jones and Nvidia setting fresh lows. Anthropic and Cloudflare were winners."
+  },
+  {
+   "symbol": "NFLX",
+   "title": "Netflix is betting big on something subscribers barely watch",
+   "link": "https://www.thestreet.com/investing/netflix-live-sports-bet-subscribers-pay?.tsrc=rss",
+   "published_utc": "2026-12-16T03:47:00Z",
+   "teaser": "Netflix’s co-CEO pointed to a telling detail days before the World Cup reports. It says a lot about where your monthly payment goes."
+  },
+  {
+   "symbol": "NFLX",
+   "title": "Why Netflix's Massive World Cup Deal Could Be a Game-Changer for Shareholders",
+   "link": "https://www.fool.com/investing/2026/12/15/why-netflix-s-massive-world-cup-deal-could-be-a-game-changer-for-shareholders/?.tsrc=rss",
+   "published_utc": "2026-12-16T03:20:02Z",
+   "teaser": "Netflix is pushing all in on sports after a huge World Cup deal."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Amazon & Meta shares could rise before their free cash flow rebounds",
+   "link": "https://www.thestreet.com/investing/amazon-meta-shares-could-rise-before-their-free-cash-flow-rebounds?.tsrc=rss",
+   "published_utc": "2026-12-16T02:56:41Z",
+   "teaser": "Evercore’s Mark Mahaney sees a potential turning point for internet stocks if investors gain confidence that heavy AI spending will eventually pay off."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "‘Good Buy Signal’: Ross Gerber Sees Potential Opportunity as Nvidia Stock Crashes to 19-Month Low",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/good-buy-signal-ross-gerber-024211940.html?.tsrc=rss",
+   "published_utc": "2026-12-16T02:42:11Z",
+   "teaser": "Investor Ross Gerber said Tuesday that it is typically a good sign to buy when sentiment sours, as investors dump Nvidia Corp. (NASDAQ:NVDA) shares to their lowest level in more than a year and a half. Barron’s Closes Its Nvidia Call Barron’s told readers it is closing out its recommendation to buy shares in the “GPU giant” and will re-evaluate when the stock hits $100, according to a post on X by CNBC’s Carl Quintanilla. “It’s time to admit defeat—and our mistakes,” Barron’s said, just days ear"
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Prediction: Nvidia Stock Will Recover Its October Record High by June 2028",
+   "link": "https://www.fool.com/investing/2026/12/15/prediction-nvidia-stock-will-recover-its-october-record-high-by-june-2028/?.tsrc=rss",
+   "published_utc": "2026-12-16T02:20:02Z",
+   "teaser": "Nvidia's business is firing on every cylinder, but I think the stock only gets its record back once the company fixes the six things that sent it down 47%."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron Reports on Thursday. History Says What Sandisk Stock Usually Does the Day After.",
+   "link": "https://www.fool.com/investing/2026/12/15/micron-reports-on-thursday-history-says-what-sandisk-stock-usually-does-the-day-after/?.tsrc=rss",
+   "published_utc": "2026-12-16T02:20:02Z",
+   "teaser": "Five gains in seven tries looks like a pattern until it's compared with the flash memory specialist's ordinary days."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "NVDA Stock Drops To 20-Month Low: CEO Jensen Huang Reportedly Revealed More Affairs Than Previously Disclosed",
+   "link": "https://stocktwits.com/news-articles/markets/equity/nvda-stock-drops-to-20-month-low-ceo-jensen-huang-reportedly-revealed-more-affairs-than-previously-disclosed/cN56tzyRaRP?.tsrc=rss",
+   "published_utc": "2026-12-16T02:15:52Z",
+   "teaser": "The reported disclosure raises fresh national security concerns over potential exposure to foreign intelligence agencies."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Why Did NVDA, STLA, USAR Stocks Plunge To 52-Week Lows Today?",
+   "link": "https://stocktwits.com/news-articles/markets/equity/why-did-nvda-stla-usar-stocks-plunge-to-52-week-lows-today/cN56txpRaR2?.tsrc=rss",
+   "published_utc": "2026-12-16T02:13:52Z",
+   "teaser": "Mounting concerns over governance, weakening demand and financing decisions weighed on sentiment."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron Technology (MU) Stock Gets Fair Value Trim As Analysts Split On AI Memory Demand",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/micron-technology-mu-stock-gets-020832616.html?.tsrc=rss",
+   "published_utc": "2026-12-16T02:08:32Z",
+   "teaser": "Micron Technology is under fresh scrutiny after the stock’s modeled fair value shifted from US$1,503.02 to US$1,394.58, a modest reduction that has caught investor attention. This change sits against a split analyst backdrop, with bulls pointing to AI driven memory demand and tight supply, while bears question how much of Micron’s recent strength is already captured in the current valuation. As you read on, you will see how these differing views shape the evolving Micron Technology story and..."
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "Cathie Wood’s ARK Sees Musk’s SpaceX Beat OpenAI, Anthropic And Google In 80 Of 81 AI Scenarios — SPCX Could Generate $42 Trillion In Sales",
+   "link": "https://stocktwits.com/news-articles/markets/equity/cathie-wood-ark-musk-spacex-beat-openai-anthropic-google-42-trillion-sales/cN56sEiRaRc?.tsrc=rss",
+   "published_utc": "2026-12-16T01:46:39Z",
+   "teaser": "SpaceX could control 86% of computing capacity in ARK’s simulation by 2036, driven by its expansion into orbital data centers."
+  },
+  {
+   "symbol": "SOFI",
+   "title": "SOFI Stock Dips Overnight: Insiders Disclose Proposed Share Sales Worth About $1.55M",
+   "link": "https://stocktwits.com/news-articles/markets/equity/sofi-stock-dips-overnight-insiders-disclose-proposed-share-sales-worth-about-1-55-m/cN56r6RRaRT?.tsrc=rss",
+   "published_utc": "2026-12-16T01:39:32Z",
+   "teaser": "Four executives of SoFi Technologies filed plans to sell a combined 126,687 shares in the company worth approximately $1.55 million."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "The SpaceX and Tesla Merger Is No More. Which Is the Better Buy for 2027?",
+   "link": "https://www.fool.com/investing/2026/12/15/the-spacex-and-tesla-merger-is-no-more-which-is-the-better-buy-for-2027/?.tsrc=rss",
+   "published_utc": "2026-12-16T01:11:02Z",
+   "teaser": "The stock movement after the merger deal fell apart gives investors insight into which is the better buy."
+  },
+  {
+   "symbol": "AAPL",
+   "title": "Apple CEO John Ternus meets Kevin Sinfield, the man pushing his products to their extremes",
+   "link": "https://www.independent.co.uk/tech/apple-john-ternus-ceo-kevin-sinfield-watch-b3103413.html?.tsrc=rss",
+   "published_utc": "2026-12-16T00:57:41Z",
+   "teaser": "Kevin Sinfield has run the marathon distance 87 times, each of which has gone into his Apple Watch and iPhone, to raise more than £13 million for charity. Here’s what happened when he met the chief executive responsible for those products"
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "Buy Alphabet & Micron? 5 stocks to watch after the AI sell-off",
+   "link": "https://www.thestreet.com/investing/buy-alphabet-micron-5-stocks-to-consider-after-the-ai-sell-off?.tsrc=rss",
+   "published_utc": "2026-12-16T00:31:54Z",
+   "teaser": "Mark Gibbens, CIO of Gibbens Capital Management, sees opportunity in beaten-down AI stocks, though his choices carry different risks."
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "What Is Alphabet (GOOGL) Signaling With Its New AI Infrastructure Partnerships?",
+   "link": "https://finance.yahoo.com/technology/ai/articles/alphabet-googl-signaling-ai-infrastructure-001632398.html?.tsrc=rss",
+   "published_utc": "2026-12-16T00:16:32Z",
+   "teaser": "Alphabet (NasdaqGS:GOOGL) is expanding Google Cloud AI access through fresh partnerships with Oracle, Arrow Electronics, and Pax8. Oracle is working with Google Cloud to support scaling of Gemini AI models on Oracle infrastructure for joint enterprise clients. Distributors Arrow Electronics and Pax8 are set to offer Google Cloud AI services to a wider range of business and SMB customers. GoGuardian is introducing new admin controls for AI features in schools that use Google services,..."
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "Kitchen Remodeler in Austin, Together Design & Build, Achieves a Five-Star Google Rating, Reinforcing Its Reputation Among Austin Homeowners",
+   "link": "https://finance.yahoo.com/real-estate/articles/kitchen-remodeler-austin-together-design-235500958.html?.tsrc=rss",
+   "published_utc": "2026-12-15T23:55:00Z",
+   "teaser": "Design-build remodeling contractor with 332 Google reviews across its two Austin profiles offers kitchen remodeling in Austin, Round Rock and Cedar ParkAustin, TX, Dec. 15, 2026 (GLOBE NEWSWIRE) -- Together Design & Build, a design-build kitchen remodeler in Austin, has achieved a 5.0 Google rating on both of its Austin Google Business Profiles, as of December 2026. The South Congress studio profile shows 5.0 stars across 318 Google reviews. The Research Blvd profile shows 5.0 stars across 14 Go"
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Amazon’s 30-Minute Delivery Service Spreads to 300+ US Cities",
+   "link": "https://wwd.com/sourcing-journal/logistics/amazon-now-30-minute-delivery-300-us-cities-same-day-shipping-1239500813/?.tsrc=rss",
+   "published_utc": "2026-12-15T23:07:05Z",
+   "teaser": "Amazon Now uses small neighborhood facilities to host and ship essentials, betting speed will make Prime members shop more often."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Amazon, Meta and Netflix Are Mark Mahaney’s “Top Three Picks in Large Cap.” Time to Buy?",
+   "link": "https://www.tikr.com/blog/amazon-meta-and-netflix-are-mark-mahaneys-top-three-picks-in-large-cap-time-to-buy?ref=yahoofinance&tlnk=yf-261215-67qp6wv9&.tsrc=rss",
+   "published_utc": "2026-12-15T22:50:56Z",
+   "teaser": "Key TakeawaysEvercore ISI’s Mark Mahaney named Amazon, Meta and Netflix his top three large-cap picks for 2027, calling the setup the most attractive he’s seen since 2023. Alphabet didn’t make his list, even though the stock trades at 19x forward earnings."
+  },
+  {
+   "symbol": "MSFT",
+   "title": "AI’s Productivity Gain Is “Basically None” After a 1,000x Spending Jump, per Gary Marcus. Microsoft Has to Prove Him Wrong",
+   "link": "https://www.tikr.com/blog/ais-productivity-gain-is-basically-none-after-a-1000x-spending-jump-per-gary-marcus-microsoft-has-to-prove-him-wrong?ref=yahoofinance&tlnk=yf-261215-qc495p23&.tsrc=rss",
+   "published_utc": "2026-12-15T22:39:16Z",
+   "teaser": "Key TakeawaysAI scientist Gary Marcus said on CNBC’s Fast Money that AI spending has risen about 1,000x in recent years, while the productivity gain is “basically none. ”Microsoft’s capital expenditures nearly quintupled to $116 billion in fiscal 2026, and Alphabet and Meta each guide to well over $100 billion this year."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Cipher Digital Is the Real Winner in Nvidia’s 364-Day Deal With Amazon",
+   "link": "https://www.tikr.com/blog/cipher-digital-is-the-real-winner-in-nvidias-364-day-deal-with-amazon?ref=yahoofinance&tlnk=yf-261215-p3rvhh8g&.tsrc=rss",
+   "published_utc": "2026-12-15T22:39:13Z",
+   "teaser": "Key TakeawaysNvidia gave Amazon up to 364 days to pay for tens of billions of dollars of AI chips, the Financial Times reported. Critics say the chips are waiting for powered data-center space, which Cipher Digital and Hut 8 lease."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Musk: Tesla Maintenance Costs Are “Already Much Lower.” That Makes Cybercab’s Cost-per-Mile Math Easier",
+   "link": "https://www.tikr.com/blog/musk-tesla-maintenance-costs-are-already-much-lower-that-makes-cybercabs-cost-per-mile-math-easier?ref=yahoofinance&tlnk=yf-261215-25r3hr8g&.tsrc=rss",
+   "published_utc": "2026-12-15T22:39:11Z",
+   "teaser": "Key TakeawaysOn Dec. 14, Elon Musk said Tesla’s maintenance costs are “already much lower” than survey data showing Tesla owners spend $5,655 on upkeep over 10 years."
+  },
+  {
+   "symbol": "MSFT",
+   "title": "24% Microsoft Stock Crash Sparks a 2027 Bull Case as JPMorgan Sees AI Fears Overdone",
+   "link": "https://beincrypto.com/jpmorgan-microsoft-stock-focus-list-2027/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
+   "published_utc": "2026-12-15T22:30:00Z",
+   "teaser": "JPMorgan added Microsoft stock to its focus list after a 24% drop, saying OpenAI fears hitting Azure are overdone."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Amazon doubles down on threat to move delivery operations out of NYC if Mamdani-backed bill passes",
+   "link": "https://finance.yahoo.com/technology/article/amazon-doubles-down-on-threat-to-move-delivery-operations-out-of-nyc-if-mamdani-backed-bill-passes-221757328.html?.tsrc=rss",
+   "published_utc": "2026-12-15T22:17:45Z",
+   "teaser": "Amazon said Tuesday it would serve New York City from outside the five boroughs if the City Council passes a delivery worker bill backed by Mayor Zohran Mamdani. The company predicted 5,000 workers would lose their jobs and said customers would likely pay a fee of up to $5 per order."
+  },
+  {
+   "symbol": "AMD",
+   "title": "Stock Market Today, Dec. 15: Why Nvidia Stock Plunged Today as AMD and Broadcom Bucked the Semiconductor Sell-Off",
+   "link": "https://www.fool.com/coverage/stock-market-today/2026/12/15/stock-market-today-dec-15-why-nvidia-stock-plunged-today-as-amd-and-broadcom-bucked-the-semiconductor-sell-off/?.tsrc=rss",
+   "published_utc": "2026-12-15T22:11:35Z",
+   "teaser": "Nvidia shares extended their recent decline Tuesday as fresh uncertainty surrounding China chip exports and intensifying competition raised new questions about the AI giant's growth outlook."
+  },
+  {
+   "symbol": "CEG",
+   "title": "Constellation Energy (CEG) Stock May Look Reasonable After Fresh Nuclear Growth News",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/constellation-energy-ceg-stock-may-220937728.html?.tsrc=rss",
+   "published_utc": "2026-12-15T22:09:37Z",
+   "teaser": "Constellation Energy has seen its share price fall sharply this year after a strong multi‑year run. That puts a fresh spotlight on whether today’s valuation still lines up with what the company is earning. With investors weighing nuclear expansion plans, long-term power contracts and leadership changes, the core issue is how much of that story is already reflected in the current price. Over the past 3 years, Constellation Energy has delivered a total return of about 101.1%, which raises the..."
+  },
+  {
+   "symbol": "AAPL",
+   "title": "Why Apple Stock Is Set to Deliver Solid Gains in 2027",
+   "link": "https://www.barchart.com/story/news/9299629/why-apple-stock-is-set-to-deliver-solid-gains-in-2027?.tsrc=rss",
+   "published_utc": "2026-12-15T22:05:24Z",
+   "teaser": "Apple appears well-positioned for further growth in 2027, supported by resilient iPhone demand and continued expansion of its Services business."
+  },
+  {
+   "symbol": "UPS",
+   "title": "United Parcel Service (UPS) Stock Moves -1.31%: What You Should Know",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/united-parcel-ups-stock-moves-220004466.html?.tsrc=rss",
+   "published_utc": "2026-12-15T22:00:04Z",
+   "teaser": "United Parcel Service (UPS) closed at $107.17 in the latest trading session, marking a -1.31% move from the prior day."
+  },
+  {
+   "symbol": "MSFT",
+   "title": "Microsoft Issued An Emergency Fix After NASA Cyberattack. Its Shares Still Extend Losses.",
+   "link": "https://www.ibtimes.com/microsoft-emergency-iis-update-ai-assisted-hacks-3810931?.tsrc=rss",
+   "published_utc": "2026-12-15T21:53:50Z",
+   "teaser": "The company said the critical vulnerability was under active exploitation and warned that organizations may need two separate updates to address related flaws."
+  },
+  {
+   "symbol": "SOFI",
+   "title": "SoFi Technologies, Inc. (SOFI) Falls More Steeply Than Broader Market: What Investors Need to Know",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/sofi-technologies-inc-sofi-falls-214505753.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:45:05Z",
+   "teaser": "In the latest trading session, SoFi Technologies, Inc. (SOFI) closed at $12.04, marking a -3.29% move from the previous day."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Tesla (TSLA) Gains As Market Dips: What You Should Know",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/tesla-tsla-gains-market-dips-214504766.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:45:04Z",
+   "teaser": "Tesla (TSLA) closed at $366.22 in the latest trading session, marking a +1.01% move from the prior day."
+  },
+  {
+   "symbol": "AAPL",
+   "title": "Here's Why Apple (AAPL) Fell More Than Broader Market",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/heres-why-apple-aapl-fell-214504432.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:45:04Z",
+   "teaser": "In the latest trading session, Apple (AAPL) closed at $327.68, marking a -1.5% move from the previous day."
+  },
+  {
+   "symbol": "NFLX",
+   "title": "Netflix (NFLX) Dips More Than Broader Market: What You Should Know",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/netflix-nflx-dips-more-broader-214503959.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:45:03Z",
+   "teaser": "Netflix (NFLX) closed the most recent trading day at $58.57, moving 1.41% from the previous trading session."
+  },
+  {
+   "symbol": "MSFT",
+   "title": "Microsoft (MSFT) Stock Moves -1.30%: What You Should Know",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/microsoft-msft-stock-moves-1-214502679.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:45:02Z",
+   "teaser": "Microsoft (MSFT) concluded the recent trading session at $422.62, signifying a -1.3% move from its prior day's close."
+  },
+  {
+   "symbol": "BRK/B",
+   "title": "Combs Dishes on Berkshire Hathaway. He Says Munger Ignored Musk and Won.",
+   "link": "https://finance.yahoo.com/m/63e9ffbe-4403-3a15-af08-f51b6e139d20/combs-dishes-on-berkshire.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:45:00Z",
+   "teaser": "Combs said his first investment at JPMorgan Chase was Anthropic."
+  },
+  {
+   "symbol": "META",
+   "title": "Elon Musk Says the AI Debt Crisis Is ‘Already Here.’ Here’s Why META Stock Is Rising Anyway.",
+   "link": "https://www.barchart.com/story/news/9299044/elon-musk-says-the-ai-debt-crisis-is-already-here-heres-why-meta-stock-is-rising-anyway?.tsrc=rss",
+   "published_utc": "2026-12-15T21:41:34Z",
+   "teaser": "Musk warned that even Meta struggles to borrow for AI, but investors bought the stock anyway, betting its huge ad business can fund the AI race."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Top Research Reports for Amazon, Morgan Stanley & Applied Materials",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/top-research-reports-amazon-morgan-214000257.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:40:00Z",
+   "teaser": "Amazon, Morgan Stanley and Applied Materials offer growth potential, backed by AI demand, expanding wealth management and semiconductor investments."
+  },
+  {
+   "symbol": "AAPL",
+   "title": "Why the creators of Apple iOS Shortcuts left to create OpenAI's Skydive",
+   "link": "https://finance.yahoo.com/video/why-the-creators-of-apple-ios-shortcuts-left-to-create-openais-skydive-213336900.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:33:36Z",
+   "teaser": "\"In The Loop\" host Ejaaz Ahamadeen sits down with Deirdre Bosa to take a closer look at  OpenAI's (OPAI.PVT) Skydive — in particular, its connection to Apple (AAPL)."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Prediction: Amazon Stock Will Be Worth This Much by the End of 2027",
+   "link": "https://www.fool.com/investing/2026/12/15/prediction-amazon-stock-worth-this-much-by-end-2027/?.tsrc=rss",
+   "published_utc": "2026-12-15T21:24:01Z",
+   "teaser": "Investors are understandably waiting for something that isn’t likely to happen. They should start realizing it before the end of next year."
+  },
+  {
+   "symbol": "SOFI",
+   "title": "What Changed BofA’s Mind on SoFi (SOFI)?",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/changed-bofa-mind-sofi-sofi-172055900.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:20:55Z",
+   "teaser": "We just published a list of the 10 Best Affordable Growth Stocks to Buy for the Next 5 Years and SoFi Technologies (NASDAQ:SOFI) ranked 8th on this list. For investors hunting growth at a fair price, the market is offering more of a discount than usual: FactSet’s December 11 report put the S&P 500 at […]"
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Musk Thanks the EU, Which “Voted Overwhelmingly” to Approve FSD. Is Europe Worth $1 Billion a Year to Tesla?",
+   "link": "https://www.tikr.com/blog/musk-thanks-the-eu-which-voted-overwhelmingly-to-approve-fsd-is-europe-worth-1-billion-a-year-to-tesla?ref=yahoofinance&tlnk=yf-261215-jh27r7h3&.tsrc=rss",
+   "published_utc": "2026-12-15T21:20:45Z",
+   "teaser": "Key TakeawaysEU member states voted to approve Tesla’s supervised FSD, and the European Commission plans to adopt its decision in January. To earn $1 billion a year from Europe at €99 a month, Tesla would need about 840,000 paying owners."
+  },
+  {
+   "symbol": "MSFT",
+   "title": "Microsoft Stock Called Oversold After Service Outages",
+   "link": "https://finance.yahoo.com/m/57501c44-f7b4-3111-b457-0a739dc95267/microsoft-stock-called.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:18:56Z",
+   "teaser": "JPMorgan believes the pullback in Microsoft stock after its recent service outages offers an attractive entry point to the software giant."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Is Tesla Stock a Smart Buy After Its Failed SpaceX Merger?",
+   "link": "https://www.fool.com/investing/2026/12/15/is-tesla-stock-a-smart-buy-after-its-failed-spacex-merger/?.tsrc=rss",
+   "published_utc": "2026-12-15T21:15:01Z",
+   "teaser": "Is Tesla stronger as a standalone company?"
+  },
+  {
+   "symbol": "MSFT",
+   "title": "Microsoft Copilot hits 80M weekly users, more than doubling YoY",
+   "link": "https://finance.yahoo.com/technology/ai/articles/microsoft-copilot-hits-80m-weekly-211322614.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:13:22Z",
+   "teaser": "Investing.com -- Microsoft Copilot now has more than 80 million commercial weekly active users, more than double the number from a year ago, according to a Bloomberg report Tuesday citing an executive who spoke at an internal company meeting Tuesday."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Tesla Becomes First Carmaker To Win EU Approval For Self-Driving Software",
+   "link": "https://finance.yahoo.com/m/c4b87f47-b6d4-39f4-a79f-dba935b041bb/tesla-becomes-first-carmaker.html?.tsrc=rss",
+   "published_utc": "2026-12-15T21:01:50Z",
+   "teaser": "Tesla stock rose as much as 4.5% as it became the first car company to win EU-wide approval for a driver-assistance program."
+  },
+  {
+   "symbol": "AAPL",
+   "title": "Franklin Templeton Grew Its 13F Portfolio 2.5% to $474 Billion, With Microsoft, Apple and Nvidia on Top",
+   "link": "https://247wallst.com/investing/2026/12/15/franklin-templeton-grew-its-13f-portfolio-2-5-to-474-billion-with-microsoft-apple-and-nvidia-on-top/?.tsrc=rss",
+   "published_utc": "2026-12-15T20:53:50Z",
+   "teaser": "One of the world's biggest fund managers just revealed what it holds, and the top spots belong to three tech giants with very different stories. One is down a third this year, while another faces a leadership shake-up and a board investigation."
+  },
+  {
+   "symbol": "CEG",
+   "title": "Constellation Energy Is Down 36% in 2026 Despite a 66% Earnings Jump: Sell, or Load Up?",
+   "link": "https://www.tikr.com/blog/constellation-energy-is-down-36-in-2026-despite-a-66-earnings-jump-sell-or-load-up?ref=yahoofinance&tlnk=yf-261215-4m63xr2c&.tsrc=rss",
+   "published_utc": "2026-12-15T20:36:10Z",
+   "teaser": "Key TakeawaysConstellation Energy is down 35. 6% this year and hit a 52-week low last week, even after a third-quarter beat and a second guidance raise."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Tesla CEO Elon Musk Eyes FSD Approval In UK By Q1 2027 After EU Greenlight",
+   "link": "https://stocktwits.com/news-articles/markets/equity/tesla-ceo-elon-musk-eyes-fsd-approval-in-uk-by-q1-2027-after-eu-greenlight/cN5yXA7RabD?.tsrc=rss",
+   "published_utc": "2026-12-15T20:19:30Z",
+   "teaser": "In a reply on X, Musk responded to a British customer expecting delivery of a new vehicle in late February or early March by stating that the system would “probably” be approved in the UK by then."
+  },
+  {
+   "symbol": "META",
+   "title": "Chamath: AI Builders That Aren’t Meta or Google Will “Pay Massively” for Buildout Funding. So Where Does That Leave Oracle?",
+   "link": "https://www.tikr.com/blog/chamath-ai-builders-that-arent-meta-or-google-will-pay-massively-for-buildout-funding-so-where-does-that-leave-oracle?ref=yahoofinance&tlnk=yf-261215-m429qjjg&.tsrc=rss",
+   "published_utc": "2026-12-15T20:03:25Z",
+   "teaser": "Key TakeawaysElon Musk argued on X that AI builders struggle to borrow even when they’re investment grade with cash from other businesses, and Chamath Palihapitiya said everyone but Meta and Google will “pay massively through their nose. ”Oracle fits that test, yet its free cash flow was negative $23."
+  },
+  {
+   "symbol": "META",
+   "title": "Meta’s Muse AI Agent Is Gaining Traction—Why Europe Could Be Where It Pays Off",
+   "link": "https://www.marketbeat.com/articles/metas-muse-ai-agent-is-gaining-tractionwhy-europe-could-be-where-it-pays-off/?utm_source=yahoofinance&utm_medium=yahoofinance&.tsrc=rss",
+   "published_utc": "2026-12-15T20:00:00Z",
+   "teaser": "Meta Platforms has expanded its Muse AI agent into Europe, its second-largest revenue region, aiming to boost adoption and scale the product's e-commerce monetization profitably."
+  },
+  {
+   "symbol": "BRK/B",
+   "title": "Warren Buffett Earmarks Millions for Berkshire Hathaway Employees",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/warren-buffett-earmarks-millions-berkshire-195408532.html?.tsrc=rss",
+   "published_utc": "2026-12-15T19:54:08Z",
+   "teaser": "The legendary investor's will rewards longtime employees while directing most of his fortune toward philanthropy."
+  },
+  {
+   "symbol": "NFLX",
+   "title": "Netflix Stocks Fall 1.59% as Selling Continues After Jefferies Trims Target to $80",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/netflix-stocks-fall-1-59-195152210.html?.tsrc=rss",
+   "published_utc": "2026-12-15T19:51:52Z",
+   "teaser": "Jefferies kept its Buy rating but flagged a changing internet landscape; shares lost 4% on Monday."
+  },
+  {
+   "symbol": "NFLX",
+   "title": "Netflix subscribers reveal what they’ll do if prices rise $3",
+   "link": "https://www.thestreet.com/entertainment/netflix-subscribers-reveal-what-theyll-do-if-prices-rise-3?.tsrc=rss",
+   "published_utc": "2026-12-15T19:47:00Z",
+   "teaser": "A Wall Street survey just tested your next Netflix bill, and the answer hints at when it could arrive."
+  },
+  {
+   "symbol": "BRK/B",
+   "title": "One in every 11 Coke cans goes back to Berkshire. Today, Coke cut it a $212 million check—a week after appointing Warren Buffett’s son to its board",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/one-every-11-coke-cans-194559157.html?.tsrc=rss",
+   "published_utc": "2026-12-15T19:45:59Z",
+   "teaser": "Berkshire collected 53 cents on each of its 400 million Coke shares, a payout that adds up to $848 million this year."
+  },
+  {
+   "symbol": "META",
+   "title": "JPMorgan Loves Meta Stock for 2027. Muse Could Make It Even More Attractive.",
+   "link": "https://www.barchart.com/story/news/9297100/jpmorgan-loves-meta-stock-for-2027-muse-could-make-it-even-more-attractive?.tsrc=rss",
+   "published_utc": "2026-12-15T19:40:32Z",
+   "teaser": "Meta's strategy of giving away personal AI assistants and charging for additional computing power could help the company build a multibillion-dollar subscription business and reduce its dependence on advertising."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Tesla gets approval for cars to go hands-free in Europe, a big win as it tries to revive sales there",
+   "link": "https://finance.yahoo.com/technology/articles/tesla-gets-approval-cars-hands-193913227.html?.tsrc=rss",
+   "published_utc": "2026-12-15T19:39:13Z",
+   "teaser": "NEW YORK (AP) — Elon Musk's car company received approval from European regulators for hands-free driving on the continent, a significant if delayed victory in the billionaire's efforts to revive sales.Regulators from the European Union on Tuesday voted to allow Tesla to start selling its so-called self-driving software in 27 member states."
+  },
+  {
+   "symbol": "NFLX",
+   "title": "Real Estate Mogul Ryan Serhant Took His Reality Show \"Owning Manhattan\" Off Netflix. Does This Suggest a Deeper Problem for the Streaming Stock?",
+   "link": "https://www.fool.com/investing/2026/12/15/real-estate-mogul-ryan-serhant-took-his-reality-show-owning-manhattan-off-netflix-does-this-suggest-a-deeper-problem-for-the-streaming-stock/?.tsrc=rss",
+   "published_utc": "2026-12-15T19:20:02Z",
+   "teaser": "Ryan Serhant is currently releasing the third season of \"Owning Manhattan\" on Meta's platforms, such as Instagram and Facebook."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron earnings outlook holds despite weaker memory price forecasts",
+   "link": "https://www.proactiveinvestors.com/companies/news/1103617/micron-earnings-outlook-holds-despite-weaker-memory-price-forecasts-1103617.html?.tsrc=rss",
+   "published_utc": "2026-12-15T19:16:00Z",
+   "teaser": "Micron Technology Inc (NASDAQ:MU) high-bandwidth memory (HBM) prices will nearly double in 2027, Baird estimates, helping preserve the chipmaker's annual earnings forecasts even as the broker cuts its outlook for other memory prices. Baird now expects average selling prices for DRAM, excluding..."
+  },
+  {
+   "symbol": "BRK/B",
+   "title": "Why Berkshire Hathaway Owns Alphabet, and Whether You Should, Too",
+   "link": "https://www.fool.com/investing/2026/12/15/why-berkshire-hathaway-owns-alphabet-and-whether-you-should-too/?.tsrc=rss",
+   "published_utc": "2026-12-15T19:12:02Z",
+   "teaser": "The conglomerate grew its stake in Alphabet into one of its largest equity positions during the last few years of Warren Buffett's life."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Tesla’s Self-Driving Win in Europe Is a Big Win for the Stock",
+   "link": "https://finance.yahoo.com/m/62d54d88-d520-38c5-8bcf-21bbdb2bebbe/tesla%E2%80%99s-self-driving-win-in.html?.tsrc=rss",
+   "published_utc": "2026-12-15T19:08:00Z",
+   "teaser": "The European Union voted to allow Tesla’s subscription-based driver assistance product in Europe."
+  },
+  {
+   "symbol": "AMD",
+   "title": "AMD Is Up 97% This Year but Has Tumbled 21% in the Past Month. Can AMD Stock Climb to $500 Before the End of 2027?",
+   "link": "https://247wallst.com/investing/2026/12/15/amd-is-up-97-this-year-but-has-tumbled-21-in-the-past-month-can-amd-stock-climb-to-500-before-the-end-of-2027/?.tsrc=rss",
+   "published_utc": "2026-12-15T19:02:25Z",
+   "teaser": "AMD handed back a big chunk of its blockbuster rally in just weeks, while its biggest rivals told very different stories. Whether the Helios rack ramp can rebuild the momentum depends on a handful of milestones that investors are only starting to weigh."
+  },
+  {
+   "symbol": "AAPL",
+   "title": "Apple Stocks Move Lower While First Houston-Built Mac Minis Ship",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/apple-stocks-move-lower-while-190104217.html?.tsrc=rss",
+   "published_utc": "2026-12-15T19:01:04Z",
+   "teaser": "Apple also put a number on Texas: more than $60 billion of investment between 2025 and 2028."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron Stocks Rise 2.23% as Chipmakers Rebound Ahead of Thursday's Earnings Report",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/micron-stocks-rise-2-23-185620098.html?.tsrc=rss",
+   "published_utc": "2026-12-15T18:56:20Z",
+   "teaser": "Baird kept its Outperform rating and $1,520 target two days before fiscal first-quarter results."
+  },
+  {
+   "symbol": "AMD",
+   "title": "AMD Stocks Move Lower After Bank of America Cuts Target to $550",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/amd-stocks-move-lower-bank-185231725.html?.tsrc=rss",
+   "published_utc": "2026-12-15T18:52:31Z",
+   "teaser": "Rosenblatt still sees $700 and 80%-plus revenue growth by 2027, leaving a $150 gap between two Buy ratings."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron At Four Times Earnings Is Still A Buy",
+   "link": "https://cdn.jwplayer.com/previews/dl3umH6B?.tsrc=rss",
+   "published_utc": "2026-12-15T18:37:17Z",
+   "teaser": "Mark Gibbens, CIO of Gibbens Capital Management, sees opportunity in beaten-down AI stocks, though his choices carry different risks."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Michael Burry doubles down on BYD as Tesla faces new questions",
+   "link": "https://www.thestreet.com/investing/stocks/michael-burry-doubles-down-on-byd-as-tesla-faces-new-questions?.tsrc=rss",
+   "published_utc": "2026-12-15T18:33:00Z",
+   "teaser": "Burry has spent months questioning expensive stocks. His latest automotive call adds another dimension."
+  },
+  {
+   "symbol": "MU",
+   "title": "Why Micron Stock Keeps Going Up",
+   "link": "https://www.fool.com/investing/2026/12/15/why-micron-is-gaining-again/?.tsrc=rss",
+   "published_utc": "2026-12-15T18:27:01Z",
+   "teaser": "Micron Technology stock is climbing ahead of Thursday's earnings."
+  },
+  {
+   "symbol": "AAPL",
+   "title": "What Is Apple (AAPL) Planning With Six IPhones, Smart Glasses And Houston Assembly?",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/apple-aapl-planning-six-iphones-180740240.html?.tsrc=rss",
+   "published_utc": "2026-12-15T18:07:40Z",
+   "teaser": "Apple (NasdaqGS:AAPL) is planning a 2027 product cycle that includes six new iPhone models, its largest iPhone lineup so far. The 2027 roadmap also includes Apple's first smart glasses, marking the company's entry into a new hardware category. Apple intends to start Mac mini assembly in Houston, adding a new US manufacturing site to its hardware footprint. These 2027 iPhone plans and the move to Houston Mac mini assembly sit alongside other shifts our research has highlighted. We have also..."
+  },
+  {
+   "symbol": "AAPL",
+   "title": "RoyaLand (RLNDF) Extends Its Mobile Lineup on Apple Devices With Regalia: Crazy 8 Card Game",
+   "link": "https://finance.yahoo.com/technology/articles/royaland-rlndf-extends-mobile-lineup-180000790.html?.tsrc=rss",
+   "published_utc": "2026-12-15T18:00:00Z",
+   "teaser": "In-game image 1 In-game image 1 In-game image 2 In-game image 2 In-game image 3 In-game image 3 Naples, Italy and Hamilton, Bermuda, Dec. 15, 2026 (GLOBE NEWSWIRE) -- The RoyaLand Company Ltd. (the “Company” or “RoyaLand”) (OTCQB: RLNDF), a Bermuda holding company focused on creating immersive, fantasy-based royalty-themed games and growing its Italian professional football club Savoia 1908 FC (“Savoia” or the “Club”), today announced that its free to play card game Regalia: Crazy 8 Card Game is"
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron Just Unlocked a $35 Billion Buyback Days Before December 17 Earnings",
+   "link": "https://247wallst.com/investing/2026/12/15/micron-just-unlocked-a-35-billion-buyback-days-before-december-17-earnings/?.tsrc=rss",
+   "published_utc": "2026-12-15T17:45:05Z",
+   "teaser": "A two-year restriction just expired, and Micron suddenly has room to buy back a slice of its own stock while shares sit well below their June peak. One investor explains why every dip sends him back to buy more."
+  },
+  {
+   "symbol": "MU",
+   "title": "Memory Prices Backing “90% Gross Margins” Aren’t Sustainable, per SemiAnalysis. Micron and Sandisk Owners Should Plan for Less",
+   "link": "https://www.tikr.com/blog/memory-prices-backing-90-gross-margins-arent-sustainable-per-semianalysis-micron-and-sandisk-owners-should-plan-for-less?ref=yahoofinance&tlnk=yf-261215-v9wm74jf&.tsrc=rss",
+   "published_utc": "2026-12-15T17:27:02Z",
+   "teaser": "Key TakeawaysSemiAnalysis warned on Dec. 10 that memory prices high enough to support 90% gross margins can’t last, and Micron’s Dec."
+  },
+  {
+   "symbol": "CAT",
+   "title": "Zacks Industry Outlook Highlights Caterpillar, Astec Industries, Hyster-Yale and Komatsu",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/zacks-industry-outlook-highlights-caterpillar-172300885.html?.tsrc=rss",
+   "published_utc": "2026-12-15T17:23:00Z",
+   "teaser": "CAT, ASTE, HY and KMTUY are positioned to benefit from infrastructure spending, data center expansion and mining demand despite rising industry costs."
+  },
+  {
+   "symbol": "AMD",
+   "title": "Advanced Micro Devices (AMD): Why BofA Kept Its Buy After a Cut",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/advanced-micro-devices-amd-why-172041953.html?.tsrc=rss",
+   "published_utc": "2026-12-15T17:20:41Z",
+   "teaser": "We just published a list of the 12 Stocks That Will Go to the Moon According to Reddit and Advanced Micro Devices, Inc. (NASDAQ:AMD) ranked 8th on this list. Retail investors now account for at least 20% of average daily U.S. stock trading volume, roughly double their share before the pandemic, according to the CFA […]"
+  },
+  {
+   "symbol": "NFLX",
+   "title": "Why Jefferies Urges Selectivity on Netflix (NFLX)",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/why-jefferies-urges-selectivity-netflix-172036396.html?.tsrc=rss",
+   "published_utc": "2026-12-15T17:20:36Z",
+   "teaser": "We just published a list of the 12 Stocks That Will Go to the Moon According to Reddit and Netflix, Inc. (NASDAQ:NFLX) ranked 11th on this list. Retail investors now account for at least 20% of average daily U.S. stock trading volume, roughly double their share before the pandemic, according to the CFA Institute Research […]"
+  },
+  {
+   "symbol": "SOFI",
+   "title": "SoFi Technologies (SOFI) Expands Emergency Loans And Savings Push, Is It Still Below Fair Value?",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/sofi-technologies-sofi-expands-emergency-171056381.html?.tsrc=rss",
+   "published_utc": "2026-12-15T17:10:56Z",
+   "teaser": "Recent headlines around SoFi Technologies (SOFI) focus on two products that speak directly to this market moment. High-yield savings accounts tied to rising rates and new unsecured personal emergency loans for unemployed borrowers are shaping the conversation. Despite the product headlines, SoFi Technologies has been under pressure, with the 30-day share price return down 19.26% and the year-to-date share price return down 54.66%, while the 3-year total shareholder return of 28.88% points to..."
+  },
+  {
+   "symbol": "NFLX",
+   "title": "Netflix “Makes Triple the Amount in Profit” Disney Makes From Streaming, per Josh Brown. Can Disney Close the Gap?",
+   "link": "https://www.tikr.com/blog/netflix-makes-triple-the-amount-in-profit-disney-makes-from-streaming-per-josh-brown-can-disney-close-the-gap?ref=yahoofinance&tlnk=yf-261215-g2p3ch39&.tsrc=rss",
+   "published_utc": "2026-12-15T16:42:31Z",
+   "teaser": "Key TakeawaysNetflix reportedly won U. S."
+  },
+  {
+   "symbol": "CAT",
+   "title": "Caterpillar vs. Komatsu: Which Heavy Equipment Stock is the Better Buy?",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/caterpillar-vs-komatsu-heavy-equipment-163900225.html?.tsrc=rss",
+   "published_utc": "2026-12-15T16:39:00Z",
+   "teaser": "CAT's stronger earnings outlook and record backlog give it an edge, while KMTUY trades at a lower valuation."
+  },
+  {
+   "symbol": "AMD",
+   "title": "Clinical Breakthrough in Wet AMD Drives Kodiak Sciences’ (KOD) Q3 Outperformance",
+   "link": "https://finance.yahoo.com/healthcare/articles/clinical-breakthrough-wet-amd-drives-160627277.html?.tsrc=rss",
+   "published_utc": "2026-12-15T16:06:27Z",
+   "teaser": "Polen Capital, an investment management company, released its Q3 2026 investor letter for its “5Perspectives Ultra-Small Growth Strategy”. The letter can be downloaded here. In Q3 2026, the composite returned -17.05% net of fees (-16.94% gross), underperforming the Russell Microcap Growth Index’s -12.15% return. Despite the quarterly pullback, long-term performance remains strong, including 18.26% YTD […]"
+  },
+  {
+   "symbol": "BRK/B",
+   "title": "Greg Abel's First Year Running Berkshire Hathaway Is Almost Over. 3 Things to Watch in 2027.",
+   "link": "https://www.fool.com/investing/2026/12/15/greg-abel-s-first-year-running-berkshire-hathaway-is-almost-over-3-things-to-watch-in-2027/?.tsrc=rss",
+   "published_utc": "2026-12-15T15:35:02Z",
+   "teaser": "Berkshire's new CEO has been busier than many expected. Here's how I'd grade his first year and what I'm watching next."
+  },
+  {
+   "symbol": "AMD",
+   "title": "AI Leadership Shake Up Might Change The Case For Investing In AMD Stock",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/ai-leadership-shake-might-change-151013446.html?.tsrc=rss",
+   "published_utc": "2026-12-15T15:10:13Z",
+   "teaser": "Advanced Micro Devices is reshaping its AI and data center push through new alliances such as Sabi’s brain AI interface project on Ryzen AI, expanded HPE Helios agentic AI racks powered by 6th Gen EPYC, and client benchmarks on Instinct MI350X GPUs, alongside a wide executive reorganization focused on AI platforms. The mix of AI demand, long-term Helios GPU contracts, consumer neurotech experiments, and a new leadership structure centered on Mark Papermaster and Dr. Fei-Fei Li gives..."
   },
   {
    "symbol": "AMD",
@@ -60,88 +648,11 @@
    "teaser": "Data center GPUs held 93.11% of 2025 revenue and training 52.33%, while inference and edge GPUs grow faster as enterprises fine-tune models and deploy AI in production.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"AI GPU Chip - Market Share Analysis, Industry Trends & Statistics, Growth Forecasts (2026-2031)\" has been added to ResearchAndMarkets.com's offering. Global AI GPU Chip Market to Reach USD 621.7 Billion by 2031, Growing at 16.60% CAGR The global AI GPU chip market is expected to grow from"
   },
   {
-   "symbol": "TSLA",
-   "title": "Tesla Rises 4% on Long-Awaited EU Assisted Driving Approval: “The Software Is Ready to Go”",
-   "link": "https://www.tikr.com/blog/tesla-rises-4-on-long-awaited-eu-assisted-driving-approval-the-software-is-ready-to-go?ref=yahoofinance&tlnk=yf-261215-xcw72gpc&.tsrc=rss",
-   "published_utc": "2026-12-15T15:01:10Z",
-   "teaser": "Key TakeawaysTesla shares rose 4% after EU member states voted to approve its Assisted Driving system in all 27 countries. The rollout waits on a European Commission decision expected in January."
-  },
-  {
-   "symbol": "MU",
-   "title": "HBM for AI GPUs Market Forecast to Grow from $12.56 Billion (2026) to $46.82 Billion by 2031, Profiling SK hynix, Samsung Electronics, Micron & 21 Other Key Players",
-   "link": "https://finance.yahoo.com/technology/ai/articles/hbm-ai-gpus-market-forecast-150100492.html?.tsrc=rss",
-   "published_utc": "2026-12-15T15:01:00Z",
-   "teaser": "HBM3e held 58.67% of 2025 revenue while HBM4 and stacks above 128 GB grow fastest, as AI accelerators demand more memory bandwidth; North America accounts for 52.43%.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"HBM for AI GPUs - Market Share Analysis, Industry Trends & Statistics, Growth Forecasts (2026-2031)\" has been added to ResearchAndMarkets.com's offering. HBM for AI GPUs Market to Reach USD 46.82 Billion by 2031 as AI Memory Demand Accelerates The global HBM for AI GPUs market is expected t"
-  },
-  {
    "symbol": "AMD",
    "title": "Generative AI GPU Market Forecast to Grow from $101.97 Billion (2026) to $214.22 Billion by 2031, Profiling NVIDIA, AMD, Intel & 18 Other Key Players",
    "link": "https://finance.yahoo.com/technology/ai/articles/generative-ai-gpu-market-forecast-150000569.html?.tsrc=rss",
    "published_utc": "2026-12-15T15:00:00Z",
    "teaser": "Cloud held 74.19% of 2025 revenue and training 64.88%, while on-premise deployment and inference grow fastest as enterprises scale private generative AI infrastructure.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Generative AI GPU - Market Share Analysis, Industry Trends & Statistics, Growth Forecasts (2026-2031)\" has been added to ResearchAndMarkets.com's offering. Generative AI GPU Market to Reach USD 214.22 Billion by 2031 The global generative AI GPU market is projected to grow from USD 87.63"
-  },
-  {
-   "symbol": "AAPL",
-   "title": "Apple Has $137 Billion It Doesn’t Need",
-   "link": "https://247wallst.com/investing/2026/12/15/apple-has-137-billion-it-doesnt-need/?.tsrc=rss",
-   "published_utc": "2026-12-15T14:58:59Z",
-   "teaser": "Berkshire Hathaway (NYSE: BRK-A) has about $370 billion in cash and securities that it isn't using to buy anything of substance. Investors believe the company may wait for a market sell-off to buy stocks it likes “cheap.” Berkshire isn’t saying. No companies have that much cash. However, Apple (NASDAQ: AAPL) has $137 billion of cash […]"
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Tesla Becomes First Carmaker To Win EU Approval For Self-Driving Software",
-   "link": "https://finance.yahoo.com/m/c4b87f47-b6d4-39f4-a79f-dba935b041bb/tesla-becomes-first-carmaker.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:57:20Z",
-   "teaser": "Tesla stock rose about 4% as it became the first car company to win EU-wide approval for a driver-assistance program."
-  },
-  {
-   "symbol": "MSFT",
-   "title": "Accelerating Azure Growth and Copilot Adoption Powered Microsoft Corporation (MSFT) in Q3",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/accelerating-azure-growth-copilot-adoption-145615748.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:56:15Z",
-   "teaser": "Brown Advisory, an investment management company, released its third-quarter 2026 investor letter for “Brown Advisory Large-Cap Growth Strategy.” The letter can be downloaded here. The Strategy outperformed its benchmark during the quarter, returning 3.2%, net of fees, compared to the Russell 1000® Growth Index, which returned 0.9%. On a YTD basis, the strategy continues to […]"
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Jim Cramer Says He’d ‘Much Rather Own SpaceX’ Than Tesla. Today Tesla Is Rising 4% After EU States Voted to Approve Its Assisted Driving System",
-   "link": "https://247wallst.com/investing/2026/12/15/jim-cramer-says-hed-much-rather-own-spacex-than-tesla-today-tesla-is-rising-4-after-eu-states-voted-to-approve-its-assisted-driving-system/?.tsrc=rss",
-   "published_utc": "2026-12-15T14:55:41Z",
-   "teaser": "Jim Cramer picked a side in the Musk rivalry on TV, and within hours Europe handed Tesla a win he never saw coming. Can a regulatory breakthrough outweigh a valuation that worries Wall Street's loudest bull?"
-  },
-  {
-   "symbol": "NVDA",
-   "title": "U.S. Electronic Components and Semiconductor Manufacturing Industry Forecast to Reach $225.9 Billion by 2033, Profiling NVIDIA, Intel, Qualcomm & 17 Other Key Players",
-   "link": "https://finance.yahoo.com/technology/articles/u-electronic-components-semiconductor-manufacturing-145100230.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:51:00Z",
-   "teaser": "Report benchmarks industry revenue, EBITDA, operating ratios and sales per employee against all U.S. industries, with financial profiles of leading companies including Micron, AMD and Texas Instruments.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Electronic Components, Semiconductors, Chips, Microprocessors and Circuit Boards Manufacturing (U.S.) Financial Analysis, Market Size & Benchmarks, Revenue Forecasts to 2033. P&L, KPIs, EBITDA, NAIC 334410\" has been added to ResearchAndMarkets.com's offer"
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Oracle Just Delivered Great News for Nvidia",
-   "link": "https://www.fool.com/investing/2026/12/15/oracle-just-delivered-great-news-for-nvidia/?.tsrc=rss",
-   "published_utc": "2026-12-15T14:50:02Z",
-   "teaser": "AI demand continues to outstrip supply."
-  },
-  {
-   "symbol": "MSFT",
-   "title": "Generative AI in Healthcare Market Forecast to Grow from $3.3 Billion (2025) to $28.3 Billion by 2032, Profiling Microsoft, Google Cloud, AWS & 7 Other Key Players",
-   "link": "https://finance.yahoo.com/healthcare/articles/generative-ai-healthcare-market-forecast-144800829.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:48:00Z",
-   "teaser": "Solutions are forecast to reach $15.8 billion by 2032 and services grow at 38.1% a year, as generative AI spreads across medical imaging, drug discovery and clinical workflows.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Generative AI in Healthcare - Global Strategic Business Report 2026\" has been added to ResearchAndMarkets.com's offering. Generative AI in Healthcare Market to Reach US$28.3 Billion by 2032 The global generative AI in healthcare market was valued at US$3.3 billion in 2025 and is p"
-  },
-  {
-   "symbol": "MSFT",
-   "title": "Mobile Threat Defense Market Forecast to Grow from $3.4 Billion (2025) to $16.1 Billion by 2032, Profiling Microsoft, Check Point, Zimperium & 7 Other Key Players",
-   "link": "https://finance.yahoo.com/technology/ai/articles/mobile-threat-defense-market-forecast-144700693.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:47:00Z",
-   "teaser": "Mobile threat defense software is forecast to reach $9.8 billion by 2032 while services grow faster at 26.3% a year, as BYOD, hybrid work and mobile cyberattacks drive demand.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Mobile Threat Defense - Global Strategic Business Report 2026\" has been added to ResearchAndMarkets.com's offering. Global Mobile Threat Defense Market Forecast to Reach US$16.1 Billion by 2032 The global mobile threat defense market was valued at US$3.4 billion in 2025 and is proj"
-  },
-  {
-   "symbol": "MSFT",
-   "title": "AI in Patient Engagement Market Forecast to Grow from $8.6 Billion (2025) to $30 Billion by 2032, Profiling Microsoft, Innovaccer, Health Catalyst & 7 Other Key Players",
-   "link": "https://finance.yahoo.com/healthcare/articles/ai-patient-engagement-market-forecast-144600515.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:46:00Z",
-   "teaser": "Cloud-based delivery is forecast to reach $24.6 billion by 2032, as chatbots, predictive analytics and telemedicine reshape patient communication and treatment adherence.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"AI in Patient Engagement - Global Strategic Business Report 2026\" has been added to ResearchAndMarkets.com's offering. Global AI in Patient Engagement Market to Reach US$30 Billion by 2032 The global artificial intelligence (AI) in patient engagement market was valued at US$8.6 billion"
   },
   {
    "symbol": "AMD",
@@ -151,74 +662,11 @@
    "teaser": "Large-scale model training, real-time inference and specialized AI accelerators are driving demand, with North America the largest region in 2025 and Asia-Pacific the fastest growing.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Artificial Intelligence (AI) Accelerated High Performance Computing Platforms Market Global Report 2026\" has been added to ResearchAndMarkets.com's offering. Artificial Intelligence Accelerated High-Performance Computing Platforms Market to Reach $125.06 Billion by 2030 The"
   },
   {
-   "symbol": "GOOGL",
-   "title": "Email Load Reduction AI Market Forecast to Grow from $2.66 Billion (2026) to $6.95 Billion by 2030, Profiling Microsoft, Google, Abnormal Security & 17 Other Key Players",
-   "link": "https://finance.yahoo.com/technology/ai/articles/email-load-reduction-ai-market-143800881.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:38:00Z",
-   "teaser": "AI prioritization, message summaries and automated sorting are helping hybrid workers manage inbox overload, with North America the largest region in 2025.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Email Load Reduction Artificial Intelligence (AI) Market Report 2026\" has been added to ResearchAndMarkets.com's offering. Email Load Reduction Artificial Intelligence Market to Reach $6.95 Billion by 2030 as Hybrid Work Accelerates AI Adoption The global email load reduction artificial intelligence ("
-  },
-  {
-   "symbol": "NVDA",
-   "title": "I’m 70 Years Old And Buying Nvidia",
-   "link": "https://247wallst.com/investing/2026/12/15/im-70-years-old-and-buying-nvidia/?.tsrc=rss",
-   "published_utc": "2026-12-15T14:37:26Z",
-   "teaser": "Social Security falls short, his portfolio runs out at 82, and his father just turned 96. One septuagenarian explains why retirement math, inflation fears, and a stock down 40% add up to a single high-stakes bet on a backlog."
-  },
-  {
    "symbol": "AMD",
    "title": "AI Supercomputer Market Outlook Report 2026-2030 | Capitalize on 20.8% CAGR Against NVIDIA, AMD, Google, AWS and Cerebras",
    "link": "https://finance.yahoo.com/technology/ai/articles/ai-supercomputer-market-outlook-report-143700602.html?.tsrc=rss",
    "published_utc": "2026-12-15T14:37:00Z",
    "teaser": "Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Artificial Intelligence (AI) Supercomputer Market Global Report 2026\" has been added to ResearchAndMarkets.com's offering. The global artificial intelligence (AI) supercomputer market is experiencing exponential growth as organizations expand their use of high-performance computing for generative AI, scientific research, advanced analytics and other data-intensive workloads. The market is projected to grow from $2.37 billion in 2025 to $2.86 billion in"
-  },
-  {
-   "symbol": "AMZN",
-   "title": "Buy Amazon Stock Now, Or Wait For The Cash?",
-   "link": "https://www.trefis.com/stock/amzn/articles/634952/buy-amazon-stock-now-or-wait-for-the-cash/2026-12-15?.tsrc=rss",
-   "published_utc": "2026-12-15T14:34:19Z",
-   "teaser": "If you're thinking about buying Amazon stock, look at the cash before you look at the profit. Over the 12 months through September, Amazon spent about $1.28 on property and equipment for every $1 of cash its operations brought in. Its AI build-out is part of that bill, and it expects to spend meaningfully more in 2027. We don't think that makes the stock an obvious buy today. It can still work out well, but you'd be paying now for cash that has to come later."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Tech’s P/E Has Been “Cut in Half From 32 to 16,” per Schwab’s Liz Ann Sonders. Time to Buy Nvidia?",
-   "link": "https://www.tikr.com/blog/is-nvidia-stock-a-buy-tech-forward-pe?ref=yahoofinance&tlnk=yf-261215-v6j76qqc&.tsrc=rss",
-   "published_utc": "2026-12-15T14:31:03Z",
-   "teaser": "Key TakeawaysSchwab’s Liz Ann Sonders said tech’s forward P/E has been cut in half over the past year, to 16x from 32x, below the S&P 500’s 17x. Nvidia (NVDA:NASDAQ) has fallen to 8."
-  },
-  {
-   "symbol": "MU",
-   "title": "SK Hynix Says DRAM and HBM Are Booked Through 2029. Micron’s Order Book Looks Short Next to That",
-   "link": "https://www.tikr.com/blog/sk-hynix-vs-micron-dram-hbm-booked-through-2029?ref=yahoofinance&tlnk=yf-261215-j8j66wx2&.tsrc=rss",
-   "published_utc": "2026-12-15T14:31:00Z",
-   "teaser": "Key TakeawaysSK hynix (SKHY:NASDAQ) says its DRAM and HBM capacity is committed through 2029, two years past the 2027 that Micron says is 75% sold out. Micron Technology (MU:NASDAQ)‘s newer customer agreements run to 2031 and beyond, so most of the gap comes from how each company describes its bookings."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Jim Cramer: Wall Street “Simply Doesn’t Trust Nvidia Anymore”",
-   "link": "https://247wallst.com/investing/2026/12/15/jim-cramer-wall-street-simply-doesnt-trust-nvidia-anymore/?.tsrc=rss",
-   "published_utc": "2026-12-15T14:27:44Z",
-   "teaser": "Revenue more than doubled, yet the stock trades like a business in decline. Cramer's fairy-tale theory of Goldilocks investors explains why Nvidia keeps landing in the wrong bowl, and what could win back the people who set prices."
-  },
-  {
-   "symbol": "MSFT",
-   "title": "Enterprise Reporting and Query Market Forecast to Grow from $11 Billion (2026) to $16.43 Billion by 2030, Profiling Microsoft, SAP, Qlik & 17 Other Key Players",
-   "link": "https://finance.yahoo.com/technology/articles/enterprise-reporting-query-market-forecast-142600222.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:26:00Z",
-   "teaser": "Self-service analytics, natural language queries and embedded reporting are driving adoption, with North America the largest region in 2025 and Asia-Pacific the fastest growing.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Enterprise Reporting and Query Market Report 2026\" has been added to ResearchAndMarkets.com's offering. Enterprise Reporting and Query Market to Reach $16.43 Billion by 2030 as AI-Powered Analytics Accelerate The global enterprise reporting and query market is projected to expand"
-  },
-  {
-   "symbol": "MSFT",
-   "title": "Enterprise Technology and Services Market Forecast to Grow from $1.47 Trillion (2026) to $2.07 Trillion by 2030, Profiling Microsoft, IBM, Accenture & 25 Other Key Players",
-   "link": "https://finance.yahoo.com/technology/articles/enterprise-technology-services-market-forecast-142500347.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:25:00Z",
-   "teaser": "Hybrid cloud, zero-trust security and AI-powered enterprise applications are driving growth, with North America the largest region in 2025 and Asia-Pacific the fastest growing.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"Enterprise Technology and Services Market Report 2026\" has been added to ResearchAndMarkets.com's offering. Enterprise Technology and Services Market to Reach $2.07 Trillion by 2030 as Digital Transformation Accelerates The global enterprise technology and services market is exper"
-  },
-  {
-   "symbol": "MU",
-   "title": "‘You Could Do Worse Than Paying 4 Times Next Year’s Earnings,’ Says Jim Cramer. Micron Has Jumped 12% in a Week, but Omdia Now Sees DRAM Prices Falling in 2028",
-   "link": "https://247wallst.com/investing/2026/12/15/you-could-do-worse-than-paying-4-times-next-years-earnings-says-jim-cramer-micron-has-jumped-12-in-a-week-but-omdia-now-sees-dram-prices-falling-in-2028/?.tsrc=rss",
-   "published_utc": "2026-12-15T14:21:09Z",
-   "teaser": "Jim Cramer says Micron's valuation looks like a bargain while a research firm sketches a future where the memory windfall reverses. Rivals disagree on how long the shortage lasts, and the gap could decide who profits next."
   },
   {
    "symbol": "AMD",
@@ -228,67 +676,11 @@
    "teaser": "Edge processing, local AI inference and modular system designs are expanding the use of compact boards in industrial automation, transportation and healthcare equipment.Dublin, Dec. 15, 2026 (GLOBE NEWSWIRE) -- \"SFF Board Market - Global Forecast 2026-2032\" has been added to ResearchAndMarkets.com's offering. The small form factor (SFF) board market research report provides an in-depth assessment of compact computing and control platforms designed for demanding, space-constrained applications. I"
   },
   {
-   "symbol": "AMZN",
-   "title": "$10,000 in Amazon Stock vs. $10,000 in Eli Lilly: Which Could Be Worth More by 2030?",
-   "link": "https://247wallst.com/investing/2026/12/15/10000-in-amazon-stock-vs-10000-in-eli-lilly-which-could-be-worth-more-by-2030/?.tsrc=rss",
-   "published_utc": "2026-12-15T14:17:48Z",
-   "teaser": "One stock rides an AI cloud boom, the other dominates the weight-loss drug race. Our five-year model sees a clear winner for a $10,000 stake, but the safer bet may not be the one that wins."
-  },
-  {
-   "symbol": "MU",
-   "title": "Why Goldman Sachs and Bernstein Split on Micron (MU)",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/why-goldman-sachs-bernstein-split-141545357.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:15:45Z",
-   "teaser": "We just published a list of the 10 Major Stocks to Buy According to Hedge Funds and Micron Technology, Inc. (NASDAQ:MU) ranked 8th on this list. AI-linked stocks were swinging between gains and losses ahead of the opening bell on December 14 after a selloff driven by worries about how the technology will be financed. […]"
-  },
-  {
-   "symbol": "AAPL",
-   "title": "What Citi Sees in Apple (AAPL) Amid Smartphone Market Pressure",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/citi-sees-apple-aapl-amid-141542967.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:15:42Z",
-   "teaser": "We just published a list of the 10 Major Stocks to Buy According to Hedge Funds and Apple Inc. (NASDAQ:AAPL) ranked 10th on this list. AI-linked stocks were swinging between gains and losses ahead of the opening bell on December 14 after a selloff driven by worries about how the technology will be financed. On […]"
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Tesla gets green light for assisted driving in all 27 EU countries",
-   "link": "https://www.euronews.com/2026/12/15/tesla-gets-green-light-for-assisted-driving-in-all-27-eu-countries?.tsrc=rss",
-   "published_utc": "2026-12-15T14:12:59Z",
-   "teaser": "The modified version of the EV maker's self-driving system can exceed the speed limit by up to 10% and requires drivers to be ready to take over at all times.View on euronews"
-  },
-  {
-   "symbol": "AMZN",
-   "title": "Nvidia Gives Amazon Nearly a Year to Pay for AI Chips",
-   "link": "https://finance.yahoo.com/technology/ai/articles/nvidia-gives-amazon-nearly-pay-141251231.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:12:51Z",
-   "teaser": "The chipmaker is reportedly offering major customers more flexible payment terms as competition intensifies."
-  },
-  {
-   "symbol": "GOOGL",
-   "title": "Ingram Micro Expands Partnership with Google Cloud to Accelerate AI Adoption Globally",
-   "link": "https://finance.yahoo.com/technology/ai/articles/ingram-micro-expands-partnership-google-140000370.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:00:00Z",
-   "teaser": "IRVINE, Calif., December 15, 2026--Expanded partnership between Ingram Micro and Google Cloud will help channel partners accelerate AI adoption for SMBs globally"
-  },
-  {
-   "symbol": "GOOGL",
-   "title": "Arrow Electronics announces global agreement with Google Cloud to support broader AI adoption",
-   "link": "https://finance.yahoo.com/technology/ai/articles/arrow-electronics-announces-global-agreement-140000112.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:00:00Z",
-   "teaser": "CENTENNIAL, Colo., December 15, 2026--Arrow Electronics announces a global collaboration with Google Cloud to accelerate AI adoption for small-to-medium-sized businesses."
-  },
-  {
-   "symbol": "GOOGL",
-   "title": "Pax8 Expands Google Cloud Partnership to Provide More AI Solutions to Partners and SMBs Across North America and EMEA",
-   "link": "https://finance.yahoo.com/small-business/articles/pax8-expands-google-cloud-partnership-140000988.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:00:00Z",
-   "teaser": "MSPs and MIPs gain access to Gemini for business and industry agents, Google Workspace, and cybersecurity capabilities which can be governed and scaled through Pax8’s 8osDENVER, Dec. 15, 2026 (GLOBE NEWSWIRE) -- Pax8, the global AI and cloud Marketplace for small and medium-sized businesses (SMBs), today announced an expanded partnership with Google Cloud in North America and EMEA. The agreement gives Pax8’s ecosystem of managed service providers (MSPs) and managed intelligence providers (MIPs)"
-  },
-  {
-   "symbol": "AMZN",
-   "title": "Outdoor Equipped and Vertx mark two years of partnership with 169% year-over-year growth on Amazon in 2026",
-   "link": "https://finance.yahoo.com/small-business/articles/outdoor-equipped-vertx-mark-two-140000867.html?.tsrc=rss",
-   "published_utc": "2026-12-15T14:00:00Z",
-   "teaser": "Like any brand that has earned a loyal following, Vertx, a premium brand born from a need for everyday, low-profile tactical gear, has always been protective of how its products are priced, presented, and sold. Two years ago, that commitment led Vertx to rethink its e-commerce strategy and partner with Outdoor Equipped (OE), a leading Amazon retail partner and brand specialist."
+   "symbol": "BRK/B",
+   "title": "What Is a $1,000 Investment in Warren Buffett's Berkshire Hathaway Made 20 Years Ago Worth Today?",
+   "link": "https://www.kiplinger.com/investing/berkshire-hathaway-brk-b-stock-1000-investment-20-years-ago?.tsrc=rss",
+   "published_utc": "2026-12-15T14:03:12Z",
+   "teaser": "Berkshire Hathaway is a long-time market beater, but the easy money in BRK.B stock has already been made."
   },
   {
    "symbol": "CAT",
@@ -305,123 +697,11 @@
    "teaser": "NFLX shares fall 21% in six months, but pricing power, an expanding content pipeline and robust cash generation strengthen the case for holding."
   },
   {
-   "symbol": "MU",
-   "title": "Samsung Reportedly Moves HBM4E for Nvidia’s Rubin Ultra Up Three Months, to March. Micron’s HBM Share Faces a Faster Rival",
-   "link": "https://www.tikr.com/blog/samsung-reportedly-moves-hbm4e-for-nvidias-rubin-ultra-up-three-months-to-march-microns-hbm-share-faces-a-faster-rival?ref=yahoofinance&tlnk=yf-261215-9wvvvrqq&.tsrc=rss",
-   "published_utc": "2026-12-15T13:52:35Z",
-   "teaser": "Key TakeawaysSamsung will reportedly start mass-producing HBM4E for Nvidia’s Vera Rubin Ultra in March, about three months ahead of its earlier schedule. That makes Samsung a faster rival for Micron’s HBM share, mostly in 2028, since Micron has already contracted most of its 2027 HBM supply."
-  },
-  {
-   "symbol": "AMZN",
-   "title": "Servers Cost “Three Times More” to Run On-Prem Than Ever, Says AWS’s CEO. Memory Prices Are Amazon’s Sales Pitch",
-   "link": "https://www.tikr.com/blog/servers-cost-three-times-more-to-run-on-prem-than-ever-says-awss-ceo-memory-prices-are-amazons-sales-pitch?ref=yahoofinance&tlnk=yf-261215-vgf6gcww&.tsrc=rss",
-   "published_utc": "2026-12-15T13:52:04Z",
-   "teaser": "Key TakeawaysAWS CEO Matt Garman says running servers on-prem is 3x more expensive than ever because commodity prices have risen. Pricier servers make AWS an easier sell, and Stifel expects AWS growth to speed up to 42% in 2027 from 37% in 2026."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "Quest Diagnostics Labs Now Available in the Apple Health App Nationwide",
-   "link": "https://finance.yahoo.com/news/quest-diagnostics-labs-now-available-135200339.html?.tsrc=rss",
-   "published_utc": "2026-12-15T13:52:00Z",
-   "teaser": "Quest Diagnostics (NYSE: DGX) today announced that its tailored laboratory test panel with over 50 biomarkers is now available for purchase in the United States through the Apple Health app for $119. The redesigned Apple Health app on iPhone and iPad brings together a comprehensive view of a user's health and fitness information, offering personalized insights to help users better understand their health."
-  },
-  {
-   "symbol": "AMZN",
-   "title": "Wells Fargo Raises Its Amazon Target to $360. Is It Still Too Low?",
-   "link": "https://www.tikr.com/blog/wells-fargo-raises-its-amazon-target-to-360-is-it-still-too-low?ref=yahoofinance&tlnk=yf-261215-m3vm9248&.tsrc=rss",
-   "published_utc": "2026-12-15T13:51:50Z",
-   "teaser": "Key TakeawaysWells Fargo raised its Amazon price target to $360 from $326 on Dec. 14 and kept its Overweight rating."
-  },
-  {
-   "symbol": "META",
-   "title": "Meta at $700 vs. $750 vs. $800: What Would Your Investment Be Worth?",
-   "link": "https://247wallst.com/investing/2026/12/15/meta-at-700-vs-750-vs-800-what-would-your-investment-be-worth/?.tsrc=rss",
-   "published_utc": "2026-12-15T13:47:07Z",
-   "teaser": "Meta just slid 4%, yet three round-number prices now sit within reach. A $1,000 stake, a looming stock split, and a bear case that still clears one milestone make the timing question surprisingly tricky."
-  },
-  {
-   "symbol": "AMZN",
-   "title": "Google and Amazon “Don’t Even Have to Give Money to Nvidia,” Says Stack Overflow’s CEO. That’s Great News for Alphabet",
-   "link": "https://www.tikr.com/blog/google-and-amazon-dont-even-have-to-give-money-to-nvidia-says-stack-overflows-ceo-thats-great-news-for-alphabet?ref=yahoofinance&tlnk=yf-261215-qp56qjmw&.tsrc=rss",
-   "published_utc": "2026-12-15T13:42:03Z",
-   "teaser": "Key TakeawaysStack Overflow CEO Prashanth Chandrasekar said Google and Amazon have “a phenomenal business” because their own AI chips mean they don’t have to pay Nvidia. That cost advantage lets Alphabet undercut labs renting Nvidia hardware while still charging a premium for its best model."
-  },
-  {
-   "symbol": "GOOGL",
-   "title": "Anthropic vs. Alphabet: Which Is the Better Artificial Intelligence (AI) Stock to Buy for 2027?",
-   "link": "https://www.fool.com/investing/2026/12/15/anthropic-vs-alphabet-which-is-the-better-artificial-intelligence-ai-stock-to-buy-for-2027/?.tsrc=rss",
-   "published_utc": "2026-12-15T13:42:02Z",
-   "teaser": "Anthropic's record-breaking IPO was exciting, but does the stock offer a better risk-reward profile than long-established Alphabet?"
-  },
-  {
-   "symbol": "AMZN",
-   "title": "How Many Days Has Amazon Traded “at an All-Time High”? Michael Moritz Asks. Its Holders Got Rich Anyway",
-   "link": "https://www.tikr.com/blog/amazon-stock-all-time-high-hold-or-sell?ref=yahoofinance&tlnk=yf-261215-phf89mgg&.tsrc=rss",
-   "published_utc": "2026-12-15T13:41:55Z",
-   "teaser": "Key TakeawaysWhen someone wants to sell Amazon (AMZN:NASDAQ) at a record, Michael Moritz asks how many days it has actually traded at an all-time high. Amazon went nearly 10 years without a record close after 1999, and nearly three years after 2021, yet a buyer at the 1999 peak had more than 50x their money by August 2026."
-  },
-  {
-   "symbol": "AMZN",
-   "title": "Microsoft vs Amazon as AI plays: why MSFT has the edge today",
-   "link": "https://finance.yahoo.com/technology/ai/articles/microsoft-vs-amazon-ai-plays-134106875.html?.tsrc=rss",
-   "published_utc": "2026-12-15T13:41:06Z",
-   "teaser": "Investing.com -- For a formidable AI play, Microsoft Corporation (MSFT) has the stronger evidence today. It monetizes AI across Azure, Microsoft 365, GitHub, security, and business applications. Amazon.com Inc (AMZN) offers greater infrastructure upside, but with higher execution risk."
-  },
-  {
    "symbol": "BRK/B",
    "title": "Berkshire Hathaway (BRKB) Stock Rose 34% in the Year After Charlie Munger Died. Can It Hold Up Without Warren Buffett?",
    "link": "https://www.fool.com/investing/2026/12/15/berkshire-hathaway-brkb-stock-rose-charlie-munger-hold-up-without-warren-buffett/?.tsrc=rss",
    "published_utc": "2026-12-15T13:30:01Z",
    "teaser": "Buffett remained after Munger died, but now both are gone -- and Greg Abel is at the helm of Berkshire Hathaway."
-  },
-  {
-   "symbol": "MU",
-   "title": "Micron Broke Through Its ‘Ceiling.’ Buy, Sell or Hold the Memory Stock Now?",
-   "link": "https://247wallst.com/investing/2026/12/15/micron-broke-through-its-ceiling-buy-sell-or-hold-the-memory-stock-now/?.tsrc=rss",
-   "published_utc": "2026-12-15T13:25:32Z",
-   "teaser": "Micron blew past the ceiling skeptics saw in March and now trades above Wall Street's old bullish target. With the stock priced for a cycle that may not end, one question decides whether new money gets rewarded."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "Apple Begins Shipping Mac Mini Computers Assembled at Houston Manufacturing Facility",
-   "link": "https://investorshub.advfn.com/market-news/article/41866/apple-begins-shipping-mac-mini-computers-assembled-at-houston-manufacturing-facility?.tsrc=rss",
-   "published_utc": "2026-12-15T13:24:34Z",
-   "teaser": "Apple Inc. has begun shipping Mac mini computers assembled at its Houston manufacturing facility, with the first units scheduled to reach US customers, according to a company statement."
-  },
-  {
-   "symbol": "AMD",
-   "title": "Price Prediction: AMD Stock Will Hit $500 on This Date",
-   "link": "https://247wallst.com/investing/2026/12/15/price-prediction-amd-stock-will-hit-500-on-this-date/?.tsrc=rss",
-   "published_utc": "2026-12-15T13:17:55Z",
-   "teaser": "AMD just delivered the biggest quarter in its history, yet the stock keeps sliding while the AI trade turns on itself. Our model and Wall Street disagree sharply on what comes next, and the timing of any comeback hinges on three conditions."
-  },
-  {
-   "symbol": "MU",
-   "title": "Unveiling Micron (MU) Q1 Outlook: Wall Street Estimates for Key Metrics",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/unveiling-micron-mu-q1-outlook-131530785.html?.tsrc=rss",
-   "published_utc": "2026-12-15T13:15:30Z",
-   "teaser": "Get a deeper insight into the potential performance of Micron (MU) for the quarter ended November 2026 by going beyond Wall Street's top-and-bottom-line estimates and examining the estimates for some of its key metrics."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Musk Says Every AI4 Tesla Is “Capable of Being a Robotaxi.” So What’s Cybercab For?",
-   "link": "https://www.tikr.com/blog/musk-says-every-ai4-tesla-is-capable-of-being-a-robotaxi-so-whats-cybercab-for?ref=yahoofinance&tlnk=yf-261215-f2hmxgw3&.tsrc=rss",
-   "published_utc": "2026-12-15T13:08:50Z",
-   "teaser": "Key TakeawaysElon Musk posted on Dec. 13 that every Tesla built with AI4 hardware is “capable of being a Robotaxi."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "Apple Plans Over $60B In Texas Investments Through 2028 As Houston Manufacturing Expands",
-   "link": "https://stocktwits.com/news-articles/markets/equity/apple-plans-over-60-b-in-texas-investments-through-2028-as-houston-manufacturing-expands/cN5ycEnRab7?.tsrc=rss",
-   "published_utc": "2026-12-15T13:05:31Z",
-   "teaser": "Apple has begun shipping Mac mini computers assembled in Houston for the first time, with deliveries to U.S. customers expected next week."
-  },
-  {
-   "symbol": "AMD",
-   "title": "Advanced Micro Devices, Inc. (AMD) Is a Trending Stock: Facts to Know Before Betting on It",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/advanced-micro-devices-inc-amd-130008836.html?.tsrc=rss",
-   "published_utc": "2026-12-15T13:00:08Z",
-   "teaser": "Advanced Micro (AMD) has received quite a bit of attention from Zacks.com users lately. Therefore, it is wise to be aware of the facts that can impact the stock's prospects."
   },
   {
    "symbol": "SOFI",
@@ -431,39 +711,11 @@
    "teaser": "NEW YORK, Dec. 15, 2026 (GLOBE NEWSWIRE) -- SoFi, a leading provider of thematic and income ETFs, today announced monthly distributions on the SoFi Enhanced Yield ETF (THTA). Distribution as of 12/15/2026 ETFTickerDistributionper ShareDistributionRate *30-DaySECYield**Ex-DateRecordDatePaymentDateTHTA$0.1310210.00%3.72%12/16/202612/16/202612/17/2026 Inception date: 11/15/2023Click here to view standardized performance for THTA. THTA, launched in partnership with Tidal Investments LLC, seeks curre"
   },
   {
-   "symbol": "TSLA",
-   "title": "Tesla stock jumps after EU votes to approve Assisted Driving",
-   "link": "https://finance.yahoo.com/technology/article/tesla-stock-jumps-after-eu-votes-to-approve-assisted-driving-125902501.html?.tsrc=rss",
-   "published_utc": "2026-12-15T12:59:02Z",
-   "teaser": "Tesla (TSLA) shares rose more than 2% in premarket trading Tuesday after it announced that European Union member states backed a plan to let the automaker roll out its assisted-driving software."
-  },
-  {
    "symbol": "UPS",
    "title": "Better Dividend Stock for Retirees: UPS vs. Otter Tail",
    "link": "https://www.tikr.com/blog/better-dividend-stock-for-retirees-ups-vs-otter-tail?ref=yahoofinancedividend&tlnk=yf-261215-9x8mh8m3&.tsrc=rss",
    "published_utc": "2026-12-15T12:53:59Z",
    "teaser": "Key TakeawaysUnited Parcel Service yields 6% and has held its dividend at $6. 56 a year, while Otter Tail yields 3."
-  },
-  {
-   "symbol": "MU",
-   "title": "Jim Cramer: Semis’ Only Edge May Be “How Hated They Are.” Time to Buy Micron Before Thursday?",
-   "link": "https://www.tikr.com/blog/jim-cramer-semis-only-edge-may-be-how-hated-they-are-time-to-buy-micron-before-thursday?ref=yahoofinance&tlnk=yf-261215-73rh9jr2&.tsrc=rss",
-   "published_utc": "2026-12-15T12:51:36Z",
-   "teaser": "Key TakeawaysJim Cramer posted that chip stocks’ only edge may be how hated they are, a week after Bernstein downgraded Micron and kept SK hynix at Outperform. Micron traded at 4."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "About “20% of Consumers” Will Reach AI Through an Apple Device, per Dan Ives. Anthropic and Meta Want That Spot",
-   "link": "https://www.tikr.com/blog/about-20-of-consumers-will-reach-ai-through-an-apple-device-per-dan-ives-anthropic-and-meta-want-that-spot?ref=yahoofinance&tlnk=yf-261215-2hv4r6p6&.tsrc=rss",
-   "published_utc": "2026-12-15T12:51:28Z",
-   "teaser": "Key TakeawaysWedbush’s Dan Ives expects 20% of consumers to reach AI through an Apple device, which would make Apple a gatekeeper for consumer AI. Anthropic and Meta are building agents and devices that make the iPhone matter less, and they’re aiming at Siri, Apple’s weak spot."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "Apple Just Had Its Best Fiscal Year Ever and Still Yields Only 0.32%",
-   "link": "https://247wallst.com/investing/2026/12/15/apple-just-had-its-best-fiscal-year-ever-and-still-yields-only-0-32/?.tsrc=rss",
-   "published_utc": "2026-12-15T12:47:42Z",
-   "teaser": "Apple's dividend barely registers, yet the company sends shareholders far more cash than that check suggests. Where the real money goes, and the one warning sign that would signal trouble, matter more than the payout itself."
   },
   {
    "symbol": "NFLX",
@@ -473,13 +725,6 @@
    "teaser": "Key TakeawaysNetflix trades at 17x forward earnings, about half its five-year average of 32x. Craig Moffett argues the market pays less for growth from raising prices than from adding customers, and with view hours up just 2% in the first half of 2026, Netflix’s growth leans on price."
   },
   {
-   "symbol": "AAPL",
-   "title": "A Philadelphia 'whiz kid' took $100K to ditch MIT. He's now sold 2 startups — to Apple and OpenAI. Meet Ari Weinstein",
-   "link": "https://finance.yahoo.com/technology/ai/articles/philadelphia-whiz-kid-took-100k-124000299.html?.tsrc=rss",
-   "published_utc": "2026-12-15T12:40:00Z",
-   "teaser": "Weinstein helped unveil Skydive, perhaps OpenAI’s magnum opus, and the biggest moment for AI since ChatGPT launched."
-  },
-  {
    "symbol": "CEG",
    "title": "Constellation Energy Has Lost 38% in a Year. Wells Fargo Still Sees $352",
    "link": "https://www.tikr.com/blog/constellation-energy-has-lost-38-in-a-year-wells-fargo-still-sees-352?ref=yahoofinance&tlnk=yf-261215-pgjh64qm&.tsrc=rss",
@@ -487,67 +732,11 @@
    "teaser": "Key TakeawaysConstellation Energy closed at $235. 70 on Dec."
   },
   {
-   "symbol": "TSLA",
-   "title": "Tesla Says ‘Software Is Ready To Go’ After Securing Much-Awaited EU Backing For Assisted Driving Rollout",
-   "link": "https://stocktwits.com/news-articles/markets/equity/tesla-says-software-is-ready-to-go-after-securing-much-awaited-eu-backing-for-assisted-driving-rollout/cN5yReoRab4?.tsrc=rss",
-   "published_utc": "2026-12-15T12:30:32Z",
-   "teaser": "The EU’s Technical Committee on Motor Vehicles voted to approve Tesla Assisted Driving, previously known as Full Self-Driving (Supervised) in the EU."
-  },
-  {
    "symbol": "CAT",
    "title": "Why Caterpillar won Illinois manufacturing award",
    "link": "https://www.pjstar.com/story/business/manufacturing/2026/12/15/caterpillar-wins-illinois-manufacturing-award/93235505007/?.tsrc=rss",
    "published_utc": "2026-12-15T12:21:52Z",
    "teaser": "“We’re excited to honor Caterpillar as the 2026 Manufacturer of the Year in recognition of the company’s vision, innovation and enduring investment throughout Illinois.”"
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Tesla Hikes Model Y L Price While Rivals Cut Theirs. Is Its Pricing Power Back?",
-   "link": "https://www.tikr.com/blog/tesla-hikes-model-y-l-price-while-rivals-cut-theirs-is-its-pricing-power-back?ref=yahoofinance&tlnk=yf-261215-vf6qpxmv&.tsrc=rss",
-   "published_utc": "2026-12-15T12:21:18Z",
-   "teaser": "Key TakeawaysTesla raised the price of its six-seat Model Y L by $2,000 to $63,990, while Ford is offering $4,500 off its 2026 Mustang Mach-E this month. The higher price shows real demand for that one trim, but not yet pricing power across Tesla’s lineup."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Tesla vs. SpaceX: One 15% Drop Unmasks the Real Bet",
-   "link": "https://247wallst.com/investing/2026/12/15/tesla-vs-spacex-one-15-drop-unmasks-the-real-bet/?.tsrc=rss",
-   "published_utc": "2026-12-15T12:15:43Z",
-   "teaser": "When merger talks collapsed, Tesla shed 15% in a week while SpaceX barely flinched. The October earnings reports reveal which company is funding its future with real cash, and which one is asking investors to pay up front."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "SpaceX Is Up 15% in a Week While the S&P 500 Fell. Is Walking Away From Tesla Really That Good?",
-   "link": "https://www.tikr.com/blog/spacex-is-up-15-in-a-week-while-the-sp-500-fell-is-walking-away-from-tesla-really-that-good?ref=yahoofinance&tlnk=yf-261215-hr9fp38f&.tsrc=rss",
-   "published_utc": "2026-12-15T12:10:50Z",
-   "teaser": "Key TakeawaysSpaceX stock is up 15% in the past week while the S&P 500 fell 3%, after it ended merger talks with Tesla. With no deal, the AI growth analysts expect stays with SpaceX shareholders, and no new shares go to Tesla’s owners."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "Apple begins Mac mini final assembly in Houston",
-   "link": "https://finance.yahoo.com/technology/articles/apple-begins-mac-mini-final-120000763.html?.tsrc=rss",
-   "published_utc": "2026-12-15T12:00:00Z",
-   "teaser": "CUPERTINO, Calif., December 15, 2026--Apple® today announced it has begun shipping Mac mini® from its Houston facility for the first time, with units reaching U.S. customers next week."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Oracle, Tesla, Anthropic, Cloudflare, and More Stocks That Explain Today’s Market",
-   "link": "https://finance.yahoo.com/m/97a401b5-e9ba-3118-be24-f8310a8ba170/oracle%2C-tesla%2C-anthropic%2C.html?.tsrc=rss",
-   "published_utc": "2026-12-15T11:54:00Z",
-   "teaser": "Oracle’s strong second-quarter results boost its shares, as well as other AI stocks including Broadcom, Coherent, Micron, and Sandisk."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "Meta's $299 Muse Charm Is a Bet Against Apple's App Store",
-   "link": "https://www.fool.com/investing/2026/12/15/meta-usd299-muse-charm-is-a-bet-against-apple-app-store/?.tsrc=rss",
-   "published_utc": "2026-12-15T11:50:02Z",
-   "teaser": "This social media enterprise's new pocket gadget looks like a toy, but it could be a play for control of AI commerce."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "How Tesla’s Self-Driving Win in Europe Can Boost Earnings",
-   "link": "https://finance.yahoo.com/m/62d54d88-d520-38c5-8bcf-21bbdb2bebbe/how-tesla%E2%80%99s-self-driving-win.html?.tsrc=rss",
-   "published_utc": "2026-12-15T11:50:00Z",
-   "teaser": "The European Union voted to allow Tesla’s subscription-based driver assistance product in Europe."
   },
   {
    "symbol": "SOFI",
@@ -578,25 +767,11 @@
    "teaser": "Key TakeawaysTruist cut its Caterpillar price target to $781 from $1,027 on Dec. 14 and kept its Buy rating."
   },
   {
-   "symbol": "BRK/B",
-   "title": "30.8% of Berkshire Hathaway's $342 Billion Portfolio Is Parked in 2 Artificial Intelligence (AI) Stocks",
-   "link": "https://www.fool.com/investing/2026/12/15/30-8-berkshire-hathaway-s-usd342-billion-portfolio-parked-2-artificial-intelligence-ai-stocks/?.tsrc=rss",
-   "published_utc": "2026-12-15T10:39:02Z",
-   "teaser": "Warren Buffett's successor, Greg Abel, has piled into one particular AI stock in 2026."
-  },
-  {
    "symbol": "NFLX",
    "title": "Evercore Picks AMZN, META, NFLX Stocks As Favorites Going Into 2027 —  ‘It’s The Most Attractive Setup I’ve Seen Since 2023’",
    "link": "https://stocktwits.com/news-articles/markets/equity/evercore--top-picks-2027-amazon-meta-netflix-stocks-ai-spending-cash-flow/cN5UvaBRaG8?.tsrc=rss",
    "published_utc": "2026-12-15T08:10:32Z",
    "teaser": "Evercore’s Mark Mahaney lists improving cash flow, easing AI spending concerns and fresh product launches as catalysts for stock gains."
-  },
-  {
-   "symbol": "BRK/B",
-   "title": "Warren Buffett’s Wife Could Own Nearly 11 Times More Of NVDA, AAPL And MSFT Than Berkshire Through One Index Fund",
-   "link": "https://stocktwits.com/news-articles/markets/equity/warren-buffett-will-wife-nvidia-apple-microsoft-17-million/cN5Us6nRaGk?.tsrc=rss",
-   "published_utc": "2026-12-15T06:45:01Z",
-   "teaser": "Buffett left $20 million to each child, $500,000 to each grandchild and nearly $153.4 billion in Berkshire shares for charity."
   },
   {
    "symbol": "NFLX",
@@ -613,25 +788,11 @@
    "teaser": "Disney stock has gained more than 17% year-to-date, while Comcast is down nearly 2% and Netflix has declined more than 36% over the same period."
   },
   {
-   "symbol": "BRK/B",
-   "title": "Berkshire Hathaway (BRK.B) Could Be 10% Overvalued Following A Watchlist Call",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/berkshire-hathaway-brk-b-could-041907716.html?.tsrc=rss",
-   "published_utc": "2026-12-15T04:19:07Z",
-   "teaser": "Berkshire Hathaway (BRK.B) recently closed at US$561.38, leaving investors weighing its mixed recent performance, with a small gain over the past day, a decline over the past month, and a stronger move over the past 3 months. Across longer horizons, Berkshire Hathaway has delivered a 12.99% year to date share price return and a 10.86% total shareholder return over the past year, while multi year gains such as a 93.84% five year total shareholder return point to momentum that has built..."
-  },
-  {
    "symbol": "NFLX",
    "title": "Dow, S&P 500, Nasdaq Futures Climb Overnight As Oracle Results Lift Sentiment Ahead Of PPI Data — ORCL, NFLX, NVAX, USAR Stocks In Focus",
    "link": "https://stocktwits.com/news-articles/markets/equity/dow-s-and-p-500-nasdaq-futures-climb-overnight-as-oracle-results-lift-sentiment-ahead-of-ppi-data-orcl-nflx-nvax-usar-stocks-in-focus/cN5UVsdRaG3?.tsrc=rss",
    "published_utc": "2026-12-15T02:52:24Z",
    "teaser": "On Monday, Oracle reported its second-quarter results, beating revenue and adjusted earnings expectations."
-  },
-  {
-   "symbol": "BRK/B",
-   "title": "Berkshire Hathaway (BRK.A), Why Is It Back In The Spotlight?",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/berkshire-hathaway-brk-why-back-001225334.html?.tsrc=rss",
-   "published_utc": "2026-12-15T00:12:25Z",
-   "teaser": "Berkshire Hathaway (BRK.A) recently slipped more than 5% from its all time high, putting the nearly US$1.2b conglomerate back under the microscope as investors reassess its value following the pullback. The recent pullback comes after a strong run, with Berkshire Hathaway posting a 13.21% year to date share price return and an 11.00% total shareholder return over the past 12 months. However, the latest 30 day share price return of a 5.33% decline signals fading short term momentum as..."
   },
   {
    "symbol": "NFLX",
@@ -648,32 +809,11 @@
    "teaser": "Some investors took profits after last Friday's price bump."
   },
   {
-   "symbol": "NFLX",
-   "title": "Stock Market Today, Dec. 14: Netflix Falls on Analyst Price Target Cut and Heavy Sports Rights Spending",
-   "link": "https://www.fool.com/coverage/stock-market-today/2026/12/14/stock-market-today-dec-14-netflix-falls-on-analyst-price-target-cut-and-heavy-sports-rights-spending/?.tsrc=rss",
-   "published_utc": "2026-12-14T22:15:55Z",
-   "teaser": "Netflix investors weigh a reported multibillion-dollar World Cup bid, today, Dec. 14, 2026."
-  },
-  {
    "symbol": "UPS",
    "title": "UPS or ABM Industries: I Can Only Pick One Dividend Stock for the Next 20 Years. Here’s Mine",
    "link": "https://www.tikr.com/blog/ups-or-abm-industries-i-can-only-pick-one-dividend-stock-for-the-next-20-years-heres-mine?ref=yahoofinancedividend&tlnk=yf-261214-5mc45937&.tsrc=rss",
    "published_utc": "2026-12-14T19:23:48Z",
    "teaser": "Key TakeawaysUPS yields 6. 0% and ABM Industries 2."
-  },
-  {
-   "symbol": "NFLX",
-   "title": "Netflix Stock’s Correction Deepens as Piper Sandler Turns Neutral",
-   "link": "https://www.barchart.com/story/news/9277742/netflix-stocks-correction-deepens-as-piper-sandler-turns-neutral?.tsrc=rss",
-   "published_utc": "2026-12-14T19:09:18Z",
-   "teaser": "A decrease in viewing hours has Piper Sandler downgrading NFLX stock."
-  },
-  {
-   "symbol": "NFLX",
-   "title": "Netflix set for biggest live sports push with World Cup rights deal",
-   "link": "https://www.proactiveinvestors.com/companies/news/1103513/netflix-set-for-biggest-live-sports-push-with-world-cup-rights-deal-1103513.html?.tsrc=rss",
-   "published_utc": "2026-12-14T18:30:00Z",
-   "teaser": "Netflix Inc (NASDAQ:NFLX, XETRA:NFC) has reportedly acquired US rights to the 2030 and 2034 men’s World Cups, a move that would mark its biggest move into live sports, according to UBS. Press reports put the combined fee at $3.75 billion to $4.00 billion, and UBS estimated the 2030 rights alone..."
   },
   {
    "symbol": "LIN",
@@ -690,25 +830,11 @@
    "teaser": "Caterpillar keeps posting record results, yet its stock keeps sliding after one paused data center project spooked investors. Is the AI trade cracking, or has the market misjudged a backlog stretching into 2030?"
   },
   {
-   "symbol": "NFLX",
-   "title": "NFLX Stock Eyes Worst Day In Over A Month On Jefferies Price Target Cut: Analyst Sees Trouble For Internet Companies",
-   "link": "https://stocktwits.com/news-articles/markets/equity/nflx-stock-eyes-worst-day-in-over-a-month-on-jefferies-price-target-cut-analyst-sees-trouble-for-internet-companies/cN5wT3MR96r?.tsrc=rss",
-   "published_utc": "2026-12-14T17:33:24Z",
-   "teaser": "Jefferies lowered its price target on the streaming company to $80 from $85 while maintaining a ‘Buy’ rating."
-  },
-  {
    "symbol": "LIN",
    "title": "Is Linde (LIN) Fairly Valued On Its New €648.7 Million Debt Raise?",
    "link": "https://finance.yahoo.com/markets/stocks/articles/linde-lin-fairly-valued-648-170957582.html?.tsrc=rss",
    "published_utc": "2026-12-14T17:09:57Z",
    "teaser": "Linde (NasdaqGS:LIN) has just raised about €648.7 million through 4.00% senior unsecured notes due November 2033, providing investors with new information on the company’s funding mix and balance sheet flexibility. Linde’s recent debt activity comes after a period in which the share price has eased back 4.6% over the past week and 4.1% over the past month. The stock still shows building momentum, with a 90-day share price return of 8.6% and a 1-year total shareholder return of 22.8%, which..."
-  },
-  {
-   "symbol": "NFLX",
-   "title": "Netflix to Announce Fourth Quarter 2026 Financial Results",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/netflix-announce-fourth-quarter-2026-170000603.html?.tsrc=rss",
-   "published_utc": "2026-12-14T17:00:00Z",
-   "teaser": "Netflix, Inc. (NASDAQ: NFLX) today announced it will post its fourth quarter 2026 financial results and business outlook on its investor relations website at http://ir.netflix.net on Thursday, January 21st, 2027, at approximately 1:01 p.m. Pacific Time."
   },
   {
    "symbol": "CEG",
@@ -730,13 +856,6 @@
    "link": "https://finance.yahoo.com/markets/stocks/articles/caterpillar-cat-stock-sees-modest-161238145.html?.tsrc=rss",
    "published_utc": "2026-12-14T16:12:38Z",
    "teaser": "Caterpillar’s analyst fair value estimate has shifted slightly, moving from US$815.26 to US$798.22 as models are refreshed. The adjustment lines up with recent research that highlights a split view, with bullish analysts trimming targets as discount rates rise and bearish analysts questioning how data center financing and higher rates could influence the longer term story. In the sections that follow, you will see how these changes feed into the evolving narrative around Caterpillar and what..."
-  },
-  {
-   "symbol": "NFLX",
-   "title": "Netflix (NFLX) Could Be 25% Undervalued Following Its FIFA World Cup Rights Deal",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/netflix-nflx-could-25-undervalued-161126058.html?.tsrc=rss",
-   "published_utc": "2026-12-14T16:11:26Z",
-   "teaser": "Netflix (NFLX) has reportedly committed around US$3.8b to secure exclusive U.S. streaming rights for the 2030 and 2034 FIFA Men's World Cups, a move that pushes the platform deeper into big-ticket live sports. The reported FIFA deal lands while Netflix shares have been under pressure, with the stock down 31.98% on a year to date share price return and the 1-year total shareholder return declining 34.98%, even though the 3-year total shareholder return is 31.11%. Recent headlines around..."
   },
   {
    "symbol": "UPS",
@@ -788,13 +907,6 @@
    "teaser": "Constellation's nuclear fleet and NextEra's Florida utility and renewables business take very different routes, and the trade-off between them matters for investors."
   },
   {
-   "symbol": "NFLX",
-   "title": "Netflix Reportedly Paid $3.5 Billion for the World Cup. Can It Turn The Stock Around?",
-   "link": "https://247wallst.com/investing/2026/12/14/netflix-reportedly-paid-3-5-billion-for-the-world-cup-can-it-turn-the-stock-around/?.tsrc=rss",
-   "published_utc": "2026-12-14T12:47:58Z",
-   "teaser": "Netflix is down nearly a third this year even as its operating income climbs, and a blockbuster sports bet just landed. The math behind a 2027 rebound reveals which catalysts matter most and which hurdles could stall the climb."
-  },
-  {
    "symbol": "CEG",
    "title": "Is Constellation Energy Riskier Than It Looks?",
    "link": "https://www.trefis.com/stock/ceg/articles/634474/is-constellation-energy-riskier-than-it-looks/2026-12-14?.tsrc=rss",
@@ -807,13 +919,6 @@
    "link": "https://www.trefis.com/stock/pcar/articles/634460/what-does-caterpillar-offer-that-paccar-doesn-t/2026-12-14?.tsrc=rss",
    "published_utc": "2026-12-14T11:20:02Z",
    "teaser": "PACCAR's Kenworth, Peterbilt and DAF trucks and Caterpillar's construction, mining and power-generation equipment are two ways to own heavy equipment. Today they cost about the same, roughly 20 times the past year's earnings. But Caterpillar is shipping from a record order book, while PACCAR's suppliers have held back its deliveries. So which business earns that price."
-  },
-  {
-   "symbol": "SOFI",
-   "title": "SoFi Has Had a Bank Charter Since 2022. Here's What That Means for the Stock.",
-   "link": "https://www.fool.com/investing/2026/12/14/sofi-has-had-a-bank-charter-since-2022-here-s-what-that-means-for-the-stock/?.tsrc=rss",
-   "published_utc": "2026-12-14T11:20:02Z",
-   "teaser": "SoFi has seen rapid growth since it got its bank charter, but the stock remains volatile."
   },
   {
    "symbol": "UPS",
@@ -830,13 +935,6 @@
    "teaser": "Key TakeawaysA $1,250,000 portfolio split evenly across UPS, Columbia Banking System and Altria pays about $74,000 a year in dividends at today’s prices, or $6,170 a month. UPS’s dividend is the least covered of the three, at 85% of its free cash flow."
   },
   {
-   "symbol": "NFLX",
-   "title": "Netflix subscribers are getting a huge sports surprise",
-   "link": "https://www.thestreet.com/investing/stocks/netflix-streaming-2030-2034-mens-world-cup-subscribers-surprise?.tsrc=rss",
-   "published_utc": "2026-12-13T22:47:00Z",
-   "teaser": "Netflix is set to stream key matches in the U.S. in 2030 and 2034, and Fox isn’t happy."
-  },
-  {
    "symbol": "CAT",
    "title": "Caterpillar Has Been “Cut in Half Almost Exactly” From Its High, per Mike Santoli. Is the AI Power Trade Over?",
    "link": "https://www.tikr.com/blog/caterpillar-has-been-cut-in-half-almost-exactly-from-its-high-per-mike-santoli-is-the-ai-power-trade-over?ref=yahoofinance&tlnk=yf-261213-43hwmqp3&.tsrc=rss",
@@ -851,32 +949,11 @@
    "teaser": "Key TakeawaysA $400,000 portfolio split evenly across Americold Realty Trust, Eastman Chemical and UPS pays about $1,990 a month in dividends, a 6. 0% yield."
   },
   {
-   "symbol": "CAT",
-   "title": "Jim Cramer Thinks Nscale’s Caterpillar-Powered Campus “Will Get Done by a Real Hyperscaler.” Is Caterpillar’s 8% Drop Overdone?",
-   "link": "https://www.tikr.com/blog/jim-cramer-thinks-nscales-caterpillar-powered-campus-will-get-done-by-a-real-hyperscaler-is-caterpillars-8-drop-overdone?ref=yahoofinance&tlnk=yf-261213-52c532wg&.tsrc=rss",
-   "published_utc": "2026-12-12T06:57:54Z",
-   "teaser": "Key TakeawaysCaterpillar stock fell 8% on Dec. 10 after Barclays said its exposure to Nscale’s paused West Virginia data center campus could run into the billions."
-  },
-  {
    "symbol": "UPS",
    "title": "United Parcel Service (UPS) Heads Into Early Teamsters Contract Talks",
    "link": "https://finance.yahoo.com/markets/stocks/articles/united-parcel-ups-heads-early-011614285.html?.tsrc=rss",
    "published_utc": "2026-12-12T01:16:14Z",
    "teaser": "United Parcel Service (NYSE:UPS) faces early friction with the International Brotherhood of Teamsters ahead of its 2028 labor contract expiration. Union leaders are preparing members for a possible strike if concerns over non union labor use, automation, and benefits are not addressed. Management and the Teamsters are expected to outline initial bargaining priorities well before the current agreement runs through 2028. Planned UPS Teamsters talks over non union labor, automation, and..."
-  },
-  {
-   "symbol": "CAT",
-   "title": "JPMorgan Just Slashed Its Price Target on Caterpillar Stock as AI Spending Fears Swirl. Why Investors Should Ignore the Noise.",
-   "link": "https://www.barchart.com/story/news/9249869/jpmorgan-just-slashed-its-price-target-on-caterpillar-stock-as-ai-spending-fears-swirl-why-investors-should-ignore-the-noise?.tsrc=rss",
-   "published_utc": "2026-12-11T21:06:26Z",
-   "teaser": "Caterpillar has been a big winner from the AI infrastructure buildout, but growing concerns about how data-center developers will finance their projects could put Wall Street's earnings expectations in jeopardy."
-  },
-  {
-   "symbol": "CAT",
-   "title": "Caterpillar Has Lost Half Its Value Since June. JPMorgan Cut Its Target, but Still Sees $880",
-   "link": "https://www.tikr.com/blog/caterpillar-has-lost-half-its-value-since-june-jpmorgan-cut-its-target-but-still-sees-880?ref=yahoofinance&tlnk=yf-261211-2qc45hwx&.tsrc=rss",
-   "published_utc": "2026-12-11T20:53:26Z",
-   "teaser": "Key TakeawaysJPMorgan cut its Caterpillar price target to $880 from $1,000 on Dec. 11 and kept its Overweight rating."
   },
   {
    "symbol": "UPS",
@@ -956,32 +1033,11 @@
    "teaser": "Constellation Energy reported stronger adjusted operating earnings and raised its 2026 guidance after securing long-term nuclear power agreements with Amazon and Google that support nuclear capacity expansion and infrastructure investment. The combination of multi-decade contracts with hyperscale data center customers and government-backed nuclear uprate funding increases earnings visibility and ties Constellation Energy more tightly to AI-driven electricity demand. This article examines how..."
   },
   {
-   "symbol": "UPS",
-   "title": "Government and Education Logistics Market Forecast to Grow from $528.31 Billion (2025) to $802.60 Billion by 2031, Profiling DHL Group, FedEx, UPS & 17 Other Key Players",
-   "link": "https://finance.yahoo.com/small-business/articles/government-education-logistics-market-forecast-161200949.html?.tsrc=rss",
-   "published_utc": "2026-12-10T16:12:00Z",
-   "teaser": "Supply chain resilience and green procurement reshape public-sector contracts, with transportation holding 49.66% of revenue in 2025 and value-added services set to grow fastest at a 10.57% CAGR.Dublin, Dec. 10, 2026 (GLOBE NEWSWIRE) -- \"Government And Education Logistics - Market Share Analysis, Industry Trends & Statistics, Growth Forecasts (2026-2031)\" has been added to ResearchAndMarkets.com's offering. Government and Education Logistics Market to Reach USD 802.60 Billion by 2031 The global"
-  },
-  {
    "symbol": "CEG",
    "title": "Constellation Energy Keeps Sliding: Why KeyBanc Still Sees 31% Upside",
    "link": "https://www.tikr.com/blog/constellation-energy-keeps-sliding-why-keybanc-still-sees-27-upside?ref=yahoofinance&tlnk=yf-261210-9j8fh55c&.tsrc=rss",
    "published_utc": "2026-12-10T15:51:31Z",
    "teaser": "Key TakeawaysKeyBanc cut its Constellation Energy price target to $308 from $321 on Dec. 9 and kept its Overweight rating."
-  },
-  {
-   "symbol": "UPS",
-   "title": "JPMorgan cuts UPS to Underweight, adds GXO and J.B. Hunt to focus list",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/jpmorgan-cuts-ups-underweight-adds-154000825.html?.tsrc=rss",
-   "published_utc": "2026-12-10T15:40:00Z",
-   "teaser": "Investing.com -- JPMorgan downgraded United Parcel Service to Underweight with a December 2027 price target of $102 as it reshuffled its transportation ratings ahead of fourth-quarter earnings."
-  },
-  {
-   "symbol": "UPS",
-   "title": "New York City’s Amazon Bill Doesn’t Stop J.P. Morgan From Saying It’s Time to Sell UPS Stock",
-   "link": "https://finance.yahoo.com/m/5f617932-c6d3-3404-af6f-99d760e2b07c/new-york-city%E2%80%99s-amazon-bill.html?.tsrc=rss",
-   "published_utc": "2026-12-10T15:08:00Z",
-   "teaser": "J.P. Morgan analyst Brian Ossenbeck downgrades UPS stock to Sell from Hold."
   },
   {
    "symbol": "CEG",
@@ -991,25 +1047,11 @@
    "teaser": "Constellation Energy's nuclear uprates, federal financing and long-term customer agreements support its earnings growth outlook and strengthen its future growth prospects."
   },
   {
-   "symbol": "CEG",
-   "title": "Constellation Energy Sinks 12% in a Month as the AI Sell-Off Drags Power Stocks. Time to Load Up?",
-   "link": "https://www.tikr.com/blog/constellation-energy-sinks-12-in-a-month-as-the-ai-sell-off-drags-power-stocks-time-to-load-up?ref=yahoofinance&tlnk=yf-261210-8ww53v5q&.tsrc=rss",
-   "published_utc": "2026-12-10T13:01:51Z",
-   "teaser": "Key TakeawaysConstellation Energy fell 12% in the past month with no bad news of its own, as AI stocks from Nvidia to Oklo sold off. The business kept delivering, raising its 2026 outlook and signing new 20-year deals with Amazon and Google."
-  },
-  {
    "symbol": "LIN",
    "title": "Linde plc (LIN) Capitalizing on a Supply Chain Trick That Nobody is Talking About",
    "link": "https://finance.yahoo.com/technology/ai/articles/linde-plc-lin-capitalizing-supply-231259180.html?.tsrc=rss",
    "published_utc": "2026-12-09T23:12:59Z",
    "teaser": "We just published the list of the 10 Semiconductor Stocks Benefiting From a Supply Chain Trick Nobody Is Talking About and Linde plc (NASDAQ:LIN) ranked 9th on this list. All investors are aware of the companies designing the fastest AI chips. But not many are looking at the small, often overlooked chokepoint which seems to […]"
-  },
-  {
-   "symbol": "CEG",
-   "title": "Constellation Energy Corporation (CEG) Down 10.3% Since Last Earnings Report: Can It Rebound?",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/constellation-energy-corporation-ceg-down-153006449.html?.tsrc=rss",
-   "published_utc": "2026-12-09T15:30:06Z",
-   "teaser": "Constellation Energy Corporation (CEG) reported earnings 30 days ago. What's next for the stock? We take a look at earnings estimates for some clues."
   },
   {
    "symbol": "MKSI",
