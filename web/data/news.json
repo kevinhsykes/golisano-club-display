@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-16T21:54:41Z",
+ "checked_at_utc": "2026-12-16T22:07:05Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -25,6 +25,20 @@
  "symbols_empty": [],
  "items": [
   {
+   "symbol": "GOOGL",
+   "title": "Hudson Pacific Signs Renewal and Expansion Lease with Google at Rincon Center",
+   "link": "https://finance.yahoo.com/real-estate/articles/hudson-pacific-signs-renewal-expansion-220000103.html?.tsrc=rss",
+   "published_utc": "2026-12-16T22:00:00Z",
+   "teaser": "LOS ANGELES, December 16, 2026--Hudson Pacific Properties, Inc. (NYSE: HPP) today announced it has signed a 519,000-square-foot renewal and expansion lease with Google at its wholly owned Rincon Center in San Francisco. Under the agreement, Google will expand beyond its existing Two Rincon presence to occupy all the office space in both the One Rincon and Two Rincon buildings through 2038. The lease addresses all expirations through 2028 at Rincon Center and reinforces Google’s position as one o"
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Dow Jones Futures: AI Leads Market Bounce With Micron Earnings, Lutnick Testimony Due; Tesla's Big California Move",
+   "link": "https://finance.yahoo.com/m/2b3ea87e-8660-3ccb-bb2f-48b8b6b3efc3/dow-jones-futures%3A-ai-leads.html?.tsrc=rss",
+   "published_utc": "2026-12-16T21:52:59Z",
+   "teaser": "AI stocks fueled a market bounce with Micron earnings and Commerce Secretary Lutnick's testimony ahead. F5 Networks, 10X Genomics led new buys."
+  },
+  {
    "symbol": "AAPL",
    "title": "Apple's $8.5 Billion Bet on Micron Could Help Rewrite the Memory Chip Cycle",
    "link": "https://www.marketbeat.com/articles/apples-85-billion-bet-on-micron-could-help-rewrite-the-memory-chip-cycle/?utm_source=yahoofinance&utm_medium=yahoofinance&.tsrc=rss",
@@ -37,13 +51,6 @@
    "link": "https://www.fool.com/investing/2026/12/16/nvidia-stock-is-having-one-of-the-worst-quarters-in-its-history-here-s-my-take-on-the-stock-now/?.tsrc=rss",
    "published_utc": "2026-12-16T21:39:01Z",
    "teaser": "Investors seem to be pricing the chipmaker as if its profits are about to shrink."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Dow Jones Futures: AI Leads Market Bounce With Micron Earnings, Lutnick Testimony Due; Tesla's Big California Move",
-   "link": "https://finance.yahoo.com/m/2b3ea87e-8660-3ccb-bb2f-48b8b6b3efc3/dow-jones-futures%3A-ai-leads.html?.tsrc=rss",
-   "published_utc": "2026-12-16T21:37:32Z",
-   "teaser": "AI stocks fueled a market bounce with Micron earnings and Commerce Secretary Lutnick's testimony ahead. F5 Networks, 10X Genomics led new buys."
   },
   {
    "symbol": "NVDA",
@@ -130,13 +137,6 @@
    "teaser": "Sandisk jumped on news it had no part in, yet the shares still trail where they stood a month ago. The real question is whether falling spot prices will break the contract pricing that bulls are counting on."
   },
   {
-   "symbol": "NVDA",
-   "title": "Anthropic Is in Talks to Borrow $17 Billion for Nvidia Chips. That’s Good News for Nvidia’s Cash Flow",
-   "link": "https://www.tikr.com/blog/anthropic-is-in-talks-to-borrow-17-billion-for-nvidia-chips-thats-good-news-for-nvidias-cash-flow?ref=yahoofinance&tlnk=yf-261216-qhrw8vc6&.tsrc=rss",
-   "published_utc": "2026-12-16T20:45:30Z",
-   "teaser": "Key TakeawaysAnthropic is reportedly in early talks to borrow about $17 billion to buy Nvidia chips, with Goldman Sachs, Apollo and Blackstone arranging the debt. That’s good news for Nvidia’s cash flow, since outside lenders would carry most of the risk on the order."
-  },
-  {
    "symbol": "AAPL",
    "title": "Apple Commits $8.5 Billion to Micron Memory Running Past 2030. The Bear Case Needed Prices to Fall in 2028",
    "link": "https://www.tikr.com/blog/apple-commits-8-5-billion-to-micron-memory-running-past-2030-the-bear-case-needed-prices-to-fall-in-2028?ref=yahoofinance&tlnk=yf-261216-grrgj84f&.tsrc=rss",
@@ -170,13 +170,6 @@
    "link": "https://247wallst.com/investing/2026/12/16/lock-in-committed-supply-of-a-critical-component-says-dan-ives-micron-just-jumped-8-on-an-8-5-billion-memory-deal-with-apple/?.tsrc=rss",
    "published_utc": "2026-12-16T20:33:26Z",
    "teaser": "Apple just committed billions to a single Micron factory, yet the chips it covers won't ship until 2028 and skip the memory inside your iPhone. So why did Sandisk and Western Digital outrun Micron on the news?"
-  },
-  {
-   "symbol": "MU",
-   "title": "‘Stock Remains Inexpensive,’ Says Top Analyst on Micron Ahead of Q1 Earnings",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/stock-remains-inexpensive-says-top-203000862.html?.tsrc=rss",
-   "published_utc": "2026-12-16T20:30:00Z",
-   "teaser": "Memory chip giant Micron Technology (MU) is drawing renewed Wall Street attention ahead of its fiscal first-quarter 2027 earnings report on Thursday, December 17. Robert W. Baird analyst Tristan Gerra reiterated an Outperform rating and a $1,520 price target on MU stock, indicating about 104% upside from current levels. The top analyst said the “stock remains inexpensive” based on his 2028 earnings per share (EPS) forecast. Gerra is a five-star analyst on TipRanks, ranking #87 out of the 12,653"
   },
   {
    "symbol": "TSLA",
@@ -457,13 +450,6 @@
    "link": "https://finance.yahoo.com/m/c0632a02-aefa-360b-9357-7bb8a459f716/tesla-stock-wavers-as-elon.html?.tsrc=rss",
    "published_utc": "2026-12-16T15:34:51Z",
    "teaser": "Tesla stock fell about 0.5% on Wednesday, as CEO Elon Musk expounded on his ambition to have Optimus robots service Cybercab robotaxis."
-  },
-  {
-   "symbol": "META",
-   "title": "Meta adds teen safety features, including 15-minute break reminders, after $18B settlement",
-   "link": "https://finance.yahoo.com/technology/ai/articles/meta-adds-teen-safety-features-153404840.html?.tsrc=rss",
-   "published_utc": "2026-12-16T15:34:04Z",
-   "teaser": "Meta will also limit teens to two hours of usage across Instagram and Facebook starting next year."
   },
   {
    "symbol": "TSLA",
