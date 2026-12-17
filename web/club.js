@@ -170,3 +170,25 @@ export function priceChart(host, { P, symbol, row, hist, livePx, from, showAvg =
     },
   });
 }
+
+// ---------- pitches (data/source/pitches.json; a member is named only with their own consent, D14) ----------
+// "A", "A and B", "A, B and C"
+export const joinNames = ns => (ns.length < 2 ? ns[0] || '' : `${ns.slice(0, -1).join(', ')} and ${ns.at(-1)}`);
+export const pitchedBy = p => (p.presenters?.length ? `Pitched by ${joinNames(p.presenters.map(w => w.name))}` : 'Presenters not named');
+// Newest price per symbol: holdings (moved by live quotes), then sold symbols still priced, then the saved quotes.
+export function pitchPrices(P, S) {
+  const m = new Map((P.quotes?.items || []).map(q => [q.symbol, Number(q.price)]));
+  for (const w of P.watch || []) if (Number(w.price) > 0) m.set(w.symbol, Number(w.price));
+  for (const r of S.rows) m.set(r.symbol, r.price);
+  return m;
+}
+// How a pitched holding has done since the club's start point (pitch.since, build.py pitches_block): the stock
+// and SPY over the same span, price only. Per holding: this is not a ranking of members.
+export function pitchOutcome(p, prices) {
+  const s = p.since;
+  if (!s) return null;
+  const r = (now, p0) => (now > 0 && Number(p0) > 0 ? now / Number(p0) - 1 : null);
+  const stock = r(prices.get(p.symbol), s.price), spy = r(prices.get('SPY'), s.spy_price);
+  return { ...s, stock, spy, diff: stock === null || spy === null ? null : stock - spy,
+    label: s.basis === 'first_buy' ? `since the buy on ${ymdLabel(s.date)}` : `since the ${ymdLabel(s.date)} statement` };
+}

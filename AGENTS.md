@@ -43,7 +43,8 @@ The goal is the best investment club site in the world (decision D1). We usually
 - A stop-loss shows on the TV only with `"status": "adopted"`. Do not adopt one unless the club
   decided it, and say who decided and when.
 - This repository is public. Never commit a token, password, API key, account number or a
-  member's personal details.
+  member's personal details. Only exception (D14): a pitch presenter's name, with their own
+  consent recorded in the pitch row.
 - Do not change the price source or remove the "Saved prices, not a live feed" and delay notices
   (README, "Display rules").
 

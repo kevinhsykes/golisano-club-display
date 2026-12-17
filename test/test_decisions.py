@@ -100,6 +100,23 @@ class ConfirmedDecisionsHold(unittest.TestCase):
     def test_d7_the_saved_prices_notice_stays(self):
         self.assertIn("Saved prices, not a live feed", (ROOT / "web" / "core.js").read_text(encoding="utf-8"))
 
+    def test_d14_member_names_only_as_consented_pitch_presenters(self):
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        rule = next(line for line in agents.split("\n- ") if "personal details" in line)
+        for phrase in ("D14", "pitch presenter's name", "own", "consent"):
+            self.assertIn(phrase, rule)
+        import sys
+        sys.path.insert(0, str(ROOT))
+        import build
+        positions = json.loads((ROOT / "data" / "source" / "positions.json").read_text(encoding="utf-8"))
+        pitches = json.loads((ROOT / "data" / "source" / "pitches.json").read_text(encoding="utf-8"))
+        self.assertEqual(build.check_pitches(positions, pitches, "2999-12-31"), [])
+        bad = {"pitches": [{"id": "x", "symbol": "MU", "source": "t", "presenters": [{"name": "A Member"}]}]}
+        self.assertTrue(build.check_pitches(positions, bad, "2999-12-31"), "a presenter without consent must fail (D14)")
+        # Pages describe pitches per holding: a member ranking is not decided.
+        for page in ("trades.html", "holding.html"):
+            self.assertNotRegex((ROOT / "web" / page).read_text(encoding="utf-8").lower(), r"leaderboard|top pitcher|best pitcher")
+
     def test_d10_claude_md_is_exactly_the_agents_import(self):
         self.assertEqual((ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip(), "@AGENTS.md")
 

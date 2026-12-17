@@ -48,6 +48,10 @@ select.sel { font: 600 var(--fs-small) var(--sans); color: var(--text); backgrou
   </div>
   <aside class="stack tside">
 
+  <section id="pitches" hidden><div class="sec-h"><h2>Pitches</h2><span class="aside">who pitched each holding, and how the holding has done</span></div>
+    <div class="card tcard"><div class="tbl-wrap"><table class="tbl" id="pitch-tbl"></table></div></div>
+    <p class="note method" data-label="How to read it">One row per pitch, per holding: this is not a ranking of members. Return is price only, from the club's first buy after the pitch (or the Sept 22 close for a holding already on the statement, whose purchase date is not on record) to the newest saved price. The S&amp;P 500 (SPY) is measured over the same days, from its close on the start day. Pitch dates, theses and votes show once the club records them. Names appear only with each member's own consent (decision D14).</p></section>
+
   <section id="since-sec" hidden><div class="sec-h"><h2>Since we sold</h2><span class="aside">sold out in the last 90 days and still priced</span></div>
     <div class="card tcard"><div class="tbl-wrap"><table class="tbl" id="since"></table></div></div>
     <p class="note method" data-label="How to read it">Positive means the stock rose after we sold it: the sale missed that move. Negative means the sale avoided a fall. Price only, from the sale price to the newest saved price.</p></section>
@@ -65,7 +69,7 @@ import { costBasisWalk, costBasisStory, compute, totalGain, moveHeadline, kindLa
 import { esc, sparkline } from './ui.js';
 import { hbars, fillTip } from './charts.js';
 import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term } from './site.js';
-import { summary, sym, ymdLabel } from './club.js';
+import { summary, sym, ymdLabel, joinNames, pitchPrices, pitchOutcome } from './club.js';
 
 topbar('trades.html');
 let sinceSort = null;
@@ -131,6 +135,10 @@ function render() {
       ${notes.length ? `<div class="notes">${notes.join('')}</div>` : ''}</div></article>`;
   }).filter(Boolean);
   $('days').innerHTML = cards.join('') || '<p class="empty-note">No trades match these filters.</p>';
+  // pitches (data/source/pitches.json): per holding, never a member ranking
+  const PI = payload.pitches || [];
+  $('pitches').hidden = !PI.length;
+  if (PI.length) drawPitches(PI);
   // since we sold
   const W = payload.watch || [];
   $('since-sec').hidden = !W.length;
@@ -170,6 +178,22 @@ function render() {
 $('f-sym').addEventListener('change', () => { fsym = $('f-sym').value; state.set({ s: fsym }); render(); });
 render();
 footer(payload);
+
+// pitches: one row per pitch, in file order. A blank field says "not recorded yet"; nothing is filled in.
+function drawPitches(PI) {
+  const prices = pitchPrices(payload, X.S);
+  const pct = (x, cls = true) => (x === null ? '<span class="muted">—</span>' : `<span class="${cls ? dir(x) : ''}">${fmtPct(x, 1)}</span>`);
+  $('pitch-tbl').innerHTML = `<thead><tr><th class="l">Holding</th><th class="l">Pitched by</th><th class="l">From</th><th>Return</th><th>S&amp;P 500</th><th>vs S&amp;P</th></tr></thead><tbody>${PI.map(p => {
+    const o = pitchOutcome(p, prices);
+    const by = p.presenters?.length ? esc(joinNames(p.presenters.map(w => w.name))) : '<span class="muted">not named</span>';
+    const from = !o ? '<span class="muted">no start price</span>' : o.basis === 'first_buy' ? `buy ${esc(ymdLabel(o.date))}` : `${esc(ymdLabel(o.date))} <span class="muted">statement</span>`;
+    return `<tr><td class="l"><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(p.symbol)}`)}"><b>${esc(sym(p.symbol))}</b></a> <span class="muted nm">${esc(p.name)}</span></td>
+      <td class="l">${by}<div class="muted" style="font-size:var(--fs-small)">${p.pitched_on ? `pitched ${esc(fmtYmd(p.pitched_on))}` : 'pitch date not recorded yet'}</div></td>
+      <td class="l">${from}</td><td>${pct(o?.stock ?? null)}</td><td>${pct(o?.spy ?? null)}</td>
+      <td>${o?.diff == null ? '<span class="muted">—</span>' : `<b class="${dir(o.diff)}">${o.diff >= 0 ? '+' : '−'}${Math.abs(o.diff * 100).toFixed(1)} pts</b>`}</td></tr>`;
+  }).join('')}</tbody>`;
+  if (location.hash === '#pitches' && !jumped) { jumped = true; $('pitches').scrollIntoView(); }
+}
 
 // since we sold: sortable (issue #94); "Since" is the stock's move after our sale
 function drawSince(W) {

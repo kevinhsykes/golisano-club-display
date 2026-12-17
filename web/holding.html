@@ -40,7 +40,7 @@ import { esc } from './ui.js';
 import { sinceContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
 import { $, sortable, params, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, history, palette } from './site.js';
-import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym, superOf, secSwatch, priceChart, SINCE_START } from './club.js';
+import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym, superOf, secSwatch, priceChart, SINCE_START, pitchedBy, pitchPrices, pitchOutcome } from './club.js';
 
 topbar('');
 let lotSort = null;
@@ -87,6 +87,28 @@ function wk52(lo, hi, px, dd) {
     <div class="lab">52-week range</div>
     <div class="wk-bar"><span class="wk-lo">$${fmtPrice(lo)}</span><span class="wk-trk"><i style="width:${(f * 100).toFixed(1)}%"></i><b style="left:${(f * 100).toFixed(1)}%"></b></span><span class="wk-hi">$${fmtPrice(hi)}</span></div>
     <div class="wk-facts"><span><b class="${dir(fromHigh)}">${fmtPct(fromHigh, 1)}</b> from the high</span>${dd ? `<span><b class="down">${fmtPct(dd.max, 1)}</b> deepest fall in the past year</span>` : ''}</div></div>`;
+}
+
+// One pitch (data/source/pitches.json). A field the club has not recorded says so; nothing is filled in.
+function pitchCard(p) {
+  const nr = '<span class="muted">not recorded yet</span>';
+  const o = pitchOutcome(p, pitchPrices(P, S));
+  const vote = v => (!v ? nr : esc([v.result, ['for', 'against', 'abstain'].filter(k => v[k] != null).map(k => `${v[k]} ${k}`).join(', ')].filter(Boolean).join(': ')) || nr);
+  const tr = (l, v) => `<tr><td>${l}</td><td>${v}</td></tr>`;
+  const linked = (p.trade_ids || []).map(id => trades.find(t => t.id === id)).filter(Boolean);
+  return `<div class="card pad pitch"><p style="margin:0 0 8px;font-size:var(--fs-card)"><b>${esc(pitchedBy(p))}</b></p>
+    <table class="money">
+    ${tr('Pitched on', p.pitched_on ? esc(fmtYmd(p.pitched_on)) : nr)}
+    ${p.side ? tr('Side', esc(p.side)) : ''}
+    ${tr('Thesis', p.thesis ? esc(p.thesis) : nr)}
+    ${p.target_price ? tr('Target', `$${fmtPrice(Number(p.target_price))}${p.target_date ? ` by ${esc(fmtYmd(p.target_date))}` : ''}`) : ''}
+    ${tr('Vote', vote(p.vote))}
+    ${tr('Deck', p.deck_url ? `<a href="${esc(p.deck_url)}" target="_blank" rel="noopener">On Canvas ↗</a> <span class="muted">members only</span>` : '<span class="muted">not linked yet (club Canvas course)</span>')}
+    ${tr('Trades', linked.length ? linked.map(t => `<a href="${link(`moves.html?d=${t.trade_date}`)}">${t.type === 'buy' ? 'Bought' : 'Sold'} ${esc(fmtYmd(t.trade_date))}</a>`).join(', ') : '<span class="muted">none since Sept 22</span>')}
+    ${o ? tr(`${esc(sym(p.symbol))} ${esc(o.label)}`, o.stock === null ? '—' : `<b class="${dir(o.stock)}">${fmtPct(o.stock, 1)}</b>`) : ''}
+    ${o ? tr('S&amp;P 500, same span', o.spy === null ? '—' : `<span class="${dir(o.spy)}">${fmtPct(o.spy, 1)}</span>${o.diff === null ? '' : ` · <b class="${dir(o.diff)}">${o.diff >= 0 ? 'ahead' : 'behind'} ${Math.abs(o.diff * 100).toFixed(1)} pts</b>`}`) : ''}
+    </table>
+    <p class="note method" data-label="Where this comes from">${esc(p.source)}${p.trade_ids_note ? ` ${esc(p.trade_ids_note)}` : ''}${o ? ` Return: price only, from ${o.basis === 'first_buy' ? `our buy at ${o.estimated ? 'about ' : ''}$${fmtPrice(Number(o.price))}` : 'the Sept 22 close'} to the newest saved price; S&amp;P 500: ${esc(o.spy_note)}.` : ''} Names appear only with each member's own consent (decision D14).</p></div>`;
 }
 
 function render() {
@@ -158,7 +180,7 @@ function render() {
       <div>
         ${row?.description ? `<div class="sec-h"><h2>About</h2></div><div class="card pad about"><p style="margin:0">${esc(row.description)} ${row.ir_url ? `<a href="${esc(row.ir_url)}" target="_blank" rel="noopener">${row.type === 'etf' ? 'Fund objective and holdings' : 'Investor relations'} ↗</a>` : ''}</p></div>` : ''}
         <div class="sec-h"><h2>Our trades</h2></div><div class="card pad">${tradeRows}</div>
-        ${pitches.length ? `<div class="sec-h" style="margin-top:22px"><h2>Pitches</h2></div><div class="card pad">${pitches.map(p => `<p style="margin:0 0 10px"><b>${esc(fmtYmd(p.date))}</b> · ${esc(p.side || '')}${p.vote?.result ? ` · vote ${esc(p.vote.result)}` : ''}<br>${esc(p.thesis || '')}</p>`).join('')}</div>` : ''}
+        ${pitches.length ? `<div class="sec-h" style="margin-top:22px"><h2>${pitches.length === 1 ? 'Pitch' : 'Pitches'}</h2><span class="aside"><a href="${link('trades.html#pitches')}">all pitches →</a></span></div>${pitches.map(pitchCard).join('')}` : ''}
         <div class="sec-h" style="margin-top:22px"><h2>${term('dividend', 'Dividends')}</h2><span class="aside">${nx ? `next ${term('exdate', 'ex-date')} ${esc(ymdLabel(nx.date))}` : ''}</span></div><div class="card pad">${divs.length ? `<table class="mini" style="margin:0"><tr><th>Ex-date</th><th>Status</th><th>Per share</th>${d ? '<th>Amount</th>' : ''}</tr>${divs.map(x => `<tr><td>${esc(ymdLabel(x.ex_date))}</td><td>${esc(x.status_text || '')}</td><td>${fmtPerShare(x.per_share)}</td>${d ? `<td>${fmtUsd(Number(x.amount), true)}</td>` : ''}</tr>`).join('')}</table>` : '<p class="note" style="margin:0">No dividends since Sept 22.</p>'}
           ${ne ? `<p class="note">Next earnings: <b>${esc(ymdLabel(ne.date))}</b>${ne.time ? `, ${esc(ne.time)}` : ''}${ne.confirmed === false ? ' (expected, not confirmed)' : ''}.</p>` : ''}</div>
       </div><div>

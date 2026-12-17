@@ -264,5 +264,93 @@ class PriceHistoryAge(unittest.TestCase):
         self.assertIn("6 NYSE sessions ago", warning)
 
 
+class Pitches(unittest.TestCase):
+    """data/source/pitches.json (decision D14): a member is named only as a pitch presenter, and only with
+    their own consent recorded in the row; nothing else about a member is recorded."""
+    POSITIONS = json.loads((ROOT / "data" / "source" / "positions.json").read_text())
+    DOC = json.loads((ROOT / "data" / "source" / "pitches.json").read_text())
+    TODAY = "2026-12-17"
+
+    def row(self, **kw):
+        base = {"id": "MU-x", "symbol": "MU", "source": "test",
+                "presenters": [{"name": "A Member", "consent": {"given_by": "A Member", "date": "2026-12-17", "source": "chat"}}]}
+        return {"pitches": [base | kw]}
+
+    def check(self, doc):
+        return build.check_pitches(self.POSITIONS, doc, self.TODAY)
+
+    def test_committed_pitches_pass(self):
+        self.assertEqual(self.check(self.DOC), [])
+        self.assertTrue(all(w["consent"]["given_by"] == w["name"] for p in self.DOC["pitches"] for w in p["presenters"]))
+
+    def test_a_well_formed_row_passes(self):
+        self.assertEqual(self.check(self.row(trade_ids=["2026-11-11-buy-MU"], pitched_on=None, thesis=None, vote=None, deck_url=None)), [])
+
+    def test_presenter_without_consent_refuses(self):
+        for who in ({"name": "A Member"}, {"name": "A Member", "consent": None},
+                    {"name": "A Member", "consent": {"given_by": "A Member", "date": "2026-12-17"}}):
+            problems = self.check(self.row(presenters=[who]))
+            self.assertEqual(len(problems), 1, who)
+            self.assertIn("A Member has no consent record", problems[0])
+
+    def test_consent_must_be_the_members_own(self):
+        problems = self.check(self.row(presenters=[{"name": "A Member", "consent": {"given_by": "Someone Else", "date": "2026-12-17", "source": "chat"}}]))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("each member gives their own consent", problems[0])
+
+    def test_consent_dated_after_today_refuses(self):
+        problems = self.check(self.row(presenters=[{"name": "A Member", "consent": {"given_by": "A Member", "date": "2026-12-18", "source": "chat"}}]))
+        self.assertIn("not after today", problems[0])
+
+    def test_nothing_else_about_a_member_is_allowed(self):
+        for extra in ({"email": "a@example.edu"}, {"student_id": "123"}, {"phone": "555"}, {"grade": "A"}):
+            who = {"name": "A Member", "consent": {"given_by": "A Member", "date": "2026-12-17", "source": "chat"}} | extra
+            problems = self.check(self.row(presenters=[who]))
+            self.assertEqual(len(problems), 1, extra)
+            self.assertIn("only `name` and `consent` are allowed", problems[0])
+        self.assertIn("unknown fields ['email']", self.check(self.row(email="a@example.edu"))[0])
+
+    def test_unknown_symbol_or_trade_refuses(self):
+        self.assertIn("not in positions.json", self.check(self.row(symbol="ZZZZ"))[0])
+        self.assertIn("is not in positions.json transactions", self.check(self.row(trade_ids=["no-such-trade"]))[0])
+        self.assertIn("is CAT, not MU", self.check(self.row(trade_ids=["2026-11-11-buy-CAT"]))[0])
+
+    def test_missing_source_and_bad_dates_refuse(self):
+        self.assertIn("`source` is empty", self.check(self.row(source=""))[0])
+        self.assertIn("`pitched_on` must be YYYY-MM-DD", self.check(self.row(pitched_on="Nov 10"))[0])
+        self.assertIn("`deck_url` must be an https link", self.check(self.row(deck_url="file:///deck.pdf"))[0])
+
+
+class PitchBuild(unittest.TestCase):
+    """The build itself: a pitch that breaks D14 stops it, and both payloads carry the consented pitches."""
+    setUp, tearDown, build, edit = BuildGuards.setUp, BuildGuards.tearDown, BuildGuards.build, BuildGuards.edit
+
+    def test_presenter_without_consent_stops_the_build(self):
+        self.edit("pitches.json", lambda d: d["pitches"][0]["presenters"][0].pop("consent"))
+        r = self.build()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("has no consent record", r.stderr)
+
+    def test_both_payloads_carry_pitches_without_amounts(self):
+        r = subprocess.run([sys.executable, "build.py", "--public", "--out", str(self.tmp / "pub.json")], cwd=self.tmp,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        full = self.build()
+        self.assertEqual(full.returncode, 0, full.stderr)
+        for name in ("out.json", "pub.json"):
+            pitches = json.loads((self.tmp / name).read_text())["pitches"]
+            self.assertEqual([p["symbol"] for p in pitches], [p["symbol"] for p in json.loads((self.src / "pitches.json").read_text())["pitches"]])
+            for p in pitches:
+                self.assertFalse({"shares", "amount", "cost", "value"} & set(p), name)
+                for w in p["presenters"]:
+                    self.assertEqual(set(w), {"name", "consent"})
+                    self.assertEqual(w["consent"]["given_by"], w["name"])
+        mu = next(p for p in json.loads((self.tmp / "pub.json").read_text())["pitches"] if p["symbol"] == "MU")
+        self.assertEqual((mu["since"]["basis"], mu["since"]["price"]), ("first_buy", "824.70"))
+        self.assertIsNone(mu["pitched_on"])
+        self.assertIsNone(mu["thesis"])
+        self.assertIsNone(mu["vote"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3110,6 +3110,86 @@
    ]
   }
  ],
+ "pitches": [
+  {
+   "id": "MU-1",
+   "symbol": "MU",
+   "name": "Micron Technology",
+   "presenters": [
+    {
+     "name": "Kevin Sykes",
+     "consent": {
+      "date": "2026-12-17",
+      "given_by": "Kevin Sykes",
+      "source": "Kevin Sykes in chat, Dec 17, 2026: \"I'm fine with saying I pitched MU\""
+     }
+    }
+   ],
+   "pitched_on": null,
+   "side": null,
+   "thesis": null,
+   "target_price": null,
+   "target_date": null,
+   "vote": null,
+   "deck_url": null,
+   "trade_ids_note": "Linked by symbol: the only MU trade on record.",
+   "source": "Kevin Sykes (club member) in chat, Dec 17, 2026: he pitched MU (Micron). He gave no pitch date, thesis, vote or deck link; the deck is on the club's Canvas course page, link not recorded yet.",
+   "trade_ids": [
+    "2026-11-11-buy-MU"
+   ],
+   "since": {
+    "basis": "first_buy",
+    "date": "2026-11-11",
+    "trade_id": "2026-11-11-buy-MU",
+    "price": "824.70",
+    "estimated": false,
+    "spy_price": "759.81",
+    "spy_note": "SPY's saved close on the buy day"
+   }
+  },
+  {
+   "id": "CEG-1",
+   "symbol": "CEG",
+   "name": "Constellation Energy",
+   "presenters": [
+    {
+     "name": "Kevin Sykes",
+     "consent": {
+      "date": "2026-12-17",
+      "given_by": "Kevin Sykes",
+      "source": "Kevin Sykes in chat, Dec 17, 2026: agreed to his name on the public site as a pitch presenter (\"I'm fine with saying I pitched MU\")"
+     }
+    },
+    {
+     "name": "Sean Kelley",
+     "consent": {
+      "date": "2026-12-17",
+      "given_by": "Sean Kelley",
+      "source": "Sean Kelley's consent, relayed by Kevin Sykes in chat, Dec 17, 2026"
+     }
+    }
+   ],
+   "pitched_on": null,
+   "side": null,
+   "thesis": null,
+   "target_price": null,
+   "target_date": null,
+   "vote": null,
+   "deck_url": null,
+   "trade_ids_note": "No CEG trade is recorded since the Sept 22 statement; CEG was already held then (purchase date not on record).",
+   "source": "Kevin Sykes (club member) in chat, Dec 17, 2026: he pitched CEG (Constellation Energy) together with Sean Kelley. He gave no pitch date, thesis, vote or deck link; the deck is on the club's Canvas course page, link not recorded yet.",
+   "trade_ids": [],
+   "since": {
+    "basis": "statement",
+    "date": "2026-09-22",
+    "trade_id": null,
+    "price": "263.46",
+    "estimated": false,
+    "spy_price": "773.38",
+    "spy_note": "Both saved closes on Sept 22, 2026: held at the statement, purchase date not on record"
+   }
+  }
+ ],
  "projections": [
   {
    "date": "2026-09-22",
