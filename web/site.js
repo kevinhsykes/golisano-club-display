@@ -96,7 +96,7 @@ export const GLOSSARY = {
   drawdown: ['Drawdown', 'How far the portfolio is below its highest point so far. The maximum drawdown is the worst such fall.'],
   vol: ['Volatility', 'How much returns swing from day to day, scaled to a year (standard deviation × √252). Higher means a bumpier ride.'],
   corr: ['Correlation', 'How closely two stocks move together, from −1 (opposite) through 0 (unrelated) to +1 (in step).'],
-  contrib: ['Contribution', 'A holding\'s part of the portfolio\'s return: its weight × its own return, day by day. The parts add up to the total.'],
+  contrib: ['Contribution', 'A holding\'s part of the portfolio\'s return: its gain or loss that day (shares bought or sold that day included) divided by the portfolio\'s value at the start of the day. With no trade that day, that is its weight × its own return. The parts add up to the total.'],
   weight: ['Weight', 'A holding\'s share of the portfolio\'s market value.'],
   benchmark: ['Benchmark', 'What we compare ourselves with. The club\'s investment policy uses the S&P 500 (SPY).'],
   target: ['Analyst target', 'The price analysts expect in 12 months. The consensus is their average; targets are often wrong.'],

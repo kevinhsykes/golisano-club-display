@@ -203,7 +203,13 @@ function start() {
       ? `Today is not over: saved prices from ${esc(fmtTime(V.t[i]))}, not a close. The day is final once the 4 PM close is saved.`
       : i === DAYS[0] ? 'The first day on record runs from the Sept 22 statement (9:45 AM ET) to that day\'s close.'
       : `How the club did against the S&amp;P 500, and what each holding added or took away. <a href="${link('methods.html#attribution')}">How it is worked out</a>.`);
-    drawNav(i); drawStrip(i); drawVs(i, B, club, spy, gap); drawBars(i, B); drawTable(B);
+    // Today with a trade: the live split by holding cannot price the trades' own legs (a sale shows $0 and
+    // the rest is rescaled), so the bars and the table wait for the close; the club's own figure stands.
+    const liveTraded = isLive(i) && (P.trades || []).some(t => t.trade_date === ymd);
+    $('bars-sec').hidden = $('tbl-sec').hidden = liveTraded;
+    if (liveTraded) $('lede').insertAdjacentHTML('beforeend', ' The club traded today, so the split by holding appears once the close is saved.');
+    drawNav(i); drawStrip(i); drawVs(i, B, club, spy, gap, liveTraded);
+    if (!liveTraded) { drawBars(i, B); drawTable(B); }
     applyLearn(document);
   }
 
@@ -239,7 +245,7 @@ function start() {
     if (on) $('strip').scrollLeft = on.offsetLeft - $('strip').clientWidth / 2 + on.offsetWidth / 2;
   }
 
-  function drawVs(i, B, club, spy, gap) {
+  function drawVs(i, B, club, spy, gap, noSplit) {
     const won = gap !== null && Math.abs(gap) >= 0.00005 ? gap > 0 : null;
     const dollars = DOL && B.base !== null ? `<div class="s"><b class="${dir(B.ret)}">${fmtSignedUsd(B.ret * B.base)}</b> on the day · holdings <b>${fmtUsd(B.value)}</b> ${isLive(i) ? 'at the last saved prices' : 'at the close'}</div>` : '';
     const divLine = B.div ? `<div class="s">plus ${DOL && B.base !== null ? `<b class="up">${fmtUsd(B.div * B.base, true)}</b> / ` : ''}<b class="up">${divPts(B.div)} pts</b> in dividends that went ex that day</div>` : '';
@@ -250,14 +256,14 @@ function start() {
         <div class="s">SPY's price, ${i === DAYS[0] ? 'from the statement (9:45 AM) to the close' : isLive(i) ? 'last saved price against the previous close' : 'close to close'}; dividends left out on both sides, so the two compare like with like</div></div>
       <div><div class="lab">Gap</div><div class="stat-big ${gap === null ? 'muted' : dir(gap)}">${gap === null ? '—' : pts(gap)}<span class="unit"> pts</span></div>
         <div class="s">the club's price return minus the S&amp;P 500's, in percentage points</div></div></div>
-      <div class="verdict">${won === null ? '' : `<span class="tag pill2 ${won ? 'up' : 'down'}">${won ? 'Ahead' : 'Behind'}</span>`}${verdict(i, club, spy, gap, B)}</div>`;
+      <div class="verdict">${won === null ? '' : `<span class="tag pill2 ${won ? 'up' : 'down'}">${won ? 'Ahead' : 'Behind'}</span>`}${verdict(i, club, spy, gap, B, noSplit)}</div>`;
   }
-  function verdict(i, club, spy, gap, B) {
+  function verdict(i, club, spy, gap, B, noSplit) {
     if (gap === null) return 'No S&amp;P 500 close is saved for this day.';
     const when = isLive(i) ? `${liveWord()} today` : `on ${wkD(V.dates[i])}`;
     const lead = Math.abs(gap) < 0.00005 ? `The club matched the S&amp;P 500 ${when}.`
       : `The club ${gap > 0 ? 'beat' : 'trailed'} the S&amp;P 500 by ${Math.abs(gap * 100).toFixed(2)} points ${when}${(club > 0) !== (spy > 0) && Math.abs(spy) > 0.0005 && Math.abs(club) > 0.0005 ? `, ${club > 0 ? 'rising' : 'falling'} while the market ${spy > 0 ? 'rose' : 'fell'}` : ''}.`;
-    const rows = byContrib(B);
+    const rows = noSplit ? [] : byContrib(B);
     if (!rows.length) return lead;
     const top = rows[0], bot = rows.at(-1), big = Math.abs(top.contrib) >= Math.abs(bot.contrib) ? top : bot;
     return `${lead} The biggest single ${big.contrib >= 0 ? 'lift' : 'drag'}: ${esc(sym(big.symbol))}, ${pts(big.contrib)} pts${Number.isFinite(big.move) ? ` (the stock ${fmtPct(big.move, 1)})` : ''}.`;
