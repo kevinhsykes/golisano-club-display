@@ -243,10 +243,11 @@ class TvNewsSlide(unittest.TestCase):
         self.assertIn("No fresh market news", empty)
         self.assertIn("!$(id).dataset.skip", js_function("setSlides"))
 
-    def test_the_stale_price_alarm_does_not_cover_the_headlines(self):
-        # The alarm band sits over the top of the slide area; with it showing, the slide starts below it.
-        self.assertIn(".alarm:not([hidden]) ~ main .s-news { padding-top: 78px; }", TV)
-        self.assertLess(TV.index('id="alarm"'), TV.index('<main id="slides">'), "the alarm must come before the slides")
+    def test_no_alarm_band_over_the_slides(self):
+        # Stale prices turn the header note red (.pnote.alarm) instead of a band over the slide area.
+        self.assertNotIn('id="alarm"', TV)
+        self.assertIn(".pnote.alarm {", TV)
+        self.assertIn("$('pricenote').className = `pnote ${n.tone === 'ok' ? '' : n.tone}`;", js_function("renderStatus"))
 
     def test_the_slide_credits_its_sources_and_says_not_advice(self):
         body = js_function("renderNews")
@@ -260,6 +261,45 @@ class TvNewsSlide(unittest.TestCase):
         # Liam, Dec 17: six rows with source and date lines looked cluttered.
         self.assertIn("const NEWS_MAX = 5;", TV)
         self.assertIn("agoShort(Date.parse(h.published_utc), t)", js_function("renderNews"))
+
+
+
+SITE_JS = (ROOT / "web" / "site.js").read_text(encoding="utf-8")
+SITE_CSS = (ROOT / "web" / "site.css").read_text(encoding="utf-8")
+
+
+class WebNewsBar(unittest.TestCase):
+    """The scrolling headline bar on every web page (site.js newsBar). On screen: test_page_check.py WebNewsBar."""
+
+    def body(self):
+        m = re.search(r"^export async function newsBar\(\) \{\n(.*?)^\}", SITE_JS, re.MULTILINE | re.DOTALL)
+        self.assertIsNotNone(m, "newsBar not found in web/site.js")
+        return m.group(1)
+
+    def test_every_page_gets_it_from_the_shared_top_bar(self):
+        top = re.search(r"^export function topbar\(current\) \{\n(.*?)^\}", SITE_JS, re.MULTILINE | re.DOTALL).group(1)
+        self.assertIn("newsBar();", top)
+
+    def test_market_headlines_linked_credited_and_not_advice(self):
+        body = self.body()
+        self.assertIn("tickerNews(null, d, now().getTime())", body)      # same rules as the list: fresh, no tips
+        self.assertIn("el('a', { href: i.link, target: '_blank', rel: 'noopener'", body)
+        self.assertIn("i.source", body)                                    # every headline names its source
+        self.assertIn("'Headlines, not advice'", body)
+
+    def test_the_copy_that_makes_the_loop_is_hidden_from_readers_and_the_keyboard(self):
+        body = self.body()
+        self.assertIn("'aria-hidden': live ? null : 'true'", body)
+        self.assertIn("tabindex: live ? null : '-1'", body)
+
+    def test_it_can_be_paused_and_stands_still_for_reduced_motion_and_phones(self):
+        self.assertIn("'aria-pressed': 'false' }, 'Pause')", self.body())
+        self.assertIn(".newsbar.nb-paused .nb-track, .nb-viewport:hover .nb-track, .nb-viewport:focus-within .nb-track { animation-play-state: paused; }", SITE_CSS)
+        still = SITE_CSS[SITE_CSS.index("@media (max-width: 640px), (prefers-reduced-motion: reduce) {"):]
+        still = still[:still.index("\n}")]
+        self.assertIn(".nb-track { animation: none; }", still)
+        self.assertIn("overflow-x: auto", still)
+        self.assertIn('.nb-list[aria-hidden="true"], .nb-btn { display: none; }', still)
 
 
 if __name__ == "__main__":

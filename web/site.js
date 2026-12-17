@@ -1,6 +1,6 @@
 // Shared shell for the web pages: data loading, the top bar and its page menu, the price notice, theme and learn mode,
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
-import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows } from './core.js';
+import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows, tickerNews, agoShort } from './core.js';
 import { installCards } from './cards.js';
 import { seenStatus } from './core.js';
 
@@ -10,6 +10,7 @@ export const CONFIG = {
   data: samePath(params.get('data')) || 'data/portfolio.json',
   hideAmounts: params.get('amounts') === 'hide',
   now: params.get('now') ? new Date(params.get('now')) : null,
+  marketNews: samePath(params.get('marketnews')) || 'data/market-news.json',   // a test file (same site only)
 };
 export const now = () => CONFIG.now || new Date();
 export const $ = id => document.getElementById(id);
@@ -168,6 +169,7 @@ export function topbar(current) {
   $('cmdk-btn').onclick = () => palette.open();
   pageMenu(bar, menuBtn, bar.querySelector('.nav'));
   noticeLineShell();
+  newsBar();
   installKeys();
   installCards();
 }
@@ -197,6 +199,36 @@ function noticeLineShell() {
     (document.querySelector('main') || document.body).prepend(line);
   }
   line.replaceChildren(el('span', { class: 'mkt', id: 'mkt' }), el('span', { class: 'notice-text', id: 'notice-text' }, noticeLine(null, null)));
+}
+
+// ---------- headline bar (issue #55): market-wide news, under the notice line on every page ----------
+// The same headlines as the home page's "Market-wide news" list (tickerNews in core.js: Federal Reserve releases and
+// Yahoo Finance market headlines, fresh files only, no buy or sell tips), each linked to its article and credited.
+// It scrolls on wide screens and pauses on hover, keyboard focus or the Pause button. On phones and with reduced
+// motion it stands still and scrolls sideways under a finger or the keyboard instead. Missing or stale file: no bar.
+export async function newsBar() {
+  const d = await fetchJson(CONFIG.marketNews).catch(() => null);
+  const n = tickerNews(null, d, now().getTime());
+  if (!n || $('newsbar')) return;
+  const t = now().getTime();
+  const list = live => el('ul', { class: 'nb-list', 'aria-hidden': live ? null : 'true' }, ...n.items.map(i => el('li', {},
+    el('span', { class: 'nb-tag' }, i.tag),
+    el('a', { href: i.link, target: '_blank', rel: 'noopener', tabindex: live ? null : '-1' }, i.title),
+    el('span', { class: 'nb-src' }, `${i.source} · ${agoShort(Date.parse(i.published_utc), t)}`))));
+  const btn = el('button', { class: 'nb-btn', type: 'button', 'aria-pressed': 'false' }, 'Pause');
+  const bar = el('section', { class: 'newsbar', id: 'newsbar', 'aria-label': 'Market headlines, not advice' },
+    el('span', { class: 'nb-lbl' }, 'Headlines, not advice'),
+    el('div', { class: 'nb-viewport' }, el('div', { class: 'nb-track' }, list(true), list(false))),
+    btn);
+  btn.onclick = () => {
+    const on = bar.classList.toggle('nb-paused');
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = on ? 'Play' : 'Pause';
+  };
+  const line = $('notice-line');
+  line ? line.after(bar) : (document.querySelector('main') || document.body).prepend(bar);
+  // About 70 pixels a second, whatever the number of headlines.
+  bar.style.setProperty('--nb-dur', `${Math.max(20, Math.round(bar.querySelector('.nb-list').scrollWidth / 70))}s`);
 }
 
 // ---------- command palette ----------

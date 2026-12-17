@@ -411,7 +411,8 @@ export function tickerNews(holdingsDoc, marketDoc, nowMs, { held = null, days = 
       const t = Date.parse(i?.published_utc);
       return i && typeof i.topic === 'string' && typeof i.label === 'string' && typeof i.title === 'string' && i.title.trim()
         && /^https:\/\//.test(i.link || '') && Number.isFinite(t) && t >= nowMs - days * 86400e3 && t <= nowMs + 3600e3
-        && allowed(i.source || 'Yahoo Finance');
+        && allowed(i.source || 'Yahoo Finance')
+        && !TIP_TITLE.test(i.title);   // the snapshot script drops tips too; this keeps an older or hand-made file honest
     };
     // The Fed's own releases take their places first, so newer news stories never push them past `maxMarket`.
     const official = i => (i.source === 'Federal Reserve' ? 0 : 1);

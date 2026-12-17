@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 117,
-  "python": 324,
-  "why_last_change": "NYSE calendar (#47), on top of #112 and #114: two Node tests (Market closed after the calendar runs out; the calendar file's format) and two Python tests (test/test_renew_calendar.py: a renewal never shortens the file or drops a closure added by hand). The numbers are the totals after the merge."
+  "python": 332,
+  "why_last_change": "NYSE calendar (#47), on top of main through #121, #122 and #123: two Node tests (Market closed after the calendar runs out; the calendar file's format) and two Python tests (test/test_renew_calendar.py: a renewal never shortens the file or drops a closure added by hand). The numbers are the totals after the merge."
 }
