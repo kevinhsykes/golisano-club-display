@@ -17,7 +17,7 @@ What it takes:
   only).
 
 It also measures the top bar of every web page (layout_problems): at every size above and at
-1180 and 1280 wide, the 9 page links are fully visible or folded into the Menu button, nothing is
+1180 and 1280 wide, the 10 page links are fully visible or folded into the Menu button, nothing is
 cut off, the page never scrolls sideways, and the line under the bar starts with "Saved prices, not
 a live feed" (README, "Display rules"; decision D7), even before the data loads. At 390 wide it
 opens the Menu by keyboard and closes it with Escape (MENU_CHECK).
@@ -64,7 +64,7 @@ BROWSERS = ("chromium", "chromium-browser", "google-chrome", "google-chrome-stab
 EXIT_OK, EXIT_CONSOLE, EXIT_PROBLEM = 0, 1, 2
 
 NOTICE = "Saved prices, not a live feed"  # web/core.js SAVED_NOTICE (decision D7)
-NAV_LINKS = 9                              # web/site.js PAGES
+NAV_LINKS = 10                             # web/site.js PAGES
 CHECK_WIDTHS = ((1180, 800), (1280, 800))  # layout-only sizes: no picture (1180 is the widest Menu-free size)
 BAR_MAX_HEIGHT = 72                        # one row; taller means the bar wrapped
 

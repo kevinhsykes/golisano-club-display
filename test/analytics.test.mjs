@@ -6,6 +6,7 @@ import {
   startIndex, rangeStart, rebase, returnsOf, mean, stdev, annualVol, rollingVol, correlation, betaOf, drawdown,
   closeMaps, alignedReturns, corrMatrix, corrOrder, basketReturns, linkedContrib, whatIf, cone, probBelow, normCdf,
   incomeByMonth, concentration, monthGrid, monthlyReturns, dailyFrom, DAY,
+  dayIndices, dayIndex, dayBreakdown,
 } from '../web/analytics.js';
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
@@ -220,4 +221,51 @@ test('alignedReturns: a window with no close in it is empty, not the whole histo
   assert.deepEqual(r.dates, []);
   assert.deepEqual(r.rets, { A: [], B: [] });
   assert.equal(alignedReturns(maps, ['A', 'B'], '2026-01-01').dates.length, 1);
+});
+
+// ---------- one day (day.html) ----------
+// A small daily series: the statement, the Sept 22 close, then two days. A holds 60% and B 40% at the start;
+// on Sept 24 the club buys C with 10 of new money, and B goes ex-dividend.
+const oneDay = () => ({
+  dates: ['2026-09-22', '2026-09-22', '2026-09-23', '2026-09-24'],
+  ret: [0, 0.01, -0.02, 0.005],
+  value: [100, 101, 98.98, 108.98 * 1.005],   // Sept 24: (98.98 + 10 moved in) x 1.005
+  contrib: { A: [0, 0.012, -0.006, 0.004], B: [0, -0.002, -0.014, -0.001], C: [0, 0, 0, 0.002] },
+  divContrib: { B: [0, 0, 0, 0.0005] },
+  weight: { A: [0.6, 0.6059, 0.6, 0.55], B: [0.4, 0.3941, 0.4, 0.36], C: [0, 0, 0, 0.09] },
+});
+
+test('dayIndices and dayIndex: Sept 22 is day 1 (statement to close); a date with no day shows the day before', () => {
+  const { dates } = oneDay(), days = dayIndices(dates);
+  assert.deepEqual(days, [1, 2, 3]);
+  assert.deepEqual(dayIndices(['2026-09-22', '2026-09-22', '2026-09-23', '2026-09-23']), [1, 3], 'one index per date: its last point');
+  assert.deepEqual(dayIndices(['2026-09-22']), []);
+  assert.equal(dayIndex(days, dates, '2026-09-22'), 1);
+  assert.equal(dayIndex(days, dates, '2026-09-23'), 2);
+  assert.equal(dayIndex(days, dates, '2026-09-26'), 3, 'a Saturday: the Friday before');
+  assert.equal(dayIndex(days, dates, '2026-01-01'), 1, 'before the first day: the first day');
+  assert.equal(dayIndex([], dates, '2026-09-23'), -1);
+});
+
+test('dayBreakdown: the bars add up to the day exactly, dollars on the money at work that morning', () => {
+  const D = oneDay();
+  const b = dayBreakdown(D, 3, { move: s => (s === 'A' ? 0.008 : null), traded: new Set(['C']) });
+  near(b.rows.reduce((a, r) => a + r.contrib, 0), D.ret[3]);
+  near(b.rows.reduce((a, r) => a + r.total, 0), b.total);
+  near(b.total, 0.0055); near(b.div, 0.0005);
+  near(b.base, 108.98);                                   // previous value + the 10 a trade moved in
+  near(b.dollars, 0.0055 * 108.98);
+  near(b.rows.reduce((a, r) => a + r.dollars, 0), b.dollars);
+  near(b.value, 108.98 * 1.005);
+  assert.deepEqual(b.rows.map(r => r.symbol), ['A', 'C', 'B']);
+  near(b.rows[0].move, 0.008, 1e-12);                     // A: from its closes
+  near(b.rows[2].move, -0.001 / 0.4);                     // B: no close, so contribution / weight at the start
+  assert.equal(b.rows[1].move, null, 'C was bought that day: no move without a close');
+  near(b.rows[1].w1, 0.09);
+  // Sept 22 runs from the statement, so its move is always contribution / weight at the start
+  near(dayBreakdown(D, 1).rows.find(r => r.symbol === 'A').move, 0.012 / 0.6);
+  assert.equal(dayBreakdown(D, 0), null);
+  assert.equal(dayBreakdown(D, 9), null);
+  const pct = dayBreakdown({ ...D, value: null }, 2);
+  assert.equal(pct.dollars, null); assert.equal(pct.rows[0].dollars, null);
 });

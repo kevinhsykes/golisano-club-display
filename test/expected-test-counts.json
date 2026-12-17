@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 105,
+  "node": 107,
   "python": 293,
-  "why_last_change": "Hover and tap audit leftovers (#100) raised python to 293 (test/test_ui_audit.py: the same glossary term twice on a page is not stale; an aria description shown on the page is not title-only; a grid cell that lands on different things at 1440 and 390 is not compared)."
+  "why_last_change": "The day page (test/analytics.test.mjs: dayIndices and dayIndex pick the day, Sept 22 runs from the statement; dayBreakdown's bars add up to the day exactly and its dollars use the money at work that morning) raised node to 107."
 }

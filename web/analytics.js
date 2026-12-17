@@ -321,3 +321,52 @@ export function corrClusters(M, threshold = 0.5) {
   };
   return groups.map(g => ({ members: [...g].sort((a, b) => a - b), avg: inner(g) })).sort((a, b) => b.members.length - a.members.length || (b.avg ?? 0) - (a.avg ?? 0));
 }
+
+// ---------- one day (day.html) ----------
+// The daily series' point 0 is the statement (9:45 AM ET, Sept 22) and point 1 the Sept 22 close, so both
+// carry the date 2026-09-22. A day is a point i >= 1: its move runs from point i-1 to point i, so day 1
+// (Sept 22) runs from the statement to that close.
+// The days of the series, oldest first: one index per date (its last point), never point 0.
+export function dayIndices(dates) {
+  const out = [];
+  for (let i = 1; i < (dates?.length || 0); i++) if (dates[i + 1] !== dates[i]) out.push(i);
+  return out;
+}
+// The day to show for `ymd`: the day with that date, else the last day before it (a weekend, a holiday),
+// else the first day. -1 when there are no days.
+export function dayIndex(days, dates, ymd) {
+  if (!days.length) return -1;
+  let best = days[0];
+  for (const i of days) if (dates[i] <= ymd) best = i;
+  return best;
+}
+
+// One day, holding by holding. D: dailyFrom(); i: a day. opts.move(s): the stock's own move that day
+// (close to close), or null when no close is saved; opts.traded: symbols with a trade that day.
+//   contrib: price contribution in points of the club's return (D.contrib; the rows add up to D.ret[i] exactly)
+//   div: dividend contribution on an ex-date (D.divContrib); total = contrib + div
+//   w0, w1: weight at the start of the day (previous close, or the statement) and at its close
+//   move: opts.move(s); without it, contribution / weight at the start, which is the stock's move for a
+//     holding with no trade that day (Sept 22 has no close before it, so it always uses this)
+//   dollars: total x the money at work that morning. tools/daily.py sets r = value / (previous value +
+//     money a trade moved in) - 1, so that money is value / (1 + r); full payload only
+// Rows held at either end of the day, or with any contribution; biggest total first.
+export function dayBreakdown(D, i, { move = () => null, traded = new Set() } = {}) {
+  if (!D || !(i >= 1) || i >= (D.ret?.length || 0)) return null;
+  const ret = Number(D.ret[i]) || 0, v = D.value ? Number(D.value[i]) : NaN;
+  const base = Number.isFinite(v) && 1 + ret > 0 ? v / (1 + ret) : null;
+  const syms = new Set([...Object.keys(D.contrib || {}), ...Object.keys(D.divContrib || {})]);
+  const rows = [];
+  for (const s of syms) {
+    const c = Number(D.contrib?.[s]?.[i]) || 0, dv = Number(D.divContrib?.[s]?.[i]) || 0;
+    const w0 = Number(D.weight?.[s]?.[i - 1]) || 0, w1 = Number(D.weight?.[s]?.[i]) || 0;
+    if (!w0 && !w1 && !c && !dv) continue;
+    let m = move(s);
+    if (!Number.isFinite(m)) m = w0 > 0 && !traded.has(s) ? c / w0 : null;
+    rows.push({ symbol: s, contrib: c, div: dv, total: c + dv, w0, w1, move: m, dollars: base === null ? null : (c + dv) * base });
+  }
+  rows.sort((x, y) => y.total - x.total || x.symbol.localeCompare(y.symbol));
+  const div = rows.reduce((a, r) => a + r.div, 0);
+  return { i, date: D.dates[i], ret, div, total: ret + div, base, dollars: base === null ? null : (ret + div) * base,
+    value: base === null ? null : v, rows };
+}
