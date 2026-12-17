@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 108,
-  "python": 294,
-  "why_last_change": "The TV Next up panel (#114) adds one Node test: upcoming earnings, ex-dividend and pay dates in a window, and whole days between ET dates across a DST change."
+  "node": 110,
+  "python": 321,
+  "why_last_change": "Market news slide (#55): test/test_market_news.py (source checks) and browser checks for the TV news slide; Node adds tickerNews and agoShort tests."
 }
