@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-17T18:03:50Z",
+ "checked_at_utc": "2026-12-17T22:42:03Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,20 +46,65 @@
  ],
  "items": [
   {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Tom Lee Calls Fed Hawkishness 'Needless,' Points To Fading Inflation Shocks And Cooling Oil",
-   "link": "https://stocktwits.com/news-articles/markets/equity/tom-lee-calls-fed-hawkishness-needless-points-to-fading-inflation-shocks-and-cooling-oil/cNdcnsbRa2p?.tsrc=rss",
-   "published_utc": "2026-12-17T17:40:13Z",
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Petrobras Stock And 2 Latin American Oil Producers Back In Focus",
+   "link": "https://finance.yahoo.com/energy/articles/petrobras-stock-2-latin-american-221324405.html?.tsrc=rss",
+   "published_utc": "2026-12-17T22:13:24Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "yields",
+   "label": "Treasury yields",
+   "title": "Update: US Equity Indexes Jump as Semiconductor Mega-Caps Rally Amid Gains in Treasury Yields, Crude Oil",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-jump-semiconductor-221258722.html?.tsrc=rss",
+   "published_utc": "2026-12-17T22:12:58Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "This Is the Biggest Lesson for Investors After a Month of Tech Stock Volatility",
+   "link": "https://www.fool.com/investing/2026/12/17/this-is-the-biggest-lesson-for-investors-after-a-month-of-tech-stock-volatility/?.tsrc=rss",
+   "published_utc": "2026-12-17T21:35:02Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "yields",
+   "label": "Treasury yields",
+   "title": "Update: Chipmakers Propel US Equity Indexes Amid Surging Treasury Yields",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/chipmakers-propel-us-equity-indexes-205733962.html?.tsrc=rss",
+   "published_utc": "2026-12-17T20:57:33Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Canadian dollar set for best day in over two weeks as greenback halts rally",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/canadian-dollar-set-best-day-201918509.html?.tsrc=rss",
+   "published_utc": "2026-12-17T20:19:18Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Goldman Sachs sees twist in oil supply amid Hormuz crisis",
+   "link": "https://www.thestreet.com/investing/goldman-sachs-sees-twist-in-oil-supply-amid-hormuz-crisis?.tsrc=rss",
+   "published_utc": "2026-12-17T19:03:00Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "Exxon Mobil’s $20 Billion Buyback Plan Could Face More Pressure Than Its Dividend as Oil Prices Fall",
-   "link": "https://247wallst.com/investing/2026/12/17/exxon-mobils-20-billion-buyback-plan-could-face-more-pressure-than-its-dividend-as-oil-prices-fall/?.tsrc=rss",
-   "published_utc": "2026-12-17T17:17:37Z",
+   "title": "U.S. Global Investors’ Frank Holmes sees travel industry opportunities in 2027 as oil prices ease",
+   "link": "https://finance.yahoo.com/video/2026-12-17-us-global-183546369.html?.tsrc=rss",
+   "published_utc": "2026-12-17T18:55:06Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
@@ -73,20 +118,11 @@
    "feed": "yahoo-dollar"
   },
   {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "BC-Crude Oil Futures",
-   "link": "https://finance.yahoo.com/markets/commodities/articles/bc-crude-oil-futures-150016481.html?.tsrc=rss",
-   "published_utc": "2026-12-17T15:00:16Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
    "topic": "dollar",
    "label": "U.S. dollar",
-   "title": "Could A Strong Dollar Cost Apple $16 Billion?",
-   "link": "https://www.trefis.com/stock/aapl/articles/635648/could-a-strong-dollar-cost-apple-16-billion/2026-12-17?.tsrc=rss",
-   "published_utc": "2026-12-17T13:29:38Z",
+   "title": "Dollar Falls as Stocks Surge",
+   "link": "https://www.barchart.com/story/news/9332082/dollar-falls-as-stocks-surge?.tsrc=rss",
+   "published_utc": "2026-12-17T15:37:47Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
@@ -96,15 +132,6 @@
    "title": "European Central Bank raises rates by a quarter point to contain inflation intensified by Iran war",
    "link": "https://finance.yahoo.com/economy/policy/articles/european-central-bank-raises-key-131719958.html?.tsrc=rss",
    "published_utc": "2026-12-17T13:17:19Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Falls Early Thursday Ahead of Busy Release Schedule",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-falls-early-thursday-123708910.html?.tsrc=rss",
-   "published_utc": "2026-12-17T12:37:08Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
@@ -123,15 +150,6 @@
    "title": "What the latest VIX spike may be trying to tell investors",
    "link": "https://finance.yahoo.com/video/what-the-latest-vix-spike-may-be-trying-to-tell-investors-175831474.html?.tsrc=rss",
    "published_utc": "2026-12-16T17:58:31Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-vix"
-  },
-  {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors at the Opening Bell",
-   "link": "https://247wallst.com/investing/2026/12/15/vix-today-what-wall-streets-fear-gauge-is-telling-investors-at-the-opening-bell/?.tsrc=rss",
-   "published_utc": "2026-12-15T14:34:32Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
   }
