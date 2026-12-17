@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 108,
-  "python": 294,
-  "why_last_change": "The TV Next up panel (#114) adds one Node test: upcoming earnings, ex-dividend and pay dates in a window, and whole days between ET dates across a DST change."
+  "node": 112,
+  "python": 295,
+  "why_last_change": "Best and worst days (#112): day rows leave out Sept 22 and take trade money out of dollars; ties and no padding; the live day is ranked, never counted twice, and must follow the newest saved close by the exchange calendar; build.py daily.spy is the close SPY was valued at each day."
 }
