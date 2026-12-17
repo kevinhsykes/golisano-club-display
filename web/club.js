@@ -1,22 +1,9 @@
 // Portfolio-level numbers several pages share: headline returns, the daily series with a live point,
 // benchmark lines, upcoming events and grouping. Built on core.js (TV and web) and analytics.js.
-import { compute, totalGain, sinceStatement, spySinceStatement, dividendTotals, newestQuote, etParts, fmtShortDate, positionChart, fmtPrice } from './core.js';
+import { compute, totalGain, sinceStatement, spySinceStatement, sinceTotal, spyTotal, dividendTotals, newestQuote, etParts, fmtShortDate, positionChart, fmtPrice } from './core.js';
 import { dailyFrom } from './analytics.js';
 import { timeChart } from './charts.js';
 import { histories, computeBase, dollarsShown, now } from './site.js';
-
-// Return since Sept 22 with dividends (history[].twr_total), carried to the newest quote.
-export function sinceTotal(b, S) {
-  const last = b.history.at(-1);
-  const price = sinceStatement(b, S);
-  return last?.twr_total === undefined ? price : (1 + Number(last.twr_total)) / (1 + Number(last.twr)) * (1 + price) - 1;
-}
-// SPY since the statement price, plus its dividends per share over the statement price.
-export function spyTotal(b) {
-  const p = spySinceStatement(b);
-  if (p === null) return null;
-  return p + (b.dividends || []).filter(d => d.symbol === 'SPY').reduce((a, d) => a + Number(d.per_share), 0) / Number(b.history[0].spy);
-}
 
 // Everything a page usually needs, computed once.
 export function summary(P) {

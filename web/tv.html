@@ -334,7 +334,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 <script type="module">
 import {
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el,
-  sinceStatement, spySinceStatement, isNew, totalGain, priceNotice, moveHeadline, kindLabel, shortName, swapCheck,
+  sinceTotal, spyTotal, withDivs, isNew, totalGain, priceNotice, moveHeadline, kindLabel, shortName, swapCheck,
   dividendTotals, projectionStatus, positionNotes, fundedBySales, legSides, topAndBottom, ratingsCount,
   raceData, raceWindow, drawRace, gapText, gapTrend, pointWhen, monthData, drawMonths, monthHeadline, monthLead,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate, fmtYmd,
@@ -448,22 +448,6 @@ function renderStatus() {
 }
 
 // ---------- slide: overview ----------
-function sinceTotal(b, s) {
-  // Time-weighted, dividends included (history[].twr_total), with the live link from the newest point.
-  const hist = b.history, last = hist.at(-1);
-  if (!last || last.twr_total === undefined) return sinceStatement(b, s);
-  const price = sinceStatement(b, s);
-  return (1 + Number(last.twr_total)) / (1 + Number(last.twr)) * (1 + price) - 1;
-}
-// The public payload has no dividend amounts, so its club return is price only; SPY is then price only too.
-const withDivs = b => b.history.at(-1)?.twr_total !== undefined;
-function spyTotal(b) {
-  const p = spySinceStatement(b);
-  if (p === null || !withDivs(b)) return p;
-  const start = Number(b.history[0].spy);
-  const divs = (b.dividends || []).filter(d => d.symbol === 'SPY').reduce((a, d) => a + Number(d.per_share), 0);
-  return p + divs / start;
-}
 function renderOverview() {
   const b = base(), d = showDollars();
   const tg = totalGain(b, S), dv = dividendTotals(b);
