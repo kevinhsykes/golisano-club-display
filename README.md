@@ -154,8 +154,8 @@ the opening positions or the CSV for a trade. Add one row per fill instead:
   2. A row in `data/source/instrument-profiles.json` (no check fails without it, but the pages
      show no profile).
   3. `SYMBOLS` in `worker/index.js` (a test fails until it matches the holdings).
-  4. `SYMBOLS` in `web/board.html`, as `['EXCHANGE:SYMBOL', 'SYMBOL']` (no test checks it, so
-     `board.html` leaves the holding out if you forget).
+  4. `SYMBOLS` in `web/board.html`, as `['EXCHANGE:SYMBOL', 'SYMBOL']`.
+     `test/test_symbol_lists.py` checks both the board and Worker lists against the holdings.
 
   `tools/snapshot_quotes.py` and `tools/snapshot_history.py` pick it up by themselves.
 - Then run `python3 tools/snapshot_quotes.py && python3 tools/snapshot_history.py`, both builds,

@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-This document describes the repository at commit `b2ccd50`. Code claims come from the files cited below.
+The files cited below show how the site works. Use the copy of this guide from the same revision as the code.
 
 The live site address, GitHub account ownership, Yodeck setup, Canvas link, and home-computer timers are task-supplied facts. Their live consoles were not inspected. Items that the repository cannot prove are marked UNKNOWN.
 
@@ -51,14 +51,14 @@ Brokerage statement + hand-recorded trades + saved quotes + profiles + calendar
 | `data/source/historical-quotes.json` | Earlier daily portfolio quote sets used for history | Read by `build.py` and appended by `tools/snapshot_quotes.py` |
 | `build.py` | Checks the statement, applies trades, values history, and writes browser payloads | `main` and `write_version` |
 | `tools/snapshot_quotes.py` | Fetches current Yahoo Finance quotes and writes the static quotes API | `yahoo` and `main` |
-| `tools/snapshot_history.py` | Fetches one year of daily Yahoo Finance closes for each current holding | `fetch` and `main` |
+| `tools/snapshot_history.py` | Fetches daily Yahoo Finance closes for current and former holdings and benchmarks | `fetch` and `main` |
 | `.github/workflows/pages.yml` | Refreshes quotes, builds, tests, commits generated data, and deploys Pages | `build` and `deploy` jobs |
 | `tools/fleet_refresh.sh` | Refreshes stale prices from a dedicated clone and pushes to `main` | `check_freshness` and `build_commit` |
 | `tools/fleet_refresh_install.sh` | Installs, checks, and removes the systemd user backup timer | `install`, `status`, and `uninstall` |
 | `web/core.js` | Shared quote merging, market clock, freshness checks, calculations, and charts | Exported functions |
-| `web/index.html` | Phone and laptop portfolio view linked from Canvas | `boot`, `poll`, and `render` |
-| `web/tv.html` | Full-screen portfolio view loaded by Yodeck | `boot`, `poll`, `rotate`, and `renderStatus` |
-| `web/trades.html` | Trade history and realized gains | `boot` and `render` |
+| `web/index.html` | Phone and laptop portfolio view linked from Canvas | `loadPayload`, `refresh`, `render`, and `fillCharts` |
+| `web/tv.html` | Full-screen portfolio view loaded by Yodeck | `boot`, `poll`, `show`, and `renderStatus` |
+| `web/trades.html` | Trade history and realized gains | `loadPayload` and `render` |
 | `web/board.html` | TradingView price widgets without portfolio calculations | `SYMBOLS` and widget setup |
 | `web/screens.html` | Directory of display pages and copyable relative addresses | `screens` and `base` |
 | `canvas/portfolio-page.html` | Template for a Canvas link, not an embedded dashboard | HTML comment and anchor |
@@ -91,9 +91,11 @@ A new symbol also needs entries in these places:
 1. `instruments` in `data/source/positions.json`.
 2. `data/source/instrument-profiles.json`.
 3. `SYMBOLS` in `worker/index.js`.
-4. `SYMBOLS` in `web/board.html` when the TradingView board must show it.
+4. `SYMBOLS` in `web/board.html`, using the instrument’s `tv_symbol`.
 
-The README documents the first three locations. The fourth location is separate. The test `worker SYMBOLS are exactly the built holdings` in `test/worker.test.mjs` checks only the Worker list against the built payload. It does not check `web/board.html`.
+The README lists all four locations under “When the portfolio changes”.
+`test/test_symbol_lists.py` checks both lists against the holdings from `tools/holdings.py`. It also rejects duplicate board symbols.
+`test/worker.test.mjs` checks the Worker list against the built portfolio.
 
 ### Build path
 
@@ -132,9 +134,11 @@ The script writes two outputs:
 
 When the previous snapshot belongs to an earlier day, the script appends it to `data/source/historical-quotes.json`. It keeps the last saved snapshot for a day. An unreadable previous snapshot is not archived.
 
-`tools/snapshot_history.py` separately fetches one year of daily closes into `web/data/history/<SYMBOL>.json`. It keeps the previous file when a symbol fetch fails or returns fewer than 100 closes. It exits with an error when any symbol fails.
+`tools/snapshot_history.py` requests at least a year of daily closes for current and former holdings and benchmarks into `web/data/history/<SYMBOL>.json`. It keeps the previous file when a symbol fetch fails or returns fewer than 100 closes. It exits with an error when any symbol fails.
 
-The current `web/index.html` detail dialog loads TradingView widgets. It does not fetch these per-symbol history files. The workflow still refreshes, commits, and deploys these files.
+When a member opens a holding row, `fillCharts` in `web/index.html` calls `history` in `web/site.js`.
+It loads the symbol’s saved closes and caches them for that page. `priceChart` in `web/club.js` draws the chart.
+The benchmark lines use the same history files through `benchLevels`.
 
 The source comments and saved metadata identify Yahoo data as personal-use data. They say it is not licensed for public display. This is a current operational and licensing dependency, not a licensed production feed.
 
@@ -198,7 +202,7 @@ There is no custom domain. There is no Cloudflare deployment today. No paid serv
 
 ### Shared behavior
 
-`web/index.html`, `web/tv.html`, and `web/trades.html` load `data/portfolio.json` by default. The first two load `version.json` and poll `api/quotes`. The trades page tries the quotes API once during startup.
+`web/index.html`, `web/tv.html`, and `web/trades.html` load `data/portfolio.json` by default. The overview and TV poll `api/quotes`. Only the TV checks `version.json`. The trades page uses the quotes in the payload.
 
 `mergeQuotes` in `web/core.js` accepts a snapshot only when it has the expected schema and a valid quote for every current holding. It ignores an incomplete or older snapshot. The pages keep their last good data after a fetch error.
 
@@ -210,10 +214,10 @@ The full and public payloads use the same browser calculation code. `compute` ca
 
 | Page | Data and behavior |
 |---|---|
-| `web/index.html` | Loads the portfolio payload, polls quotes and the build version every 60 seconds, and reloads when the build ID changes. It also loads TradingView widgets in the holding detail dialog. |
-| `web/tv.html` | Polls every 60 seconds and reloads when the build ID changes. It rotates panels every 20 seconds by default, shifts the layout every three minutes, and reloads every six hours. |
-| `web/trades.html` | Loads the payload and tries one quote merge at startup. It groups trades by day and shows estimates and realized gains. |
-| `web/board.html` | Loads TradingView widgets for a separate hard-coded symbol list. It rotates two groups every 20 seconds and reloads every six hours. It does not calculate portfolio value. |
+| `web/index.html` | Checks for new quotes every 60 seconds through `refresh` in `web/site.js`. Open holding rows show price charts from saved daily closes. |
+| `web/tv.html` | Polls every 60 seconds and reloads when the build ID changes. It shows each panel for 18 to 30 seconds by default, shifts the layout every three minutes, and reloads every six hours. |
+| `web/trades.html` | Loads the portfolio once at startup. It groups trades by day and shows estimates and realized gains. |
+| `web/board.html` | Loads TradingView widgets for a separate hard-coded symbol list. It rotates groups of up to ten symbols every 20 seconds and reloads every six hours. It does not calculate portfolio value. |
 | `web/screens.html` | Builds display addresses from the current page origin. Its GitHub source link and one kiosk example still name Kevin's account. |
 
 A failed initial portfolio load has different behavior by page. The TV retries with a reload after one minute. The web and trades pages show an error and wait for a user reload.
@@ -236,7 +240,7 @@ The Canvas course identifier, instructor, current HTML, and course permissions a
 
 ### TradingView
 
-`web/board.html` depends on TradingView's external embedding script and delayed prices. The index page's detail dialog also loads TradingView scripts. These paths need third-party network access even when the main portfolio payload loads correctly.
+`web/board.html` depends on TradingView's external embedding script and delayed prices. The board needs third-party network access. The portfolio overview uses the site's own saved files for charts.
 
 The current TradingView terms for the club's exact public-display use were not reviewed for this document. That licence check is UNKNOWN.
 
@@ -268,7 +272,7 @@ Cloudflare account ownership, deployment status beyond the task-supplied stateme
 1. Get the trade in writing from the portfolio manager (shares, price, time). If no price is given, use the market price at the trade time and mark it estimated.
 2. Add one transaction per fill to `data/source/positions.json`.
 3. Add the extra symbol records listed above when the symbol is new.
-4. Update `web/board.html` when that board must include the symbol.
+4. Update both symbol lists when the club opens or closes a position.
 5. Run the quote and history scripts when the build needs newer quotes.
 6. Run both builds.
 7. Run `npm test` and the Python unittest command from the README.
@@ -312,14 +316,14 @@ The README and handoff checklist require regeneration before January 2028. The r
 | Backup Git push credentials | UNKNOWN, on Kevin's computers | Backup pushes fail, or retained credentials can write after handoff | Remove old credentials after transfer. Use a scoped club credential only if a managed backup remains |
 | Yahoo Finance chart endpoint | Yahoo, a third party | Current quotes and per-symbol history stop refreshing | Use a licensed provider adapter through the Worker or stop showing portfolio prices |
 | Yahoo display rights | Yahoo terms and the club's usage | Public TV and Canvas display can violate the source terms | Get written display permission or replace the public pages with an allowed display such as the reviewed TradingView board |
-| TradingView widgets | TradingView, a third party | `board.html` prices and index detail widgets fail or lose allowed use | Use a licensed provider for calculations or remove the affected widgets |
+| TradingView widgets | TradingView, a third party | The price widgets on `board.html` fail or lose allowed use | Use a licensed provider for calculations or remove the affected widgets |
 | Yodeck service | Institute staff and Yodeck | TV content cannot be managed, and service failure can blank displays | Institute signage support or another player that can open the replacement URL |
 | TV players and cafe network | Institute | Screens cannot load or refresh the site | Institute hardware and network support. A local fallback display is optional |
 | Canvas course and link | Institute instructor or course administrator | Members lose the portfolio entry point when Canvas or the link changes | Update the link in a course controlled by the instructor |
 | Public internet and GitHub DNS | Third parties and Institute network | Browsers and runners cannot reach GitHub or quote providers | Restore network service or use Institute hosting with an independent fallback |
 | The Sept 22 statement and the portfolio manager's trade reports (no regular statements, D12) | Club and brokerage | Shares, cost, and realized gains cannot be reconciled accurately | Assign a trade recorder. Keep trade reports in club storage; compare with any occasional statement (O6) |
 | Hand recording in `positions.json` | Kevin currently performs undocumented coordination work | New trades never reach the site, or bad rows stop builds | Assign a maintainer and use the documented per-trade checks |
-| Duplicated symbol lists | Repository maintainers | The Worker test fails, or `board.html` omits a new holding | Update `worker/index.js` and `web/board.html` with each symbol change |
+| Duplicated symbol lists | Repository maintainers | `test/test_symbol_lists.py` fails if either list differs from the holdings | Update `worker/index.js` and `web/board.html` with each symbol change |
 | NYSE calendar data | Repository maintainer and `exchange_calendars` upstream | Holiday, early-close, and Worker fetch decisions become wrong after 2027 | Regenerate and test the file before January 2028 |
 | Kevin's operational knowledge | Kevin personal | Access recovery, trade reconciliation, timer cleanup, and calendar renewal can stall | Complete the practice handoff and record missing procedures in club documentation |
 | Git backup and recovery knowledge | Currently UNKNOWN | A repository or account loss can remove the only working copy | Store a mirror in club-controlled storage and test a restore |
