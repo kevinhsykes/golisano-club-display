@@ -180,6 +180,8 @@ export function markTip(host, node, build) {
 //   base: number | null                                   dashed reference line (0% or $100)
 //   yFmt, tipFmt, height, padR, zoom: true, onZoom(t0, t1) | null, endLabels: true, xMin, xMax
 //   ariaLabel, tipNote(t) -> string, tipExtra(t) -> rows
+//   onPick(t): a click on a day (a mouse click that is not a drag, Enter on the focused chart, or a second tap
+//     on the same day on a phone) calls it with that point's time; day.html links use it ("open this day")
 // }
 export function timeChart(host, opts) {
   host.classList.add('chost');
@@ -363,7 +365,8 @@ function render(host, o, state) {
     rows.sort((a, b) => b.y - a.y);
     const near = markerPos.filter(mp => Math.abs(mp.x - x) < 11);
     const extra = (o.tipExtra ? o.tipExtra(t) : []) || [];
-    fillTip(tip, (o.tipTitle || fmtTipDate)(t), [...rows, ...extra, ...near.map(mp => ({ key: `mkk ${mp.m.kind}`, label: mp.m.sub || '', value: mp.m.label }))], o.tipNote ? o.tipNote(t) : null);
+    const note = [o.tipNote ? o.tipNote(t) : null, o.onPick ? (o.pickHint || 'Click, or tap again, to open this day.') : null].filter(Boolean).join(' ') || null;
+    fillTip(tip, (o.tipTitle || fmtTipDate)(t), [...rows, ...extra, ...near.map(mp => ({ key: `mkk ${mp.m.kind}`, label: mp.m.sub || '', value: mp.m.label }))], note);
     placeTip(tip, host, px ?? x, Math.min(...vis.map((s, k) => (dots[k].getAttribute('visibility') === 'visible' ? Number(dots[k].getAttribute('cy')) : H)), H / 2));
   };
   const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); };
@@ -374,10 +377,12 @@ function render(host, o, state) {
     return best;
   };
   const local = e => { const b = svg.getBoundingClientRect(); return (e.clientX - b.left) * (W / b.width); };
-  let drag = null;
+  let drag = null, dragged = false, armed = false, tapped = -1;
   svg.addEventListener('pointerdown', e => {
-    // a tap shows that day's card and keeps it (until a tap elsewhere or Escape)
-    if (!isMouse(e)) { const x = local(e); showAt(idxAt(x), x * (svg.getBoundingClientRect().width / W)); pin(host, hide); }
+    dragged = false;
+    // a tap shows that day's card and keeps it (until a tap elsewhere or Escape); a second tap on the same
+    // day opens it when the chart has onPick
+    if (!isMouse(e)) { const x = local(e), i = idxAt(x); armed = i === tapped && !tip.hidden; tapped = i; showAt(i, x * (svg.getBoundingClientRect().width / W)); pin(host, hide); }
     if (o.zoom === false || e.button) return;
     drag = { x0: local(e), id: e.pointerId, type: e.pointerType };
   });
@@ -395,6 +400,7 @@ function render(host, o, state) {
     const was = drag; drag = null;
     brush.setAttribute('width', 0);
     if (was.type === 'mouse' && b - a > 12) {
+      dragged = true;
       const tA = t0 + ((a - padL) / (W - padL - padR)) * (t1 - t0), tB = t0 + ((b - padL) / (W - padL - padR)) * (t1 - t0);
       if (times.filter(t => t >= tA && t <= tB).length >= 2) {
         state.zoom = [tA, tB];
@@ -402,10 +408,20 @@ function render(host, o, state) {
       }
     }
   });
+  if (o.onPick) {
+    svg.style.cursor = 'pointer';
+    svg.addEventListener('click', e => {
+      if (dragged) return;
+      if (!isMouse(e) && !armed) return;
+      const i = idxAt(local(e));
+      if (times[i] !== undefined) o.onPick(times[i]);
+    });
+  }
   svg.addEventListener('pointerleave', e => { if (!drag && isMouse(e)) hide(); });
   svg.addEventListener('dblclick', () => { if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } });
   svg.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showAt(Math.max(0, Math.min(times.length - 1, (cur < 0 ? times.length - 1 : cur + (e.key === 'ArrowRight' ? 1 : -1))))); }
+    else if (e.key === 'Enter' && o.onPick && cur >= 0) { e.preventDefault(); o.onPick(times[cur]); }
     else if (e.key === 'Home') { e.preventDefault(); showAt(0); } else if (e.key === 'End') { e.preventDefault(); showAt(times.length - 1); }
     else if (e.key === 'Escape') { hide(); if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } }
   });

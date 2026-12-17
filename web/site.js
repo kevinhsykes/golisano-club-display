@@ -1,6 +1,6 @@
 // Shared shell for the web pages: data loading, the top bar and its page menu, the price notice, theme and learn mode,
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
-import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows } from './core.js';
+import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows, etParts } from './core.js';
 import { installCards } from './cards.js';
 
 export const params = new URLSearchParams(location.search);
@@ -61,6 +61,10 @@ export function link(href) {
   return `${path}${path.includes('?') ? '&' : '?'}${q}${hash ? '#' + hash : ''}`;
 }
 
+// The day page for a chart point's time (its ET date): a chart's onPick opens it.
+export const dayHref = t => link(`day.html?d=${etParts(new Date(t)).ymd}`);
+export const openDay = t => { location.href = dayHref(t); };
+
 // ---------- URL state: every view a shareable link ----------
 // state.get('range', '3m'); state.set({ range: '1m' }) rewrites the address bar without a reload.
 // Values equal to the page's default are left out so links stay short.
@@ -96,6 +100,7 @@ export const GLOSSARY = {
   corr: ['Correlation', 'How closely two stocks move together, from −1 (opposite) through 0 (unrelated) to +1 (in step).'],
   contrib: ['Contribution', 'A holding\'s part of the portfolio\'s return: its weight × its own return, day by day. The parts add up to the total.'],
   weight: ['Weight', 'A holding\'s share of the portfolio\'s market value.'],
+  breadth: ['Breadth', 'How many holdings rose and how many fell that day. A day can be up for the club with most holdings down, when a few large ones carry it.'],
   benchmark: ['Benchmark', 'What we compare ourselves with. The club\'s investment policy uses the S&P 500 (SPY).'],
   target: ['Analyst target', 'The price analysts expect in 12 months. The consensus is their average; targets are often wrong.'],
   riskfree: ['Risk-free rate', 'What a 1-year U.S. Treasury bill pays: the return you can get with almost no risk.'],
@@ -126,6 +131,7 @@ export const term = (key, text) => `<span data-learn="${key}">${text}</span>`;
 export const PAGES = [
   ['index.html', 'Overview', 'o', 'Value, performance, holdings'],
   ['performance.html', 'Performance', 'p', 'What drove the return; trade switch checks'],
+  ['day.html', 'Days', 'y', 'Any day since Sept 22: the market, every holding'],
   ['allocation.html', 'Allocation', 'a', 'Treemap, industries, concentration'],
   ['risk.html', 'Risk', 'r', 'Beta, drawdown, volatility, correlation, what-if'],
   ['outlook.html', 'Outlook', 'u', 'Analyst targets, CAPM, scorecard, range of outcomes'],
@@ -136,7 +142,7 @@ export const PAGES = [
 ];
 const MORE = [['moves.html', 'Trade memos', 'Latest trade day in plain words'], ['methods.html', 'Methods and sources', 'How every number is made'], ['tv.html', 'Cafe TV', 'The full-screen display']];
 
-// The top bar: brand, the 9 pages, search, learn mode and theme. Below 1180px wide (COMPACT) the pages
+// The top bar: brand, the 10 pages, search, learn mode and theme. Below 1180px wide (COMPACT) the pages
 // fold into a "Menu" button that opens a panel. The market status and the required notice are not in
 // the bar: they start the line under it (#notice-line), which every page has.
 const COMPACT = '(max-width: 1179.98px)';
@@ -269,7 +275,7 @@ export const palette = {
     const list = $('cmdk-list');
     list.replaceChildren();
     if (q === '?') {
-      list.append(el('div', { class: 'cmdk-help' }, ...[['Ctrl K, ⌘ K or /', 'open this search'], ['G then O, P, A, R, U, T, D, C, M', 'go to a page (see the list)'], ['T', 'change theme: system, light, dark'], ['L', 'learn mode'], ['← →', 'move along a focused chart'], ['Drag on a chart', 'zoom to that range; double-click or Esc resets'], ['?', 'this list']].map(([k, v]) => el('div', {}, el('kbd', {}, k), el('span', {}, v)))));
+      list.append(el('div', { class: 'cmdk-help' }, ...[['Ctrl K, ⌘ K or /', 'open this search'], ['G then O, P, Y, A, R, U, T, D, C, M', 'go to a page (see the list)'], ['T', 'change theme: system, light, dark'], ['L', 'learn mode'], ['← →', 'move along a focused chart'], ['Drag on a chart', 'zoom to that range; double-click or Esc resets'], ['?', 'this list']].map(([k, v]) => el('div', {}, el('kbd', {}, k), el('span', {}, v)))));
       return;
     }
     const score = it => {
