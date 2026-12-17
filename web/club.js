@@ -1,6 +1,6 @@
 // Portfolio-level numbers several pages share: headline returns, the daily series with a live point,
 // benchmark lines, upcoming events and grouping. Built on core.js (TV and web) and analytics.js.
-import { compute, totalGain, sinceStatement, spySinceStatement, sinceTotal, spyTotal, dividendTotals, newestQuote, etParts, fmtShortDate, positionChart, fmtPrice } from './core.js';
+import { calendarEvents, upcomingEvents, compute, totalGain, sinceStatement, spySinceStatement, sinceTotal, spyTotal, dividendTotals, newestQuote, etParts, fmtShortDate, positionChart, fmtPrice } from './core.js';
 import { dailyFrom } from './analytics.js';
 import { timeChart } from './charts.js';
 import { histories, computeBase, dollarsShown, now } from './site.js';
@@ -67,19 +67,8 @@ export async function benchLevels(P, daily, ids, withDiv, from = daily.dates[0])
 // Upcoming events: declared dividends the club is owed (pay date ahead), plus the calendar file from
 // tools/snapshot_calendar.py when the build carries it (issue #42: events[] with symbol, type
 // earnings|ex_dividend, date, time, confirmed, amount, source_url). Missing data: an empty list.
-export function calendarEvents(P) {
-  const raw = P.calendar_events?.events || P.calendar_events || P.events?.events || P.events || [];
-  return Array.isArray(raw) ? raw.filter(e => e && e.symbol && e.date && (e.type === 'earnings' || e.type === 'ex_dividend')) : [];
-}
-export function upcoming(P, days = 60) {
-  const today = etParts(now()).ymd;
-  const end = new Date(`${today}T12:00:00Z`); end.setUTCDate(end.getUTCDate() + days);
-  const endY = end.toISOString().slice(0, 10);
-  const out = [];
-  for (const e of calendarEvents(P)) if (e.date >= today && e.date <= endY) out.push({ ...e, kind: e.type === 'earnings' ? 'earn' : 'ex' });
-  for (const x of P.dividends || []) if (x.pay_date && x.pay_date >= today && x.pay_date <= endY) out.push({ symbol: x.symbol, date: x.pay_date, kind: 'pay', type: 'pay', amount: x.per_share, row: x });
-  return out.sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
-}
+export { calendarEvents };
+export function upcoming(P, days = 60) { return upcomingEvents(P, etParts(now()).ymd, days); }
 export function nextEx(P, sym) {
   const today = etParts(now()).ymd;
   return calendarEvents(P).filter(e => e.symbol === sym && e.type === 'ex_dividend' && e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
