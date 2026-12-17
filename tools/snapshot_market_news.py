@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Market-wide (systematic risk) headlines -> web/data/market-news.json, for the TV's news ticker.
+"""Market-wide (systematic risk) headlines -> web/data/market-news.json, for the TV's news slide.
 
 The topics, their keywords and the feeds they search are in data/source/market-topics.json, so a
 topic is added or changed there, not here. Two kinds of free feed, neither needs an account or key:

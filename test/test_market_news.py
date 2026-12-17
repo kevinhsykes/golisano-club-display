@@ -201,5 +201,54 @@ class Main(unittest.TestCase):
         self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["feeds_failed"], ["fed-monetary"])
 
 
+TV = (ROOT / "web" / "tv.html").read_text(encoding="utf-8")
+
+
+def js_function(name):
+    """The body of a top-level `function name()` in tv.html's script, up to the next unindented closing brace."""
+    m = re.search(rf"^function {name}\(\) \{{\n(.*?)^\}}", TV, re.MULTILINE | re.DOTALL)
+    if not m:
+        raise AssertionError(f"function {name} not found in web/tv.html")
+    return m.group(1)
+
+
+class TvNewsSlide(unittest.TestCase):
+    """The TV shows headlines on their own "Market news" slide; the price tape stays prices only (Liam, Dec 17).
+    The slide's behaviour on screen is checked in test_page_check.py (Tv.test_news_slide_*, needs Chromium)."""
+
+    def test_the_slide_is_in_the_rotation_and_documented(self):
+        self.assertRegex(TV, r'<section class="slide s-news" id="s-news" data-title="Market news"')
+        self.assertIn("'s-news'", js_function("setSlides"))
+        self.assertIn("renderNews", js_function("render"))
+        addresses = (ROOT / "docs" / "addresses.md").read_text(encoding="utf-8")
+        for opt in ("`?panel=news`", "`?news=off`", "`?news=all`"):
+            self.assertIn(opt, addresses)
+
+    def test_the_price_tape_carries_no_headlines(self):
+        lower = js_function("renderLower")
+        for word in ("tickerNews", "slideNews", "news", "Headlines"):
+            self.assertNotIn(word, lower, "headlines belong on the news slide, not the price tape")
+        self.assertIn("--tape-duration', `${items.length * 5}s`", lower)   # Kevin's tape speed, unchanged
+
+    def test_federal_reserve_only_unless_the_screen_asks_for_all(self):
+        # Open row O5: Yahoo headlines stay off the public TV until the club decides.
+        self.assertIn("['off', 'all'].includes(params.get('news')) ? params.get('news') : 'fed'", TV)
+        self.assertIn("sources: CONFIG.news === 'all' ? null : new Set(['Federal Reserve'])", js_function("slideNews"))
+
+    def test_no_fresh_headline_takes_the_slide_out_of_the_rotation(self):
+        body = js_function("renderNews")
+        empty = body[body.index("if (!n) {"):body.index("delete sl.dataset.skip;\n  const t")]
+        # Out of the rotation unless pinned; pinned, it explains instead of going blank.
+        self.assertIn("if (CONFIG.panel !== 'news') { sl.dataset.skip = '1'; return; }", empty)
+        self.assertIn("No fresh market news", empty)
+        self.assertIn("!$(id).dataset.skip", js_function("setSlides"))
+
+    def test_the_slide_credits_its_sources_and_says_not_advice(self):
+        body = js_function("renderNews")
+        self.assertIn("Headlines, not advice · via ${esc(sources.join(' and '))}", body)
+        self.assertIn("esc(h.title)", body)          # titles as published, escaped
+        self.assertIn("esc(h.source)", body)         # each headline names its source
+
+
 if __name__ == "__main__":
     unittest.main()

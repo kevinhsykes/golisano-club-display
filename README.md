@@ -181,7 +181,7 @@ holidays show as open days and early closes are missed. The Worker keeps fetchin
 
 ## Headlines
 
-Two snapshot scripts, run by the `pages` workflow on its schedule, feed the headline lists and the TV's tape.
+Two snapshot scripts, run by the `pages` workflow on its schedule, feed the headline lists and the TV's news slide.
 Each keeps its previous file when its feeds fail, and the pages leave out a file that is missing or whose
 last check is more than 3 days old.
 
@@ -191,10 +191,12 @@ last check is more than 3 days old.
   volatility) from the Federal Reserve's monetary-policy press releases and Yahoo Finance's feeds for
   market symbols. The topics, keywords and feeds are in `data/source/market-topics.json`.
 
-The web view lists both, linked and credited ("Headlines" and "Market-wide news"). The TV adds headlines
-to the price tape, after the prices, led by a "Headlines, not advice" credit; the delay notice stays with
-the price items. Until open row O5 is decided, the TV shows Federal Reserve items only (Yahoo's RSS terms
-ask for a link to each article, which a TV cannot give); `?news=all` previews the Yahoo ones too. Titles
+The web view lists both, linked and credited ("Headlines" and "Market-wide news"). The TV shows them on a
+"Market news" slide in its rotation (`?panel=news`): up to six headlines, each with its source and age, under a
+"Headlines, not advice" credit. The price tape stays prices only. With no fresh headline the slide is left out
+of the rotation. Until open row O5 is decided, the TV shows Federal Reserve items only (Yahoo's RSS terms
+ask for a link to each article, which a TV cannot give), so the slide appears for a few days after each Fed
+monetary-policy release; `?news=all` previews the Yahoo ones too. Titles
 are shown as the feeds give them, with no buy or sell tips (`TIP_TITLE` in `web/core.js` and `exclude` in
 the topics file).
 
@@ -274,12 +276,12 @@ reloads itself every 6 hours. The site sends no frame-blocking headers. `/screen
 template with its address and a copy button.
 
 Any other device: open `https://<host>/tv.html` full screen in kiosk mode on the cafe TV's device.
-Options: `?amounts=hide` (percent only), `?panel=new|trades|h1|h2|h3|movers|hundred|chart|months`
+Options: `?amounts=hide` (percent only), `?panel=new|trades|h1|h2|h3|movers|hundred|chart|months|news`
 (pin one panel; h3 only when the holdings need a third page; chart is the all-saved-history line,
 months the same panel with the month-by-month bars), `?chart=months` (the rotating chart slide
 shows the month-by-month bars instead of the all-saved-history line, which is the default;
-`?chart=line` is accepted and changes nothing), `?rotate=40` (seconds per panel), `?news=off` (prices only
-on the tape) and `?news=all` (adds Yahoo headlines, to preview open row O5; see "Headlines"). The bars are not
+`?chart=line` is accepted and changes nothing), `?rotate=40` (seconds per panel), `?news=off` (no news
+slide) and `?news=all` (the news slide adds Yahoo headlines, to preview open row O5; see "Headlines"). The bars are not
 in the default rotation. The page reloads itself every 6 hours and survives network drops by
 keeping the last prices with an age warning.
 
