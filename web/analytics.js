@@ -71,18 +71,36 @@ export function prevTradingDay(ymd, holidays = []) {
 // (value - previous value - flow), the S&P 500 (SPY price) that day and the gap in points. Point 0 (the
 // 9:45 AM statement) and point 1 (Sept 22, statement to close: not a full day) are left out. A live
 // point whose date is already saved is the same day again, so it is dropped, never counted twice.
+// Whether the live point (dailyFrom's last point when D.live) is a day of its own. A live point whose date
+// is already saved is the same day again (after-hours drift). The live day must also start from the newest
+// saved close: when saved closes lag (a missed build), the quotes' previous close is not that point and the
+// live figures would span two days. That is caught by SPY's previous close and, since SPY can close at
+// nearly the same price two days running, by the exchange calendar too (the trading day before the live
+// one must be the newest saved). false when there is no live point.
+export function liveDayOk(D) {
+  if (!D?.live) return false;
+  const i = D.dates.length - 1;
+  if (i < 1 || D.dates[i] === D.dates[i - 1]) return false;
+  if (D.liveSpyPrev && D.spy?.[i - 1] && Math.abs(D.liveSpyPrev / D.spy[i - 1] - 1) > 0.0005) return false;
+  if (D.livePrevYmd && D.dates[i - 1] !== D.livePrevYmd) return false;
+  return true;
+}
+// The series without its live point (a copy; D unchanged). D itself when it has no live point.
+export function withoutLive(D) {
+  if (!D?.live) return D;
+  const cut = a => (Array.isArray(a) ? a.slice(0, -1) : a);
+  const o = { ...D, live: false, liveUsd: null, liveSpyPrev: null, livePrevYmd: null };
+  for (const k of ['t', 'dates', 'twr', 'twrTotal', 'ret', 'value', 'index', 'level', 'levelTotal', 'flow', 'spy']) o[k] = cut(D[k]);
+  o.contrib = Object.fromEntries(Object.entries(D.contrib || {}).map(([s, v]) => [s, cut(v)]));
+  o.divContrib = Object.fromEntries(Object.entries(D.divContrib || {}).map(([s, v]) => [s, cut(v)]));
+  return o;
+}
 export function dayRows(D) {
   if (!D) return [];
   const n = D.dates.length, rows = [];
   for (let i = 2; i < n; i++) {
     const live = !!D.live && i === n - 1;
-    if (live && D.dates[i] === D.dates[i - 1]) continue;
-    // The live day must start from the newest saved close: when saved closes lag (a missed build), the
-    // quotes' previous close is not that point, the live figures would span two days, so it is left out.
-    if (live && D.liveSpyPrev && D.spy?.[i - 1] && Math.abs(D.liveSpyPrev / D.spy[i - 1] - 1) > 0.0005) continue;
-    // ...and by the exchange calendar: SPY can close at nearly the same price two days running, so a
-    // missed day is caught by its date too (the trading day before the live one must be the newest saved).
-    if (live && D.livePrevYmd && D.dates[i - 1] !== D.livePrevYmd) continue;
+    if (live && !liveDayOk(D)) continue;
     const ret = D.ret[i];
     const usd = !D.value ? null : live ? D.liveUsd ?? null
       : Number.isFinite(D.value[i]) && Number.isFinite(D.value[i - 1]) ? D.value[i] - D.value[i - 1] - (D.flow?.[i] || 0) : null;
@@ -403,28 +421,34 @@ export function dayIndex(days, dates, ymd) {
   return best;
 }
 
-// One day, holding by holding. D: dailyFrom(); i: a day. opts.move(s): the stock's own move that day
-// (close to close), or null when no close is saved; opts.traded: symbols with a trade that day.
-//   contrib: price contribution in points of the club's return (D.contrib; the rows add up to D.ret[i] exactly)
-//   div: dividend contribution on an ex-date (D.divContrib); total = contrib + div
+// One day, holding by holding. D: dailyFrom(); i: a day. opts.traded: symbols with a trade that day;
+// opts.move(s): the stock's own move that day from its saved closes or quotes, or null.
+//   contrib: price contribution in points of the club's return (D.contrib): the holding's gain or loss that
+//     day, shares bought or sold that day included, over the money at work that morning (previous value +
+//     money a trade moved in). The rows add up to D.ret[i], the club's price return, exactly.
+//   div: dividends that went ex that day (D.divContrib), apart from the price return; total = contrib + div
 //   w0, w1: weight at the start of the day (previous close, or the statement) and at its close
-//   move: opts.move(s); without it, contribution / weight at the start, which is the stock's move for a
-//     holding with no trade that day (Sept 22 has no close before it, so it always uses this)
+//   move: the stock's own move. For a holding held at the start with no trade that day, from the same
+//     closes the daily series used: contrib x money at work / (w0 x previous value), so its sign always
+//     agrees with its contribution. Otherwise (a trade that day, not held at the start, the live point whose
+//     contributions are scaled) opts.move(s).
 //   dollars: total x the money at work that morning. tools/daily.py sets r = value / (previous value +
 //     money a trade moved in) - 1, so that money is value / (1 + r); full payload only
 // Rows held at either end of the day, or with any contribution; biggest total first.
 export function dayBreakdown(D, i, { move = () => null, traded = new Set() } = {}) {
-  if (!D || !(i >= 1) || i >= (D.ret?.length || 0)) return null;
-  const ret = Number(D.ret[i]) || 0, v = D.value ? Number(D.value[i]) : NaN;
+  if (!D || !Number.isInteger(i) || i < 1 || i >= (D.ret?.length || 0)) return null;
+  const ret = Number(D.ret[i]) || 0, v = D.value ? Number(D.value[i]) : NaN, v0 = D.value ? Number(D.value[i - 1]) : NaN;
   const base = Number.isFinite(v) && 1 + ret > 0 ? v / (1 + ret) : null;
+  const scale = base !== null && v0 > 0 ? base / v0 : 1;   // money at work / previous value (1 + flow / value)
+  const live = !!D.live && i === D.ret.length - 1;
   const syms = new Set([...Object.keys(D.contrib || {}), ...Object.keys(D.divContrib || {})]);
   const rows = [];
   for (const s of syms) {
     const c = Number(D.contrib?.[s]?.[i]) || 0, dv = Number(D.divContrib?.[s]?.[i]) || 0;
     const w0 = Number(D.weight?.[s]?.[i - 1]) || 0, w1 = Number(D.weight?.[s]?.[i]) || 0;
     if (!w0 && !w1 && !c && !dv) continue;
-    let m = move(s);
-    if (!Number.isFinite(m)) m = w0 > 0 && !traded.has(s) ? c / w0 : null;
+    let m = w0 > 0 && !traded.has(s) && !live ? c * scale / w0 : move(s);
+    if (!Number.isFinite(m)) m = null;
     rows.push({ symbol: s, contrib: c, div: dv, total: c + dv, w0, w1, move: m, dollars: base === null ? null : (c + dv) * base });
   }
   rows.sort((x, y) => y.total - x.total || x.symbol.localeCompare(y.symbol));
