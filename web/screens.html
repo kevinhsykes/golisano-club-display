@@ -50,7 +50,7 @@
   <h3>Options for any TV screen</h3>
   <table>
     <tr><th>Add to the address</th><th>Effect</th></tr>
-    <tr><td><code>?panel=overview</code> · <code>next</code> · <code>moves</code> · <code>new</code> · <code>trades</code> · <code>h1</code> · <code>h2</code> · <code>heat</code> · <code>chart</code> · <code>months</code> · <code>score</code> · <code>outlook</code></td><td>Pin one panel (see the cards below). <code>hundred</code> is the same as overview and <code>movers</code> the same as heat, so older addresses keep working.</td></tr>
+    <tr><td><code>?panel=overview</code> · <code>next</code> · <code>moves</code> · <code>new</code> · <code>trades</code> · <code>h1</code> · <code>h2</code> · <code>heat</code> · <code>days</code> · <code>chart</code> · <code>months</code> · <code>score</code> · <code>outlook</code></td><td>Pin one panel (see the cards below). <code>hundred</code> is the same as overview and <code>movers</code> the same as heat, so older addresses keep working.</td></tr>
     <tr><td><code>?chart=months</code></td><td>The rotating chart slide shows the month-by-month bars instead of the all-saved-history line (the default).</td></tr>
     <tr><td><code>?rotate=40</code></td><td>Slower or faster rotation: each panel has its own time (18 to 30 seconds); 40 doubles them, 10 halves them.</td></tr>
     <tr><td><code>?amounts=hide</code></td><td>Hide portfolio totals and share counts; stock prices remain visible.</td></tr>
@@ -101,6 +101,8 @@ const screens = [
     text: 'Pinned panel: the rest of the portfolio in the same layout. A new position adds a page when needed.' },
   { img: 'screens/tv-heat.png', title: 'Today across the portfolio', url: 'tv.html?panel=heat',
     text: 'Pinned panel: a heatmap of today, each tile sized by weight and coloured by the move, with leaders and laggards. tv.html?panel=movers shows the same panel.' },
+  { img: 'screens/tv-days.png', title: 'Our 10 best and worst days', url: 'tv.html?panel=days',
+    text: 'Pinned panel: the club\u2019s 10 best and 10 worst trading days since Sept 22, with the S&P 500 beside each and today always shown with its rank. Each pass ranks by the next measure: club return, points against the S&P 500, then dollars. &rank=ret, gap or usd pins one.' },
   { img: 'screens/tv-chart.png', title: 'All saved history: Club vs S&P 500', url: 'tv.html?panel=chart',
     text: 'Pinned panel: the club’s time-weighted return against the S&P 500 since Sept 22, with trade markers. The headline is the gap in percentage points.' },
   { img: 'screens/tv-months.png', title: 'Club vs S&P 500, month by month', url: 'tv.html?panel=months',

@@ -50,6 +50,7 @@ panels that have data.
 | `?panel=h1` | Holdings, largest first (first page) |
 | `?panel=h2` | Holdings (second page) |
 | `?panel=heat` | Today across the portfolio: a heatmap sized by weight, with leaders and laggards |
+| `?panel=days` | The club's 10 best and 10 worst trading days since Sept 22, with today always shown and ranked. The ranking changes each pass: club return, points against the S&P 500, then dollars (skipped with `?amounts=hide`). Add `&rank=ret`, `gap` or `usd` to pin one |
 | `?panel=movers` | Today's biggest moves (the same slide as `?panel=heat`) |
 | `?panel=hundred` | What $100 became: the club against the S&P 500 (the right half of `?panel=overview`) |
 | `?panel=chart` | All saved history: club against the S&P 500, with trade markers |

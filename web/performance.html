@@ -22,6 +22,19 @@
 .sum3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
 .sum3 > div { padding: 16px 20px; border-left: 1px solid var(--line); } .sum3 > div:first-child { border-left: 0; }
 @media (max-width: 760px) { .sum3 { grid-template-columns: 1fr; } .sum3 > div { border-left: 0; border-top: 1px solid var(--line); } .sum3 > div:first-child { border-top: 0; } }
+.bd { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; padding: 18px 22px; }
+@media (max-width: 860px) { .bd { grid-template-columns: 1fr; gap: 22px; } }
+.bd > div { min-width: 0; overflow-x: auto; }
+@media (max-width: 560px) { .bd { padding: 14px; } .bd td, .bd th { padding-left: 8px; } }
+.bd h3 { margin: 0 0 6px; font: 700 var(--fs-card) var(--sans); } .bd h3.up { color: var(--up); } .bd h3.down { color: var(--down); }
+.bd table { width: 100%; border-collapse: collapse; font-size: var(--fs-table); }
+.bd th { font: 650 var(--fs-label) var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 6px 0 6px 10px; border-bottom: 1px solid var(--line); }
+.bd td { padding: 8px 0 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.bd th:nth-child(-n+2), .bd td:nth-child(-n+2) { text-align: left; } .bd td.n { color: var(--faint); width: 26px; padding-left: 0; }
+.bd td.key { font-weight: 700; } .bd .mut { color: var(--muted); }
+.bd tr.live td { background: color-mix(in srgb, var(--gold) 12%, transparent); } .bd .tag { font: 750 var(--fs-tag) var(--sans); letter-spacing: .08em; color: var(--gold); margin-left: 6px; }
+.bd .tr { font: 750 var(--fs-tag) var(--sans); letter-spacing: .08em; color: var(--muted); margin-left: 6px; }
+.bdtoday { grid-column: 1 / -1; margin-top: 14px; font-size: var(--fs-small); color: var(--muted); } .bdtoday b { color: var(--text); }
 .swcards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr)); }
 </style>
 </head>
@@ -55,14 +68,20 @@
     <p class="note method" data-label="What each line is">Club: time-weighted return, so money moved by a trade is not gain or loss. S&amp;P 500: SPY, with its dividends when the club's dividends are counted. Nasdaq-100 (QQQ), Russell 2000 (IWM) and S&amp;P 500 equal weight (RSP) are price only: their dividends are not saved. The first point for those three is the Sept 22 close; the club and SPY start at the statement (9:45 AM).</p></section>
   </div>
 
+  <section id="bd-sec"><div class="sec-h"><h2>Best and worst days</h2><span class="aside" id="bd-aside"></span></div>
+    <div class="controls" style="margin-bottom:12px"><div id="c-rank"></div></div>
+    <div class="card bd" id="bd"></div>
+    <p class="note method" data-label="How days are ranked">Every full trading day since Sept 22 (Sept 22 itself started at 9:45 AM with the statement, so it is left out). Club return: the day's time-weighted return, so money moved by a trade is not gain or loss. Dollars: the change in the holdings' value with the money moved by trades taken out; dollar days lean toward the times the portfolio was larger. Against the S&amp;P 500: the club's return minus SPY's price move that day, in percentage points. Today, while prices are newer than the last saved close, is ranked with the rest from saved prices, not a live feed. Ranked on unrounded figures; a tie goes to the earlier day.</p>
+  </section>
+
   <section><div class="sec-h"><h2>Switch check</h2><span class="aside">what we sold against what we bought, since each trade day</span></div>
     <div class="swcards" id="sw"></div>
     <p class="note method" data-label="How a switch is judged">Each side is weighted by the money: for sales, the share of the day's proceeds; for buys, the share of the day's purchases. "Since" is the price now against the trade price, without dividends. A switch is judged on what happened after, which is luck as well as judgement.</p></section>
 </main>
 <script type="module">
-import { swapCheck, moveHeadline, kindLabel, fmtPct, fmtPrice, dir, fmtYmd, fmtShortDate } from './core.js';
+import { swapCheck, moveHeadline, kindLabel, fmtPct, fmtPrice, fmtSignedUsd, dir, fmtYmd, fmtShortDate } from './core.js';
 import { esc } from './ui.js';
-import { startIndex, rangeStart, linkedContrib, monthlyReturns } from './analytics.js';
+import { startIndex, rangeStart, linkedContrib, monthlyReturns, dayRows, rankDays } from './analytics.js';
 import { timeChart, hbars, columns, fillTip, fitHeight } from './charts.js';
 import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories, say } from './site.js';
 import { summary, BENCH, benchLevels, groupOf, hasSectors, sym, ymdLabel, superOf, secLegend } from './club.js';
@@ -76,11 +95,13 @@ const D = X.daily;
 const pts = v => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(2)}`;
 const allSyms = Object.keys(D?.contrib || {});
 let picked = state.list('show', null);
+let rankBy = ['ret', 'gap', 'usd'].includes(state.get('rank', 'ret')) ? state.get('rank', 'ret') : 'ret';
 
 async function render() {
   segmented($('c-range'), [{ v: '1w', label: '1W' }, { v: '1m', label: '1M' }, { v: '3m', label: '3M' }, { v: 'since', label: 'Since Sept 22' }], range, v => { range = v; state.set({ range }); picked = null; render(); }, 'Range');
   segmented($('c-group'), [{ v: 'none', label: 'By holding' }, ...(hasSectors(P) ? [{ v: 'sector', label: 'By sector' }] : []), { v: 'industry', label: 'By industry' }], group, v => { group = v; state.set({ group }); render(); }, 'Group');
   chips($('c-div'), [{ v: 'div', label: 'Dividends' }], withDiv ? ['div'] : [], v => { withDiv = v.includes('div'); state.set({ div: withDiv ? '1' : '0' }); render(); }, 'Dividends');
+  $('bd-sec').hidden = !D;
   if (!D) { $('bars').textContent = 'The daily series is not in this build.'; return; }
   const iEnd = D.ret.length - 1 - (D.live ? 1 : 0);
   const i0 = Math.min(startIndex(D.t, rangeStart(range, D.t[iEnd], D.t[0])), iEnd - 1);
@@ -132,6 +153,7 @@ async function render() {
   drawCum(i0, iEnd, rows);
   await drawBenchTable(iEnd);
   drawMonths();
+  drawDays();
   await drawSwitch();
   applyLearn(document);
 }
@@ -192,6 +214,29 @@ function drawMonths() {
   { fmt: v => fmtPct(v, 1), axisFmt: v => `${(v * 100).toFixed(0)}%`, height: 200 });
   $('months').insertAdjacentHTML('beforeend', '<p class="note">* part of a month: September from the statement on the 22nd, the current month to date.</p>');
 }
+// The club's 10 best and 10 worst days, ranked by return, dollars or against the S&P 500; today always shown.
+function drawDays() {
+  const rows = dayRows(D);
+  $('bd-sec').hidden = rows.length < 3;
+  if (rows.length < 3) return;
+  if (!X.d && rankBy === 'usd') rankBy = 'ret';
+  segmented($('c-rank'), [{ v: 'ret', label: 'Club return' }, { v: 'gap', label: 'Against the S&P 500' }, ...(X.d ? [{ v: 'usd', label: 'Dollars' }] : [])], rankBy,
+    v => { rankBy = v; state.set({ rank: v }); drawDays(); }, 'Rank days by');
+  const R = rankDays(rows, rankBy, 10);
+  const open = renderStatus(P).fr.level === 'live';
+  const pp = x => (Number.isFinite(x) ? fmtPct(x, 2).replace('%', ' pts') : '—');
+  const cols = [['ret', 'Club', x => fmtPct(x, 2)], ['spy', 'S&amp;P 500', x => (Number.isFinite(x) ? fmtPct(x, 2) : '—')], ['gap', 'vs S&amp;P', pp], ...(X.d ? [['usd', '$', x => (Number.isFinite(x) ? fmtSignedUsd(x) : '—')]] : [])];
+  const day = r => ymdLabel(r.date);
+  const table = (list, cls, title) => `<div><h3 class="${cls}">${title}</h3><table><thead><tr><th></th><th>Day</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
+    ${list.map(r => `<tr class="${r.live ? 'live' : ''}"><td class="n">${r.rank}</td><td>${day(r)}${r.live ? `<span class="tag">${open ? 'SO FAR' : 'LATEST'}</span>` : ''}${r.trade ? '<span class="tr" title="The club traded this day">TRADE</span>' : ''}</td>
+      ${cols.map(c => `<td class="${c[0] === rankBy ? 'key' : 'mut'} ${c[0] === 'spy' ? '' : dir(r[c[0]] ?? 0)}">${c[2](r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const lv = R.live;
+  const nth = n => `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+  $('bd').innerHTML = table(R.best, 'up', 'Best 10') + table(R.worst, 'down', 'Worst 10')
+    + (lv ? `<p class="bdtoday"><b>${open ? 'Today so far' : `Latest prices (${ymdLabel(lv.date)})`}: ${cols.find(c => c[0] === rankBy)[2](lv[rankBy])}</b>, the ${nth(lv.rank)} best of ${R.count} days by this measure.</p>` : '');
+  $('bd-aside').textContent = `${R.count} full trading days since Sept 22`;
+}
+
 async function drawSwitch() {
   const prices = new Map(X.S.rows.map(r => [r.symbol, r.price]));
   for (const w of P.watch || []) if (w.price) prices.set(w.symbol, Number(w.price));
