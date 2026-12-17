@@ -6,6 +6,7 @@ import {
   startIndex, rangeStart, rebase, returnsOf, mean, stdev, annualVol, rollingVol, correlation, betaOf, drawdown,
   closeMaps, alignedReturns, corrMatrix, corrOrder, basketReturns, linkedContrib, whatIf, cone, probBelow, normCdf,
   incomeByMonth, concentration, monthGrid, monthlyReturns, dailyFrom, dayRows, rankDays, prevTradingDay, DAY,
+  dayIndices, dayIndex, dayBreakdown, liveDayOk, withoutLive,
 } from '../web/analytics.js';
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
@@ -288,4 +289,89 @@ test('a live point for a day already saved is not added (it counted every holdin
   near(D.contrib.A.reduce((a, b) => a + b, 0), 0.0199, 1e-12);        // not 0.0298
   const nextDay = { ...sameDay, t: Date.parse('2026-12-18T15:00:00Z'), ymd: '2026-12-18', twr: 0.03 };
   assert.equal(dailyFrom(P, nextDay).t.length, 4);
+});
+
+// ---------- one day (day.html) ----------
+// A small daily series: the statement, the Sept 22 close, then two days. A holds 60% and B 40% at the start;
+// on Sept 24 the club buys C with 10 of new money, and B goes ex-dividend.
+const oneDay = () => ({
+  dates: ['2026-09-22', '2026-09-22', '2026-09-23', '2026-09-24'],
+  ret: [0, 0.01, -0.02, 0.005],
+  value: [100, 101, 98.98, 108.98 * 1.005],   // Sept 24: (98.98 + 10 moved in) x 1.005
+  contrib: { A: [0, 0.012, -0.006, 0.004], B: [0, -0.002, -0.014, -0.001], C: [0, 0, 0, 0.002] },
+  divContrib: { B: [0, 0, 0, 0.0005] },
+  weight: { A: [0.6, 0.6059, 0.6, 0.55], B: [0.4, 0.3941, 0.4, 0.36], C: [0, 0, 0, 0.09] },
+});
+
+test('dayIndices and dayIndex: Sept 22 is day 1 (statement to close); a date with no day shows the day before', () => {
+  const { dates } = oneDay(), days = dayIndices(dates);
+  assert.deepEqual(days, [1, 2, 3]);
+  assert.deepEqual(dayIndices(['2026-09-22', '2026-09-22', '2026-09-23', '2026-09-23']), [1, 3], 'one index per date: its last point');
+  assert.deepEqual(dayIndices(['2026-09-22']), []);
+  assert.equal(dayIndex(days, dates, '2026-09-22'), 1);
+  assert.equal(dayIndex(days, dates, '2026-09-23'), 2);
+  assert.equal(dayIndex(days, dates, '2026-09-26'), 3, 'a Saturday: the Friday before');
+  assert.equal(dayIndex(days, dates, '2026-01-01'), 1, 'before the first day: the first day');
+  assert.equal(dayIndex([], dates, '2026-09-23'), -1);
+});
+
+test('dayBreakdown: the bars add up to the day exactly, dollars on the money at work that morning', () => {
+  const D = oneDay();
+  const b = dayBreakdown(D, 3, { move: s => (s === 'A' ? 0.008 : null), traded: new Set(['C']) });
+  near(b.rows.reduce((a, r) => a + r.contrib, 0), D.ret[3]);
+  near(b.rows.reduce((a, r) => a + r.total, 0), b.total);
+  near(b.ret, 0.005); near(b.total, 0.0055); near(b.div, 0.0005);
+  near(b.base, 108.98);                                   // previous value + the 10 a trade moved in
+  near(b.dollars, 0.0055 * 108.98);
+  near(b.rows.reduce((a, r) => a + r.dollars, 0), b.dollars);
+  near(b.value, 108.98 * 1.005);
+  assert.deepEqual(b.rows.map(r => r.symbol), ['A', 'C', 'B']);
+  // A and B: held at the start, no trade: own move from the series' own closes, not opts.move, so the
+  // sign agrees with the contribution. The 10 moved in sits in the denominator: x 108.98 / 98.98.
+  near(b.rows[0].move, 0.004 * 108.98 / (0.6 * 98.98));
+  near(b.rows[2].move, -0.001 * 108.98 / (0.4 * 98.98));
+  assert.equal(b.rows[1].move, null, 'C was bought that day: no move without a close');
+  near(b.rows[1].w1, 0.09);
+  // Sept 22 runs from the statement: contribution / weight at the start (101 / 1.01 = 100, no money moved)
+  near(dayBreakdown(D, 1).rows.find(r => r.symbol === 'A').move, 0.012 / 0.6);
+  assert.equal(dayBreakdown(D, 0), null);
+  assert.equal(dayBreakdown(D, 9), null);
+  const pct = dayBreakdown({ ...D, value: null }, 2);
+  assert.equal(pct.dollars, null); assert.equal(pct.rows[0].dollars, null);
+  near(pct.rows.find(r => r.symbol === 'A').move, -0.006 / 0.6059, 1e-12);   // no values: contribution / weight at the start
+});
+
+test('dayBreakdown: a holding traded that day takes its move from its closes, even with a starting weight; the last day is the upper bound', () => {
+  const D = oneDay();
+  // A is held at 60% and also traded on Sept 24: contribution / weight would mix in the trade, so opts.move
+  const b = dayBreakdown(D, 3, { move: s => (s === 'A' ? 0.008 : null), traded: new Set(['A']) });
+  const A = b.rows.find(r => r.symbol === 'A');
+  assert.ok(A.w0 > 0);
+  near(A.move, 0.008, 1e-12);
+  assert.equal(dayBreakdown(D, 3, { traded: new Set(['A']) }).rows.find(r => r.symbol === 'A').move, null, 'traded, no close: no move');
+  // index boundary: the last point is a day, one past it is not, nor a fraction
+  assert.equal(dayBreakdown(D, D.ret.length - 1).i, 3);
+  assert.equal(dayBreakdown(D, D.ret.length), null);
+  assert.equal(dayBreakdown(D, 2.5), null);
+  // the live point's contributions are scaled to its return, so its move comes from the quotes (opts.move)
+  const L = dayBreakdown({ ...D, live: true }, 3, { move: () => 0.01 });
+  near(L.rows.find(r => r.symbol === 'B').move, 0.01, 1e-12);
+});
+
+test('liveDayOk and withoutLive: the day page keeps today by the rule Performance uses', () => {
+  const live = { t: Date.parse('2026-09-29T17:00:00Z'), ymd: '2026-09-29', twr: (1.05 * 1.04) - 1, usd: 46.8, spy: 510.05, spyPrev: 505,
+    prevYmd: prevTradingDay('2026-09-29') };
+  const ok = dailyFrom(daysPayload(), live);
+  assert.equal(liveDayOk(ok), true);
+  assert.equal(liveDayOk(dailyFrom(daysPayload())), false, 'no live point');
+  assert.equal(liveDayOk(dailyFrom(daysPayload(), { ...live, ymd: '2026-09-28' })), false, 'same date as the newest close');
+  assert.equal(liveDayOk(dailyFrom(daysPayload(), { ...live, spyPrev: 498 })), false, 'SPY previous close is not the saved one');
+  assert.equal(liveDayOk(dailyFrom(daysPayload(), { ...live, ymd: '2026-09-30', t: Date.parse('2026-09-30T17:00:00Z'), prevYmd: prevTradingDay('2026-09-30') })), false, 'a missed close');
+  // dayRows and liveDayOk agree
+  assert.equal(dayRows(ok).some(r => r.live), liveDayOk(ok));
+  const W = withoutLive(ok), base = dailyFrom(daysPayload());
+  assert.equal(W.live, false); assert.equal(ok.live, true, 'the original is unchanged');
+  for (const k of ['t', 'dates', 'twr', 'twrTotal', 'ret', 'value', 'flow', 'spy', 'level', 'levelTotal']) assert.deepEqual(W[k], base[k], k);
+  assert.deepEqual(dayRows(W).map(r => r.date), dayRows(base).map(r => r.date));
+  assert.equal(withoutLive(base), base);
 });

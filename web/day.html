@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A day in the portfolio · Investment Club</title>
+<meta property="og:title" content="A day in the Investment Club's portfolio">
+<meta property="og:description" content="Any trading day since Sept 22, 2026: the club against the S&P 500, and what each holding added or took away.">
+<meta property="og:image" content="og/day.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+/* One trading day: day.html?d=YYYY-MM-DD (default: the newest day). */
+.daynav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.daynav .navb { all: unset; cursor: pointer; display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--surface); font: 600 var(--fs-small) var(--sans); color: var(--text); white-space: nowrap; }
+.daynav .navb:hover { background: var(--surface2); }
+.daynav .navb[aria-disabled="true"] { opacity: .4; cursor: default; }
+.daynav .navb:focus-visible, .daynav input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.daynav input[type="date"] { font: 600 var(--fs-small) var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; padding: 6px 10px; color-scheme: inherit; }
+
+/* the strip of every saved day, coloured by the club's return: a picker that also shows the record */
+.strip { margin-top: 18px; display: flex; gap: 3px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; }
+.strip a { flex: none; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; border-radius: 8px; padding: 4px 0 5px; }
+.strip a .m { font: 650 var(--fs-tag) var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); height: 12px; }
+.strip a .c { width: 26px; height: 26px; border-radius: 6px; background: var(--hc); display: grid; place-items: center; font: 650 var(--fs-caption) var(--sans); color: var(--text); }
+.strip a:hover .c { box-shadow: 0 0 0 2px var(--line2); }
+.strip a[aria-current="date"] { background: var(--surface2); }
+.strip a[aria-current="date"] .c { box-shadow: 0 0 0 2.5px var(--text); }
+.strip a.live .c { outline: 1.5px dashed var(--muted); outline-offset: -3px; }
+
+/* the headline: club against the S&P 500 */
+.vs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vs > div { padding: 22px 24px; border-left: 1px solid var(--line); min-width: 0; }
+.vs > div:first-child { border-left: 0; }
+.vs .who { display: flex; align-items: center; gap: 8px; }
+.vs .who i { width: 14px; border-top: 3px solid var(--c); display: inline-block; }
+.vs .who i.dash { border-top-style: dotted; }
+.vs .s { font-size: var(--fs-small); color: var(--muted); margin-top: 8px; line-height: 1.45; }
+.vs .s b { color: var(--text); font-weight: 650; }
+.vs .unit { font-size: var(--fs-small); letter-spacing: 0; color: var(--muted); }
+.verdict { padding: 14px 24px; border-top: 1px solid var(--line); font: 650 var(--fs-lead)/1.45 var(--sans); }
+.verdict .tag { display: inline-block; margin-right: 8px; }
+@media (max-width: 760px) { .vs { grid-template-columns: 1fr; } .vs > div { border-left: 0; border-top: 1px solid var(--line); padding: 18px 16px; } .vs > div:first-child { border-top: 0; } .verdict { padding: 14px 16px; } }
+
+.daytbl td.sec { text-align: left; color: var(--muted); max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+.empty { padding: 26px 24px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="notice-line" id="notice-line"></div>
+  <div class="alarm" id="alarm" role="alert" hidden></div>
+  <div class="ph">
+    <div><div class="kicker">A day in the portfolio</div><h1 id="title">Loading the day…</h1>
+      <p id="lede">How the club did against the S&amp;P 500, and what each holding added or took away.</p></div>
+    <div class="daynav" id="daynav"></div>
+  </div>
+  <nav class="strip" id="strip" aria-label="Every saved trading day"></nav>
+
+  <section style="margin-top:14px"><div class="card" id="vs"></div></section>
+
+  <section><div class="card pad"><div class="head"><h3 id="bars-title">Who moved the club</h3><span class="chart-hint">click a bar for the holding</span></div><div id="bars" style="margin-top:12px"></div>
+    <div class="seclegend" id="bars-legend"></div>
+    <p class="note method" data-label="How to read it">Each bar is a holding's <span data-learn="contrib">contribution</span>: its weight at the start of the day × its own move, in percentage points of the club's return. The bars add up to the club's return that day, dividends included. The number beside the name is the stock's own move. The square is its sector's colour.</p></div></section>
+
+  <section><div class="sec-h"><h2>Every holding that day</h2><span class="aside" id="tbl-aside">click a column to sort</span></div>
+    <div class="card tcard"><div class="tbl-wrap"><table class="tbl daytbl" id="tbl"></table></div></div></section>
+</main>
+<script type="module">
+import { fmtPct, fmtUsd, fmtSignedUsd, dir, fmtTime, shortName } from './core.js';
+import { esc } from './ui.js';
+import { dayIndices, dayIndex, dayBreakdown, closeMaps } from './analytics.js';
+import { hbars, fillTip, divColor } from './charts.js';
+import { $, sortable, topbar, loadPayload, renderStatus, footer, link, applyLearn, term, histories, history, say, palette } from './site.js';
+import { summary, sectorOf, superOf, secSwatch, secLegend, sym } from './club.js';
+
+topbar('day.html');
+const P = await loadPayload();
+const X = summary(P);
+const { st } = renderStatus(P);
+const DOL = X.d;   // dollar amounts shown (full payload, no ?amounts=hide)
+const spyFile = await history('SPY');
+const spyClose = new Map((spyFile?.closes || []).map(c => [c.date, Number(c.close)]));
+const SPY_Q = P.quotes.items.find(q => q.symbol === 'SPY');
+
+// ---------- the series: the full payload's daily points ----------
+// summary() appends a live point when the quotes are newer than the last saved close. Keep it as "today"
+// only when it is a new date and starts from that close: the same date is only after-hours drift, and when
+// the saved closes lag (a missed build), the quotes' previous close is not the last saved close, so the
+// live point would span two days.
+function dropLive(D) {
+  const cut = a => (Array.isArray(a) ? a.slice(0, -1) : a);
+  const o = { ...D, live: false };
+  for (const k of ['t', 'dates', 'twr', 'twrTotal', 'ret', 'value', 'index', 'level', 'levelTotal']) o[k] = cut(D[k]);
+  o.contrib = Object.fromEntries(Object.entries(D.contrib).map(([s, v]) => [s, cut(v)]));
+  o.divContrib = Object.fromEntries(Object.entries(D.divContrib).map(([s, v]) => [s, cut(v)]));
+  return o;
+}
+let V = X.daily;
+if (V?.live) {
+  const n = V.dates.length - 1, prevClose = spyClose.get(V.dates[n - 1]);
+  const lags = SPY_Q && prevClose > 0 && Math.abs(Number(SPY_Q.previous_close) / prevClose - 1) > 0.0005;
+  if (V.dates[n] === V.dates[n - 1] || lags) V = dropLive(V);
+}
+const DAYS = V ? dayIndices(V.dates) : [];
+if (!DAYS.length) {
+  $('title').textContent = 'No saved days in this data';
+  $('lede').textContent = '';
+  $('vs').innerHTML = `<p class="empty note">This page needs the club's daily series, which only the full data has (the percent-only data leaves it out on purpose: exact daily weights would give the share counts back). Open <a href="day.html">day.html</a> without <code>?data=</code>.</p>`;
+  footer(P);
+} else start();
+
+function start() {
+  const LIVE_I = V.live ? V.dates.length - 1 : -1;
+  const isLive = i => i === LIVE_I;
+  const SYMS = Object.keys(V.contrib);
+  const closes = new Map();   // filled below, before the first render
+  const quoteOf = s => P.quotes.items.find(q => q.symbol === s) || (P.watch || []).find(w => w.symbol === s);
+  const holdingOf = s => P.holdings.find(h => h.symbol === s) || null;
+  const nameOf = s => holdingOf(s)?.name || (P.watch || []).find(w => w.symbol === s)?.name || s;
+  const sectorName = s => { const h = holdingOf(s); return h ? sectorOf(h) : 'Sold since'; };
+
+  // ---------- formatting ----------
+  const pts = v => (Math.abs(v) < 0.00005 ? '0.00' : `${v > 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(2)}`);
+  const fmtD = (ymd, o) => new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' }).format(Date.parse(`${ymd}T12:00:00Z`));
+  const longD = ymd => fmtD(ymd, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const shortD = ymd => fmtD(ymd, { month: 'short', day: 'numeric' });
+  const wkD = ymd => fmtD(ymd, { weekday: 'short', month: 'short', day: 'numeric' });
+  const dayUrl = i => link(`day.html?d=${V.dates[i]}`);
+  // The live day: "so far" while the market is open; after the bell, until the close is saved, the last saved prices.
+  const liveWord = () => (st.state === 'open' ? 'so far' : 'at the last saved prices');
+
+  // ---------- the club's and the S&P 500's day ----------
+  // Club: contributions + dividends (dayBreakdown's total). S&P 500: SPY close to close from its saved closes,
+  // with its dividend on an ex-date like the club; Sept 22 runs from the statement's SPY price (9:45 AM).
+  const clubDay = i => (Number(V.ret[i]) || 0) + Object.values(V.divContrib).reduce((a, v) => a + (Number(v[i]) || 0), 0);
+  const spyDiv = ymd => (P.dividends || []).filter(x => x.symbol === 'SPY' && x.ex_date === ymd).reduce((a, x) => a + Number(x.per_share), 0);
+  function spyDay(i) {
+    const p0 = V.dates[i - 1] === V.dates[i] ? Number(P.history?.[0]?.spy) : spyClose.get(V.dates[i - 1]);
+    const p1 = isLive(i) ? Number(SPY_Q?.price) : spyClose.get(V.dates[i]);
+    return p0 > 0 && p1 > 0 ? (p1 + spyDiv(V.dates[i])) / p0 - 1 : null;
+  }
+  const CLUB = new Map(DAYS.map(i => [i, clubDay(i)]));
+  const maxAbs = Math.max(0.005, ...[...CLUB.values()].map(Math.abs));
+  const heat = v => divColor(v, maxAbs * 0.8);
+
+  // ---------- which day ----------
+  const asked = () => new URLSearchParams(location.search).get('d');
+  const pickFrom = ymd => (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd) ? dayIndex(DAYS, V.dates, ymd) : DAYS.at(-1));
+  let cur = pickFrom(asked());
+  function go(i, push = true) {
+    if (i === undefined || i < 0 || i === cur) return;
+    cur = i;
+    if (push) {
+      const p = new URLSearchParams(location.search);
+      p.set('d', V.dates[i]);
+      window.history.pushState(null, '', `${location.pathname}?${p}`);
+    }
+    render();
+  }
+  const step = k => { const p = DAYS.indexOf(cur) + k; if (p >= 0 && p < DAYS.length) go(DAYS[p]); };
+  addEventListener('popstate', () => { const i = pickFrom(asked()); if (i !== cur) { cur = i; render(); } });
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || palette.isOpen()) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest?.('svg, .ichart')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  });
+  palette.extra.push(
+    { group: 'This page', label: 'Previous day', kbd: '←', run: () => step(-1) },
+    { group: 'This page', label: 'Next day', kbd: '→', run: () => step(1) },
+    { group: 'This page', label: 'Newest day', run: () => go(DAYS.at(-1)) },
+  );
+
+  function breakdown(i) {
+    const ymd = V.dates[i], a = V.dates[i - 1];
+    const traded = new Set((P.trades || []).filter(t => t.trade_date === ymd).map(t => t.symbol));
+    const move = s => {
+      if (isLive(i)) { const q = quoteOf(s); return q && Number(q.previous_close) > 0 ? Number(q.price) / Number(q.previous_close) - 1 : null; }
+      const m = closes.get(s);
+      return a !== ymd && m?.get(a) > 0 && m?.get(ymd) > 0 ? m.get(ymd) / m.get(a) - 1 : null;
+    };
+    return dayBreakdown(V, i, { move, traded });
+  }
+
+  function render() {
+    const i = cur, ymd = V.dates[i], B = breakdown(i);
+    const club = B.total, spy = spyDay(i), gap = Number.isFinite(spy) ? club - spy : null;
+    const a = asked();
+    document.title = `${shortD(ymd)}, ${ymd.slice(0, 4)} · A day in the portfolio · Investment Club`;
+    $('title').textContent = isLive(i) ? `${longD(ymd)}, ${liveWord()}` : longD(ymd);
+    const moved = a && /^\d{4}-\d{2}-\d{2}$/.test(a) && a !== ymd ? `No saved close for ${esc(wkD(a))}, so this is the nearest saved day before it. ` : '';
+    $('lede').innerHTML = moved + (isLive(i)
+      ? `Today is not over: saved prices from ${esc(fmtTime(V.t[i]))}, not a close. The day is final once the 4 PM close is saved.`
+      : i === DAYS[0] ? 'The first day on record runs from the Sept 22 statement (9:45 AM ET) to that day\'s close.'
+      : `How the club did against the S&amp;P 500, and what each holding added or took away. <a href="${link('methods.html#attribution')}">How it is worked out</a>.`);
+    drawNav(i); drawStrip(i); drawVs(i, B, club, spy, gap); drawBars(i, B); drawTable(B);
+    applyLearn(document);
+  }
+
+  function drawNav(i) {
+    const p = DAYS.indexOf(i);
+    const btn = (id, label, k, hint) => `<button type="button" class="navb" id="${id}" aria-disabled="${p + k < 0 || p + k >= DAYS.length}" aria-label="${hint}">${label}</button>`;
+    $('daynav').innerHTML = `${btn('prev', '← Previous', -1, 'Previous trading day (left arrow)')}
+      <label class="vh" for="pick">Go to a day</label><input type="date" id="pick" value="${V.dates[i]}" min="${V.dates[DAYS[0]]}" max="${V.dates[DAYS.at(-1)]}">
+      ${btn('next', 'Next →', 1, 'Next trading day (right arrow)')}
+      ${p < DAYS.length - 1 ? '<button type="button" class="navb" id="newest">Newest</button>' : ''}`;
+    $('prev').onclick = () => step(-1);
+    $('next').onclick = () => step(1);
+    if ($('newest')) $('newest').onclick = () => go(DAYS.at(-1));
+    $('pick').onchange = e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) go(pickFrom(e.target.value)); };
+  }
+
+  function drawStrip(i) {
+    let lastMonth = '';
+    $('strip').innerHTML = DAYS.map(k => {
+      const ymd = V.dates[k], mo = ymd.slice(0, 7), lab = mo !== lastMonth ? fmtD(ymd, { month: 'short' }) : '';
+      lastMonth = mo;
+      const sp = spyDay(k), text = `${wkD(ymd)}${isLive(k) ? ` (${liveWord()})` : ''}: club ${fmtPct(CLUB.get(k))}${Number.isFinite(sp) ? `, S&P 500 ${fmtPct(sp)}` : ''}`;
+      return `<a href="${dayUrl(k)}" data-i="${k}" class="${isLive(k) ? 'live' : ''}" style="--hc:${heat(CLUB.get(k))}"${k === i ? ' aria-current="date"' : ''} aria-label="${esc(text)}" data-tip="${esc(text)}"><span class="m">${lab}</span><span class="c">${Number(ymd.slice(8))}</span></a>`;
+    }).join('');
+    $('strip').querySelectorAll('a').forEach(el => el.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); go(Number(el.dataset.i));
+    }));
+    const on = $('strip').querySelector('[aria-current]');
+    if (on) $('strip').scrollLeft = on.offsetLeft - $('strip').clientWidth / 2 + on.offsetWidth / 2;
+  }
+
+  function drawVs(i, B, club, spy, gap) {
+    const won = gap !== null && Math.abs(gap) >= 0.00005 ? gap > 0 : null;
+    const dollars = DOL && B.dollars !== null ? `<div class="s"><b class="${dir(B.dollars)}">${fmtSignedUsd(B.dollars)}</b> on the day${B.div ? `, ${fmtUsd(B.div * B.base, true)} of it dividends` : ''} · holdings <b>${fmtUsd(B.value)}</b> ${isLive(i) ? 'at the last saved prices' : 'at the close'}</div>` : '';
+    $('vs').innerHTML = `<div class="vs">
+      <div><div class="lab who"><i style="--c:var(--s-club)"></i>${term('twr', 'Club')}</div><div class="stat-big ${dir(club)}">${fmtPct(club, 2)}</div>${dollars}
+        <div class="s">${B.div ? 'dividends included' : 'price moves; no dividend that day'}</div></div>
+      <div><div class="lab who"><i class="dash" style="--c:var(--s-spy)"></i>${term('benchmark', 'S&amp;P 500')}</div><div class="stat-big ${Number.isFinite(spy) ? dir(spy) : 'muted'}">${Number.isFinite(spy) ? fmtPct(spy, 2) : '—'}</div>
+        <div class="s">SPY, ${i === DAYS[0] ? 'from the statement (9:45 AM) to the close' : isLive(i) ? 'last saved price against the previous close' : 'close to close'}${spyDiv(V.dates[i]) ? `, plus its $${spyDiv(V.dates[i]).toFixed(2)} dividend (ex-dividend that day)` : '; its dividends count on their ex-dividend day, like the club\'s'}</div></div>
+      <div><div class="lab">Gap</div><div class="stat-big ${gap === null ? 'muted' : dir(gap)}">${gap === null ? '—' : pts(gap)}<span class="unit"> pts</span></div>
+        <div class="s">the club's return minus the S&amp;P 500's, in percentage points</div></div></div>
+      <div class="verdict">${won === null ? '' : `<span class="tag pill2 ${won ? 'up' : 'down'}">${won ? 'Ahead' : 'Behind'}</span>`}${verdict(i, club, spy, gap, B)}</div>`;
+  }
+  function verdict(i, club, spy, gap, B) {
+    if (gap === null) return 'No S&amp;P 500 close is saved for this day.';
+    const when = isLive(i) ? `${liveWord()} today` : `on ${wkD(V.dates[i])}`;
+    const lead = Math.abs(gap) < 0.00005 ? `The club matched the S&amp;P 500 ${when}.`
+      : `The club ${gap > 0 ? 'beat' : 'trailed'} the S&amp;P 500 by ${Math.abs(gap * 100).toFixed(2)} points ${when}${(club > 0) !== (spy > 0) && Math.abs(spy) > 0.0005 && Math.abs(club) > 0.0005 ? `, ${club > 0 ? 'rising' : 'falling'} while the market ${spy > 0 ? 'rose' : 'fell'}` : ''}.`;
+    if (!B.rows.length) return lead;
+    const top = B.rows[0], bot = B.rows.at(-1), big = Math.abs(top.total) >= Math.abs(bot.total) ? top : bot;
+    return `${lead} The biggest single ${big.total >= 0 ? 'lift' : 'drag'}: ${esc(sym(big.symbol))}, ${pts(big.total)} pts${Number.isFinite(big.move) ? ` (the stock ${fmtPct(big.move, 1)})` : ''}.`;
+  }
+
+  function drawBars(i, B) {
+    const host = $('bars');
+    $('bars-title').textContent = `Who moved the club, ${isLive(i) ? `${shortD(V.dates[i])} ${liveWord()}` : i === DAYS[0] ? 'Sept 22 (from 9:45 AM)' : shortD(V.dates[i])}`;
+    const rows = B.rows.filter(r => Math.abs(r.total) > 1e-7 || r.w0 > 0);
+    const nUp = rows.filter(r => r.total > 0).length, nDn = rows.filter(r => r.total < 0).length;
+    say(host, `The bars add up to <b class="${dir(B.total)}">${pts(B.total)} pts</b>, the club's ${fmtPct(B.total, 2)}: <b>${nUp}</b> holdings added to it and <b>${nDn}</b> took away.`);
+    hbars(host, rows.map(r => ({ label: sym(r.symbol), sub: Number.isFinite(r.move) ? fmtPct(r.move, 1) : '', value: r.total, cls: r.total >= 0 ? 'pos' : 'neg',
+      swatch: `sec-${superOf(sectorName(r.symbol)) || 'none'}`, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`),
+      tip: t => fillTip(t, `${sym(r.symbol)} · ${nameOf(r.symbol)}`, [
+        { label: 'pts of the club\'s return', value: pts(r.total), cls: dir(r.total) },
+        { label: 'the stock\'s own move', value: Number.isFinite(r.move) ? fmtPct(r.move, 2) : '—', cls: dir(r.move ?? 0) },
+        { label: 'weight at the start of the day', value: `${(r.w0 * 100).toFixed(1)}%` },
+        ...(DOL && r.dollars !== null ? [{ label: 'in dollars', value: fmtSignedUsd(r.dollars), cls: dir(r.dollars) }] : []),
+        ...(r.div ? [{ label: 'of it the dividend', value: pts(r.div) }] : []),
+      ], r.w0 === 0 ? 'Bought during the day: its part is the move after the trade.' : r.w1 === 0 && !isLive(i) ? 'Sold during the day: its part is the move before the trade.' : null) })),
+    { fmt: pts, labelW: 124, height: 24, axisFmt: v => `${(v * 100).toFixed(1)}` });
+    $('bars-legend').innerHTML = `<span>Square = <span data-learn="supersector">how the sector moves with the economy</span>:</span>${secLegend()}`;
+  }
+
+  function drawTable(B) {
+    const hasDiv = B.rows.some(r => r.div);
+    const cols = [{ k: 'symbol', label: 'Holding', text: true }, { k: 'sector', label: 'Sector', cls: 'l', text: true }, { k: 'move', label: 'Own move' },
+      { k: 'w0', label: `${term('weight', 'Weight')} at start` }, { k: 'total', label: `${term('contrib', 'Contribution')}, pts` },
+      ...(hasDiv ? [{ k: 'div', label: 'of it dividend' }] : []),
+      ...(DOL ? [{ k: 'dollars', label: 'Dollars' }] : [])];
+    const tsort = sortable({ id: 't', def: 'total', cols, tie: r => r.symbol, onChange: () => drawTable(B),
+      get: (r, k) => (k === 'sector' ? sectorName(r.symbol) : k === 'symbol' ? sym(r.symbol) : r[k]) });
+    const cell = (k, r) => {
+      const v = r[k];
+      if (k === 'symbol') return `<td><span class="sym"><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}">${esc(sym(r.symbol))}</a><span class="nm">${esc(shortName(r.symbol, nameOf(r.symbol)))}</span></span></td>`;
+      if (k === 'sector') return `<td class="sec">${secSwatch(sectorName(r.symbol))}${esc(sectorName(r.symbol))}</td>`;
+      if (!Number.isFinite(v)) return '<td class="muted">—</td>';
+      if (k === 'move') return `<td class="${dir(v)}">${fmtPct(v, 2)}</td>`;
+      if (k === 'w0') return `<td>${(v * 100).toFixed(1)}%</td>`;
+      if (k === 'total' || k === 'div') return `<td class="${dir(v)}">${pts(v)}</td>`;
+      return `<td class="${dir(v)}">${fmtSignedUsd(v)}</td>`;
+    };
+    const foot = `<tfoot><tr><td>Club</td><td></td><td class="${dir(B.total)}">${fmtPct(B.total, 2)}</td><td>${(B.rows.reduce((a, r) => a + r.w0, 0) * 100).toFixed(1)}%</td><td class="${dir(B.total)}">${pts(B.total)}</td>${hasDiv ? `<td>${pts(B.div)}</td>` : ''}${DOL ? `<td class="${B.dollars === null ? 'muted' : dir(B.dollars)}">${B.dollars === null ? '—' : fmtSignedUsd(B.dollars)}</td>` : ''}</tr></tfoot>`;
+    $('tbl').innerHTML = `<thead>${tsort.head()}</thead><tbody>${tsort.rows(B.rows).map(r => `<tr>${cols.map(c => cell(c.k, r)).join('')}</tr>`).join('')}</tbody>${foot}`;
+    tsort.bind($('tbl'));
+    $('tbl-aside').textContent = `${B.rows.length} holdings · the contributions add up to the club's ${fmtPct(B.total, 2)} · click a column to sort`;
+    applyLearn($('tbl'));
+  }
+
+  // Each holding's saved daily closes, for its own move; then the first render.
+  histories(SYMS).then(files => {
+    for (const [s, m] of closeMaps(files)) closes.set(s, m);
+    render();
+    footer(P, [Object.assign(document.createElement('p'), { textContent: 'Each day comes from the saved daily closes in data/history and the holdings on record that day (the Sept 22 statement plus every recorded trade). Saved prices, not a live feed.' })]);
+  });
+}
+</script>
+</body>
+</html>
