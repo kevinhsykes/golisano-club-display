@@ -587,6 +587,9 @@ test('ticker: holdings and market headlines, newest first, deduplicated, stale f
   const olderFed = { ...market, items: market.items.map(i => (i.source === 'Federal Reserve' ? { ...i, published_utc: hr(3) } : i)) };
   assert.deepEqual(tickerNews(null, olderFed, now, { maxMarket: 1 }).items.map(i => i.source), ['Federal Reserve']);
   assert.equal(tickerNews(holdings, { ...market, items: market.items.filter(i => i.source !== 'Federal Reserve') }, now, { sources: new Set(['Federal Reserve']) }), null);
+  // A buy/sell tip in the market file is left out too (the snapshot script normally removes it first).
+  const tipped = { ...market, items: [mk('fed', 'tip', 0.1, '5 Stocks to Buy Before the Fed Meets'), ...market.items] };
+  assert.equal(tickerNews(null, tipped, now).items.some(i => i.link.endsWith('/tip')), false);
 });
 
 test('ago: relative time in words', () => {

@@ -191,7 +191,10 @@ last check is more than 3 days old.
   volatility) from the Federal Reserve's monetary-policy press releases and Yahoo Finance's feeds for
   market symbols. The topics, keywords and feeds are in `data/source/market-topics.json`.
 
-The web view lists both, linked and credited ("Headlines" and "Market-wide news"). The TV shows them on a
+The web view lists both, linked and credited ("Headlines" and "Market-wide news"). Every web page also has a headline bar under the
+notice line (`newsBar` in `web/site.js`) with the market-wide headlines, each linked and credited, under
+"Headlines, not advice". It scrolls on wide screens and pauses on hover, keyboard focus or its Pause button; on
+phones and with reduced motion it stands still and scrolls sideways under a finger instead. The TV shows them on a
 "Market news" slide in its rotation (`?panel=news`): up to six headlines, each with its source and age, under a
 "Headlines, not advice" credit. The price tape stays prices only. With no fresh headline the slide is left out
 of the rotation. Until open row O5 is decided, the TV shows Federal Reserve items only (Yahoo's RSS terms
