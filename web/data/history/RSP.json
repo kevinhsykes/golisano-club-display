@@ -3,12 +3,12 @@
  "name": "Invesco S&P 500 Equal Weight ETF",
  "exchange": "NYSEArca",
  "currency": "USD",
- "as_of_utc": "2026-12-17T14:32:22Z",
- "price": 210.11,
+ "as_of_utc": "2026-12-17T14:54:18Z",
+ "price": 210.48,
  "previous_close": 192.29,
- "day_high": 210.25,
+ "day_high": 210.765,
  "day_low": 209.63,
- "volume": 254385,
+ "volume": 1840463,
  "week52_high": 224.2,
  "week52_low": 187.36,
  "closes": [
@@ -1022,9 +1022,9 @@
   },
   {
    "date": "2026-12-17",
-   "close": 210.11
+   "close": 210.48
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-17T14:32:24Z"
+ "retrieved_at_utc": "2026-12-17T14:54:21Z"
 }
