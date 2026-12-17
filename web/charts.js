@@ -430,7 +430,7 @@ function render(host, o, state) {
       cancelPick();
       if (t === undefined) return;
       if (touch) o.onPick(t);
-      else if (e.detail < 2) host._pickTimer = setTimeout(() => { host._pickTimer = 0; o.onPick(t); }, 450);
+      else if (e.detail < 2) host._pickTimer = setTimeout(() => { host._pickTimer = 0; o.onPick(t); }, 500);   // 500 ms: the Windows default double-click time (council round 2)
     });
   }
   svg.addEventListener('dblclick', () => { cancelPick(); if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } });
