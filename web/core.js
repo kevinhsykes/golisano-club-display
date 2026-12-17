@@ -508,6 +508,13 @@ export function ago(thenMs, nowMs) {
   const d = Math.floor(m / 1440);
   return d === 1 ? 'yesterday' : `${d} days ago`;
 }
+// "5m", "3h", "2d": a headline's age on the TV's news slide, short enough to read across the cafe.
+export function agoShort(thenMs, nowMs) {
+  const m = Math.max(0, Math.floor((nowMs - thenMs) / 60000));
+  if (m < 60) return `${Math.max(1, m)}m`;
+  if (m < 1440) return `${Math.floor(m / 60)}h`;
+  return `${Math.floor(m / 1440)}d`;
+}
 export const fmtYmd = ymd => fmtDay(new Date(`${ymd}T16:00:00Z`));
 
 export const STATUS_LABEL = { open: 'Market open', pre: 'Pre-market', after: 'After hours', closed: 'Market closed' };

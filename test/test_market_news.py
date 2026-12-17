@@ -246,14 +246,20 @@ class TvNewsSlide(unittest.TestCase):
     def test_the_stale_price_alarm_does_not_cover_the_headlines(self):
         # The alarm band sits over the top of the slide area; with it showing, the slide starts below it.
         self.assertIn(".alarm:not([hidden]) ~ main .s-news { padding-top: 78px; }", TV)
-        self.assertIn(".alarm:not([hidden]) ~ main .nw-item:nth-child(n+6) { display: none; }", TV)
         self.assertLess(TV.index('id="alarm"'), TV.index('<main id="slides">'), "the alarm must come before the slides")
 
     def test_the_slide_credits_its_sources_and_says_not_advice(self):
         body = js_function("renderNews")
         self.assertIn("Headlines, not advice · via ${esc(sources.join(' and '))}", body)
         self.assertIn("esc(h.title)", body)          # titles as published, escaped
-        self.assertIn("esc(h.source)", body)         # each headline names its source
+        # Named once in the credit; per row too when sources are mixed, so every headline stays attributed.
+        self.assertIn("mixed = sources.length > 1", body)
+        self.assertIn("${mixed ? `<small>${esc(h.source)}</small>` : ''}", body)
+
+    def test_five_headlines_with_a_short_age(self):
+        # Liam, Dec 17: six rows with source and date lines looked cluttered.
+        self.assertIn("const NEWS_MAX = 5;", TV)
+        self.assertIn("agoShort(Date.parse(h.published_utc), t)", js_function("renderNews"))
 
 
 if __name__ == "__main__":
