@@ -3,35 +3,15 @@
  "name": "Netflix, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-10T15:54:15Z",
- "price": 60.14,
- "previous_close": 96.71,
- "day_high": 61.255,
- "day_low": 59.21,
- "volume": 8769638,
+ "as_of_utc": "2026-12-17T17:39:38Z",
+ "price": 59.995,
+ "previous_close": 94.57,
+ "day_high": 60.1,
+ "day_low": 59.23,
+ "volume": 17116512,
  "week52_high": 108.95,
  "week52_low": 56.56,
  "closes": [
-  {
-   "date": "2025-12-09",
-   "close": 96.71
-  },
-  {
-   "date": "2025-12-10",
-   "close": 92.71
-  },
-  {
-   "date": "2025-12-11",
-   "close": 94.09
-  },
-  {
-   "date": "2025-12-12",
-   "close": 95.19
-  },
-  {
-   "date": "2025-12-15",
-   "close": 93.77
-  },
   {
    "date": "2025-12-16",
    "close": 94.57
@@ -1022,9 +1002,29 @@
   },
   {
    "date": "2026-12-10",
-   "close": 60.14
+   "close": 59.99
+  },
+  {
+   "date": "2026-12-11",
+   "close": 61.89
+  },
+  {
+   "date": "2026-12-14",
+   "close": 59.41
+  },
+  {
+   "date": "2026-12-15",
+   "close": 58.57
+  },
+  {
+   "date": "2026-12-16",
+   "close": 59.6
+  },
+  {
+   "date": "2026-12-17",
+   "close": 59.995
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T15:54:20Z"
+ "retrieved_at_utc": "2026-12-17T17:39:40Z"
 }

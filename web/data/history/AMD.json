@@ -3,35 +3,15 @@
  "name": "Advanced Micro Devices, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-10T15:54:11Z",
- "price": 423.74,
- "previous_close": 221.62,
- "day_high": 446.5,
- "day_low": 417.567,
- "volume": 8588189,
+ "as_of_utc": "2026-12-17T17:39:33Z",
+ "price": 496.14,
+ "previous_close": 209.17,
+ "day_high": 496.58,
+ "day_low": 471.96,
+ "volume": 14394579,
  "week52_high": 658.52,
  "week52_low": 188.22,
  "closes": [
-  {
-   "date": "2025-12-09",
-   "close": 221.62
-  },
-  {
-   "date": "2025-12-10",
-   "close": 221.42
-  },
-  {
-   "date": "2025-12-11",
-   "close": 221.43
-  },
-  {
-   "date": "2025-12-12",
-   "close": 210.78
-  },
-  {
-   "date": "2025-12-15",
-   "close": 207.58
-  },
   {
    "date": "2025-12-16",
    "close": 209.17
@@ -1022,9 +1002,29 @@
   },
   {
    "date": "2026-12-10",
-   "close": 423.74
+   "close": 407.45
+  },
+  {
+   "date": "2026-12-11",
+   "close": 420.28
+  },
+  {
+   "date": "2026-12-14",
+   "close": 408.5
+  },
+  {
+   "date": "2026-12-15",
+   "close": 415.79
+  },
+  {
+   "date": "2026-12-16",
+   "close": 454.45
+  },
+  {
+   "date": "2026-12-17",
+   "close": 496.14
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T15:54:13Z"
+ "retrieved_at_utc": "2026-12-17T17:39:35Z"
 }

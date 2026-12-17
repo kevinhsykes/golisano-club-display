@@ -3,35 +3,15 @@
  "name": "Invesco S&P 500 Equal Weight ETF",
  "exchange": "NYSEArca",
  "currency": "USD",
- "as_of_utc": "2026-12-10T15:54:22Z",
- "price": 214.78,
- "previous_close": 190.49,
- "day_high": 217.13,
- "day_low": 214.02,
- "volume": 3219550,
+ "as_of_utc": "2026-12-17T17:39:37Z",
+ "price": 212.09,
+ "previous_close": 192.29,
+ "day_high": 212.25,
+ "day_low": 209.63,
+ "volume": 5420347,
  "week52_high": 224.2,
  "week52_low": 187.36,
  "closes": [
-  {
-   "date": "2025-12-09",
-   "close": 190.49
-  },
-  {
-   "date": "2025-12-10",
-   "close": 193.17
-  },
-  {
-   "date": "2025-12-11",
-   "close": 194.73
-  },
-  {
-   "date": "2025-12-12",
-   "close": 193.41
-  },
-  {
-   "date": "2025-12-15",
-   "close": 193.65
-  },
   {
    "date": "2025-12-16",
    "close": 192.29
@@ -1022,9 +1002,29 @@
   },
   {
    "date": "2026-12-10",
-   "close": 214.78
+   "close": 212.25
+  },
+  {
+   "date": "2026-12-11",
+   "close": 211.91
+  },
+  {
+   "date": "2026-12-14",
+   "close": 210.23
+  },
+  {
+   "date": "2026-12-15",
+   "close": 207.44
+  },
+  {
+   "date": "2026-12-16",
+   "close": 208.96
+  },
+  {
+   "date": "2026-12-17",
+   "close": 212.0899
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T15:54:27Z"
+ "retrieved_at_utc": "2026-12-17T17:39:47Z"
 }

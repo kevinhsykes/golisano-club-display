@@ -3,35 +3,15 @@
  "name": "Alphabet Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-10T15:54:15Z",
- "price": 276.205,
- "previous_close": 317.08,
- "day_high": 282.29,
- "day_low": 275.48,
- "volume": 10327735,
+ "as_of_utc": "2026-12-17T17:39:35Z",
+ "price": 277.67,
+ "previous_close": 306.57,
+ "day_high": 279.13,
+ "day_low": 270.91,
+ "volume": 14522109,
  "week52_high": 408.61,
- "week52_low": 262.73,
+ "week52_low": 259.0,
  "closes": [
-  {
-   "date": "2025-12-09",
-   "close": 317.08
-  },
-  {
-   "date": "2025-12-10",
-   "close": 320.21
-  },
-  {
-   "date": "2025-12-11",
-   "close": 312.43
-  },
-  {
-   "date": "2025-12-12",
-   "close": 309.29
-  },
-  {
-   "date": "2025-12-15",
-   "close": 308.22
-  },
   {
    "date": "2025-12-16",
    "close": 306.57
@@ -1022,9 +1002,29 @@
   },
   {
    "date": "2026-12-10",
-   "close": 276.205
+   "close": 271.98
+  },
+  {
+   "date": "2026-12-11",
+   "close": 268.85
+  },
+  {
+   "date": "2026-12-14",
+   "close": 266.59
+  },
+  {
+   "date": "2026-12-15",
+   "close": 262.57
+  },
+  {
+   "date": "2026-12-16",
+   "close": 266.0
+  },
+  {
+   "date": "2026-12-17",
+   "close": 277.67
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T15:54:17Z"
+ "retrieved_at_utc": "2026-12-17T17:39:37Z"
 }

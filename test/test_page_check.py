@@ -87,8 +87,6 @@ class Overview(BrowserCase):
         self.assertGreater(rows, 5, "holdings table is empty")
         self.assertEqual(chips, len(p["moves"][0]["legs"]))
 
-    @unittest.skip("Dec 10, 2026: with live prices the column sums to -10.54% against -12.1%; "
-                   "skipped so prices can deploy; the site-work thread is fixing the page")
     def test_contribution_column_adds_up_to_the_return_with_dividends(self):
         # report 5, finding 10 (one contribution figure everywhere): the footer total equals the
         # "Since Sept 22" figure, which includes dividends

@@ -3,35 +3,15 @@
  "name": "Amazon.com, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-10T15:54:12Z",
- "price": 253.47,
- "previous_close": 227.92,
- "day_high": 258.53,
- "day_low": 252.825,
- "volume": 8525694,
+ "as_of_utc": "2026-12-17T17:39:34Z",
+ "price": 259.42,
+ "previous_close": 222.56,
+ "day_high": 259.83,
+ "day_low": 253.87,
+ "volume": 18688999,
  "week52_high": 287.2,
  "week52_low": 196.0,
  "closes": [
-  {
-   "date": "2025-12-09",
-   "close": 227.92
-  },
-  {
-   "date": "2025-12-10",
-   "close": 231.78
-  },
-  {
-   "date": "2025-12-11",
-   "close": 230.28
-  },
-  {
-   "date": "2025-12-12",
-   "close": 226.19
-  },
-  {
-   "date": "2025-12-15",
-   "close": 222.54
-  },
   {
    "date": "2025-12-16",
    "close": 222.56
@@ -1022,9 +1002,29 @@
   },
   {
    "date": "2026-12-10",
-   "close": 253.47
+   "close": 249.89
+  },
+  {
+   "date": "2026-12-11",
+   "close": 252.39
+  },
+  {
+   "date": "2026-12-14",
+   "close": 253.28
+  },
+  {
+   "date": "2026-12-15",
+   "close": 250.87
+  },
+  {
+   "date": "2026-12-16",
+   "close": 250.29
+  },
+  {
+   "date": "2026-12-17",
+   "close": 259.42
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T15:54:14Z"
+ "retrieved_at_utc": "2026-12-17T17:39:35Z"
 }

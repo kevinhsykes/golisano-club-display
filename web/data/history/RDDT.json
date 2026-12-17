@@ -3,35 +3,15 @@
  "name": "Reddit, Inc.",
  "exchange": "NYSE",
  "currency": "USD",
- "as_of_utc": "2026-12-10T15:54:23Z",
- "price": 94.88,
- "previous_close": 236.11,
- "day_high": 98.0,
- "day_low": 94.415,
- "volume": 743297,
+ "as_of_utc": "2026-12-17T17:39:15Z",
+ "price": 101.975,
+ "previous_close": 224.0,
+ "day_high": 102.5,
+ "day_low": 98.18,
+ "volume": 1734888,
  "week52_high": 263.5,
  "week52_low": 84.595,
  "closes": [
-  {
-   "date": "2025-12-09",
-   "close": 236.11
-  },
-  {
-   "date": "2025-12-10",
-   "close": 238.11
-  },
-  {
-   "date": "2025-12-11",
-   "close": 233.54
-  },
-  {
-   "date": "2025-12-12",
-   "close": 224.78
-  },
-  {
-   "date": "2025-12-15",
-   "close": 218.5
-  },
   {
    "date": "2025-12-16",
    "close": 224.0
@@ -1022,9 +1002,29 @@
   },
   {
    "date": "2026-12-10",
-   "close": 94.88
+   "close": 93.52
+  },
+  {
+   "date": "2026-12-11",
+   "close": 94.78
+  },
+  {
+   "date": "2026-12-14",
+   "close": 94.11
+  },
+  {
+   "date": "2026-12-15",
+   "close": 96.06
+  },
+  {
+   "date": "2026-12-16",
+   "close": 97.84
+  },
+  {
+   "date": "2026-12-17",
+   "close": 101.975
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T15:54:24Z"
+ "retrieved_at_utc": "2026-12-17T17:39:45Z"
 }

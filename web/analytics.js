@@ -16,7 +16,9 @@ export function dailyFrom(payload, live = null) {
   const out = {
     t: d.ts.map(x => Date.parse(x)), dates: [...d.dates], twr: [...d.twr], twrTotal: [...(d.twr_total || d.twr)],
     ret: [...d.ret], value: d.value ? d.value.map(Number) : null, index: d.index ? [...d.index] : null,
-    contrib: d.contrib || {}, divContrib: d.div_contrib || {}, weight: d.weight || {},
+    contrib: Object.fromEntries(Object.entries(d.contrib || {}).map(([s, v]) => [s, [...v]])),
+    divContrib: Object.fromEntries(Object.entries(d.div_contrib || {}).map(([s, v]) => [s, [...v]])),
+    weight: d.weight || {},
   };
   if (live && live.t > out.t.at(-1) + 60000 && Number.isFinite(live.twr)) {
     const prev = out.twr.at(-1);
@@ -26,6 +28,18 @@ export function dailyFrom(payload, live = null) {
     out.twrTotal.push(Number.isFinite(live.twrTotal) ? live.twrTotal : (1 + out.twrTotal.at(-1)) * (1 + live.twr) / (1 + prev) - 1);
     if (out.value) out.value.push(live.value ?? null);
     if (out.index) out.index.push(live.index ?? null);
+    // Each holding's share of the live point, so contribution columns add up to the live return:
+    // weight at the last close x the stock's move since then, scaled to the live point's return
+    // (cash and rounding make the raw sum differ slightly). Unscaled when that return is ~0.
+    const r = out.ret.at(-1), raw = {};
+    for (const s of Object.keys(out.contrib)) {
+      const w = Number((out.weight[s] || []).at(-1)) || 0, m = Number(live.moves?.[s]);
+      raw[s] = Number.isFinite(m) ? w * m : 0;
+    }
+    const sum = Object.values(raw).reduce((x, y) => x + y, 0);
+    const k = Math.abs(sum) > 1e-9 && Math.abs(r) > 1e-9 ? r / sum : 1;
+    for (const s of Object.keys(out.contrib)) out.contrib[s].push(raw[s] * k);
+    for (const s of Object.keys(out.divContrib)) out.divContrib[s].push(0);
     out.live = true;
   }
   out.level = out.twr.map(x => 1 + x);
@@ -180,14 +194,13 @@ export function linkedContrib(ret, contrib, i0, i1, divContrib = {}) {
   return { bySymbol: out, dividends: divs, total: g - 1 };
 }
 
-// Each holding's contribution to the club's return since Sept 22, dividends included, to the last close
+// Each holding's contribution to the club's return since Sept 22, dividends included, to the newest point (the live one when prices are newer than the last close)
 // (the live point has no per-holding split). One figure for every page that shows it (overview table,
 // allocation, holding page), matching performance.html's default ("Dividends" on) and the monthly
 // report; the parts add up to the club's return with dividends. {} when there is no daily series.
 export function sinceContrib(D) {
   if (!D) return {};
-  const iEnd = D.ret.length - 1 - (D.live ? 1 : 0);
-  const L = linkedContrib(D.ret, D.contrib, 0, iEnd, D.divContrib || {});
+  const L = linkedContrib(D.ret, D.contrib, 0, D.ret.length - 1, D.divContrib || {});
   const out = {};
   for (const s of new Set([...Object.keys(L.bySymbol), ...Object.keys(L.dividends)])) out[s] = (L.bySymbol[s] || 0) + (L.dividends[s] || 0);
   return out;

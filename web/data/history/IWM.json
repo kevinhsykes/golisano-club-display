@@ -3,35 +3,15 @@
  "name": "iShares Russell 2000 ETF",
  "exchange": "NYSEArca",
  "currency": "USD",
- "as_of_utc": "2026-12-10T15:54:25Z",
- "price": 267.66,
- "previous_close": 251.39,
- "day_high": 270.5,
- "day_low": 266.455,
- "volume": 10153694,
+ "as_of_utc": "2026-12-17T17:39:44Z",
+ "price": 264.37,
+ "previous_close": 249.9,
+ "day_high": 264.465,
+ "day_low": 260.26,
+ "volume": 13965122,
  "week52_high": 305.18,
  "week52_low": 238.69,
  "closes": [
-  {
-   "date": "2025-12-09",
-   "close": 251.39
-  },
-  {
-   "date": "2025-12-10",
-   "close": 254.81
-  },
-  {
-   "date": "2025-12-11",
-   "close": 257.8
-  },
-  {
-   "date": "2025-12-12",
-   "close": 253.85
-  },
-  {
-   "date": "2025-12-15",
-   "close": 251.93
-  },
   {
    "date": "2025-12-16",
    "close": 249.9
@@ -1022,9 +1002,29 @@
   },
   {
    "date": "2026-12-10",
-   "close": 267.66
+   "close": 264.13
+  },
+  {
+   "date": "2026-12-11",
+   "close": 263.25
+  },
+  {
+   "date": "2026-12-14",
+   "close": 260.92
+  },
+  {
+   "date": "2026-12-15",
+   "close": 256.57
+  },
+  {
+   "date": "2026-12-16",
+   "close": 258.54
+  },
+  {
+   "date": "2026-12-17",
+   "close": 264.37
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-10T15:54:26Z"
+ "retrieved_at_utc": "2026-12-17T17:39:46Z"
 }
