@@ -50,7 +50,7 @@
   <h3>Options for any TV screen</h3>
   <table>
     <tr><th>Add to the address</th><th>Effect</th></tr>
-    <tr><td><code>?panel=overview</code> · <code>moves</code> · <code>new</code> · <code>trades</code> · <code>h1</code> · <code>h2</code> · <code>heat</code> · <code>chart</code> · <code>months</code> · <code>score</code> · <code>outlook</code></td><td>Pin one panel (see the cards below). <code>hundred</code> is the same as overview and <code>movers</code> the same as heat, so older addresses keep working.</td></tr>
+    <tr><td><code>?panel=overview</code> · <code>next</code> · <code>moves</code> · <code>new</code> · <code>trades</code> · <code>h1</code> · <code>h2</code> · <code>heat</code> · <code>chart</code> · <code>months</code> · <code>score</code> · <code>outlook</code></td><td>Pin one panel (see the cards below). <code>hundred</code> is the same as overview and <code>movers</code> the same as heat, so older addresses keep working.</td></tr>
     <tr><td><code>?chart=months</code></td><td>The rotating chart slide shows the month-by-month bars instead of the all-saved-history line (the default).</td></tr>
     <tr><td><code>?rotate=40</code></td><td>Slower or faster rotation: each panel has its own time (18 to 30 seconds); 40 doubles them, 10 halves them.</td></tr>
     <tr><td><code>?amounts=hide</code></td><td>Hide portfolio totals and share counts; stock prices remain visible.</td></tr>
@@ -87,6 +87,8 @@ const screens = [
     text: 'The main cafe screen. It rotates through the panels below that have data, each 18 to 30 seconds, with a price tape and the "Saved prices, not a live feed" notice. The first panel is the portfolio: value with cash, today, return since Sept 22 with dividends, and what $100 became against the S&P 500.' },
   { img: 'screens/tv-overview.png', title: 'Portfolio', url: 'tv.html?panel=overview',
     text: 'Pinned panel: value with cash, today, return since Sept 22 (dividends included), gain all in, dividends earned, beta, and $100 invested on Sept 22 against the S&P 500. tv.html?panel=hundred shows the same panel.' },
+  { img: 'screens/tv-next.png', title: 'Next up', url: 'tv.html?panel=next',
+    text: 'Pinned panel: the soonest earnings date, ex-dividend date or dividend payday of a holding in a big card, then the next 60 days of them. Earnings dates from Yahoo Finance, marked expected when the company has not announced them; dividends from public records.' },
   { img: 'screens/tv-moves.png', title: 'Latest moves', url: 'tv.html?panel=moves',
     text: 'Pinned panel: the latest trade day in one sentence, what was sold and bought, where the money went, average cost before and after, results of the sales, cash before and after as reported, and a QR code to the memo page.' },
   { img: 'screens/tv-new.png', title: 'New positions', url: 'tv.html?panel=new',

@@ -20,8 +20,9 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
 body { font: 400 26px/1.3 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11", "ss01"; cursor: none; -webkit-font-smoothing: antialiased; }
-#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
-  background: radial-gradient(1400px 700px at 85% -10%, rgba(230, 194, 122, .07), transparent 60%), radial-gradient(1200px 800px at -10% 110%, rgba(124, 180, 255, .06), transparent 60%), var(--bg); }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
+/* the background fills the whole screen, so the safe margin around the stage does not show as a frame */
+body { background: radial-gradient(73vw 65vh at 85% -10%, rgba(230, 194, 122, .07), transparent 60%), radial-gradient(63vw 74vh at -10% 110%, rgba(124, 180, 255, .06), transparent 60%), var(--bg); }
 #shift { position: absolute; inset: 0; transition: transform 2s ease; }
 .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--flat); }
 .muted { color: var(--muted); } .faint { color: var(--faint); }
@@ -192,6 +193,31 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 .legend { display: flex; align-items: center; gap: 12px; font: 500 22px var(--sans); color: var(--muted); margin-top: 24px; }
 .legend .ramp { flex: 1; height: 14px; border-radius: 7px; }
 
+/* ---- next up: earnings, ex-dividend and pay dates ---- */
+.s-next { display: grid; grid-template-columns: 660px 1fr; grid-template-rows: minmax(0, 1fr) auto; column-gap: 56px; row-gap: 12px; }
+.nx-hero { padding: 36px 40px; display: flex; flex-direction: column; }
+.nx-hero .when { font: 800 30px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
+.nx-hero .sym { font: 800 132px/1 var(--sans); letter-spacing: -.04em; margin-top: 18px; }
+.nx-hero .what { font: 700 44px/1.15 var(--sans); margin-top: 12px; letter-spacing: -.01em; }
+.nx-hero .name { font: 500 28px var(--sans); color: var(--muted); margin-top: 8px; }
+.nx-hero .facts { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+.nx-hero .facts b { display: block; font: 800 44px/1.1 var(--sans); letter-spacing: -.02em; margin-top: 6px; }
+.nx-list { display: flex; flex-direction: column; }
+.nx-row { display: grid; grid-template-columns: 210px 150px 1fr; align-items: center; column-gap: 24px; min-height: 82px; border-bottom: 1px solid var(--line); }
+.nx-row .d { font: 700 30px/1.1 var(--sans); } .nx-row .d small { display: block; font: 500 22px var(--sans); color: var(--muted); margin-top: 4px; }
+.nx-row .d.soon { color: var(--amber); }
+.nx-row .t { font: 800 40px/1 var(--sans); letter-spacing: -.02em; }
+.nx-row .w { font: 600 30px/1.2 var(--sans); } .nx-row .w small { display: block; font: 500 22px var(--sans); color: var(--muted); margin-top: 4px; }
+.kchip { display: inline-block; font: 800 18px/1 var(--sans); letter-spacing: .1em; padding: 7px 10px; border-radius: 7px; margin-right: 12px; vertical-align: 4px; }
+.kchip.earn { background: rgba(124, 180, 255, .16); color: var(--spy); border: 1.5px solid rgba(124, 180, 255, .45); }
+.kchip.ex, .kchip.pay { background: rgba(230, 194, 122, .14); color: var(--gold); border: 1.5px solid rgba(230, 194, 122, .45); }
+.s-next .foot { grid-column: 1 / -1; font: 500 22px/1.3 var(--sans); color: var(--muted); padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* ---- calibration (?calibrate=1): nested frames at 1% steps, to measure a TV's overscan from a photo ---- */
+.cal { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+.cal i { position: absolute; border: 3px solid; }
+.cal b { position: absolute; font: 800 26px/1 var(--sans); padding: 2px 6px; background: #000; }
+
 /* ---- trades ---- */
 .s-trades { display: grid; grid-template-columns: 1fr 600px; gap: 48px; }
 .tl { display: flex; flex-direction: column; }
@@ -321,6 +347,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
     <section class="slide s-moves" id="s-moves" data-title="Latest moves" data-dur="30"></section>
     <div id="holding-pages" style="display:contents"></div>
     <section class="slide s-new" id="s-new" data-title="New positions" data-dur="20"></section>
+    <section class="slide s-next" id="s-next" data-title="Next up" data-dur="22"></section>
     <section class="slide s-heat" id="s-heat" data-title="Today across the portfolio" data-dur="18"></section>
     <section class="slide s-chart card" id="s-chart" data-title="All saved history: Club vs S&amp;P 500" data-dur="20"></section>
     <section class="slide s-months card" id="s-months" data-title="Club vs S&amp;P 500, month by month" data-dur="20"></section>
@@ -338,7 +365,7 @@ import {
   dividendTotals, projectionStatus, positionNotes, fundedBySales, legSides, topAndBottom, ratingsCount,
   raceData, raceWindow, drawRace, gapText, gapTrend, pointWhen, monthData, drawMonths, monthHeadline, monthLead,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate, fmtYmd,
-  STATUS_LABEL, newestQuote, oldestQuote, delayNotice,
+  STATUS_LABEL, newestQuote, upcomingEvents, daysBetween, fmtPerShare, etParts, oldestQuote, delayNotice,
 } from './core.js';
 import { esc, sparkline, timeChart, flowSvg, treemap, moveColor } from './ui.js';
 import { qrSvg } from './qr.js';
@@ -361,13 +388,26 @@ const now = () => CONFIG.now || new Date();
 const $ = id => document.getElementById(id);
 let payload, bootVersion = null;
 
-// Scale the 1920x1080 stage to the screen, letterboxed.
+// Scale the 1920x1080 stage to the screen, letterboxed, inside a safe margin: many TVs crop (overscan)
+// a few percent off each edge, and the Institute TV cut off the bottom line (photo, Dec 17, 2026).
+// ?safe=N keeps N percent clear on every side (0 to 10, default 3); ?safe=0 fills the screen.
+const SAFE = (() => { const v = Number(params.get('safe')); return params.has('safe') && Number.isFinite(v) && v >= 0 && v <= 10 ? v / 100 : 0.03; })();
 function fit() {
-  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const k = Math.min(innerWidth * (1 - 2 * SAFE) / 1920, innerHeight * (1 - 2 * SAFE) / 1080);
   const st = $('stage');
   st.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`;
 }
 addEventListener('resize', fit); fit();
+// ?calibrate=1: frames 1% to 8% in from each edge of the screen (not the stage), labelled. Photograph the
+// TV: the smallest number still fully visible on every side is the ?safe= value that screen needs.
+if (params.get('calibrate') === '1') {
+  const box = document.createElement('div'); box.className = 'cal';
+  const cols = ['#ef4444', '#f59e0b', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
+  box.innerHTML = cols.map((c, i) => { const p = i + 1; return `<i style="inset:${p}vh ${p}vw;border-color:${c}"></i>`
+    + `<b style="color:${c};top:calc(${p}vh + 4px);left:${44 + p}%">${p}</b><b style="color:${c};bottom:calc(${p}vh + 4px);left:${44 + p}%">${p}</b>`
+    + `<b style="color:${c};left:calc(${p}vw + 4px);top:${30 + p * 4}%">${p}</b><b style="color:${c};right:calc(${p}vw + 4px);top:${30 + p * 4}%">${p}</b>`; }).join('');
+  document.body.appendChild(box);
+}
 if (CONFIG.panel) $('stage').classList.add('pinned');
 
 async function boot() {
@@ -428,7 +468,7 @@ function safe(f) { try { f(); } catch (e) { if (params.has('debug')) document.bo
 function render() {
   S = compute(base());
   // One broken slide must not take the others down: each renders on its own.
-  [renderStatus, renderOverview, renderMoves, renderHoldings, renderHeat, renderTrades, renderNew, renderChart, renderMonths, renderScore, renderOutlook, renderLower].forEach(safe);
+  [renderStatus, renderOverview, renderMoves, renderHoldings, renderHeat, renderNext, renderTrades, renderNew, renderChart, renderMonths, renderScore, renderOutlook, renderLower].forEach(safe);
   setSlides();
 }
 
@@ -648,6 +688,49 @@ function renderHeat() {
       <div class="legend"><span>−3%</span><span class="ramp" style="background:linear-gradient(90deg, ${moveColor(-0.03)}, ${moveColor(0)}, ${moveColor(0.03)})"></span><span>+3%</span></div>
       <div class="vs" style="font-size:22px">Box size is share of the portfolio. The S&amp;P 500 fund is ${fmtWeight(spyW)}.</div>
     </div>`;
+}
+
+// ---------- slide: next up (earnings, ex-dividend and pay dates of what we own) ----------
+// From the calendar file (tools/snapshot_calendar.py: company-announced or estimated earnings dates,
+// declared ex-dividend dates, each with its source) and the dividends we are owed (public records).
+function renderNext() {
+  const sl = $('s-next');
+  const today = etParts(now()).ymd;
+  const held = new Map(S.rows.map(r => [r.symbol, r]));
+  const ev = upcomingEvents(payload, today, 60).filter(e => held.has(e.symbol));
+  if (!ev.length) { sl.dataset.skip = '1'; return; }
+  delete sl.dataset.skip;
+  const d = showDollars();
+  const dayLabel = e => { const n = daysBetween(today, e.date); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : fmtDay(Date.parse(`${e.date}T16:00:00Z`)); };
+  const inDays = e => { const n = daysBetween(today, e.date); return n <= 1 ? '' : `in ${n} days`; };
+  const what = e => (e.kind === 'earn' ? `reports earnings${e.time ? `, ${esc(e.time)}` : ''}${e.confirmed === false ? ' (expected date)' : ''}`
+    : e.kind === 'ex' ? 'goes ex-dividend' : 'pays its dividend');
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const detail = e => {
+    const r = held.get(e.symbol), sh = Number(r.shares);
+    if (e.kind === 'earn') return `${fmtWeight(r.weight)} of the portfolio`;
+    if (e.kind === 'ex') return `${e.amount ? `${fmtPerShare(e.amount)} a share` : 'amount not declared yet'}${d && e.amount && sh > 0 ? ` · about ${usd(sh * Number(e.amount))} to us` : ''}`;
+    return `${fmtPerShare(e.amount)} a share${d && e.row?.amount ? ` · ${usd(Number(e.row.amount))} to us` : ''}`;
+  };
+  const chip = e => `<span class="kchip ${e.kind}">${e.kind === 'earn' ? 'EARNINGS' : e.kind === 'ex' ? 'EX-DIVIDEND' : 'PAYDAY'}</span>`;
+  // the big card: the soonest event; on one day, earnings before ex-dividend before a payday
+  const KIND = { earn: 0, ex: 1, pay: 2 };
+  const h = [...ev].sort((a, b) => a.date.localeCompare(b.date) || KIND[a.kind] - KIND[b.kind])[0], r = held.get(h.symbol);
+  const facts = [
+    ['Share of portfolio', fmtWeight(r.weight), ''],
+    [fr?.level === 'live' ? 'Today so far' : 'Last day', fmtPct(r.stockDayPct, 1), dir(r.stockDayPct)],
+    ['Since we bought', fmtPct(r.costPct, 1), dir(r.costPct)],
+    d ? ['Our position', usd(r.value), ''] : ['Price', `$${fmtPrice(r.price)}`, ''],
+  ];
+  const list = ev.slice(0, 7);
+  const got = payload.calendar_events?.collected_at_utc;
+  sl.innerHTML = `<div class="card nx-hero"><div class="when">${dayLabel(h)}${inDays(h) ? ` · ${inDays(h)}` : ''}</div>
+      <div class="sym">${sym(h.symbol)}</div><div class="what">${what(h)}</div><div class="name">${esc(shortName(h.symbol, r.name).replace(/^our /, ''))}</div>
+      <div class="facts">${facts.map(([l, v, c]) => `<div><div class="lab">${l}</div><b class="${c}">${v}</b></div>`).join('')}</div></div>
+    <div class="nx-list">${list.map(e => `<div class="nx-row"><div class="d${daysBetween(today, e.date) <= 1 ? ' soon' : ''}">${dayLabel(e)}<small>${inDays(e) || '&nbsp;'}</small></div>
+      <div class="t">${sym(e.symbol)}</div><div class="w">${chip(e)}${cap(what(e))}<small>${detail(e)}</small></div></div>`).join('')}
+      ${ev.length > list.length ? `<div class="vs" style="font-size:24px">and ${ev.length - list.length} more · full calendar on the website</div>` : ''}</div>
+    <div class="foot">Earnings dates from Yahoo Finance (the company's date, or "expected" when it is an estimate); dividends from public records${got ? `; dates checked ${fmtShortDate(Date.parse(got))}` : ''}.</div>`;
 }
 
 // ---------- slide: trades and what happened next ----------
@@ -873,7 +956,7 @@ function renderLower() {
 // ---------- rotation ----------
 let SLIDES = [], idx = -1, timer = null;
 function setSlides() {
-  const order = ['s-overview', 's-moves', 's-new', ...holdingPages, 's-heat', 's-chart', 's-trades', 's-score', 's-outlook', 's-months'];
+  const order = ['s-overview', 's-next', 's-moves', 's-new', ...holdingPages, 's-heat', 's-chart', 's-trades', 's-score', 's-outlook', 's-months'];
   const cur = SLIDES[idx];
   SLIDES = order.filter(id => $(id) && !$(id).dataset.skip);
   const pin = CONFIG.panel ? SLIDES.indexOf(`s-${CONFIG.panel}`) : -1;

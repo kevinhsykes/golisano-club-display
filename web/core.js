@@ -754,6 +754,25 @@ export function topAndBottom(sorted, n = 3) {
   const top = sorted.slice(0, n);
   return { top, bottom: sorted.slice(Math.max(top.length, sorted.length - n)).reverse() };
 }
+// Calendar events (tools/snapshot_calendar.py, issue #42): earnings and ex-dividend dates with their
+// sources. Missing data: an empty list.
+export function calendarEvents(P) {
+  const raw = P.calendar_events?.events || P.calendar_events || P.events?.events || P.events || [];
+  return Array.isArray(raw) ? raw.filter(e => e && e.symbol && e.date && (e.type === 'earnings' || e.type === 'ex_dividend')) : [];
+}
+// Events from `today` (ET date, YYYY-MM-DD) through `days` later, oldest first: calendar events plus
+// the pay dates of dividends the club is owed (public records). kind: earn | ex | pay.
+export function upcomingEvents(P, today, days = 60) {
+  const end = new Date(`${today}T12:00:00Z`); end.setUTCDate(end.getUTCDate() + days);
+  const endY = end.toISOString().slice(0, 10);
+  const out = [];
+  for (const e of calendarEvents(P)) if (e.date >= today && e.date <= endY) out.push({ ...e, kind: e.type === 'earnings' ? 'earn' : 'ex' });
+  for (const x of P.dividends || []) if (x.pay_date && x.pay_date >= today && x.pay_date <= endY) out.push({ symbol: x.symbol, date: x.pay_date, kind: 'pay', type: 'pay', amount: x.per_share, row: x });
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
+}
+// Whole calendar days from one ET date to another (both YYYY-MM-DD): 0 today, 1 tomorrow.
+export const daysBetween = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
+
 // Analyst ratings behind a target (buy + hold + sell), or null when the record has no split (the
 // Sept 22 baseline records carry an analyst count instead), so no page prints "NaN ratings" or a 0.
 export function ratingsCount(t) {

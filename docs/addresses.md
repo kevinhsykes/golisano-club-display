@@ -42,6 +42,7 @@ panels that have data.
 | Panel | Shows |
 |---|---|
 | `?panel=overview` | Portfolio value, today, return since Sept 22 with dividends, gain, dividends earned, beta, and what $100 became against the S&P 500 |
+| `?panel=next` | Next up: the soonest earnings date, ex-dividend date or dividend payday of a holding in a big card (earnings first on the same day), then the next 60 days of them, with sources |
 | `?panel=moves` | The latest trade day: one sentence, what was sold and bought, the money flow, average cost before and after, realized results, and a QR code to the memo page |
 | `?panel=new` | Positions bought in the last 14 days, with any adopted stop-loss. With none, the latest new positions, labelled with their age |
 | `?panel=trades` | Every trade with what the stock did since, and each switch: what we bought against what we sold |
@@ -55,7 +56,7 @@ panels that have data.
 | `?panel=score` | Are we beating the forecasts: actual since Sept 22 against the pace of analysts' targets and CAPM recorded from Sept 22 sources |
 | `?panel=outlook` | Analysts' targets and CAPM by holding, with rating counts (Dec 9 record) |
 
-Other options: `?amounts=hide` (percentages only), `?rotate=40` (each panel 18 to 30 seconds by default; 40 doubles them).
+Other options: `?amounts=hide` (percentages only), `?rotate=40` (each panel 18 to 30 seconds by default; 40 doubles them), `?safe=3` (percent of the screen kept clear on every side, because many TVs crop the edges; 3 is the default, `?safe=0` fills the screen), `?calibrate=1` (coloured frames 1% to 8% in from each edge: photograph the TV, and the smallest number fully visible on every side is the `?safe=` value that screen needs).
 
 ## Screens and links outside GitHub
 
