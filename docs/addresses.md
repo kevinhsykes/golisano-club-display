@@ -57,8 +57,9 @@ panels that have data.
 | `?panel=months` | Club against the S&P 500, month by month |
 | `?panel=score` | Are we beating the forecasts: actual since Sept 22 against the pace of analysts' targets and CAPM recorded from Sept 22 sources |
 | `?panel=outlook` | Analysts' targets and CAPM by holding, with rating counts (Dec 9 record) |
+| `?panel=news` | Market news: up to six recent headlines, each with its source and age. Federal Reserve releases only until open row O5 is decided. In the rotation only while there is a fresh headline |
 
-Other options: `?amounts=hide` (percentages only), `?rotate=40` (each panel 18 to 30 seconds by default; 40 doubles them), `?safe=3` (percent of the screen kept clear on every side, because many TVs crop the edges; 3 is the default, `?safe=0` fills the screen), `?calibrate=1` (coloured frames 1% to 8% in from each edge: photograph the TV, and the smallest number fully visible on every side is the `?safe=` value that screen needs).
+Other options: `?amounts=hide` (percentages only), `?news=off` (no news slide), `?news=all` (the news slide adds Yahoo headlines; preview only while open row O5 is decided), `?rotate=40` (each panel 18 to 30 seconds by default; 40 doubles them), `?safe=3` (percent of the screen kept clear on every side, because many TVs crop the edges; 3 is the default, `?safe=0` fills the screen), `?calibrate=1` (coloured frames 1% to 8% in from each edge: photograph the TV, and the smallest number fully visible on every side is the `?safe=` value that screen needs).
 
 ## Screens and links outside GitHub
 

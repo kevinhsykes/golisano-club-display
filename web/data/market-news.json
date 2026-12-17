@@ -1,0 +1,139 @@
+{
+ "schema": "market-news.v1",
+ "checked_at_utc": "2026-12-17T18:03:50Z",
+ "sources": [
+  "Federal Reserve",
+  "Yahoo Finance"
+ ],
+ "feeds_failed": [],
+ "topics": [
+  {
+   "id": "fed",
+   "label": "Fed & rates"
+  },
+  {
+   "id": "inflation",
+   "label": "Inflation"
+  },
+  {
+   "id": "jobs",
+   "label": "Jobs"
+  },
+  {
+   "id": "yields",
+   "label": "Treasury yields"
+  },
+  {
+   "id": "energy",
+   "label": "Oil & energy"
+  },
+  {
+   "id": "dollar",
+   "label": "U.S. dollar"
+  },
+  {
+   "id": "recession",
+   "label": "Recession & credit"
+  },
+  {
+   "id": "geopolitics",
+   "label": "Geopolitics & trade"
+  },
+  {
+   "id": "volatility",
+   "label": "Volatility"
+  }
+ ],
+ "items": [
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Tom Lee Calls Fed Hawkishness 'Needless,' Points To Fading Inflation Shocks And Cooling Oil",
+   "link": "https://stocktwits.com/news-articles/markets/equity/tom-lee-calls-fed-hawkishness-needless-points-to-fading-inflation-shocks-and-cooling-oil/cNdcnsbRa2p?.tsrc=rss",
+   "published_utc": "2026-12-17T17:40:13Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Exxon Mobil’s $20 Billion Buyback Plan Could Face More Pressure Than Its Dividend as Oil Prices Fall",
+   "link": "https://247wallst.com/investing/2026/12/17/exxon-mobils-20-billion-buyback-plan-could-face-more-pressure-than-its-dividend-as-oil-prices-fall/?.tsrc=rss",
+   "published_utc": "2026-12-17T17:17:37Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Global Economic and Foreign Exchange Outlook Covers U.S. GDP, Inflation, Fed Policy and Forecasts for the Dollar, Euro, Yen, Yuan and Other Major Currencies",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/global-economic-foreign-exchange-outlook-164400416.html?.tsrc=rss",
+   "published_utc": "2026-12-17T16:44:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "BC-Crude Oil Futures",
+   "link": "https://finance.yahoo.com/markets/commodities/articles/bc-crude-oil-futures-150016481.html?.tsrc=rss",
+   "published_utc": "2026-12-17T15:00:16Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Could A Strong Dollar Cost Apple $16 Billion?",
+   "link": "https://www.trefis.com/stock/aapl/articles/635648/could-a-strong-dollar-cost-apple-16-billion/2026-12-17?.tsrc=rss",
+   "published_utc": "2026-12-17T13:29:38Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "geopolitics",
+   "label": "Geopolitics & trade",
+   "title": "European Central Bank raises rates by a quarter point to contain inflation intensified by Iran war",
+   "link": "https://finance.yahoo.com/economy/policy/articles/european-central-bank-raises-key-131719958.html?.tsrc=rss",
+   "published_utc": "2026-12-17T13:17:19Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Falls Early Thursday Ahead of Busy Release Schedule",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-falls-early-thursday-123708910.html?.tsrc=rss",
+   "published_utc": "2026-12-17T12:37:08Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "Volatility and stagflation ahead for markets, Nvidia pares back all gains from Huang's return",
+   "link": "https://finance.yahoo.com/video/volatility-and-stagflation-ahead-for-markets-nvidia-pares-back-all-gains-from-huangs-return-183915938.html?.tsrc=rss",
+   "published_utc": "2026-12-16T18:39:15Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "What the latest VIX spike may be trying to tell investors",
+   "link": "https://finance.yahoo.com/video/what-the-latest-vix-spike-may-be-trying-to-tell-investors-175831474.html?.tsrc=rss",
+   "published_utc": "2026-12-16T17:58:31Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors at the Opening Bell",
+   "link": "https://247wallst.com/investing/2026/12/15/vix-today-what-wall-streets-fear-gauge-is-telling-investors-at-the-opening-bell/?.tsrc=rss",
+   "published_utc": "2026-12-15T14:34:32Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  }
+ ]
+}
