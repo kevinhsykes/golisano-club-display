@@ -154,12 +154,14 @@ test('after the calendar runs out, a holiday or an early close reads as Market c
   assert.deepEqual(look('2027-01-19T13:00:00Z', '2027-01-15T21:00:00Z'), ['Pre-market', 'closed', 'ok']);
   // Good Friday 2027 (Mar 26): Saturday noon, last prices Thursday's close.
   assert.deepEqual(look('2027-03-27T16:00:00Z', '2027-03-25T20:00:00Z'), closed);
-  // Day after Thanksgiving 2027 (Nov 26, 1 PM close): 3 PM, 4:30 PM and Saturday, prices stopped at 1 PM.
-  assert.deepEqual(look('2027-11-26T20:00:00Z', '2027-11-26T18:00:00Z'), closed);
+  // Day after Thanksgiving 2027 (Nov 26, 1 PM close), prices stopped at 1 PM: "After hours" at 3 PM and
+  // 4:30 PM (as on a known early-close day), "Market closed" at 9 PM and on Saturday.
+  assert.deepEqual(look('2027-11-26T20:00:00Z', '2027-11-26T18:00:00Z'), ['After hours', 'closed', 'ok']);
   assert.deepEqual(look('2027-11-26T21:30:00Z', '2027-11-26T18:00:00Z'), ['After hours', 'closed', 'ok']);
+  assert.deepEqual(look('2027-11-27T02:00:00Z', '2027-11-26T18:00:00Z'), closed);
   assert.deepEqual(look('2027-11-27T17:00:00Z', '2027-11-26T18:00:00Z'), closed);
-  // Outages still show: prices stopped at 11 AM, or a close two sessions old, stay a red alarm.
-  assert.deepEqual(look('2027-01-22T17:00:00Z', '2027-01-19T16:00:00Z'), ['Market open', 'stale', 'alarm']);
+  // Outages still show: prices stopped at 11 AM the same day, or a close two sessions old, stay a red alarm.
+  assert.deepEqual(look('2027-01-19T18:00:00Z', '2027-01-19T16:00:00Z'), ['Market open', 'stale', 'alarm']);
   assert.deepEqual(look('2027-01-21T17:00:00Z', '2027-01-19T21:00:00Z'), ['Market open', 'stale', 'alarm']);
   // A normal day with fresh prices stays open and live; no "calendar needs updating" alarm.
   assert.deepEqual(look('2027-01-19T15:00:00Z', '2027-01-19T14:50:00Z'), ['Market open', 'live', 'ok']);

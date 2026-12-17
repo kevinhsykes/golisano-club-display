@@ -75,6 +75,9 @@ Measured on 2026-12-01:
 So Kevin's computers make almost every market-hours refresh. When they stop, expect the TV to show
 the yellow "Prices are not updating" banner for most of each market day. That banner shows when the
 newest saved price is more than 30 minutes old while the market is open (`web/core.js`).
+After the NYSE calendar file runs out (2036), a weekday with no prices at all, or prices that stop
+after 12:45 PM, reads as "Market closed" instead of that banner, because it looks like a holiday or
+an early close (README, "Yearly").
 
 To measure again, run these on a computer with the GitHub CLI (`gh`) and a copy of the repository.
 Change `kevinhsykes` to the new owner after the transfer.

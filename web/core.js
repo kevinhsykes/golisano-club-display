@@ -137,7 +137,9 @@ export function seenStatus(status, items, now, delayMinutes = 0) {
   else if (qd === prevWeekday(day) && (!open || nowMin >= 9 * 60 + 30 + staleLimit(delayMinutes)))
     closed = { lastClosedSession: qd, lastClosedAt: Math.min(qm, 16 * 60) };
   if (!closed) return status;
-  const state = open || (status.state === 'after' && closed.lastClosedSession !== status.ymd) ? 'closed' : status.state;
+  // An early close today reads "After hours" until 8 PM, as on a known early-close day; a holiday reads "Market closed".
+  const state = closed.lastClosedSession === status.ymd ? (nowMin < 20 * 60 ? 'after' : 'closed')
+    : open || status.state === 'after' ? 'closed' : status.state;
   return { ...status, ...closed, state, earlyClose: null };
 }
 

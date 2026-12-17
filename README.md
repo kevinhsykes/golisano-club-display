@@ -202,9 +202,11 @@ When the range runs out, nothing stops and no banner appears: the market clock i
 then treats every weekday as a trading day with a 4 PM close. `seenStatus` reads prices that stop
 the way a holiday or an early close stops them as the market having closed: the newest price is the
 previous weekday's close, or it is from the same day at or after 12:45 PM. The pages then say
-"Market closed" with closing prices. Prices that stop in the morning, or that are more than a day
-old, still show the red alarm, and inside the range nothing changes. The Worker keeps fetching on those days (`shouldFetch` in `worker/index.js` does
-not check the range), which costs a few wasted requests and nothing else.
+"Market closed" (or "After hours" until 8 PM on an early close) with closing prices. Prices that
+stop in the morning, or that are more than a day old, keep their usual warning (the red alarm while
+the market is open), and inside the range nothing changes. The Worker keeps fetching on those days
+(`shouldFetch` in `worker/index.js` does not check the range), which costs a few wasted requests
+and nothing else.
 
 ## Beta
 

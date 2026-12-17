@@ -25,6 +25,7 @@ import argparse
 import datetime
 import json
 import pathlib
+import re
 import sys
 from zoneinfo import ZoneInfo
 
@@ -83,6 +84,8 @@ def main(argv=None):
         sys.exit(f"--through {a.through}: give a four-digit year, for example 2036")
     old = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else None
     this_year = f"{datetime.datetime.now(ZoneInfo('America/New_York')).year}-01-01"
+    if a.start and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a.start):
+        sys.exit(f"--start {a.start}: give a date as YYYY-MM-DD, for example 2026-01-01")
     start = a.start or (old["range"][0] if old else this_year)
     end = f"{a.through}-12-31"
     if old and (start > old["range"][0] or end < old["range"][1]):
