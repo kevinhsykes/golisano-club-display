@@ -243,9 +243,13 @@ class TvNewsSlide(unittest.TestCase):
         self.assertIn("No fresh market news", empty)
         self.assertIn("!$(id).dataset.skip", js_function("setSlides"))
 
-    def test_the_stale_price_alarm_does_not_cover_the_headlines(self):
-        # The alarm band sits over the top of the slide area; with it showing, the slide starts below it.
-        self.assertIn(".alarm:not([hidden]) ~ main .s-news { padding-top: 78px; }", TV)
+    def test_the_stale_price_alarm_sits_above_the_tape_not_over_a_slide(self):
+        # It used to lie over the top of every slide (heat-map tiles, headlines). Now it is a band above the tape and
+        # the slides shrink to make room; test_page_check.py measures it on every slide.
+        alarm = re.search(r"^\.alarm \{([^}]*)\}", TV, re.MULTILINE).group(1)
+        self.assertIn("bottom: 128px", alarm)
+        self.assertNotIn("top:", alarm)
+        self.assertIn(".alarm:not([hidden]) ~ main { transform: scale(.915); transform-origin: 50% 0; }", TV)
         self.assertLess(TV.index('id="alarm"'), TV.index('<main id="slides">'), "the alarm must come before the slides")
 
     def test_the_slide_credits_its_sources_and_says_not_advice(self):
