@@ -1232,11 +1232,12 @@ test('next up: events from today through the window, owed pay dates included, ol
     { symbol: 'MU', type: 'earnings', date: '2026-12-17', time: 'after close', confirmed: true },
     { symbol: 'UPS', type: 'earnings', date: '2027-01-26', confirmed: false },
     { symbol: 'MSFT', type: 'ex_dividend', date: '2027-02-18', amount: '0.98' },
+    { symbol: 'LIN', type: 'ex_dividend', date: '2027-01-05', amount: '1.60' },
     { symbol: 'OLD', type: 'earnings', date: '2026-12-16' },
     { symbol: 'X', type: 'split', date: '2026-12-20' },
   ] }, dividends: [{ symbol: 'NVDA', pay_date: '2026-12-23', per_share: '0.01', amount: '0.12' }, { symbol: 'LIN', pay_date: '2026-12-17', per_share: '1.5' }] };
   const ev = upcomingEvents(P, '2026-12-17', 60);
-  assert.deepEqual(ev.map(e => `${e.date} ${e.symbol} ${e.kind}`), ['2026-12-17 LIN pay', '2026-12-17 MU earn', '2026-12-23 NVDA pay', '2027-01-26 UPS earn']);
+  assert.deepEqual(ev.map(e => `${e.date} ${e.symbol} ${e.kind}`), ['2026-12-17 LIN pay', '2026-12-17 MU earn', '2026-12-23 NVDA pay', '2027-01-05 LIN ex', '2027-01-26 UPS earn']);
   assert.equal(upcomingEvents({}, '2026-12-17').length, 0);
   assert.equal(daysBetween('2026-12-17', '2026-12-17'), 0);
   assert.equal(daysBetween('2026-12-31', '2027-01-02'), 2);

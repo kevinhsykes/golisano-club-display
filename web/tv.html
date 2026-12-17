@@ -215,6 +215,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 
 /* ---- calibration (?calibrate=1): nested frames at 1% steps, to measure a TV's overscan from a photo ---- */
 .cal { position: fixed; inset: 0; z-index: 50; pointer-events: none; } .cal[hidden] { display: none; }
+.cal .calnotice { position: fixed; z-index: 51; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--gold2); border: 1.5px solid rgba(230, 194, 122, .45); border-radius: 999px; font-weight: 600; white-space: nowrap; }
 .s-cal { display: grid; place-items: center; text-align: center; } .s-cal h2 { margin: 0; font: 800 72px/1.1 var(--sans); letter-spacing: -.02em; }
 .s-cal p { margin: 24px auto 0; max-width: 1200px; font: 500 34px/1.35 var(--sans); color: var(--muted); } .s-cal p b { color: var(--text); }
 .cal i { position: absolute; border: 3px solid; }
@@ -417,6 +418,17 @@ const calOn = params.get('calibrate') === '1';
     + `<b style="color:${c};left:calc(${p}vw + 4px);top:${30 + p * 4}%">${p}</b><b style="color:${c};right:calc(${p}vw + 4px);top:${30 + p * 4}%">${p}</b>`; }).join('');
   document.body.appendChild(box);
 }
+// The price notice stays readable over the frames (README "Display rules", D7): a copy on its own spot.
+function calNotice() {
+  const n = $('notice'), r = n.getBoundingClientRect();
+  let c = document.querySelector('#cal .calnotice');
+  if (!c) { c = document.createElement('div'); c.className = 'calnotice'; $('cal').appendChild(c); }
+  const k = r.height / n.offsetHeight || 1;
+  Object.assign(c.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, fontSize: `${22 * k}px` });
+  c.textContent = n.textContent;
+}
+if (calOn) addEventListener('load', () => setTimeout(calNotice, 500));
+addEventListener('resize', () => { if (!$('cal').hidden) calNotice(); });
 if (CONFIG.panel) $('stage').classList.add('pinned');
 
 async function boot() {
@@ -731,15 +743,17 @@ function renderNext() {
     ['Since we bought', fmtPct(r.costPct, 1), dir(r.costPct)],
     d ? ['Our position', usd(r.value), ''] : ['Price', `$${fmtPrice(r.price)}`, ''],
   ];
-  const list = ev.slice(0, 7);
+  const rest = ev.filter(e => e !== h), list = rest.slice(0, 7);
   const got = payload.calendar_events?.collected_at_utc;
+  const who = kinds => [...new Set(ev.filter(e => kinds.includes(e.kind)).map(e => (/nasdaq/i.test(e.source || '') ? 'Nasdaq' : /yahoo/i.test(e.source || '') ? 'Yahoo Finance' : null)).filter(Boolean))].join(' and ');
+  const earnFrom = who(['earn']), exFrom = who(['ex']);
   sl.innerHTML = `<div class="card nx-hero"><div class="when">${dayLabel(h)}${inDays(h) ? ` · ${inDays(h)}` : ''}</div>
       <div class="sym">${sym(h.symbol)}</div><div class="what">${what(h)}</div><div class="name">${esc(shortName(h.symbol, r.name).replace(/^our /, ''))}</div>
       <div class="facts">${facts.map(([l, v, c]) => `<div><div class="lab">${l}</div><b class="${c}">${v}</b></div>`).join('')}</div></div>
     <div class="nx-list">${list.map(e => `<div class="nx-row"><div class="d${daysBetween(today, e.date) <= 1 ? ' soon' : ''}">${dayLabel(e)}<small>${inDays(e) || '&nbsp;'}</small></div>
       <div class="t">${sym(e.symbol)}</div><div class="w">${chip(e)}${cap(what(e))}<small>${detail(e)}</small></div></div>`).join('')}
-      ${ev.length > list.length ? `<div class="vs" style="font-size:24px">and ${ev.length - list.length} more · full calendar on the website</div>` : ''}</div>
-    <div class="foot">Earnings dates from Yahoo Finance (the company's date, or "expected" when it is an estimate); dividends from public records${got ? `; dates checked ${fmtShortDate(Date.parse(got))}` : ''}.</div>`;
+      ${rest.length > list.length ? `<div class="vs" style="font-size:24px">and ${rest.length - list.length} more · full calendar on the website</div>` : ''}</div>
+    <div class="foot">${earnFrom ? `Earnings dates from ${earnFrom} (the company's date, or "expected" when it is an estimate); ` : ''}${exFrom ? `ex-dividend dates from ${exFrom}; ` : ''}paydays from public dividend records${got ? `; dates checked ${fmtShortDate(Date.parse(got))}` : ''}.</div>`;
 }
 
 // ---------- slide: trades and what happened next ----------
@@ -976,6 +990,7 @@ function show() {
   document.querySelectorAll('.slide').forEach(n => n.classList.toggle('on', n.id === SLIDES[idx]));
   const cur = $(SLIDES[idx]);
   $('cal').hidden = !(calOn || SLIDES[idx] === 's-cal');
+  if (!$('cal').hidden) calNotice();
   $('title').textContent = cur.dataset.title || '';
   const dur = (Number(cur.dataset.dur) > 0 ? Number(cur.dataset.dur) : 20) * CONFIG.rotateScale;
   $('progress').replaceChildren(...SLIDES.map((_, i) => el('i', { class: i < idx ? 'done' : i === idx ? 'on' : '', style: i === idx ? `--dur:${dur}s` : '' })));
