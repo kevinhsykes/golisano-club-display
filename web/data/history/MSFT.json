@@ -3,12 +3,12 @@
  "name": "Microsoft Corporation",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-16T21:00:00Z",
- "price": 422.29,
- "previous_close": 474.82,
- "day_high": 426.3,
- "day_low": 418.67,
- "volume": 30847529,
+ "as_of_utc": "2026-12-17T14:32:16Z",
+ "price": 435.49,
+ "previous_close": 476.39,
+ "day_high": 435.81,
+ "day_low": 431.2,
+ "volume": 1621701,
  "week52_high": 559.15,
  "week52_low": 349.2,
  "closes": [
@@ -1015,8 +1015,16 @@
   {
    "date": "2026-12-15",
    "close": 422.28
+  },
+  {
+   "date": "2026-12-16",
+   "close": 422.29
+  },
+  {
+   "date": "2026-12-17",
+   "close": 435.49
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-17T01:44:42Z"
+ "retrieved_at_utc": "2026-12-17T14:32:17Z"
 }
