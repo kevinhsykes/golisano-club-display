@@ -21,16 +21,21 @@ export function summary(P) {
 }
 
 export const BENCH = [
-  { id: 'SPY', name: 'S&P 500', short: 'S&P 500', cls: 's-spy', note: 'SPY; with dividends when "Dividends" is on' },
+  { id: 'SPY', name: 'S&P 500', short: 'S&P 500', cls: 's-spy', note: 'SPY' },
   { id: 'QQQ', name: 'Nasdaq-100', short: 'Nasdaq-100', cls: 's-qqq', note: 'QQQ, price only' },
   { id: 'IWM', name: 'Russell 2000', short: 'Russell 2000', cls: 's-iwm', note: 'IWM small companies, price only' },
   { id: 'RSP', name: 'S&P 500 equal weight', short: 'S&P equal wt', cls: 's-rsp', note: 'RSP, price only' },
 ];
 
+// The first point is the baseline. Only later ex-dates change the return in this range.
+export function spyDividends(P, from, through) {
+  return (P.dividends || []).filter(x => x.symbol === 'SPY' && x.ex_date > from && x.ex_date <= through);
+}
+
 // Growth levels (1 = start) for each benchmark on the daily series' points. Point 0 is the statement
 // (9:45 AM Sept 22): SPY uses the statement's SPY price; the others have no price for that minute, so
 // they start at the Sept 22 close. SPY with dividends adds each dividend per share on its ex-date.
-export async function benchLevels(P, daily, ids, withDiv) {
+export async function benchLevels(P, daily, ids, withDiv, from = daily.dates[0]) {
   const files = await histories(ids);
   const out = {};
   for (const id of ids) {
@@ -48,7 +53,7 @@ export async function benchLevels(P, daily, ids, withDiv) {
       return m.get(ymd);
     };
     const p0 = pxAt(0);
-    const divs = id === 'SPY' && withDiv ? (P.dividends || []).filter(x => x.symbol === 'SPY') : [];
+    const divs = id === 'SPY' && withDiv ? spyDividends(P, from, dates.at(-1)) : [];
     out[id] = dates.map((ymd, i) => {
       const px = pxAt(i);
       if (!(px > 0) || !(p0 > 0)) return null;

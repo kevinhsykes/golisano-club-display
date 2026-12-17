@@ -69,6 +69,27 @@ class BrowserCase(unittest.TestCase):
 class Overview(BrowserCase):
     """index.html, site.js, charts.js (reports 1 and 2)."""
 
+    def test_spy_legend_and_hint_follow_the_selected_dates_and_switch(self):
+        p = full_payload()
+        p["dividends"] = [d for d in p["dividends"] if d["symbol"] != "SPY"]
+        probe = """[document.querySelector('#perf-legend').textContent,
+                    document.querySelector('#c-bench button').dataset.tip]"""
+
+        def check_label(query, label):
+            fx = self.browser.fixture("benchmark-div.json", p)
+            r = self.check(f"index.html?data={fx}&{query}", probe=probe)
+            self.assertClean(r)
+            legend, hint = r.value
+            self.assertIn(f"S&P 500 ({label})", legend)
+            self.assertIn(f"SPY, {label}", hint)
+
+        check_label("div=1", "price only")
+        # A synthetic event early in the series falls outside the last week.
+        p["dividends"].append(dict(p["dividends"][0], symbol="SPY", ex_date=p["daily"]["dates"][2]))
+        check_label("div=1", "with dividends")
+        check_label("div=0", "price only")
+        check_label("div=1&range=1w", "price only")
+
     def test_percent_only_payload_lots_and_moves_have_no_nan(self):
         # report 2, finding 10: lots table "NaN% left $NaN −NaN%"; the moves chip "avg $NaN"
         r = self.check(f"index.html?open=AAPL,GOOGL&{PUBLIC_Q}",

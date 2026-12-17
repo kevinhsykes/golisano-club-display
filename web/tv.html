@@ -497,7 +497,7 @@ function renderOverview() {
       <div class="chartbox" id="ov-chart"></div>
       <div class="verdict">${verdict}</div>
       <div class="cap">${withDivs(b)
-        ? 'Club: time-weighted, so money moved by a trade is not gain or loss; dividends included. S&amp;P 500: SPY price plus its dividends.'
+        ? `Club: time-weighted, so money moved by a trade is not gain or loss; dividends included. S&amp;P 500: SPY ${spyDivs.length ? 'with dividends' : 'price only'}.`
         : 'Approximate, price only (no dividends) for both the club and the S&amp;P 500 (SPY).'} Past results do not predict future ones.</div>
     </div>`;
   const box = $('ov-chart');
