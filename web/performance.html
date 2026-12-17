@@ -46,7 +46,7 @@
   </div>
 
   <div class="w2">
-    <section><div class="card chart-card"><div class="head"><h3>Contribution over time</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover for values</span></div>
+    <section><div class="card chart-card"><div class="head"><h3>Contribution over time</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>click a day to open it</span></div>
     <div class="controls"><div id="c-lines"></div></div>
     <div id="cumchart" style="margin-top:8px"></div>
     <p class="note method" data-label="How to read it">Running total of each chosen holding's contribution, in percentage points of the club's return, from the start of the range. Lines that end above zero helped.</p></div></section>
@@ -64,7 +64,7 @@ import { swapCheck, moveHeadline, kindLabel, fmtPct, fmtPrice, dir, fmtYmd, fmtS
 import { esc } from './ui.js';
 import { startIndex, rangeStart, linkedContrib, monthlyReturns } from './analytics.js';
 import { timeChart, hbars, columns, fillTip, fitHeight } from './charts.js';
-import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories, say } from './site.js';
+import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories, say, openDay } from './site.js';
 import { summary, BENCH, benchLevels, groupOf, hasSectors, sym, ymdLabel, superOf, secLegend } from './club.js';
 
 topbar('performance.html');
@@ -152,7 +152,7 @@ function drawCum(i0, iEnd, rows) {
   const fromLbl = i0 === 0 ? 'Sept 22' : ymdLabel(D.dates[i0]);
   say($('cumchart'), !ends.length ? '' : ends.length === 1 ? `${esc(ends[0].name)} ${ends[0].v >= 0 ? 'added' : 'took away'} <b class="${dir(ends[0].v)}">${pts(ends[0].v)} pts</b> since ${esc(fromLbl)}.`
     : `Of the lines shown, <b>${esc(ends[0].name)}</b> ends highest (<span class="${dir(ends[0].v)}">${pts(ends[0].v)} pts</span>) and <b>${esc(ends.at(-1).name)}</b> lowest (<span class="${dir(ends.at(-1).v)}">${pts(ends.at(-1).v)} pts</span>) since ${esc(fromLbl)}.`);
-  timeChart($('cumchart'), { series, base: 0, yFmt: v => `${(v * 100).toFixed(1)}`, tipFmt: v => `${pts(v)} pts`, endFmt: v => pts(v), height: fitHeight(240, 300) });
+  timeChart($('cumchart'), { series, base: 0, yFmt: v => `${(v * 100).toFixed(1)}`, tipFmt: v => `${pts(v)} pts`, endFmt: v => pts(v), height: fitHeight(240, 300), onPick: openDay });
 }
 // iEnd: the same last close as the bars and the "Club return" figure above (the live point has no
 // per-holding split), so the table's club row and that figure agree for the same range.

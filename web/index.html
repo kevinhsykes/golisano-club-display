@@ -48,7 +48,7 @@
   <div class="hero2">
     <div class="card valcard" id="hero"></div>
     <div class="card perf">
-      <div class="head"><h3 id="perf-title">Performance</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>hover or tap for values</span></div>
+      <div class="head"><h3 id="perf-title">Performance</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>click a day, or tap it twice, to open it</span></div>
       <div class="controls">
         <div id="c-range"></div><div id="c-mode"></div>
         <div id="c-bench"></div>
@@ -90,7 +90,7 @@ import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuot
 import { esc, sparkline } from './ui.js';
 import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
-import { $, sortMenu, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections, history } from './site.js';
+import { $, sortMenu, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections, history, openDay } from './site.js';
 import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel, secSwatch, priceChart, SINCE_START } from './club.js';
 
 topbar('index.html');
@@ -193,6 +193,7 @@ async function renderPerf() {
       return [{ label: 'club that day', value: fmtPct(divOn ? (lv[i] / lv[i - 1] - 1) : D.ret[i], 2), key: 's-muted' }];
     },
     tipNote: usd && d ? () => 'Market value of the holdings (no cash). Benchmark lines: the starting value invested in each.' : null,
+    onPick: openDay,
   });
   // summary of the range
   const last = series[0].points.at(-1).y;
@@ -218,7 +219,7 @@ function renderKpis() {
   const live = renderStatus(P).fr.level === 'live';
   const k = (l, v, cls, s) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s}</div></div>`;
   $('kpis').innerHTML = [
-    k(live ? 'Today' : `Day · ${fmtShortDate(X.tNow)}`, d ? fmtSignedUsd(S.dayChange) : fmtPct(S.dayPct), dir(S.dayPct), `${fmtPct(S.dayPct)} · S&amp;P 500 ${fmtPct(S.spyDayPct)}`),
+    k(live ? 'Today' : `Day · ${fmtShortDate(X.tNow)}`, d ? fmtSignedUsd(S.dayChange) : fmtPct(S.dayPct), dir(S.dayPct), `${fmtPct(S.dayPct)} · S&amp;P 500 ${fmtPct(S.spyDayPct)} · <a href="${link('day.html')}">the whole day</a>`),
     k(term('twr', 'Since Sept 22'), fmtPct(club, 1), dir(club), spy === null ? 'dividends included' : `S&amp;P 500 ${fmtPct(spy, 1)} · <span class="${dir(club - spy)}">${fmtPct(club - spy, 1).replace('%', ' pts')}</span>`),
     d ? k('Gain, all in', fmtSignedUsd(tg.gain + dv.total), dir(tg.gain + dv.total), `${fmtSignedUsd(S.gain)} ${term('unrealized', 'unrealized')} · ${fmtSignedUsd(tg.realized)} ${term('realized', 'realized')} · ${fmtUsd(dv.total)} dividends`)
       : k('Gain vs cost', fmtPct(tg.pct, 1), dir(tg.pct), 'unrealized and realized, before dividends'),

@@ -1,6 +1,6 @@
 // Shared shell for the web pages: data loading, the top bar and its page menu, the price notice, theme and learn mode,
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
-import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows } from './core.js';
+import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows, etParts } from './core.js';
 import { installCards } from './cards.js';
 
 export const params = new URLSearchParams(location.search);
@@ -60,6 +60,10 @@ export function link(href) {
   const [path, hash = ''] = href.split('#');
   return `${path}${path.includes('?') ? '&' : '?'}${q}${hash ? '#' + hash : ''}`;
 }
+
+// The day page for a chart point's time (its date in New York): a chart's onPick opens it.
+export const dayHref = t => link(`day.html?d=${etParts(new Date(t)).ymd}`);
+export const openDay = t => { location.href = dayHref(t); };
 
 // ---------- URL state: every view a shareable link ----------
 // state.get('range', '3m'); state.set({ range: '1m' }) rewrites the address bar without a reload.

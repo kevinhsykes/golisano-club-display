@@ -194,7 +194,8 @@ function start() {
     $('lede').innerHTML = moved + (isLive(i)
       ? `Today is not over: saved prices from ${esc(fmtTime(V.t[i]))}, not a close. The day is final once the 4 PM close is saved.`
       : i === DAYS[0] ? 'The first day on record runs from the Sept 22 statement (9:45 AM ET) to that day\'s close.'
-      : `How the club did against the S&amp;P 500, and what each holding added or took away. <a href="${link('methods.html#attribution')}">How it is worked out</a>.`);
+      : `How the club did against the S&amp;P 500, and what each holding added or took away. <a href="${link('methods.html#attribution')}">How it is worked out</a>.`)
+      + ((P.moves || []).some(m => m.date === ymd) ? ` <b>A trade day:</b> <a href="${link(`moves.html?d=${ymd}`)}">read the trade memo →</a>` : '');
     drawNav(i); drawStrip(i); drawVs(i, B, club, spy, gap); drawBars(i, B); drawTable(B);
     applyLearn(document);
   }
