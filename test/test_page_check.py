@@ -282,6 +282,10 @@ class HoldingTradesDividends(BrowserCase):
 def live_feed(p: dict) -> dict:
     """The payload as a screen fed by the Worker sees it: quotes with a feed's delay notice."""
     p["quotes"]["meta"] = {"delay_minutes": 15, "market_scope": "partial", "attribution": "Data provided by Twelve Data"}
+    # The page polls live_quotes_url (web/api/quotes: saved prices, no feed meta). During market hours that
+    # file is newer than these quotes, replaced them and dropped the notice, so the test failed by the clock.
+    # A feed-fed screen polls the feed itself: with no URL the page polls this fixture again.
+    p["live_quotes_url"] = None
     return p
 
 
