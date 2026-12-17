@@ -11,7 +11,7 @@ measurements. The Cloudflare Worker below refreshes every minute once a licensed
 | Page | Path | Use |
 |---|---|---|
 | Live board (interim) | `/board.html` | TV view that works today with no account or key: TradingView's free widget shows 15-minute-delayed prices for the holdings. No portfolio value. Also works opened as a local file. |
-| TV view | `/tv.html` | Full-screen 16:9 display for the cafe: value, day change, return with dividends, eleven rotating panels (`docs/addresses.md` lists each `?panel=`). |
+| TV view | `/tv.html` | Full-screen 16:9 display for the cafe: value, day change, return with dividends, and a set of rotating panels (`docs/addresses.md` lists them all, with each `?panel=` address). |
 | Web view | `/` (`index.html`) | Phones and laptops. The Canvas page links here. Sortable holdings table. |
 | Trades | `/trades.html` | Every buy and sale since the Sept 22 statement, with realized gains and stop-loss rules, and who pitched each holding. |
 | Trade memo | `/moves.html` | One trade day: what was sold and bought, before and after, cash, results. The TV's QR code opens it. |
@@ -250,7 +250,7 @@ The web view lists both, linked and credited ("Headlines" and "Market-wide news"
 notice line (`newsBar` in `web/site.js`) with the market-wide headlines, each linked and credited, under
 "Headlines, not advice". It scrolls on wide screens and pauses on hover, keyboard focus or its Pause button; on
 phones and with reduced motion it stands still and scrolls sideways under a finger instead. The TV shows them on a
-"Market news" slide in its rotation (`?panel=news`): up to six headlines, each with its source and age, under a
+"Market news" slide in its rotation (`?panel=news`): up to five headlines, each with its source and age, under a
 "Headlines, not advice" credit. The price tape stays prices only. With no fresh headline the slide is left out
 of the rotation. Until open row O5 is decided, the TV shows Federal Reserve items only (Yahoo's RSS terms
 ask for a link to each article, which a TV cannot give), so the slide appears for a few days after each Fed
@@ -334,13 +334,14 @@ reloads itself every 6 hours. The site sends no frame-blocking headers. `/screen
 template with its address and a copy button.
 
 Any other device: open `https://<host>/tv.html` full screen in kiosk mode on the cafe TV's device.
-Options: `?amounts=hide` (percent only), `?panel=new|trades|h1|h2|h3|movers|hundred|chart|months|news`
-(pin one panel; h3 only when the holdings need a third page; chart is the all-saved-history line,
-months the same panel with the month-by-month bars), `?chart=months` (the rotating chart slide
+Options: `?amounts=hide` (percent only), `?panel=NAME` (pin one panel; `docs/addresses.md` lists every name,
+and h3 exists only when the holdings need a third page), `?safe=3` (percent of the screen kept clear on every
+side for TVs that crop the edges; `?safe=0` fills the screen), `?calibrate=1` (coloured frames 1% to 8% in
+from each edge, to measure how much a TV crops), `?chart=months` (the rotating chart slide
 shows the month-by-month bars instead of the all-saved-history line, which is the default;
 `?chart=line` is accepted and changes nothing), `?rotate=40` (seconds per panel), `?news=off` (no news
-slide) and `?news=all` (the news slide adds Yahoo headlines, to preview open row O5; see "Headlines"). The bars are not
-in the default rotation. The page reloads itself every 6 hours and survives network drops by
+slide) and `?news=all` (the news slide adds Yahoo headlines, to preview open row O5; see "Headlines"). The month
+bars are the last panel in the default rotation. The page reloads itself every 6 hours and survives network drops by
 keeping the last prices with an age warning.
 
 The web view's Club vs S&P 500 chart opens on "All saved history" (the line chart). Its buttons switch
