@@ -7,14 +7,13 @@ body:
     attributes:
       value: |
         Fill this in from the club's own records: the pitch deck, the meeting notes, the vote. **Only club records and public sources count. Nothing is invented:** do not write a thesis, target or vote count from memory, or from an AI summary that you did not check against the records. Leave a field empty if the records do not say.
-        This repository is public. Hide account numbers and do not add anyone's personal details.
+        This repository is public. Hide account numbers. The only thing about a member the site may show is their name as a presenter, with their own consent (decision D14); never an email, student ID, phone number or grade.
   - type: input
     id: date
     attributes:
-      label: Date of the pitch
+      label: Date of the pitch, if the records say
+      description: Leave empty if no one recorded it; the site shows "not recorded yet".
       placeholder: 2026-11-10
-    validations:
-      required: true
   - type: input
     id: symbol
     attributes:
@@ -26,9 +25,7 @@ body:
     id: side
     attributes:
       label: Buy or sell
-      options: ["Buy", "Sell"]
-    validations:
-      required: true
+      options: ["Buy", "Sell", "Not recorded"]
   - type: textarea
     id: thesis
     attributes:
@@ -54,18 +51,18 @@ body:
     id: presenters
     attributes:
       label: Presenters (only with their consent)
-      description: Name a member only if that member agreed to be named on a public site. Otherwise leave this empty; the pitch is listed without names.
+      description: Name a member only if that member agreed to be named on the public site (decision D14). For each name, say when and where that member agreed, for example "Kevin Sykes, Dec 17, 2026, in chat", or who passed the consent on. Otherwise leave this empty; the pitch is listed without names.
   - type: checkboxes
     id: consent
     attributes:
       label: Consent
       options:
-        - label: Every presenter named above agreed to be named on the public site (leave unticked if no one is named).
+        - label: Every presenter named above agreed, themselves, to be named on the public site (leave unticked if no one is named).
   - type: input
     id: deck_url
     attributes:
-      label: Link to the deck
-      description: A link the club can open. Leave empty if the deck is private or coursework; do not upload private files here.
+      label: Link to the deck on Canvas
+      description: The deck's file on the club's Canvas course (members only). Leave empty if you do not have it. Do not upload the deck here.
   - type: textarea
     id: trades
     attributes:

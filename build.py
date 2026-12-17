@@ -21,6 +21,7 @@ period (weights to WEIGHT_STEPS, gains to the steps below) and public prices.
 """
 import csv, subprocess, datetime
 import json
+import re
 import os
 import sys
 from decimal import Decimal, ROUND_HALF_UP
@@ -470,6 +471,175 @@ def disclosure(trades, cash=None, approx=None):
     return text + "Educational display, not investment advice."
 
 
+# data/source/pitches.json (decision D14). A presenter is the only place a member's name may appear, and
+# only with that member's own consent in the row: exactly these keys, so nothing else about a member
+# (an email, a student ID, a phone number, a grade) can ride along.
+PITCH_KEYS = {"id", "symbol", "presenters", "pitched_on", "side", "thesis", "target_price", "target_date",
+              "vote", "deck_url", "trade_ids", "trade_ids_note", "source"}
+PRESENTER_KEYS = {"name", "consent"}
+CONSENT_KEYS = {"given_by", "date", "source"}
+# A vote records only the result and the counts, never who voted how.
+VOTE_KEYS = {"result", "for", "against", "abstain", "date"}
+PITCH_TEXT = ("source", "thesis", "side", "trade_ids_note")   # free text published on the site
+
+
+def _iso_day(x):
+    try:
+        return datetime.date.fromisoformat(str(x))
+    except ValueError:
+        return None
+
+
+def check_pitches(positions, doc, today):
+    """Problems with data/source/pitches.json, or []. A problem stops the build (D14):
+    - every presenter has exactly `name` and `consent`, and the consent is the member's own
+      (`given_by` is the presenter's name), dated on or before today, with a `source`;
+    - a known symbol, a `source`, `trade_ids` that exist in positions.json for the same symbol;
+    - dates are YYYY-MM-DD or null; a deck link is https (the club's Canvas course) or null."""
+    problems = []
+    known = {i["symbol"] for i in positions.get("instruments") or []} | {p["symbol"] for p in positions.get("opening_positions") or []}
+    trades = {t.get("id"): t for t in positions.get("transactions") or []}
+    # Company names may appear in free text; any other capitalised full name must be a presenter.
+    companies = {str(i.get("name") or "") for i in positions.get("instruments") or []} - {""}
+    seen = set()
+    for n, p in enumerate((doc or {}).get("pitches") or []):
+        pid = p.get("id") or f"row {n + 1}"
+        if not str(p.get("id") or "").strip():
+            problems.append(f"pitch {pid}: `id` is empty")
+        elif pid in seen:
+            problems.append(f"pitch {pid}: the id is used twice")
+        seen.add(pid)
+        extra = sorted(set(p) - PITCH_KEYS)
+        if extra:
+            problems.append(f"pitch {pid}: unknown fields {extra} (allowed: {sorted(PITCH_KEYS)})")
+        if p.get("symbol") not in known:
+            problems.append(f"pitch {pid}: symbol {p.get('symbol')!r} is not in positions.json")
+        if not str(p.get("source") or "").strip():
+            problems.append(f"pitch {pid}: `source` is empty; quote the message, deck or notes it came from")
+        for k in ("pitched_on", "target_date"):
+            if p.get(k) is not None and not _iso_day(p[k]):
+                problems.append(f"pitch {pid}: `{k}` must be YYYY-MM-DD or null")
+        if p.get("deck_url") is not None and not str(p["deck_url"]).startswith("https://"):
+            problems.append(f"pitch {pid}: `deck_url` must be an https link (the club's Canvas course) or null")
+        for k in ("id", "symbol", "deck_url", *PITCH_TEXT):
+            if p.get(k) is not None and not isinstance(p[k], str):
+                problems.append(f"pitch {pid}: `{k}` must be text or null")
+        if p.get("target_price") is not None and not isinstance(p["target_price"], (int, float, str)):
+            problems.append(f"pitch {pid}: `target_price` must be a number or null")
+        if not isinstance(p.get("trade_ids", []), list) or not all(isinstance(t, str) for t in p.get("trade_ids") or []):
+            problems.append(f"pitch {pid}: `trade_ids` must be a list of trade ids")
+        v = p.get("vote")
+        if v is not None:
+            if not isinstance(v, dict):
+                problems.append(f"pitch {pid}: `vote` must be an object such as {{\"result\": \"passed\"}} or null")
+            else:
+                if sorted(set(v) - VOTE_KEYS):
+                    problems.append(f"pitch {pid}: vote has {sorted(set(v) - VOTE_KEYS)}; only {sorted(VOTE_KEYS)} "
+                                    "(the result and the counts, never who voted how)")
+                for k in ("for", "against", "abstain"):
+                    if k in v and not (isinstance(v[k], int) and not isinstance(v[k], bool) and v[k] >= 0):
+                        problems.append(f"pitch {pid}: vote `{k}` must be a whole number")
+                if "result" in v and not isinstance(v["result"], str):
+                    problems.append(f"pitch {pid}: vote `result` must be text")
+                if "date" in v and not _iso_day(v["date"]):
+                    problems.append(f"pitch {pid}: vote `date` must be YYYY-MM-DD")
+        # Free text is published on the site, so it may name only this row's consenting presenters (D14),
+        # and carries no email address or long number (a student ID, a phone number).
+        named = {str(w.get("name") or "").strip() for w in p.get("presenters") or [] if isinstance(w, dict)}
+        texts = [(k, p.get(k)) for k in PITCH_TEXT] + [(f"consent of {w.get('name')}", (w.get("consent") or {}).get("source"))
+                                                     for w in p.get("presenters") or [] if isinstance(w, dict) and isinstance(w.get("consent"), dict)]
+        for k, t in texts:
+            if not isinstance(t, str):
+                continue
+            if "@" in t or re.search(r"\d{7,}", t):
+                problems.append(f"pitch {pid}: `{k}` has an email address or a long number; never record those (D14)")
+            for m in re.findall(r"\b[A-Z][a-z]+(?: [A-Z][a-z]+)+\b", t):
+                if not any(m == n or m in n or n in m for n in named | companies):
+                    problems.append(f"pitch {pid}: `{k}` names {m!r}, who is not a presenter of this pitch with consent (D14)")
+        for tid in p.get("trade_ids") or []:
+            t = trades.get(tid)
+            if not t:
+                problems.append(f"pitch {pid}: trade {tid!r} is not in positions.json transactions")
+            elif t.get("symbol") != p.get("symbol"):
+                problems.append(f"pitch {pid}: trade {tid} is {t.get('symbol')}, not {p.get('symbol')}")
+        if not isinstance(p.get("presenters", []), list):
+            problems.append(f"pitch {pid}: `presenters` must be a list")
+            continue
+        for who in p.get("presenters") or []:
+            name = str((who or {}).get("name") or "").strip() if isinstance(who, dict) else ""
+            label = name or "(no name)"
+            if not name:
+                problems.append(f"pitch {pid}: a presenter has no `name`")
+            if not isinstance(who, dict):
+                continue
+            extra = sorted(set(who) - PRESENTER_KEYS)
+            if extra:
+                problems.append(f"pitch {pid}: presenter {label} has {extra}; only `name` and `consent` are allowed (D14)")
+            c = who.get("consent")
+            if not isinstance(c, dict) or not all(str(c.get(k) or "").strip() for k in CONSENT_KEYS):
+                problems.append(f"pitch {pid}: presenter {label} has no consent record "
+                                "(consent: given_by, date, source); a member is named only with their own consent (D14)")
+                continue
+            if not all(isinstance(c.get(k), str) for k in CONSENT_KEYS):
+                problems.append(f"pitch {pid}: presenter {label} consent fields must be text")
+                continue
+            if sorted(set(c) - CONSENT_KEYS):
+                problems.append(f"pitch {pid}: presenter {label} consent has {sorted(set(c) - CONSENT_KEYS)}; "
+                                "only given_by, date and source are allowed")
+            if str(c["given_by"]).strip() != name:
+                problems.append(f"pitch {pid}: presenter {label}'s consent was given by {c['given_by']!r}; "
+                                "each member gives their own consent (D14)")
+            d = _iso_day(c["date"])
+            if not d or d.isoformat() > today:
+                problems.append(f"pitch {pid}: presenter {label}'s consent date {c['date']!r} must be YYYY-MM-DD, not after today")
+    return problems
+
+
+def close_on(sym, day):
+    """The saved daily close of `sym` on `day` (web/data/history), or None."""
+    try:
+        doc = json.loads((HISTORY / f"{sym.replace('/', '-')}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return next((str(c["close"]) for c in doc.get("closes") or [] if c.get("date") == day), None)
+
+
+def pitches_block(positions, doc, names):
+    """The pitches for both payloads (D14: consented names are public content; no shares or dollars).
+    `since` is where "how has it done" starts, so the pages can move it with live prices:
+    - a pitch linked to a buy: the first linked buy's price, and SPY's saved close that day (no SPY price
+      is saved at the minute of the trade);
+    - otherwise a holding already on the Sept 22 statement (purchase date not on record): both closes
+      on Sept 22, 2026;
+    - otherwise None."""
+    if not doc:
+        return []
+    trades = {t.get("id"): t for t in positions.get("transactions") or []}
+    on_statement = {p["symbol"] for p in positions.get("opening_positions") or []}
+    out = []
+    for p in doc.get("pitches") or []:
+        buys = sorted((trades[t] for t in p.get("trade_ids") or [] if trades[t]["type"] == "buy"),
+                      key=lambda t: t["executed_at_utc"])
+        since = None
+        if buys:
+            b = buys[0]
+            since = {"basis": "first_buy", "date": b["trade_date"], "trade_id": b.get("id"), "price": b["price"],
+                     "estimated": bool(b.get("estimated")), "spy_price": close_on("SPY", b["trade_date"]),
+                     "spy_note": "SPY's saved close on the buy day"}
+        elif p["symbol"] in on_statement:
+            since = {"basis": "statement", "date": "2026-09-22", "trade_id": None,
+                     "price": close_on(p["symbol"], "2026-09-22"), "estimated": False,
+                     "spy_price": close_on("SPY", "2026-09-22"),
+                     "spy_note": "Both saved closes on Sept 22, 2026: held at the statement, purchase date not on record"}
+        out.append({"id": p["id"], "symbol": p["symbol"], "name": names.get(p["symbol"], p["symbol"]),
+                    "presenters": [{"name": w["name"], "consent": {k: w["consent"][k] for k in sorted(CONSENT_KEYS)}}
+                                   for w in p.get("presenters") or []],
+                    **{k: p.get(k) for k in ("pitched_on", "side", "thesis", "target_price", "target_date", "vote",
+                                             "deck_url", "trade_ids_note", "source")},
+                    "trade_ids": list(p.get("trade_ids") or []), "since": since})
+    return out
+
+
 CALENDAR_DAYS = 60
 CALENDAR_TYPES = ("earnings", "ex_dividend")
 
@@ -535,6 +705,9 @@ def main(public, out):
                          "run python3 tools/snapshot_quotes.py")
     dividends = load("dividends.json") if (SRC / "dividends.json").exists() else None
     problems = check_data(positions, newest_quote, dividends)
+    from zoneinfo import ZoneInfo
+    pitches_doc = load("pitches.json") if (SRC / "pitches.json").exists() else None
+    problems += check_pitches(positions, pitches_doc, datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat())
     if problems:
         raise SystemExit("data/source has problems; fix them and build again:\n  " + "\n  ".join(problems))
 
@@ -772,6 +945,9 @@ def main(public, out):
         "moves": moves,
         # Symbols sold out in the last 90 days, still priced so a sale shows what the stock did next.
         "watch": watch,
+        # Who pitched each holding (data/source/pitches.json). A member is named only with their own consent,
+        # recorded in the row (decision D14); no shares or dollars, so both payloads carry it.
+        "pitches": pitches_block(positions, pitches_doc, names),
         # Dated, append-only projections: the Sept 22 baseline (rebuilt from sources dated Sept 22 or
         # earlier) and later checkpoints (analyst targets and CAPM; tools/snapshot_projection.py).
         "projections": projections,

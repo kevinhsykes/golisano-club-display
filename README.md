@@ -13,7 +13,7 @@ measurements. The Cloudflare Worker below refreshes every minute once a licensed
 | Live board (interim) | `/board.html` | TV view that works today with no account or key: TradingView's free widget shows 15-minute-delayed prices for the holdings. No portfolio value. Also works opened as a local file. |
 | TV view | `/tv.html` | Full-screen 16:9 display for the cafe: value, day change, return with dividends, eleven rotating panels (`docs/addresses.md` lists each `?panel=`). |
 | Web view | `/` (`index.html`) | Phones and laptops. The Canvas page links here. Sortable holdings table. |
-| Trades | `/trades.html` | Every buy and sale since the Sept 22 statement, with realized gains and stop-loss rules. |
+| Trades | `/trades.html` | Every buy and sale since the Sept 22 statement, with realized gains and stop-loss rules, and who pitched each holding. |
 | Trade memo | `/moves.html` | One trade day: what was sold and bought, before and after, cash, results. The TV's QR code opens it. |
 | More pages | `/holding.html`, `/performance.html`, `/allocation.html`, `/risk.html`, `/outlook.html`, `/dividends.html`, `/calendar.html`, `/report.html`, `/methods.html` | One holding; what moved the return; where the money is; risk; forecasts and the Sept 22 scorecard; dividends; dates; a printable monthly report; how each number is made. Every address is in `docs/addresses.md`. |
 | Feed | `/feed.xml` | Atom feed of trade days (symbols and trade prices only). |
@@ -169,6 +169,32 @@ earlier points. The "All saved history" return (from our first saved statement, 
 time-weighted: money a trade moves is not gain or loss.
 Positions bought in the last 14 days get a NEW badge and the TV's "New positions" panel, with the
 stop-loss level and its distance (amber within 5%, red at or below).
+
+### Add a pitch
+
+Who pitched which holding lives in `data/source/pitches.json`, one row per pitch (start with the
+"Pitch" issue form). The holding page shows "Pitched by ..." and the trades page lists every pitch
+with the holding's return since the club bought it, against the S&P 500 over the same days.
+
+```json
+{"id": "MU-1", "symbol": "MU", "pitched_on": null, "thesis": null, "vote": null, "deck_url": null,
+ "presenters": [{"name": "Kevin Sykes",
+                 "consent": {"given_by": "Kevin Sykes", "date": "2026-12-17", "source": "chat, Dec 17, 2026: ..."}}],
+ "trade_ids": ["2026-11-11-buy-MU"], "source": "who told you, when, and what they said"}
+```
+
+- Name a member only with that member's own consent (decision D14), recorded in `consent`:
+  `given_by` is the member themselves, plus the date and where they said it. Consent passed on by
+  another member counts if `source` says who passed it on. Never record anything else about a member:
+  no email, student ID, phone number or grade. `build.py` refuses a presenter without consent or
+  with any field but `name` and `consent`.
+- Leave `pitched_on`, `thesis`, `vote` (`{"result": "passed", "for": 9, "against": 2, "abstain": 1}`),
+  `target_price` and `target_date` null until the deck, the meeting notes or the vote record say.
+  The pages show "not recorded yet".
+- `deck_url` is the deck's file on the club's Canvas course (members only). Do not copy a deck into
+  this repository.
+- `trade_ids` are rows in `positions.json` `transactions` with the same symbol. The return starts at
+  the first linked buy; a holding already on the Sept 22 statement starts at the Sept 22 close.
 
 ## Yearly
 

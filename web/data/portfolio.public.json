@@ -3110,6 +3110,86 @@
    ]
   }
  ],
+ "pitches": [
+  {
+   "id": "MU-1",
+   "symbol": "MU",
+   "name": "Micron Technology",
+   "presenters": [
+    {
+     "name": "Kevin Sykes",
+     "consent": {
+      "date": "2026-12-17",
+      "given_by": "Kevin Sykes",
+      "source": "Kevin Sykes in chat, Dec 17, 2026: his name may appear on every pitch he presents (\"Yes, all my pitches\"; first: \"I'm fine with saying I pitched MU\")"
+     }
+    }
+   ],
+   "pitched_on": null,
+   "side": null,
+   "thesis": null,
+   "target_price": null,
+   "target_date": null,
+   "vote": null,
+   "deck_url": null,
+   "trade_ids_note": "Linked by symbol: the only MU trade on record.",
+   "source": "Kevin Sykes (club member) in chat, Dec 17, 2026: he pitched MU (Micron). He gave no pitch date, thesis, vote or deck link; the deck is on the club's Canvas course page, link not recorded yet.",
+   "trade_ids": [
+    "2026-11-11-buy-MU"
+   ],
+   "since": {
+    "basis": "first_buy",
+    "date": "2026-11-11",
+    "trade_id": "2026-11-11-buy-MU",
+    "price": "824.70",
+    "estimated": false,
+    "spy_price": "759.81",
+    "spy_note": "SPY's saved close on the buy day"
+   }
+  },
+  {
+   "id": "CEG-1",
+   "symbol": "CEG",
+   "name": "Constellation Energy",
+   "presenters": [
+    {
+     "name": "Kevin Sykes",
+     "consent": {
+      "date": "2026-12-17",
+      "given_by": "Kevin Sykes",
+      "source": "Kevin Sykes in chat, Dec 17, 2026: his name may appear on every pitch he presents (\"Yes, all my pitches\"; first: \"I'm fine with saying I pitched MU\")"
+     }
+    },
+    {
+     "name": "Sean Kelley",
+     "consent": {
+      "date": "2026-12-17",
+      "given_by": "Sean Kelley",
+      "source": "Sean Kelley's consent, relayed by Kevin Sykes in chat, Dec 17, 2026 (\"Sean Kelley consented\"; Kevin Sykes confirmed it again with Sean Kelley beside him)"
+     }
+    }
+   ],
+   "pitched_on": null,
+   "side": null,
+   "thesis": null,
+   "target_price": null,
+   "target_date": null,
+   "vote": null,
+   "deck_url": null,
+   "trade_ids_note": "No CEG trade is recorded since the Sept 22 statement; CEG was already held then (purchase date not on record).",
+   "source": "Kevin Sykes (club member) in chat, Dec 17, 2026: he pitched CEG (Constellation Energy) together with Sean Kelley. He gave no pitch date, thesis, vote or deck link; the deck is on the club's Canvas course page, link not recorded yet.",
+   "trade_ids": [],
+   "since": {
+    "basis": "statement",
+    "date": "2026-09-22",
+    "trade_id": null,
+    "price": "263.46",
+    "estimated": false,
+    "spy_price": "773.38",
+    "spy_note": "Both saved closes on Sept 22, 2026: held at the statement, purchase date not on record"
+   }
+  }
+ ],
  "projections": [
   {
    "date": "2026-09-22",
@@ -4183,10 +4263,10 @@
  },
  "daily": null,
  "calendar": {
-  "source": "exchange_calendars 4.13.2 XNYS",
+  "source": "exchange_calendars 4.13.4 XNYS",
   "range": [
    "2026-01-01",
-   "2027-12-31"
+   "2036-12-31"
   ],
   "weekday_holidays": [
    "2026-01-01",
@@ -4208,12 +4288,121 @@
    "2027-07-05",
    "2027-09-06",
    "2027-11-25",
-   "2027-12-24"
+   "2027-12-24",
+   "2028-01-17",
+   "2028-02-21",
+   "2028-04-14",
+   "2028-05-29",
+   "2028-06-19",
+   "2028-07-04",
+   "2028-09-04",
+   "2028-11-23",
+   "2028-12-25",
+   "2029-01-01",
+   "2029-01-15",
+   "2029-02-19",
+   "2029-03-30",
+   "2029-05-28",
+   "2029-06-19",
+   "2029-07-04",
+   "2029-09-03",
+   "2029-11-22",
+   "2029-12-25",
+   "2030-01-01",
+   "2030-01-21",
+   "2030-02-18",
+   "2030-04-19",
+   "2030-05-27",
+   "2030-06-19",
+   "2030-07-04",
+   "2030-09-02",
+   "2030-11-28",
+   "2030-12-25",
+   "2031-01-01",
+   "2031-01-20",
+   "2031-02-17",
+   "2031-04-11",
+   "2031-05-26",
+   "2031-06-19",
+   "2031-07-04",
+   "2031-09-01",
+   "2031-11-27",
+   "2031-12-25",
+   "2032-01-01",
+   "2032-01-19",
+   "2032-02-16",
+   "2032-03-26",
+   "2032-05-31",
+   "2032-06-18",
+   "2032-07-05",
+   "2032-09-06",
+   "2032-11-25",
+   "2032-12-24",
+   "2033-01-17",
+   "2033-02-21",
+   "2033-04-15",
+   "2033-05-30",
+   "2033-06-20",
+   "2033-07-04",
+   "2033-09-05",
+   "2033-11-24",
+   "2033-12-26",
+   "2034-01-02",
+   "2034-01-16",
+   "2034-02-20",
+   "2034-04-07",
+   "2034-05-29",
+   "2034-06-19",
+   "2034-07-04",
+   "2034-09-04",
+   "2034-11-23",
+   "2034-12-25",
+   "2035-01-01",
+   "2035-01-15",
+   "2035-02-19",
+   "2035-03-23",
+   "2035-05-28",
+   "2035-06-19",
+   "2035-07-04",
+   "2035-09-03",
+   "2035-11-22",
+   "2035-12-25",
+   "2036-01-01",
+   "2036-01-21",
+   "2036-02-18",
+   "2036-04-11",
+   "2036-05-26",
+   "2036-06-19",
+   "2036-07-04",
+   "2036-09-01",
+   "2036-11-27",
+   "2036-12-25"
   ],
   "early_closes": {
    "2026-11-27": "13:00",
    "2026-12-24": "13:00",
-   "2027-11-26": "13:00"
+   "2027-11-26": "13:00",
+   "2028-07-03": "13:00",
+   "2028-11-24": "13:00",
+   "2029-07-03": "13:00",
+   "2029-11-23": "13:00",
+   "2029-12-24": "13:00",
+   "2030-07-03": "13:00",
+   "2030-11-29": "13:00",
+   "2030-12-24": "13:00",
+   "2031-07-03": "13:00",
+   "2031-11-28": "13:00",
+   "2031-12-24": "13:00",
+   "2032-11-26": "13:00",
+   "2033-11-25": "13:00",
+   "2034-07-03": "13:00",
+   "2034-11-24": "13:00",
+   "2035-07-03": "13:00",
+   "2035-11-23": "13:00",
+   "2035-12-24": "13:00",
+   "2036-07-03": "13:00",
+   "2036-11-28": "13:00",
+   "2036-12-24": "13:00"
   }
  },
  "price_history": {

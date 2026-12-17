@@ -15,9 +15,9 @@ Site today: `https://kevinhsykes.github.io/golisano-club-display/`, written `SIT
 |---|---|---|
 | `SITE/index.html` | Portfolio page for phones and laptops: value with cash, day change, gain, beta, charts, holdings | Club members, through the Canvas link |
 | `SITE/tv.html` | The cafe TV: rotating panels at 1920x1080 | Yodeck screens |
-| `SITE/holding.html?s=SYMBOL` | One holding: price with our trades and the average cost, lots, targets, beta, dividends, headlines | Members, from the portfolio page |
+| `SITE/holding.html?s=SYMBOL` | One holding: price with our trades and the average cost, lots, who pitched it, targets, beta, dividends, headlines | Members, from the portfolio page |
 | `SITE/moves.html?d=YYYY-MM-DD` | The memo for one trade day; the TV's QR code opens it. Without `?d`, the latest trade day | Anyone who scans the TV, and members |
-| `SITE/trades.html` | Every trade since the Sept 22 statement, with realized results and cost-basis steps | Members |
+| `SITE/trades.html` | Every trade since the Sept 22 statement, with realized results and cost-basis steps; `#pitches` lists who pitched each holding and how it has done against the S&P 500 | Members |
 | `SITE/performance.html` | What moved the return: contribution by holding, benchmarks, month by month, switch checks | Members |
 | `SITE/allocation.html` | Where the money is: treemap, concentration, sector coverage against the S&P 500, SPY look-through | Members |
 | `SITE/risk.html` | Beta, drawdown, volatility, correlation, market-vs-stock split, what-if | Members |
