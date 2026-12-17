@@ -226,7 +226,8 @@ function drawDays() {
   const open = renderStatus(P).fr.level === 'live';
   const pp = x => (Number.isFinite(x) ? fmtPct(x, 2).replace('%', ' pts') : '—');
   const cols = [['ret', 'Club', x => fmtPct(x, 2)], ['spy', 'S&amp;P 500', x => (Number.isFinite(x) ? fmtPct(x, 2) : '—')], ['gap', 'vs S&amp;P', pp], ...(X.d ? [['usd', '$', x => (Number.isFinite(x) ? fmtSignedUsd(x) : '—')]] : [])];
-  const day = r => ymdLabel(r.date);
+  // each date opens that day on the day page (link() keeps ?amounts=hide and ?data=)
+  const day = r => `<a href="${link(`day.html?d=${r.date}`)}">${ymdLabel(r.date)}</a>`;
   const table = (list, cls, title) => `<div><h3 class="${cls}">${title}</h3><table><thead><tr><th></th><th>Day</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
     ${list.map(r => `<tr class="${r.live ? 'live' : ''}"><td class="n">${r.rank}</td><td>${day(r)}${r.live ? `<span class="tag">${open ? 'SO FAR' : 'LATEST'}</span>` : ''}${r.trade ? '<span class="tr" title="The club traded this day">TRADE</span>' : ''}</td>
       ${cols.map(c => `<td class="${c[0] === rankBy ? 'key' : 'mut'} ${c[0] === 'spy' ? '' : dir(r[c[0]] ?? 0)}">${c[2](r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;

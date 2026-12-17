@@ -43,7 +43,7 @@
   </section>
 
   <section class="g2">
-    <div class="card chart-card"><div class="head"><h3><span data-learn="drawdown">Drawdown</span>: distance below the high</h3><span class="chart-hint">click a day to open it</span></div><div id="dd" style="margin-top:8px"></div><p class="note" id="dd-note"></p></div>
+    <div class="card chart-card"><div class="head"><h3><span data-learn="drawdown">Drawdown</span>: distance below the high</h3><span class="chart-hint" id="dd-hint">hover for values</span></div><div id="dd" style="margin-top:8px"></div><p class="note" id="dd-note"></p></div>
     <div class="card chart-card"><div class="head"><h3>Rolling <span data-learn="vol">volatility</span></h3><div id="c-win"></div></div><p class="say" id="vol-say">How much the value swings, in yearly terms. Higher means a bumpier ride.</p><div id="vol" style="margin-top:8px"></div><p class="note method" id="vol-note" data-label="How volatility is measured"></p></div>
   </section>
 
@@ -129,7 +129,10 @@ function render() {
   ].join('');
   // drawdown chart
   timeChart($('dd'), { series: [{ id: 'c', name: 'Club', cls: 's-club', area: true, width: 2.2, points: ts.map((t, i) => ({ t, y: ddc.dd[i] })) }, { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ts.map((t, i) => ({ t, y: dds.dd[i] })) }],
-    base: 0, yFmt: v => `${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: fitHeight(220, 260), onPick: openDay });
+    base: 0, yFmt: v => `${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: fitHeight(220, 260),
+    // only the club's own history has club days to open; look-through runs a year back, before Sept 22
+    onPick: basis === 'club' ? openDay : null });
+  $('dd-hint').textContent = basis === 'club' ? 'click a day to open it' : 'hover for values';
   say($('dd'), ddc.current < -1e-9
     ? `The club is <b class="down">${fmtPct(-ddc.current, 1).replace('+', '')}</b> below its high; the S&amp;P 500 is ${dds.current < -1e-9 ? `<span class="down">${fmtPct(-dds.current, 1).replace('+', '')}</span> below its own` : 'at a high'}.`
     : `The club is <b class="up">at a high</b>; the S&amp;P 500 is ${dds.current < -1e-9 ? `<span class="down">${fmtPct(-dds.current, 1).replace('+', '')}</span> below its own` : 'at a high too'}.`);
