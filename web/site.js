@@ -2,6 +2,7 @@
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
 import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows, tickerNews, agoShort } from './core.js';
 import { installCards } from './cards.js';
+import { seenStatus } from './core.js';
 
 export const params = new URLSearchParams(location.search);
 const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
@@ -401,8 +402,9 @@ export async function refresh(p) {
 // The line under the bar: market state, then the required notice (always), then how old the
 // prices are; an alarm banner (which repeats the notice) only when it is needed.
 export function renderStatus(p) {
-  const st = marketStatus(now(), p.calendar);
-  const fr = freshness(p.quotes.items, st, now(), p.quotes.meta?.delay_minutes || 0);
+  const delay = p.quotes.meta?.delay_minutes || 0;
+  const st = seenStatus(marketStatus(now(), p.calendar), p.quotes.items, now(), delay);
+  const fr = freshness(p.quotes.items, st, now(), delay);
   const n = priceNotice(fr, st);
   if (!$('notice-text')) noticeLineShell();
   $('notice-line').className = `notice-line ${n.tone === 'note' ? 'note' : ''}`;

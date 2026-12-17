@@ -112,6 +112,37 @@ export function marketStatus(now, cal) {
   };
 }
 
+const staleLimit = delayMinutes => (delayMinutes ? delayMinutes + 15 : STALE_OPEN_MINUTES);
+const prevWeekday = ymd => { let d = shiftDay(ymd, -1); while (weekday(d) % 6 === 0) d = shiftDay(d, -1); return d; };
+const EARLIEST_CLOSE = 12 * 60 + 45;   // a saved price at or after 12:45 PM can be a 1 PM early close
+
+// After the calendar file runs out (issue #47), every weekday looks like a full trading day. Prices that
+// stopped the way a holiday or an early close stops them are then read as the market having closed:
+// "Market closed" and "Closing prices" instead of a red alarm or a "before the close" note.
+//   holiday:     the newest price is the close of the weekday before the day in question;
+//   early close: the newest price is from that day, at or after 12:45 PM, and no newer one came.
+// Anything else (a stop in the morning, or prices more than a day old) stays as it was, so an outage
+// still shows. Inside the calendar's range nothing changes.
+export function seenStatus(status, items, now, delayMinutes = 0) {
+  if (status.calendarKnown || !items?.length) return status;
+  const newest = newestQuote(items);
+  const { ymd: qd, minutes: qm } = etParts(new Date(newest));
+  if (qm < EARLIEST_CLOSE) return status;
+  const open = status.state === 'open';
+  const day = open ? status.ymd : status.lastClosedSession;   // the session whose close is in question
+  const quiet = (now - newest) / 60000 > staleLimit(delayMinutes);
+  const nowMin = etParts(now).minutes;
+  let closed = null;
+  if (qd === day && qm < 16 * 60 && (!open || quiet)) closed = { lastClosedSession: day, lastClosedAt: qm };
+  else if (qd === prevWeekday(day) && (!open || nowMin >= 9 * 60 + 30 + staleLimit(delayMinutes)))
+    closed = { lastClosedSession: qd, lastClosedAt: Math.min(qm, 16 * 60) };
+  if (!closed) return status;
+  // An early close today reads "After hours" until 8 PM, as on a known early-close day; a holiday reads "Market closed".
+  const state = closed.lastClosedSession === status.ymd ? (nowMin < 20 * 60 ? 'after' : 'closed')
+    : open || status.state === 'after' ? 'closed' : status.state;
+  return { ...status, ...closed, state, earlyClose: null };
+}
+
 // live | closed | stale, with the reason in plain words.
 export function freshness(items, status, now, delayMinutes = 0) {
   const newest = newestQuote(items);
@@ -119,8 +150,7 @@ export function freshness(items, status, now, delayMinutes = 0) {
   const newestYmd = etParts(new Date(newest)).ymd;
   if (status.state === 'open') {
     // A 15-minute-delayed feed is normally ~16 minutes old; stale means no update for 15 more.
-    const limit = delayMinutes ? delayMinutes + 15 : STALE_OPEN_MINUTES;
-    if (ageMin > limit) return { level: 'stale', newest, ageMin, reason: 'Prices are not updating' };
+    if (ageMin > staleLimit(delayMinutes)) return { level: 'stale', newest, ageMin, reason: 'Prices are not updating' };
     // One symbol stuck on an old print must not ride on the others' freshness.
     const oldest = oldestQuote(items);
     if ((now - oldest) / 60000 > STALE_SYMBOL_MINUTES) {
@@ -746,10 +776,10 @@ export function compareChart(seriesIn, { width, height, pad = 18, left = 62, rig
 // ---------- spike additions: alarm level, names, trade-day stories, swaps, dividends, projections ----------
 
 // How loud the price-age notice should be. Only prices that stop updating while the market is open
-// (or an exchange calendar that ran out) is an alarm; everything else is a quiet note beside the
-// "Saved prices" notice: { tone: 'ok' | 'note' | 'alarm', text }.
+// are an alarm; everything else is a quiet note beside the "Saved prices" notice:
+// { tone: 'ok' | 'note' | 'alarm', text }. An exchange calendar that ran out is not an alarm: see
+// seenStatus.
 export function priceNotice(fr, status) {
-  if (!status.calendarKnown) return { tone: 'alarm', text: 'Exchange calendar needs updating; holidays and early closes are unknown.' };
   if (fr.level === 'stale' && status.state === 'open') return { tone: 'alarm', text: `${fr.reason}. Numbers are from ${fmtTime(fr.newest)}, not now.` };
   if (fr.level === 'stale') return { tone: 'note', text: `Prices as of ${fmtTime(fr.newest)}, ${fmtShortDate(fr.newest)}` + (fr.reason === 'Last saved prices are from before the close' ? ' (before the close)' : '') };
   if (fr.level === 'closed') return { tone: 'ok', text: `Closing prices, ${fmtShortDate(fr.newest)}` };

@@ -145,7 +145,7 @@ The reported commit must match the source commit selected for the backup. Both b
 **Actions:**
 
 1. Document the exact old timer names and cleanup procedure.
-2. Document the calendar generation command and its Python environment.
+2. Document the calendar generation command and its Python environment (done for #47: `tools/renew_calendar.py`, README "Yearly").
 3. Document the brokerage evidence and reconciliation process.
 4. Document the owner who checks Actions after failures.
 5. Add the duplicated `web/board.html` symbol list to the per-trade runbook.
@@ -567,7 +567,7 @@ Target: complete after transfer and before graduation where possible.
 1. Assign the weekly Actions and page check.
 2. Assign the trade recorder for the academic term.
 3. Schedule the annual feed-licence and public-data review.
-4. Schedule calendar regeneration before January 2028.
+4. When NYSE announces a new year's holidays, compare them with `data/source/xnys-calendar.json` (it runs through 2036).
 5. Schedule a restore test for the independent Git backup.
 6. Schedule an officer-to-officer practice handoff before each graduation cycle.
 7. Record all schedules in a club-owned calendar with two recipients.
@@ -635,7 +635,7 @@ Target: complete by Feb 19, 2027, before Kevin's last day.
 | January 2027 | Repository transferred. Kevin's timers stopped. Actions and Pages work under the organization. Yodeck and Canvas use the new address. |
 | January to February 2027 | Five-market-day observation passed. Public licence path settled or interim display active. Optional Worker and domain work completed only if approved. |
 | February 2027 | Final independence test passed. Kevin's access and personal-computer dependencies removed. |
-| Before January 2028 | NYSE calendar regenerated and tested under club ownership. |
+| Before January 2037 | NYSE calendar renewed with `tools/renew_calendar.py` and tested under club ownership. |
 
 ## Risk register
 
@@ -652,7 +652,7 @@ Target: complete by Feb 19, 2027, before Kevin's last day.
 | A trade row is wrong or incomplete | The build fails or public figures are wrong | Quote the written trade report, mark estimates, and pass builds and all tests before merge |
 | A new symbol misses a duplicated list | The Worker test fails or `board.html` omits the holding | Update both Worker and board lists in the per-trade runbook |
 | The full payload exposes more data than intended | Shares and dollar values remain publicly fetchable | Deploy the public payload and inspect its JSON when percent-only display is selected |
-| Calendar data expires | Holidays, early closes, and Worker refreshes become wrong after 2027 | Document the generator and schedule renewal before January 2028 |
+| Calendar data expires | After 2036 the pages read a holiday or early close as "Market closed" only once prices stop, and the Worker fetches on holidays | Renew with `tools/renew_calendar.py` (README, "Yearly") |
 | A Worker is deployed before ownership and licensing are ready | A new personal account or unlicensed feed replaces the old dependency | Keep it undeployed until account, licence, budget, and maintainer checks pass |
 | A custom domain depends on a student | DNS or renewal fails after graduation | Use Institute-owned DNS and renewal only |
 | Backup exists but cannot be restored | Repository recovery fails when needed | Run restore builds and tests in Phase 1 and on a recurring schedule |

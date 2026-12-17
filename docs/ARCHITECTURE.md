@@ -289,11 +289,11 @@ After a deployment, check `index.html`, `tv.html`, `trades.html`, `screens.html`
 
 ### Calendar
 
-`data/source/xnys-calendar.json` states a range from January 1, 2026 through December 31, 2027. Its source is `exchange_calendars 4.13.2 XNYS`.
+`data/source/xnys-calendar.json` states a range from January 1, 2026 through December 31, 2036. Its source is `exchange_calendars 4.13.4 XNYS`. NYSE has announced holidays through 2028; later years follow the package's rules.
 
-`web/tv.html` warns when the current date is outside this range. `marketStatus` still uses the fixed holiday and early-close lists. `shouldFetch` in `worker/index.js` does not check `calendarKnown`. The Worker therefore has no code-level stop at the range boundary. Future holidays and early closes can be wrong after the file expires.
+`tools/renew_calendar.py` writes the file. It keeps the current first day, refuses to start later or end sooner, and keeps dates added by hand that the package lacks. With version 4.13.2 and `--start 2026-01-01 --through 2027` it reproduces the earlier file byte for byte. The README, "Yearly", gives the command.
 
-The README and handoff checklist require regeneration before January 2028. The repository does not include the regeneration script or exact command. That procedure is UNKNOWN and must be documented before the first renewal.
+Outside the range, `marketStatus` treats every weekday as a session with a 4 PM close and sets `calendarKnown` to false. No banner shows. `seenStatus` in `web/core.js` then reads prices that stopped like a holiday (the newest price is the previous weekday's close) or an early close (the same day, at or after 12:45 PM) as a closed market: the pages show "Market closed" and closing prices. Other stops, and any stop inside the range, remain an alarm. `shouldFetch` in `worker/index.js` does not check `calendarKnown`, so the Worker keeps fetching on unknown holidays.
 
 ## Dependency inventory
 
@@ -324,7 +324,7 @@ The README and handoff checklist require regeneration before January 2028. The r
 | The Sept 22 statement and the portfolio manager's trade reports (no regular statements, D12) | Club and brokerage | Shares, cost, and realized gains cannot be reconciled accurately | Assign a trade recorder. Keep trade reports in club storage; compare with any occasional statement (O6) |
 | Hand recording in `positions.json` | Kevin currently performs undocumented coordination work | New trades never reach the site, or bad rows stop builds | Assign a maintainer and use the documented per-trade checks |
 | Duplicated symbol lists | Repository maintainers | `test/test_symbol_lists.py` fails if either list differs from the holdings | Update `worker/index.js` and `web/board.html` with each symbol change |
-| NYSE calendar data | Repository maintainer and `exchange_calendars` upstream | Holiday, early-close, and Worker fetch decisions become wrong after 2027 | Regenerate and test the file before January 2028 |
+| NYSE calendar data | Repository maintainer and `exchange_calendars` upstream | A new holiday rule or one-off closure is missing; after 2036, holidays read as "Market closed" only once prices stop | Add one-off closures by hand; renew with `tools/renew_calendar.py` when a rule changes |
 | Kevin's operational knowledge | Kevin personal | Access recovery, trade reconciliation, timer cleanup, and calendar renewal can stall | Complete the practice handoff and record missing procedures in club documentation |
 | Git backup and recovery knowledge | Currently UNKNOWN | A repository or account loss can remove the only working copy | Store a mirror in club-controlled storage and test a restore |
 | Cloudflare account and KV | None today | Nothing current breaks because the Worker is not deployed | Create club-owned resources only after the club selects this hosting path |
@@ -341,7 +341,6 @@ The following items need live evidence or a named owner:
 - The number of TVs and their exact Yodeck configuration are UNKNOWN.
 - The Canvas course, stored link HTML, and course administrator are UNKNOWN.
 - The live availability of every external page and API was not tested.
-- The exact calendar regeneration command and environment are UNKNOWN.
 - The recurring brokerage reconciliation process and the next statement date are UNKNOWN.
 - The club's long-term trade recorder is UNKNOWN.
 - Current legal approval for Yahoo or TradingView public display is UNKNOWN beyond the repository warnings.
