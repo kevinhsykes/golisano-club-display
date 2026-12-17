@@ -156,7 +156,8 @@ function render() {
   const why = typeof m.why === 'string' && m.why.trim() ? m.why.trim() : null;   // optional; hidden when empty
   $('memo').innerHTML = `
     <div class="memo-head"><div><div class="kicker">Trade memo · ${esc(fmtYmd(m.date))}, 2026${m.time_note ? ` · ${esc(m.time_note)}` : ''}</div>
-      <h1>${esc(moveHeadline(m))}</h1>${why ? `<p class="why"><b>Why:</b> ${esc(why)}</p>` : ''}</div>
+      <h1>${esc(moveHeadline(m))}</h1>${why ? `<p class="why"><b>Why:</b> ${esc(why)}</p>` : ''}
+      <p class="since"><a href="${link(`day.html?d=${m.date}`)}">The whole day: the club against the S&amp;P 500, and every holding →</a></p></div>
       <div class="memo-qr"><div class="qr-mini">${qrSvg(url, { ecl: 'M', title: 'QR code for this memo' })}</div>this memo</div></div>
     <div class="card sumstrip">${cells.map(([s, v, sub]) => `<div><div class="lab">${s}</div><div class="v">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`).join('')}</div>
     ${d && m.cash ? cashSection(m.cash) : ''}
