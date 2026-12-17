@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-16T22:07:05Z",
+ "checked_at_utc": "2026-12-17T01:44:47Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -25,6 +25,181 @@
  "symbols_empty": [],
  "items": [
   {
+   "symbol": "NVDA",
+   "title": "Nvidia Is Down Nearly 50% From Its High. History Says a $10,000 Investment Made Now Could Be Worth This Much by 2027.",
+   "link": "https://www.fool.com/investing/2026/12/16/nvidia-is-down-nearly-50-from-its-high-history-says-a-usd10-000-investment-made-now-could-be-worth-this-much-by-2027/?.tsrc=rss",
+   "published_utc": "2026-12-17T01:38:01Z",
+   "teaser": "Nvidia's stock is priced like failure is right around the corner."
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "Google Locks In 519K SF In San Francisco Financial District Office Complex",
+   "link": "https://www.bisnow.com/news/san-francisco/office/google-locks-in-519k-sf-in-financial-district-office-complex?.tsrc=rss",
+   "published_utc": "2026-12-17T01:21:36Z",
+   "teaser": "Google renews and expands its Rincon Center office lease through 2038, occupying both San Francisco towers."
+  },
+  {
+   "symbol": "AAPL",
+   "title": "iPhone 18 shoppers have a Jan. 8 problem with Apple",
+   "link": "https://www.thestreet.com/retail/iphone-18-shoppers-have-a-jan-8-problem-with-apple?.tsrc=rss",
+   "published_utc": "2026-12-17T01:03:00Z",
+   "teaser": "Buying now and swapping later sounds like a safe bet. The return dates say otherwise, with one exception."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Dow Jones Futures: AI Leads Market Bounce With Micron Earnings, Lutnick Testimony Due; Tesla's Big California Move",
+   "link": "https://finance.yahoo.com/m/2b3ea87e-8660-3ccb-bb2f-48b8b6b3efc3/dow-jones-futures%3A-ai-leads.html?.tsrc=rss",
+   "published_utc": "2026-12-17T00:57:39Z",
+   "teaser": "AI stocks fueled a market bounce with Micron earnings and Commerce Secretary Lutnick's testimony ahead. F5 Networks, 10X Genomics led new buys."
+  },
+  {
+   "symbol": "META",
+   "title": "Meta's data center in Richland Parish brings $4B in customer benefits, set to save Entergy Louisiana customers an average of $100 annually on their bills",
+   "link": "https://finance.yahoo.com/energy/articles/metas-data-center-richland-parish-005000384.html?.tsrc=rss",
+   "published_utc": "2026-12-17T00:50:00Z",
+   "teaser": "Entergy Louisiana customers across the state are projected to receive more than $4 billion in projected benefits, including lower electric bills by an average of $100 per year and improved reliability. Today, the Louisiana Public Service Commission approved the energy infrastructure associated with Entergy Louisiana's agreement supporting Meta's data center investment in Richland Parish and the Cottonwood Generating Facility acquisition leading to the customer savings."
+  },
+  {
+   "symbol": "NFLX",
+   "title": "Netflix has a subscriber problem that Amazon Prime avoids",
+   "link": "https://www.thestreet.com/technology/netflix-has-a-subscriber-problem-that-amazon-prime-avoids?.tsrc=rss",
+   "published_utc": "2026-12-17T00:37:00Z",
+   "teaser": "Americans have regrets, and that’s an issue for the streaming giant."
+  },
+  {
+   "symbol": "META",
+   "title": "S&P 500, Nasdaq Futures Gain Amid Uptick In Chipmaker Stocks — META, ANT, NVDA, AVGO In Focus",
+   "link": "https://stocktwits.com/news-articles/markets/equity/s-and-p-500-nasdaq-futures-gain-amid-uptick-in-chipmaker-stocks-meta-ant-nvda-avgo-in-focus/cNdTUWSRac5?.tsrc=rss",
+   "published_utc": "2026-12-17T00:34:19Z",
+   "teaser": "Anthropic PBC is reportedly in talks with lenders to raise about $17 billion to buy chips from Nvidia Corp, Bloomberg reported."
+  },
+  {
+   "symbol": "META",
+   "title": "Meta Reportedly Plans To Set Monthly AI Limits To Curb Compute Costs",
+   "link": "https://stocktwits.com/news-articles/markets/equity/meta-reportedly-plans-to-set-monthly-ai-limits-to-curb-compute-costs/cNdTxZIRac2?.tsrc=rss",
+   "published_utc": "2026-12-17T00:03:00Z",
+   "teaser": "Meta plans to enforce role-based monthly AI token allowances for full-time workers starting in January to control internal spending after surging usage, The Information reported."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron Reports Earnings Thursday Afternoon. 3 Things That Could Send the Stock Soaring.",
+   "link": "https://www.fool.com/investing/2026/12/16/micron-reports-earnings-thursday-afternoon-3-things-that-could-send-the-stock-soaring/?.tsrc=rss",
+   "published_utc": "2026-12-16T23:53:11Z",
+   "teaser": "Micron's earnings report on Thursday could be a market mover."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Anthropic in talks to raise $17B in debt financing to buy Nvidia chips in wake of Jensen Huang scandal: report",
+   "link": "https://nypost.com/2026/12/16/business/anthropic-in-talks-to-raise-17b-to-buy-nvidia-chips/?.tsrc=rss",
+   "published_utc": "2026-12-16T23:50:05Z",
+   "teaser": "It would be the first deal as part of a $500 billion financing agreement that Nvidia CEO Jensen Huang announced earlier this year."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "SpaceX And Broadcom Are Reportedly Building AI Chip That Could Arrive As Early As 2028 In Fresh Blow To Nvidia",
+   "link": "https://stocktwits.com/news-articles/markets/equity/space-x-and-broadcom-are-reportedly-building-ai-chip-that-could-arrive-as-early-as-2028-in-fresh-blow-to-nvidia/cNdGouhRacc?.tsrc=rss",
+   "published_utc": "2026-12-16T23:24:43Z",
+   "teaser": "The plans do not involve Terafab, the advanced chip manufacturing complex that Tesla and SpaceX are developing in Texas, Reuters reported, citing sources."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron Technology (MU) Lands $8.5 Billion Advanced Memory Deal",
+   "link": "https://finance.yahoo.com/technology/articles/micron-technology-mu-lands-8-232236138.html?.tsrc=rss",
+   "published_utc": "2026-12-16T23:22:36Z",
+   "teaser": "Micron Technology (NasdaqGS:MU) and Apple agreed to a US$8.5b deal to supply advanced memory for Apple's in-house 5G modems. The agreement includes the first US production of LPDDR5X DRAM dedicated to Apple's modem program, according to the firms. Micron plans over US$1b of new investment in Virginia under the arrangement, with management flagging additional US manufacturing commitments. This new US$8.5b Apple modem memory deal is only one piece of what is changing for Micron right now. Find..."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "History favors Nvidia bulls: The stock's past 50% drops all ended in recovery",
+   "link": "https://finance.yahoo.com/markets/stocks/article/history-favors-nvidia-bulls-the-stocks-past-50-drops-all-ended-in-recovery-232154950.html?.tsrc=rss",
+   "published_utc": "2026-12-16T23:21:54Z",
+   "teaser": "A bone toss to the bulls: Nvidia stock has been cut in half seven times before and came back to reach an all-time high."
+  },
+  {
+   "symbol": "META",
+   "title": "Cathie Wood Just Sold $8 Million of Meta. I’d Hold, but Its Spending Plan Is the Risk",
+   "link": "https://www.tikr.com/blog/cathie-wood-just-sold-8-million-of-meta?ref=yahoofinance&tlnk=yf-261216-jq7r4cr8&.tsrc=rss",
+   "published_utc": "2026-12-16T23:20:29Z",
+   "teaser": "Key TakeawaysCathie Wood’s ARK Invest sold 11,984 Meta shares from the ARK Innovation ETF on Dec. 15."
+  },
+  {
+   "symbol": "MU",
+   "title": "Sandisk’s Margins Went From 30% to 85% Gross. Micron’s Are Already Past That. Can They Stay There?",
+   "link": "https://www.tikr.com/blog/sandisks-margins-went-from-30-to-85-gross-microns-are-already-past-that-can-they-stay-there?ref=yahoofinance&tlnk=yf-261216-2w8p5qw2&.tsrc=rss",
+   "published_utc": "2026-12-16T23:09:00Z",
+   "teaser": "Key TakeawaysSandisk’s gross margin went from about 30% to 85% in a year, the swing Alger’s Ankur Crawford described for memory makers. Micron has gone further, with an 87% adjusted gross margin last quarter and guidance of about 86% for the quarter it reports on Dec."
+  },
+  {
+   "symbol": "MU",
+   "title": "Omdia Still Sees DRAM Prices Up 30% in 2027 After 322% This Year. Micron’s Bears Are a Year Early",
+   "link": "https://www.tikr.com/blog/omdia-still-sees-dram-prices-up-30-in-2027-after-322-this-year-microns-bears-are-a-year-early?ref=yahoofinance&tlnk=yf-261216-mc5fw57m&.tsrc=rss",
+   "published_utc": "2026-12-16T23:06:22Z",
+   "teaser": "Key TakeawaysOmdia sees commodity DRAM prices up 322% in 2026 and 30% in 2027, then down 12% in 2028 and 30% in 2029. Bernstein’s 12-month DRAM peak fits Omdia’s timeline, but Micron trades as if the downturn is already here."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "Wall Street is scrambling to influence lawmakers with Howard Lutnick caught in the middle as Nvidia saga unwinds on Capitol Hill: sources",
+   "link": "https://nypost.com/2026/12/16/business/wall-street-is-scrambling-to-influence-lawmakers-as-nvidia-saga-unwinds-on-capitol-hill-sources/?.tsrc=rss",
+   "published_utc": "2026-12-16T22:57:04Z",
+   "teaser": "These \"Nvidia market influencers\" could have a major impact on how Lutnick fares during the hearings."
+  },
+  {
+   "symbol": "BRK/B",
+   "title": "Berkshire Hathaway Spent $8.5 Billion on This Homebuilder Stock. Then It Doubled Down on Another.",
+   "link": "https://www.fool.com/investing/2026/12/16/berkshire-hathaway-spent-usd8-5-billion-on-this-homebuilder-stock-then-it-doubled-down-on-another/?.tsrc=rss",
+   "published_utc": "2026-12-16T22:50:02Z",
+   "teaser": "Berkshire's new CEO just made a big bet on housing, even with rates high and buyers stretched."
+  },
+  {
+   "symbol": "NVDA",
+   "title": "SpaceX Is Developing AI Chips With Broadcom, Report Says. The Risk for Nvidia.",
+   "link": "https://finance.yahoo.com/m/53b56377-904b-365f-9e4b-701d0e7f8fe1/spacex-is-developing-ai-chips.html?.tsrc=rss",
+   "published_utc": "2026-12-16T22:50:00Z",
+   "teaser": "A SpaceX AI chip could be ready for service by 2029, according to a published report."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "NYC lawmakers blindsided by Amazon ultimatum on controversial delivery bill: source",
+   "link": "https://nypost.com/2026/12/16/business/nyc-lawmakers-blindsided-by-amazon-ultimatum-on-controversial-delivery-bill/?.tsrc=rss",
+   "published_utc": "2026-12-16T22:40:19Z",
+   "teaser": "New York City politicians were blindsided by Amazon’s bombshell ultimatum this week over the city’s controversial delivery bill, The Post has learned."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Tesla kicks off regulatory push to bring robotaxi service to California",
+   "link": "https://finance.yahoo.com/technology/ai/articles/tesla-kicks-off-regulatory-push-223049179.html?.tsrc=rss",
+   "published_utc": "2026-12-16T22:30:49Z",
+   "teaser": "Tesla has applied for a driverless testing permit, the second step in a lengthy regulatory process to launch a commercial robotaxi service in the state."
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "Google’s latest service shutdown says a lot about where it’s headed",
+   "link": "https://www.thestreet.com/crypto/technology/googles-latest-service-shutdown-says-a-lot-about-where-its-headed?.tsrc=rss",
+   "published_utc": "2026-12-16T22:30:00Z",
+   "teaser": "Google just switched off a service it spent years building. Its next move points somewhere very different."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron Soars 8% in Chip Rebound Before Earnings: Strategist Says “Nobody Thinks Micron Is Going to Miss”",
+   "link": "https://www.tikr.com/blog/micron-soars-8-in-chip-rebound-before-earnings-strategist-says-nobody-thinks-micron-is-going-to-miss?ref=yahoofinance&tlnk=yf-261216-8wpqmxfg&.tsrc=rss",
+   "published_utc": "2026-12-16T22:25:03Z",
+   "teaser": "Key TakeawaysMicron shares rose 8% today as chip stocks rebounded a day before Micron’s fiscal first-quarter report. Analysts expect $38."
+  },
+  {
+   "symbol": "META",
+   "title": "Meta Met Its 2026 Data Center Capacity Target Early and Is Already Building for 2027. That’s Great News for Nvidia",
+   "link": "https://www.tikr.com/blog/meta-met-its-2026-data-center-capacity-target-early-and-is-already-building-for-2027-thats-great-news-for-nvidia?ref=yahoofinance&tlnk=yf-261216-w8x9mw59&.tsrc=rss",
+   "published_utc": "2026-12-16T22:21:24Z",
+   "teaser": "Key TakeawaysMeta said today that it met its 2026 data center capacity target ahead of year-end and is already building capacity for 2027. Meta’s early start on 2027 cuts against the view that AI spending peaks next year, which is great news for Nvidia and Arista Networks."
+  },
+  {
+   "symbol": "MU",
+   "title": "Bank of America dramatically resets Micron stock target for 2027",
+   "link": "https://www.thestreet.com/investing/stocks/bank-of-america-dramatically-cuts-micron-stock-target-2027?.tsrc=rss",
+   "published_utc": "2026-12-16T22:17:00Z",
+   "teaser": "A steep haircut comes with a surprising catch."
+  },
+  {
    "symbol": "GOOGL",
    "title": "Hudson Pacific Signs Renewal and Expansion Lease with Google at Rincon Center",
    "link": "https://finance.yahoo.com/real-estate/articles/hudson-pacific-signs-renewal-expansion-220000103.html?.tsrc=rss",
@@ -32,11 +207,32 @@
    "teaser": "LOS ANGELES, December 16, 2026--Hudson Pacific Properties, Inc. (NYSE: HPP) today announced it has signed a 519,000-square-foot renewal and expansion lease with Google at its wholly owned Rincon Center in San Francisco. Under the agreement, Google will expand beyond its existing Two Rincon presence to occupy all the office space in both the One Rincon and Two Rincon buildings through 2038. The lease addresses all expirations through 2028 at Rincon Center and reinforces Google’s position as one o"
   },
   {
+   "symbol": "AAPL",
+   "title": "Opinion: “Apple Underperforms” in 2027, per Ed Elson. Is Its Premium Multiple Finally the Problem?",
+   "link": "https://www.tikr.com/blog/opinion-apple-underperforms-in-2027-per-ed-elson-is-its-premium-multiple-finally-the-problem?ref=yahoofinance&tlnk=yf-261216-4cwpf3hp&.tsrc=rss",
+   "published_utc": "2026-12-16T21:59:29Z",
+   "teaser": "Key TakeawaysEd Elson, co-host of Prof G Markets, expects Apple to significantly underperform big tech in 2027 because he thinks it’s overvalued. Apple trades at 35x forward earnings, well above its five-year average of 29x, while analysts expect its EPS to grow about 5% in fiscal 2027."
+  },
+  {
    "symbol": "TSLA",
-   "title": "Dow Jones Futures: AI Leads Market Bounce With Micron Earnings, Lutnick Testimony Due; Tesla's Big California Move",
-   "link": "https://finance.yahoo.com/m/2b3ea87e-8660-3ccb-bb2f-48b8b6b3efc3/dow-jones-futures%3A-ai-leads.html?.tsrc=rss",
-   "published_utc": "2026-12-16T21:52:59Z",
-   "teaser": "AI stocks fueled a market bounce with Micron earnings and Commerce Secretary Lutnick's testimony ahead. F5 Networks, 10X Genomics led new buys."
+   "title": "Musk Admits “Traffic Will Get Much Worse With Autonomous Vehicles.” Tesla’s Robotaxi Collects on Every Extra Mile",
+   "link": "https://www.tikr.com/blog/musk-admits-traffic-will-get-much-worse-with-autonomous-vehicles-teslas-robotaxi-collects-on-every-extra-mile?ref=yahoofinance&tlnk=yf-261216-gg8qhg8w&.tsrc=rss",
+   "published_utc": "2026-12-16T21:58:33Z",
+   "teaser": "Key TakeawaysElon Musk told Tim Pool that “traffic will get much worse with autonomous vehicles,” just as Tesla opened $5 Cybercab rides in Miami. People travel more once driving stops being a chore, and every extra trip is a paid fare for Tesla’s robotaxi."
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "Alphabet Inc. (GOOG) Outperforms Broader Market: What You Need to Know",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/alphabet-inc-goog-outperforms-broader-214504590.html?.tsrc=rss",
+   "published_utc": "2026-12-16T21:45:04Z",
+   "teaser": "Alphabet Inc. (GOOG) closed the most recent trading day at $262.33, moving +1.32% from the previous trading session."
+  },
+  {
+   "symbol": "GOOGL",
+   "title": "Alphabet (GOOGL) Rises Higher Than Market: Key Facts",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/alphabet-googl-rises-higher-market-214504697.html?.tsrc=rss",
+   "published_utc": "2026-12-16T21:45:04Z",
+   "teaser": "Alphabet (GOOGL) reached $266 at the closing of the latest trading day, reflecting a +1.31% change compared to its last close."
   },
   {
    "symbol": "AAPL",
@@ -46,18 +242,25 @@
    "teaser": "Apple signed an $8.5 billion deal for Micron to make 5G modem memory chips in Virginia starting in 2028, part of Apple's domestic manufacturing push amid Micron's near-term pricing concerns."
   },
   {
-   "symbol": "NVDA",
-   "title": "Nvidia Stock Is Having One of the Worst Quarters in Its History. Here's My Take on the Stock Now.",
-   "link": "https://www.fool.com/investing/2026/12/16/nvidia-stock-is-having-one-of-the-worst-quarters-in-its-history-here-s-my-take-on-the-stock-now/?.tsrc=rss",
-   "published_utc": "2026-12-16T21:39:01Z",
-   "teaser": "Investors seem to be pricing the chipmaker as if its profits are about to shrink."
-  },
-  {
-   "symbol": "NVDA",
+   "symbol": "MU",
    "title": "Nvidia, Micron, GE Vernova, Caterpillar, Jabil, Rocket Lab, and More Stocks That Explain Today’s Market",
    "link": "https://finance.yahoo.com/m/e999557f-a5f6-3cae-af7d-848b9a30732f/nvidia%2C-micron%2C-ge-vernova%2C.html?.tsrc=rss",
    "published_utc": "2026-12-16T21:33:00Z",
    "teaser": "Many AI-related stocks rise on Wednesday."
+  },
+  {
+   "symbol": "AMZN",
+   "title": "Amazon showdown in NYC: online retailer sticks to exit threat",
+   "link": "https://finance.yahoo.com/economy/policy/articles/amazon-showdown-nyc-online-retailer-213218073.html?.tsrc=rss",
+   "published_utc": "2026-12-16T21:32:18Z",
+   "teaser": "As the New York City Council heads toward a Thursday vote on the Delivery Protection Act (DPA), a government regulation of the parcel delivery sector more sweeping than anything that has come before it anywhere in the U.S., the primary target of the legislation is not backing down from earlier threats. Amazon (NASDAQ: AMZN), while […] The post Amazon showdown in NYC: online retailer sticks to exit threat appeared first on FreightWaves."
+  },
+  {
+   "symbol": "MU",
+   "title": "Micron Surges 8% on $8.5 Billion Apple Partnership as Chip Stocks Rally | Closing Bell",
+   "link": "https://finance.yahoo.com/video/micron-surges-8-8-5-212743719.html?.tsrc=rss",
+   "published_utc": "2026-12-16T21:27:43Z",
+   "teaser": "Comprehensive cross-platform coverage of the U.S. market close on Bloomberg Television, Bloomberg Radio, and YouTube with Romaine Bostick, Carol Massar and Tim Stenovec."
   },
   {
    "symbol": "AAPL",
@@ -67,46 +270,11 @@
    "teaser": "Micron Technology announced a major deal to supply Apple with memory chips produced in the U.S."
   },
   {
-   "symbol": "MU",
-   "title": "Micron and SK Hynix Stocks Are “Absurdly Cheap” Now. Time to Buy?",
-   "link": "https://www.tikr.com/blog/micron-and-sk-hynix-stocks-are-absurdly-cheap-now-time-to-buy?ref=yahoofinance&tlnk=yf-261216-qp9f9fmx&.tsrc=rss",
-   "published_utc": "2026-12-16T21:21:09Z",
-   "teaser": "Key TakeawaysAs a guest on the MTS podcast noted on Monday, memory stocks are “absurdly cheap. ” On TIKR, Micron trades at 4."
-  },
-  {
-   "symbol": "MU",
-   "title": "Semis Need “Clarity on What ’28 Looks Like,” per Stacy Rasgon. Micron’s Report Is Where That Starts",
-   "link": "https://www.tikr.com/blog/semis-need-clarity-on-what-28-looks-like-per-stacy-rasgon-microns-report-is-where-that-starts?ref=yahoofinance&tlnk=yf-261216-47gjxf4m&.tsrc=rss",
-   "published_utc": "2026-12-16T21:20:46Z",
-   "teaser": "Key TakeawaysBernstein analyst Stacy Rasgon says semiconductor stocks need more visibility into 2028 demand. Micron Technology (MU) announced $8."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Nvidia Stock Faces Latest Ugly CEO Revelations",
-   "link": "https://finance.yahoo.com/m/f336fe9c-8f47-36b0-850c-5a225b8b595f/nvidia-stock-faces-latest.html?.tsrc=rss",
-   "published_utc": "2026-12-16T21:17:56Z",
-   "teaser": "Nvidia stock continues to face negative headlines stemming from the conduct of Chief Executive Jensen Huang."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "3 AI Chip Stocks Investors Are Considering Beyond Nvidia Stock",
-   "link": "https://finance.yahoo.com/technology/ai/articles/3-ai-chip-stocks-investors-211441698.html?.tsrc=rss",
-   "published_utc": "2026-12-16T21:14:41Z",
-   "teaser": "Nvidia’s regulatory storm has pushed many investors to reconsider how much risk they really want tied to one AI champion. Sudden investigations, governance questions and a share price that has already dropped about 50% from its October peak have opened the door for other stories to matter more. This piece walks through three stocks exposed to the same news currents and shows where some investors are now looking instead. The three stocks covered next are only a sample of what some investors..."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Bitcoin and Nvidia Post Historic Readings, With One Precedent Investors Remember",
-   "link": "https://beincrypto.com/bitcoin-nvidia-historic-readings-2008-precedent/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
-   "published_utc": "2026-12-16T21:10:06Z",
-   "teaser": "Bitcoin and Nvidia hit historic extremes in the same week. Nvidia's chart points back to 2008, but the Fed has changed."
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Token Spend Is “Broadly Accelerating in December,” per Gavin Baker. That’s Great News for Nvidia",
-   "link": "https://www.tikr.com/blog/token-spend-is-broadly-accelerating-in-december-per-gavin-baker-thats-great-news-for-nvidia?ref=yahoofinance&tlnk=yf-261216-3hv72xw7&.tsrc=rss",
-   "published_utc": "2026-12-16T21:06:27Z",
-   "teaser": "Key TakeawaysGavin Baker says early third-party data show token spend “broadly accelerating in December,” and GPU rental prices are still going up. A chip glut would look the opposite, and a glut is the main bear case on Nvidia."
+   "symbol": "AAPL",
+   "title": "Apple Is Up 20% This Year While Nvidia Fell 34%. Is Apple Now the Expensive One?t",
+   "link": "https://www.tikr.com/blog/apple-is-up-25-this-year-while-nvidia-fell-32-is-apple-now-the-expensive-one?ref=yahoofinance&tlnk=yf-261216-7j23mc4h&.tsrc=rss",
+   "published_utc": "2026-12-16T21:07:12Z",
+   "teaser": "Key TakeawaysApple stock is up 20% this year and Nvidia is down 34% after the fall’s AI slump. Apple trades above its 3-year average multiple, while Nvidia sits at the bottom of its range."
   },
   {
    "symbol": "GOOGL",
@@ -130,20 +298,6 @@
    "teaser": "Key TakeawaysSTMicroelectronics shares jumped 10% after a second multiyear, multibillion-dollar deal to supply lasers for Amazon Web Services’ AI data centers. Amazon’s warrants on up to 13."
   },
   {
-   "symbol": "AAPL",
-   "title": "Sandisk Surges 12% Alongside Micron’s Rally on an $8.5 Billion Apple Memory Deal, Even as the Stock Sits 17% Below Where It Was a Month Ago",
-   "link": "https://247wallst.com/investing/2026/12/16/sandisk-surges-12-alongside-microns-rally-on-an-8-5-billion-apple-memory-deal-even-as-the-stock-sits-17-below-where-it-was-a-month-ago/?.tsrc=rss",
-   "published_utc": "2026-12-16T20:56:49Z",
-   "teaser": "Sandisk jumped on news it had no part in, yet the shares still trail where they stood a month ago. The real question is whether falling spot prices will break the contract pricing that bulls are counting on."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "Apple Commits $8.5 Billion to Micron Memory Running Past 2030. The Bear Case Needed Prices to Fall in 2028",
-   "link": "https://www.tikr.com/blog/apple-commits-8-5-billion-to-micron-memory-running-past-2030-the-bear-case-needed-prices-to-fall-in-2028?ref=yahoofinance&tlnk=yf-261216-grrgj84f&.tsrc=rss",
-   "published_utc": "2026-12-16T20:44:30Z",
-   "teaser": "Key TakeawaysMicron rose 8% today after Apple committed about $8. 5 billion to buy US-made Micron memory for its own 5G modems, with production running from 2028 to past 2030."
-  },
-  {
    "symbol": "TSLA",
    "title": "Off-Grid Power System Market Forecast to Grow from $8.06 Billion (2026) to $12.13 Billion by 2032, Profiling Schneider Electric, Tesla, SMA Solar & 21 Other Key Players",
    "link": "https://finance.yahoo.com/energy/articles/off-grid-power-system-market-203800708.html?.tsrc=rss",
@@ -156,20 +310,6 @@
    "link": "https://247wallst.com/investing/2026/12/16/microsoft-was-the-one-stock-retirees-never-worried-about-it-just-fell-23-in-six-weeks/?.tsrc=rss",
    "published_utc": "2026-12-16T20:37:48Z",
    "teaser": "You may own far more Microsoft than you think, spread across funds you assumed kept your risk in check. A quick three-step check shows how much one stock is quietly steering your retirement."
-  },
-  {
-   "symbol": "MU",
-   "title": "Not Micron. Not Sandisk. This Artificial Intelligence (AI) Stock Will Surge 120% in 2027 Thanks to a Major Shortage",
-   "link": "https://www.fool.com/investing/2026/12/16/not-micron-not-sandisk-this-artificial-intelligence-ai-stock-will-surge-120-in-2027-thanks-to-a-major-shortage/?.tsrc=rss",
-   "published_utc": "2026-12-16T20:35:02Z",
-   "teaser": "Seagate has sold out its hard disk drive capacity for 2027 and is poised to benefit from a price surge next year."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "‘Lock In Committed Supply of a Critical Component,’ Says Dan Ives. Micron Just Jumped 8% on an $8.5 Billion Memory Deal With Apple",
-   "link": "https://247wallst.com/investing/2026/12/16/lock-in-committed-supply-of-a-critical-component-says-dan-ives-micron-just-jumped-8-on-an-8-5-billion-memory-deal-with-apple/?.tsrc=rss",
-   "published_utc": "2026-12-16T20:33:26Z",
-   "teaser": "Apple just committed billions to a single Micron factory, yet the chips it covers won't ship until 2028 and skip the memory inside your iPhone. So why did Sandisk and Western Digital outrun Micron on the news?"
   },
   {
    "symbol": "TSLA",
@@ -186,39 +326,11 @@
    "teaser": "Microsoft's CEO says more computing power is not always the answer, yet his company keeps pouring billions into it. Why Nadella's new essay could unsettle the chipmakers and cloud giants that Wall Street is counting on."
   },
   {
-   "symbol": "AAPL",
-   "title": "Dan Ives Says Apple-Micron Deal Shows Multi-Year Supply Management, Not A Near-Term Fix: ‘What We Want To See…’",
-   "link": "https://stocktwits.com/news-articles/markets/equity/dan-ives-says-apple-micron-deal-shows-multi-year-supply-management-not-a-near-term-fix-what-we-want-to-see/cNdGkRORacG?.tsrc=rss",
-   "published_utc": "2026-12-16T19:48:03Z",
-   "teaser": "Ives framed the announcement as “another building block” in the broader Apple story, with the company using its scale to control more of its silicon and supply chain."
-  },
-  {
    "symbol": "MSFT",
    "title": "S&P Tech Is “Supposed to Grow 44%” in Earnings Next Year, per CNBC’s Closing Bell. Can Nvidia, Microsoft Deliver?",
    "link": "https://www.tikr.com/blog/sp-tech-is-supposed-to-grow-44-in-earnings-next-year-per-cnbcs-closing-bell-can-nvidia-microsoft-deliver?ref=yahoofinance&tlnk=yf-261216-qm95qh9j&.tsrc=rss",
    "published_utc": "2026-12-16T19:47:34Z",
    "teaser": "Key TakeawaysThe bottom-up consensus has S&P 500 tech earnings growing 44% next year, a guest on CNBC’s Closing Bell said last week. Most of that growth has to come from Nvidia, whose consensus EPS rises 72% in its fiscal year ending January 2028."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "This might be your last chance to buy a Vision Pro — one of Apple's biggest flops",
-   "link": "https://finance.yahoo.com/technology/article/this-might-be-your-last-chance-to-buy-a-vision-pro--one-of-apples-biggest-flops-194554208.html?.tsrc=rss",
-   "published_utc": "2026-12-16T19:45:54Z",
-   "teaser": "Now, just a year after its release, it looks like Apple's M5 Vision Pro on the way out, too.  Bloomberg found that only three of Apple's 269 US stores offered the M5 headset for online order and pickup, and even those listed February pickup dates. Employees told Bloomberg they expect Apple to sell through its stock. Apple hasn't announced a discontinuation."
-  },
-  {
-   "symbol": "GOOGL",
-   "title": "Musk: AI Builders With No Investment-Grade Rating or Other Income Have “Little Hope.” Alphabet’s Cash Flow Is a Moat",
-   "link": "https://www.tikr.com/blog/musk-ai-builders-with-no-investment-grade-rating-or-other-income-have-little-hope-alphabets-cash-flow-is-a-moat?ref=yahoofinance&tlnk=yf-261216-9f5336p4&.tsrc=rss",
-   "published_utc": "2026-12-16T19:40:57Z",
-   "teaser": "Key TakeawaysSocial Capital CEO Chamath Palihapitiya said on All-In that AI builders other than Meta and Google will “pay massively through their nose” as borrowing costs rise, summing up Elon Musk’s posts on X. Alphabet’s huge operating cash flow keeps its new debt cheap to carry, which puts it on the safe side of the AI debt squeeze."
-  },
-  {
-   "symbol": "AAPL",
-   "title": "Apple Stocks Move Lower as First Houston-Built Mac Minis Ship to Customers",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/apple-stocks-move-lower-first-193959922.html?.tsrc=rss",
-   "published_utc": "2026-12-16T19:39:59Z",
-   "teaser": "Final assembly has begun in Texas under Apple's $600 billion U.S. commitment; the share of output made there is undisclosed."
   },
   {
    "symbol": "AMZN",
@@ -249,32 +361,11 @@
    "teaser": "Tesla took a big step to expand its robotaxi service beyond Texas and Florida. But the California robotaxi permit requires key disclosures."
   },
   {
-   "symbol": "GOOGL",
-   "title": "Google agrees to pay FTC $1 billion, let schools turn off AI mode for students",
-   "link": "https://finance.yahoo.com/markets/stocks/article/google-agrees-to-pay-ftc-1-billion-let-schools-turn-off-ai-mode-for-students-185945130.html?.tsrc=rss",
-   "published_utc": "2026-12-16T18:59:45Z",
-   "teaser": "Google said it will allow schools and parents to turn off AI mode and AI overviews for children's accounts."
-  },
-  {
-   "symbol": "GOOGL",
-   "title": "Consumers Don’t Care About Advertisers’ Silos: Google’s Ravi Viswanathan",
-   "link": "https://www.beet.tv/2026/12/consumers-dont-care-about-advertisers-silos-googles-ravi-viswanathan.html?.tsrc=rss",
-   "published_utc": "2026-12-16T18:59:36Z",
-   "teaser": "RANCHO PALOS VERDES, Calif. – Nobody settles onto the couch after a long day, turns to their spouse and announces, “Tonight, darling, I identify as a connected TV audience.” Yet the advertising industry has built an elaborate organizational structure around distinctions that consumers find about as meaningful as the departmental seating arrangements at an insurance company. For Ravi Viswanathan, strategic partnerships lead at Google, the disconnect between consumer behavior and advertising infrastructure is an opportunity to rethink how streaming publishers"
-  },
-  {
    "symbol": "AMD",
    "title": "Why Advanced Micro Devices Stock Is Up Today",
    "link": "https://www.fool.com/investing/2026/12/16/why-advanced-micro-devices-stock-is-up-today/?.tsrc=rss",
    "published_utc": "2026-12-16T18:55:01Z",
    "teaser": "Beijing said President Donald Trump told Xi Jinping the U.S. is willing to export more chips to China."
-  },
-  {
-   "symbol": "GOOGL",
-   "title": "Alphabet Stocks Move Lower 0.37% as Four States Sue to Pause High-Risk AI Models",
-   "link": "https://finance.yahoo.com/technology/ai/articles/alphabet-stocks-move-lower-0-184712033.html?.tsrc=rss",
-   "published_utc": "2026-12-16T18:47:12Z",
-   "teaser": "Attorneys general from Rhode Island, Kentucky, New Mexico and New Hampshire seek an injunction against Google and eight other developers, without financial penalties."
   },
   {
    "symbol": "META",
@@ -347,20 +438,6 @@
    "teaser": "The gain adds about $34 billion of market value on a statement that names no chip, license or date."
   },
   {
-   "symbol": "META",
-   "title": "Meta Platforms Rises 6% in a Month: Should You Buy or Hold the Stock?",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/meta-platforms-rises-6-month-164700096.html?.tsrc=rss",
-   "published_utc": "2026-12-16T16:47:00Z",
-   "teaser": "META gains 6.3% in a month on strong AI-powered advertising growth, but rising infrastructure spending, weakening cash flow and premium valuation warrant caution."
-  },
-  {
-   "symbol": "META",
-   "title": "Four States Sue Anthropic, Meta, Other AI Firms to Suspend Advanced Model Development",
-   "link": "https://finance.yahoo.com/technology/ai/articles/four-states-sue-anthropic-meta-164424357.html?.tsrc=rss",
-   "published_utc": "2026-12-16T16:44:24Z",
-   "teaser": "Four US states filed a lawsuit Wednesday against major American artificial intelligence companies, i"
-  },
-  {
    "symbol": "TSLA",
    "title": "Tesla Stocks Edge Lower as EU Assisted-Driving Approval Awaits Final Publication",
    "link": "https://finance.yahoo.com/markets/stocks/articles/tesla-stocks-edge-lower-eu-164235056.html?.tsrc=rss",
@@ -373,13 +450,6 @@
    "link": "https://www.fool.com/investing/2026/12/16/broadcom-ceo-hock-tan-just-shared-bad-news-for-nvidia-and-amd-shareholders/?.tsrc=rss",
    "published_utc": "2026-12-16T16:42:01Z",
    "teaser": "The roadmap for Broadcom's AI accelerators could eat into GPU sales growth."
-  },
-  {
-   "symbol": "AMZN",
-   "title": "Cathie Wood Is Trimming Amazon at About Half Its 5-Year Average P/E. Is She Missing Something?",
-   "link": "https://www.tikr.com/blog/cathie-wood-just-sold-8-million-of-amazon?ref=yahoofinance&tlnk=yf-261216-cmr9crm8&.tsrc=rss",
-   "published_utc": "2026-12-16T16:34:32Z",
-   "teaser": "Key TakeawaysCathie Wood’s ARK Invest sold 31,451 Amazon shares from its ARK Innovation ETF on Tuesday, worth about $8 million at the close. The sale is small next to the 1."
   },
   {
    "symbol": "NFLX",
@@ -443,20 +513,6 @@
    "link": "https://www.fool.com/investing/2026/12/16/berkshire-hathaway-stock-hit-record-highs-during-the-ai-selloff-is-it-a-buy-for-2027/?.tsrc=rss",
    "published_utc": "2026-12-16T15:35:02Z",
    "teaser": "Berkshire's cash pile gives its CEO options that most investors, and most companies, don't have."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Tesla Stock Wavers As Elon Musk Endorses Optimus Cleaning Crews For Cybercabs",
-   "link": "https://finance.yahoo.com/m/c0632a02-aefa-360b-9357-7bb8a459f716/tesla-stock-wavers-as-elon.html?.tsrc=rss",
-   "published_utc": "2026-12-16T15:34:51Z",
-   "teaser": "Tesla stock fell about 0.5% on Wednesday, as CEO Elon Musk expounded on his ambition to have Optimus robots service Cybercab robotaxis."
-  },
-  {
-   "symbol": "TSLA",
-   "title": "Musk Says FSD Is “Probably Approved in the UK” by Early March. Tesla’s Software Revenue Could Get a New Market",
-   "link": "https://www.tikr.com/blog/musk-says-fsd-is-probably-approved-in-the-uk-by-early-march-teslas-software-revenue-could-get-a-new-market?ref=yahoofinance&tlnk=yf-261216-8cjchq26&.tsrc=rss",
-   "published_utc": "2026-12-16T15:30:29Z",
-   "teaser": "Key TakeawaysTesla CEO Elon Musk said FSD will “probably” be approved in the UK by late February or early March. He said it the same day EU member states voted to approve it."
   },
   {
    "symbol": "CAT",
@@ -725,13 +781,6 @@
    "teaser": "Netflix (NFLX) closed the most recent trading day at $58.57, moving 1.41% from the previous trading session."
   },
   {
-   "symbol": "BRK/B",
-   "title": "Combs Dishes on Berkshire Hathaway. He Says Munger Ignored Musk and Won.",
-   "link": "https://finance.yahoo.com/m/63e9ffbe-4403-3a15-af08-f51b6e139d20/combs-dishes-on-berkshire.html?.tsrc=rss",
-   "published_utc": "2026-12-15T21:45:00Z",
-   "teaser": "Combs said his first investment at JPMorgan Chase was Anthropic."
-  },
-  {
    "symbol": "SOFI",
    "title": "What Changed BofA’s Mind on SoFi (SOFI)?",
    "link": "https://finance.yahoo.com/markets/stocks/articles/changed-bofa-mind-sofi-sofi-172055900.html?.tsrc=rss",
@@ -828,13 +877,6 @@
    "link": "https://www.fool.com/investing/2026/12/15/sofi-expects-about-48-earnings-growth-in-2027-is-the-stock-a-buy-after-losing-about-half-its-value-in-2026/?.tsrc=rss",
    "published_utc": "2026-12-15T11:42:01Z",
    "teaser": "The stock has been crushed this year, but 2027 could bring change."
-  },
-  {
-   "symbol": "NFLX",
-   "title": "Can Netflix Stock Jump 50%?",
-   "link": "https://www.trefis.com/stock/nflx/articles/634917/can-netflix-stock-jump-50/2026-12-15?.tsrc=rss",
-   "published_utc": "2026-12-15T11:04:55Z",
-   "teaser": "Netflix (NFLX) stock would have to rise about 50% to reach $89. It has made moves that large before, but we think another one would need the whole company to grow faster again. The best candidate to do that is advertising, which is growing quickly but running behind plan. So is the ad business really working."
   },
   {
    "symbol": "UPS",
@@ -947,20 +989,6 @@
    "link": "https://www.trefis.com/stock/ceg/articles/633975/how-much-further-could-constellation-energy-stock-fall/2026-12-11?.tsrc=rss",
    "published_utc": "2026-12-11T11:04:52Z",
    "teaser": "If you own Constellation Energy or have been waiting to buy it, you've watched the stock lose more than a third of its value over the past year, while the S&P 500 rose about 4%. On Thursday, December 10, it closed at its lowest price of that year. That drop is the stock's own rather than part of a broad market sell-off, so a market shock would come on top of it. How far has Constellation fallen when the whole market turned."
-  },
-  {
-   "symbol": "CEG",
-   "title": "Constellation Energy vs. GE Vernova: Which Energy Stock Comes Out Ahead?",
-   "link": "https://www.fool.com/coverage/better-buy/2026/12/10/constellation-energy-vs-ge-vernova-which-energy-stock-comes-out-ahead/?.tsrc=rss",
-   "published_utc": "2026-12-11T00:54:32Z",
-   "teaser": "Constellation's nuclear deals with Microsoft and Meta stand against GE Vernova's turbines and grid gear, which help generate about 25% of the world's electricity."
-  },
-  {
-   "symbol": "LIN",
-   "title": "Linde plc (LIN) Capitalizing on a Supply Chain Trick That Nobody is Talking About",
-   "link": "https://finance.yahoo.com/technology/ai/articles/linde-plc-lin-capitalizing-supply-231259180.html?.tsrc=rss",
-   "published_utc": "2026-12-09T23:12:59Z",
-   "teaser": "We just published the list of the 10 Semiconductor Stocks Benefiting From a Supply Chain Trick Nobody Is Talking About and Linde plc (NASDAQ:LIN) ranked 9th on this list. All investors are aware of the companies designing the fastest AI chips. But not many are looking at the small, often overlooked chokepoint which seems to […]"
   }
  ]
 }
