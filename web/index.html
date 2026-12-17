@@ -37,6 +37,7 @@
 @media (max-width: 560px) { .lots-in th, .lots-in td { padding-right: 10px; } }
 .hold-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; }
 .newsgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 28px; }
+.dayrank { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; font-size: var(--fs-small); color: var(--muted); } .dayrank b { font-weight: 700; color: var(--text); } .dayrank b.up { color: var(--up); } .dayrank b.down { color: var(--down); }
 .news .sym { font: 750 var(--fs-caption) var(--sans); letter-spacing: .06em; color: var(--gold); margin-right: 8px; }
 </style>
 </head>
@@ -88,7 +89,7 @@
 import { projectionStatus, moveHeadline, kindLabel, shortName, isNew, newestQuote, selectNews, fetchJson, ago, topAndBottom,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, arrow, dir, fmtShortDate, fmtYmd, fmtTime, fmtDay, el, sortRows } from './core.js';
 import { esc, sparkline } from './ui.js';
-import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
+import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration, dayRows, rankDays } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
 import { $, sortMenu, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections, history } from './site.js';
 import { summary, BENCH, benchLevels, spyDividends, nextEx, groupOf, hasSectors, sym, ymdLabel, secSwatch, priceChart, SINCE_START } from './club.js';
@@ -122,7 +123,7 @@ function renderHero() {
     <div class="daychip ${dir(S.dayChange)}" style="margin-top:10px"><span class="pill ${dir(S.dayChange)}">${arrow(S.dayChange)} ${fmtSignedUsd(S.dayChange)} · ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b></span></div>
     ${cash === null ? '<div class="sub">Holdings only; cash not reported</div>' : `<div class="split" aria-hidden="true"><i class="h" style="width:${100 * S.total / total}%"></i><i class="c" style="width:${100 * cash / total}%"></i></div>
     <div class="splitlab"><span><b>${fmtUsd(S.total)}</b> holdings · ${fmtWeight(S.total / total)}</span><span><b>${fmtUsd(cash)}</b> cash, reported ${fmtShortDate(Date.parse(P.cash.as_of_utc))}</span></div>`}
-    ${movers()}${miniKv()}`
+    ${movers()}${dayRank()}${miniKv()}`
     : `<div class="lab">${term('twr', 'Return since Sept 22')}</div><div class="big ${dir(X.club)}">${fmtPct(X.club, 1)}</div>
     <div class="sub">Dollar amounts are hidden on this page; values are an ${term('index', 'index')} (Sept 22 = 100)</div>
     <div class="daychip ${dir(S.dayPct)}"><span class="pill ${dir(S.dayPct)}">${arrow(S.dayPct)} ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b></span></div>
@@ -133,6 +134,17 @@ function movers() {
   const { top, bottom } = topAndBottom(rs, 3);   // a short list must not show one holding twice
   const pick = [...top, ...bottom];
   return `<div class="lab" style="margin-top:18px">Biggest moves, ${renderStatus(P).fr.level === 'live' ? 'today' : fmtShortDate(X.tNow)}</div><div class="movers">${pick.map(r => `<a href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}"><b>${sym(r.symbol)}</b><span class="${dir(r.stockDayPct)}">${fmtPct(r.stockDayPct, 1)}</span></a>`).join('')}</div>`;
+}
+// One line: today's rank among every full trading day, and the best and worst days (Performance has the lists).
+function dayRank() {
+  const R = rankDays(dayRows(X.daily), 'ret', 1);
+  if (R.count < 3) return '';
+  const open = renderStatus(P).fr.level === 'live', lv = R.live, b = R.best[0], w = R.worst[0];
+  const nth = n => `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+  const dd = r => ymdLabel(r.date);
+  return `<div class="dayrank">${lv ? `<span>${open ? 'Today so far' : ymdLabel(lv.date)}: <b>${nth(lv.rank)}</b> best of ${R.count} days</span>` : ''}
+    <span>Best day <b class="${dir(b.ret)}">${fmtPct(b.ret, 2)}</b> ${dd(b)} · worst <b class="${dir(w.ret)}">${fmtPct(w.ret, 2)}</b> ${dd(w)}</span>
+    <a href="${link('performance.html')}#bd-sec">Best and worst days →</a></div>`;
 }
 function miniKv() {
   const D = X.daily, dd = D ? drawdown(D.levelTotal) : null;
