@@ -386,6 +386,22 @@ class Tv(BrowserCase):
         self.assertEqual(len(r2.value["titles"]), 3, r2.value)
         self.assertIn("Yahoo Finance", r2.value["credit"])
 
+    def test_news_slide_starts_below_the_stale_price_alarm(self):
+        # The red "Prices are not updating" band is drawn over the top of every slide; on this one it hid the
+        # credit and the first headline. Shown here by hand, so the test does not depend on the market clock.
+        fx = self.news_fixture("news-alarm.json")
+        act = "(async () => { document.getElementById('alarm').hidden = false; await new Promise(r => setTimeout(r, 100)); })()"
+        probe = """(() => { const b = s => document.querySelector(s).getBoundingClientRect();
+          const items = [...document.querySelectorAll('#s-news .nw-item')].filter(n => n.getClientRects().length);
+          return { alarm: b('#alarm').bottom, credit: b('#s-news .nw-credit').top, first: items[0].getBoundingClientRect().top,
+                   last: items.at(-1).getBoundingClientRect().bottom, slides: b('#slides').bottom, shown: items.length }; })()"""
+        r = self.check(f"tv.html?panel=news&news=all&marketnews={fx}&now={self.NEWS_NOW}", size=(1920, 1080), act=act, probe=probe)
+        self.assertClean(r)
+        v = r.value
+        self.assertGreater(v["credit"], v["alarm"], v)
+        self.assertGreater(v["first"], v["alarm"], v)
+        self.assertLessEqual(v["last"], v["slides"] + 1, f"headlines run past the slide area {v}")
+
     def test_news_slide_leaves_the_rotation_when_there_is_nothing_fresh(self):
         with_fed, no_fed = self.news_fixture("news-fed.json"), self.news_fixture("news-nofed.json", fed=False)
         shown = self.check(f"tv.html?marketnews={with_fed}&now={self.NEWS_NOW}", size=(1920, 1080), probe=self.NEWS_PROBE)

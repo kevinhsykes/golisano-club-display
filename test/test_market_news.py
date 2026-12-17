@@ -243,6 +243,12 @@ class TvNewsSlide(unittest.TestCase):
         self.assertIn("No fresh market news", empty)
         self.assertIn("!$(id).dataset.skip", js_function("setSlides"))
 
+    def test_the_stale_price_alarm_does_not_cover_the_headlines(self):
+        # The alarm band sits over the top of the slide area; with it showing, the slide starts below it.
+        self.assertIn(".alarm:not([hidden]) ~ main .s-news { padding-top: 78px; }", TV)
+        self.assertIn(".alarm:not([hidden]) ~ main .nw-item:nth-child(n+6) { display: none; }", TV)
+        self.assertLess(TV.index('id="alarm"'), TV.index('<main id="slides">'), "the alarm must come before the slides")
+
     def test_the_slide_credits_its_sources_and_says_not_advice(self):
         body = js_function("renderNews")
         self.assertIn("Headlines, not advice · via ${esc(sources.join(' and '))}", body)
