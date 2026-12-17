@@ -234,6 +234,10 @@ def daily_block(positions, statement, calendar, divs, snaps=()):
            "filled": [list(x) for x in d["filled"]]}
     out["value"] = [money(x) for x in d["value"]]
     out["flow"] = [money(x) for x in d["flow"]]
+    # SPY's saved close on each point's date (null for the 9:45 AM statement point), so a page can set
+    # the club's day beside the S&P 500's without loading web/data/history (the TV loads only the payload).
+    spy = closes.get("SPY") or {}
+    out["spy"] = [None] + [spy.get(x) for x in d["dates"][1:]]
     return out
 
 

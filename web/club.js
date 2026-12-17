@@ -1,7 +1,7 @@
 // Portfolio-level numbers several pages share: headline returns, the daily series with a live point,
 // benchmark lines, upcoming events and grouping. Built on core.js (TV and web) and analytics.js.
 import { calendarEvents, upcomingEvents, compute, totalGain, sinceStatement, spySinceStatement, sinceTotal, spyTotal, dividendTotals, newestQuote, etParts, fmtShortDate, positionChart, fmtPrice } from './core.js';
-import { dailyFrom } from './analytics.js';
+import { dailyFrom, prevTradingDay } from './analytics.js';
 import { timeChart } from './charts.js';
 import { histories, computeBase, dollarsShown, now } from './site.js';
 
@@ -14,7 +14,10 @@ export function summary(P) {
   const cash = d && P.cash ? Number(P.cash.balance) : null;
   const beta = b.risk?.portfolio_beta ? Number(b.risk.portfolio_beta) : null;
   const tNow = newestQuote(P.quotes.items);
+  const spyQ = P.quotes.items.find(q => q.symbol === 'SPY');
   const daily = dailyFrom(b, { t: tNow, ymd: etParts(new Date(tNow)).ymd, twr: clubPrice, twrTotal: club, value: S.total,
+    usd: d ? S.dayChange : null, spy: spyQ ? Number(spyQ.price) : null, spyPrev: spyQ ? Number(spyQ.previous_close) : null,
+    prevYmd: prevTradingDay(etParts(new Date(tNow)).ymd, b.calendar?.weekday_holidays || []),
     moves: Object.fromEntries(P.quotes.items.map(q => [q.symbol, Number(q.price) / Number(q.previous_close) - 1])),
     index: b.statement?.units_value ? S.total / Number(b.statement.units_value) * 100 : null });
   return { b, d, S, tg, dv, club, clubPrice, spy, spyPrice, cash, beta, tNow, daily };
