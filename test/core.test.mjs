@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
+import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceTotal, spyTotal, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
   raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey,
   monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths,
   webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE, sortRows } from '../web/core.js';
@@ -321,6 +321,25 @@ test('day % does not count money moved from a sale into a same-day buy twice', (
   p.trades = [p.trades[1]]; p.holdings[0].shares = '100';
   const s2 = compute(p);
   assert.equal(s2.dayBase.toFixed(2), (100 * 100 + 5050).toFixed(2));
+});
+
+test('total returns carry dividends to the newest quote and count only SPY payouts for SPY', () => {
+  // Synthetic returns: a 12% total gain at the last point, followed by another 10% gain.
+  const p = full(), last = p.history.at(-1);
+  Object.assign(last, { twr: '0.10', twr_total: '0.12' });
+  p.flows = [];
+  assert.equal(sinceTotal(p, { dollars: true, total: Number(last.value) * 1.1 }).toFixed(6), '0.232000');
+  p.dividends = [{ symbol: 'SPY', per_share: '1' }, { symbol: 'SPY', per_share: '2' }, { symbol: 'AAPL', per_share: '4' }];
+  assert.equal(spyTotal(p), spySinceStatement(p) + 3 / Number(p.history[0].spy));
+  p.quotes.items = p.quotes.items.filter(q => q.symbol !== 'SPY');
+  assert.equal(spyTotal(p), null);
+});
+
+test('without a club total return both lines stay price only, even with per-share dividends', () => {
+  const p = load('portfolio.public.json'), s = compute(p);
+  p.dividends = [{ symbol: 'SPY', per_share: '1' }];
+  assert.equal(sinceTotal(p, s), sinceStatement(p, s));
+  assert.equal(spyTotal(p), spySinceStatement(p));
 });
 
 test('S&P 500 since the statement: SPY price now over its Sept 22 statement price, same in both payloads', () => {

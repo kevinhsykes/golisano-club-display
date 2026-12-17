@@ -138,7 +138,11 @@ class Addresses(unittest.TestCase):
             self.assertTrue(f"SITE/{page.name}" in self.text, f"add SITE/{page.name} to docs/addresses.md")
 
     def test_every_listed_page_exists(self):
+        from test_links import GENERATED  # build.py creates these files on a fresh checkout
         for path in re.findall(r"`SITE/([^`?]+)`", self.text):
+            if path in GENERATED and not (ROOT / "web" / path).exists():
+                self.assertIn(GENERATED[path], (ROOT / "build.py").read_text(encoding="utf-8"))
+                continue
             self.assertTrue((ROOT / "web" / path).exists(), f"docs/addresses.md lists SITE/{path}, which is not in web/")
 
     def test_every_tv_panel_is_listed(self):

@@ -91,7 +91,7 @@ import { esc, sparkline } from './ui.js';
 import { startIndex, rangeStart, rebase, drawdown, linkedContrib, sinceContrib, concentration } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
 import { $, sortMenu, topbar, loadPayload, refresh, renderStatus, footer, link, now, state, segmented, chips, applyLearn, term, palette, sections, history } from './site.js';
-import { summary, BENCH, benchLevels, nextEx, groupOf, hasSectors, sym, ymdLabel, secSwatch, priceChart, SINCE_START } from './club.js';
+import { summary, BENCH, benchLevels, spyDividends, nextEx, groupOf, hasSectors, sym, ymdLabel, secSwatch, priceChart, SINCE_START } from './club.js';
 
 topbar('index.html');
 let P, X, newsDoc = null;
@@ -151,14 +151,15 @@ async function renderPerf() {
   const D = X.daily, d = X.d;
   segmented($('c-range'), [{ v: '1w', label: '1W' }, { v: '1m', label: '1M' }, { v: '3m', label: '3M' }, { v: 'since', label: 'Since Sept 22' }], range, v => { range = v; state.set({ range }); renderPerf(); }, 'Range');
   segmented($('c-mode'), [{ v: 'pct', label: '%' }, { v: 'usd', label: d ? '$' : 'Index' }], mode, v => { mode = v; state.set({ mode }); renderPerf(); }, 'Units');
-  chips($('c-bench'), BENCH.map(x => ({ v: x.id, label: x.short, cls: x.cls, tip: `${x.name}: ${x.note}` })), bench, v => { bench = v; state.set({ bench }); renderPerf(); }, 'Benchmarks');
+  const i0 = D ? startIndex(D.t, rangeStart(range, D.t.at(-1), D.t[0])) : 0;
+  const spyBasis = D && divOn && spyDividends(P, D.dates[i0], D.dates.at(-1)).length ? 'with dividends' : 'price only';
+  chips($('c-bench'), BENCH.map(x => ({ v: x.id, label: x.short, cls: x.cls, tip: `${x.name}: ${x.note}${x.id === 'SPY' ? ', ' + spyBasis : ''}` })), bench, v => { bench = v; state.set({ bench }); renderPerf(); }, 'Benchmarks');
   chips($('c-opts'), [{ v: 'div', label: 'Dividends' }, { v: 'marks', label: 'Trades' }], [divOn && 'div', marks && 'marks'].filter(Boolean), v => {
     divOn = v.includes('div'); marks = v.includes('marks'); state.set({ div: divOn ? '1' : '0', marks: marks ? '1' : '0' }); renderPerf();
   }, 'Options');
   if (!D) { $('perf').innerHTML = '<p class="note">The daily series is not in this build.</p>'; return; }
-  const i0 = startIndex(D.t, rangeStart(range, D.t.at(-1), D.t[0]));
   const lv = divOn ? D.levelTotal : D.level;
-  const levels = await benchLevels(P, D, bench, divOn);
+  const levels = await benchLevels(P, D, bench, divOn, D.dates[i0]);
   const usd = mode === 'usd';
   const baseVal = usd ? (d ? D.value[i0] : (D.index?.[i0] ?? 100 * lv[i0])) : null;
   const toY = l => (usd ? baseVal * l : l - 1);
@@ -168,7 +169,7 @@ async function renderPerf() {
   for (const b of BENCH.filter(x => bench.includes(x.id))) {
     const L = levels[b.id];
     if (!L || !L[i0]) continue;
-    series.push({ id: b.id, name: b.name + (b.id === 'SPY' ? (divOn ? ' (with dividends)' : ' (price)') : ' (price)'), short: b.short, cls: b.cls, dash: true, width: 2,
+    series.push({ id: b.id, name: b.name + (b.id === 'SPY' ? ` (${spyBasis})` : ' (price)'), short: b.short, cls: b.cls, dash: true, width: 2,
       points: D.t.map((t, i) => ({ t, y: L[i] === null ? NaN : toY(L[i] / L[i0]) })).slice(i0) });
   }
   // trade markers on the club line, dividend markers on ex-dates

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "python3 build.py",
+    "pretest": "python3 -c \"import build; build.OUT.exists() or build.main(public=False, out=build.OUT)\"",
     "test": "node --test test/core.test.mjs test/worker.test.mjs test/analytics.test.mjs"
   }
 }

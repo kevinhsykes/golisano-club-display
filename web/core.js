@@ -298,6 +298,24 @@ export function spySinceStatement(payload) {
   return start > 0 && q && Number(q.price) > 0 ? Number(q.price) / start - 1 : null;
 }
 
+// The percent-only payload has per-share dividends but no club total return.
+// Compare both lines on the same basis.
+export const withDivs = b => b.history.at(-1)?.twr_total !== undefined;
+
+// Return since Sept 22 with dividends (history[].twr_total), carried to the newest quote.
+export function sinceTotal(b, S) {
+  const last = b.history.at(-1);
+  const price = sinceStatement(b, S);
+  return !withDivs(b) ? price : (1 + Number(last.twr_total)) / (1 + Number(last.twr)) * (1 + price) - 1;
+}
+
+// SPY since the statement price, plus its dividends per share over the statement price.
+export function spyTotal(b) {
+  const p = spySinceStatement(b);
+  if (p === null || !withDivs(b)) return p;
+  return p + (b.dividends || []).filter(d => d.symbol === 'SPY').reduce((a, d) => a + Number(d.per_share), 0) / Number(b.history[0].spy);
+}
+
 // "If $100 had followed us": the club's time-weighted return and SPY's price return over the same
 // period, as dollars per $100. Works in whole cents so the two values and the gap always agree.
 // Null when either return is unknown. The scale always holds both values: $100 plus and minus a
