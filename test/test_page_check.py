@@ -354,6 +354,54 @@ class Tv(BrowserCase):
         self.assertEqual(r.value[0], r.value[1], "the slide changed within 0.6 s")
         self.assertNotIn("NaN", r.value[2] or "")
 
+    # The "Market news" slide (issue #55): a test headline file and a fixed time, so the real feeds never decide the result.
+    NEWS_NOW = "2030-01-15T15:00:00Z"
+
+    def news_fixture(self, name, fed=True):
+        item = lambda title, link, h, source, topic="fed", label="Fed & rates": {
+            "topic": topic, "label": label, "title": title, "link": f"https://example.test/{link}",
+            "published_utc": f"2030-01-15T{14 - h:02d}:00:00Z", "source": source}
+        items = [item("Treasury yields slip before the jobs report", "y1", 1, "Yahoo Finance", "yields", "Treasury yields"),
+                 item("Oil steadies as supply worries ease", "y2", 2, "Yahoo Finance", "energy", "Oil & energy")]
+        if fed:
+            items += [item("Federal Reserve issues FOMC statement", "f1", 3, "Federal Reserve")]
+        return self.browser.fixture(name, {"schema": "market-news.v1", "checked_at_utc": "2030-01-15T14:30:00Z", "items": items})
+
+    NEWS_PROBE = """(() => { const s = document.getElementById('s-news');
+      return { skip: s.dataset.skip || '', on: s.classList.contains('on'), slides: document.querySelectorAll('#progress i').length,
+               titles: [...s.querySelectorAll('.nw-item .t')].map(t => t.textContent), credit: s.querySelector('.nw-credit')?.textContent || '',
+               text: s.innerText, tape: document.getElementById('tape').textContent }; })()"""
+
+    def test_news_slide_shows_fed_items_only_by_default(self):
+        fx = self.news_fixture("news-mixed.json")
+        r = self.check(f"tv.html?panel=news&marketnews={fx}&now={self.NEWS_NOW}", size=(1920, 1080), probe=self.NEWS_PROBE)
+        self.assertClean(r)
+        v = r.value
+        self.assertTrue(v["on"], v)
+        self.assertEqual(v["titles"], ["Federal Reserve issues FOMC statement"])
+        self.assertEqual(v["credit"], "Headlines, not advice · via Federal Reserve · titles as published")
+        self.assertNotIn("Headlines", v["tape"], "the price tape stays prices only")
+        r2 = self.check(f"tv.html?panel=news&news=all&marketnews={fx}&now={self.NEWS_NOW}", size=(1920, 1080), probe=self.NEWS_PROBE)
+        self.assertClean(r2)
+        self.assertEqual(len(r2.value["titles"]), 3, r2.value)
+        self.assertIn("Yahoo Finance", r2.value["credit"])
+
+    def test_news_slide_leaves_the_rotation_when_there_is_nothing_fresh(self):
+        with_fed, no_fed = self.news_fixture("news-fed.json"), self.news_fixture("news-nofed.json", fed=False)
+        shown = self.check(f"tv.html?marketnews={with_fed}&now={self.NEWS_NOW}", size=(1920, 1080), probe=self.NEWS_PROBE)
+        skipped = self.check(f"tv.html?marketnews={no_fed}&now={self.NEWS_NOW}", size=(1920, 1080), probe=self.NEWS_PROBE)
+        off = self.check(f"tv.html?news=off&marketnews={with_fed}&now={self.NEWS_NOW}", size=(1920, 1080), probe=self.NEWS_PROBE)
+        for r in (shown, skipped, off):
+            self.assertClean(r)
+        self.assertEqual(shown.value["skip"], "")
+        self.assertEqual(skipped.value["skip"], "1")
+        self.assertEqual(off.value["skip"], "1")
+        self.assertEqual(skipped.value["slides"], shown.value["slides"] - 1, "one slide fewer in the progress bar")
+        # Pinned with nothing fresh, it says why instead of showing an empty slide.
+        pinned = self.check(f"tv.html?panel=news&marketnews={no_fed}&now={self.NEWS_NOW}", size=(1920, 1080), probe=self.NEWS_PROBE)
+        self.assertClean(pinned)
+        self.assertIn("No fresh market news", pinned.value["text"])
+
     def test_outlook_slide_draws_without_betas(self):
         # report 4, finding 9: port.beta.value.toFixed threw; the slide stayed blank in the rotation
         p = full_payload()

@@ -338,14 +338,14 @@ export function selectNews(doc, nowMs, { held = null, days = 7, perSymbol = 2, m
   return { items, checked, failed: Array.isArray(doc.symbols_failed) ? doc.symbols_failed.length : 0 };
 }
 
-// Buy/sell tips and listicles stay off the news ticker: the club reports headlines, it makes no calls.
+// Buy/sell tips and listicles stay off the TV's news slide: the club reports headlines, it makes no calls.
 // Mirrors "exclude" in data/source/market-topics.json, which snapshot_market_news.py applies to the market feeds.
 export const TIP_TITLE = /(?<![A-Za-z0-9])((stocks?|shares|ETFs?|funds?) to (buy|sell|own|watch)|buy now|should you (buy|sell)|is it time to (buy|sell)|(buy|sell) (the dip|rating)|top picks?|best (stocks?|ETFs?)|prediction:)(?![A-Za-z0-9])/i;
 
-// The news ticker: headlines about the holdings (news.json, `held` = current holdings from the build) and
+// The TV's news slide (tv.html renderNews): headlines about the holdings (news.json, `held` = current holdings from the build) and
 // market-wide risk headlines (market-news.json, tools/snapshot_market_news.py), newest first, one row per link
 // and per title. Each file is checked on its own: a missing, broken or stale file (last check older than
-// `staleHours`) adds nothing, and null means nothing to show, so the page hides the ticker.
+// `staleHours`) adds nothing, and null means nothing to show, so the TV leaves the slide out.
 // `sources` (a Set of source names, or null for all) keeps only those sources: the TV passes
 // Set(['Federal Reserve']) until the club decides open row O5 (Yahoo headlines on the public TV).
 export function tickerNews(holdingsDoc, marketDoc, nowMs, { held = null, days = 4, perSymbol = 1, maxHoldings = 12, perTopic = 2, maxMarket = 10, staleHours = 72, sources = null } = {}) {
