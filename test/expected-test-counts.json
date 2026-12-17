@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 117,
+  "node": 118,
   "python": 345,
   "why_last_change": "Pitches with consent (D14, #115) raised python by 13 (test/test_build.py Pitches and PitchBuild: consent required and the member's own, nothing else about a member, nested vote and consent fields checked, free text names only consenting presenters; test_decisions D14)."
 }
