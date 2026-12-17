@@ -6,15 +6,22 @@
    "id": "MU-1",
    "symbol": "MU",
    "presenters": [
-    {"name": "Kevin Sykes",
-     "consent": {"given_by": "Kevin Sykes", "date": "2026-12-17",
-                 "source": "Kevin Sykes in chat, Dec 17, 2026: \"I'm fine with saying I pitched MU\""}}
+    {
+     "name": "Kevin Sykes",
+     "consent": {
+      "given_by": "Kevin Sykes",
+      "date": "2026-12-17",
+      "source": "Kevin Sykes in chat, Dec 17, 2026: his name may appear on every pitch he presents (\"Yes, all my pitches\"; first: \"I'm fine with saying I pitched MU\")"
+     }
+    }
    ],
    "pitched_on": null,
    "thesis": null,
    "vote": null,
    "deck_url": null,
-   "trade_ids": ["2026-11-11-buy-MU"],
+   "trade_ids": [
+    "2026-11-11-buy-MU"
+   ],
    "trade_ids_note": "Linked by symbol: the only MU trade on record.",
    "source": "Kevin Sykes (club member) in chat, Dec 17, 2026: he pitched MU (Micron). He gave no pitch date, thesis, vote or deck link; the deck is on the club's Canvas course page, link not recorded yet."
   },
@@ -22,12 +29,22 @@
    "id": "CEG-1",
    "symbol": "CEG",
    "presenters": [
-    {"name": "Kevin Sykes",
-     "consent": {"given_by": "Kevin Sykes", "date": "2026-12-17",
-                 "source": "Kevin Sykes in chat, Dec 17, 2026: agreed to his name on the public site as a pitch presenter (\"I'm fine with saying I pitched MU\")"}},
-    {"name": "Sean Kelley",
-     "consent": {"given_by": "Sean Kelley", "date": "2026-12-17",
-                 "source": "Sean Kelley's consent, relayed by Kevin Sykes in chat, Dec 17, 2026"}}
+    {
+     "name": "Kevin Sykes",
+     "consent": {
+      "given_by": "Kevin Sykes",
+      "date": "2026-12-17",
+      "source": "Kevin Sykes in chat, Dec 17, 2026: his name may appear on every pitch he presents (\"Yes, all my pitches\"; first: \"I'm fine with saying I pitched MU\")"
+     }
+    },
+    {
+     "name": "Sean Kelley",
+     "consent": {
+      "given_by": "Sean Kelley",
+      "date": "2026-12-17",
+      "source": "Sean Kelley's consent, relayed by Kevin Sykes in chat, Dec 17, 2026 (\"Sean Kelley consented\"; Kevin Sykes confirmed it again with Sean Kelley beside him)"
+     }
+    }
    ],
    "pitched_on": null,
    "thesis": null,

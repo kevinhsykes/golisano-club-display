@@ -21,6 +21,7 @@ period (weights to WEIGHT_STEPS, gains to the steps below) and public prices.
 """
 import csv, subprocess, datetime
 import json
+import re
 import os
 import sys
 from decimal import Decimal, ROUND_HALF_UP
@@ -477,6 +478,9 @@ PITCH_KEYS = {"id", "symbol", "presenters", "pitched_on", "side", "thesis", "tar
               "vote", "deck_url", "trade_ids", "trade_ids_note", "source"}
 PRESENTER_KEYS = {"name", "consent"}
 CONSENT_KEYS = {"given_by", "date", "source"}
+# A vote records only the result and the counts, never who voted how.
+VOTE_KEYS = {"result", "for", "against", "abstain", "date"}
+PITCH_TEXT = ("source", "thesis", "side", "trade_ids_note")   # free text published on the site
 
 
 def _iso_day(x):
@@ -495,6 +499,8 @@ def check_pitches(positions, doc, today):
     problems = []
     known = {i["symbol"] for i in positions.get("instruments") or []} | {p["symbol"] for p in positions.get("opening_positions") or []}
     trades = {t.get("id"): t for t in positions.get("transactions") or []}
+    # Company names may appear in free text; any other capitalised full name must be a presenter.
+    companies = {str(i.get("name") or "") for i in positions.get("instruments") or []} - {""}
     seen = set()
     for n, p in enumerate((doc or {}).get("pitches") or []):
         pid = p.get("id") or f"row {n + 1}"
@@ -515,8 +521,41 @@ def check_pitches(positions, doc, today):
                 problems.append(f"pitch {pid}: `{k}` must be YYYY-MM-DD or null")
         if p.get("deck_url") is not None and not str(p["deck_url"]).startswith("https://"):
             problems.append(f"pitch {pid}: `deck_url` must be an https link (the club's Canvas course) or null")
-        if p.get("vote") is not None and not isinstance(p["vote"], dict):
-            problems.append(f"pitch {pid}: `vote` must be an object such as {{\"result\": \"passed\"}} or null")
+        for k in ("id", "symbol", "deck_url", *PITCH_TEXT):
+            if p.get(k) is not None and not isinstance(p[k], str):
+                problems.append(f"pitch {pid}: `{k}` must be text or null")
+        if p.get("target_price") is not None and not isinstance(p["target_price"], (int, float, str)):
+            problems.append(f"pitch {pid}: `target_price` must be a number or null")
+        if not isinstance(p.get("trade_ids", []), list) or not all(isinstance(t, str) for t in p.get("trade_ids") or []):
+            problems.append(f"pitch {pid}: `trade_ids` must be a list of trade ids")
+        v = p.get("vote")
+        if v is not None:
+            if not isinstance(v, dict):
+                problems.append(f"pitch {pid}: `vote` must be an object such as {{\"result\": \"passed\"}} or null")
+            else:
+                if sorted(set(v) - VOTE_KEYS):
+                    problems.append(f"pitch {pid}: vote has {sorted(set(v) - VOTE_KEYS)}; only {sorted(VOTE_KEYS)} "
+                                    "(the result and the counts, never who voted how)")
+                for k in ("for", "against", "abstain"):
+                    if k in v and not (isinstance(v[k], int) and not isinstance(v[k], bool) and v[k] >= 0):
+                        problems.append(f"pitch {pid}: vote `{k}` must be a whole number")
+                if "result" in v and not isinstance(v["result"], str):
+                    problems.append(f"pitch {pid}: vote `result` must be text")
+                if "date" in v and not _iso_day(v["date"]):
+                    problems.append(f"pitch {pid}: vote `date` must be YYYY-MM-DD")
+        # Free text is published on the site, so it may name only this row's consenting presenters (D14),
+        # and carries no email address or long number (a student ID, a phone number).
+        named = {str(w.get("name") or "").strip() for w in p.get("presenters") or [] if isinstance(w, dict)}
+        texts = [(k, p.get(k)) for k in PITCH_TEXT] + [(f"consent of {w.get('name')}", (w.get("consent") or {}).get("source"))
+                                                     for w in p.get("presenters") or [] if isinstance(w, dict) and isinstance(w.get("consent"), dict)]
+        for k, t in texts:
+            if not isinstance(t, str):
+                continue
+            if "@" in t or re.search(r"\d{7,}", t):
+                problems.append(f"pitch {pid}: `{k}` has an email address or a long number; never record those (D14)")
+            for m in re.findall(r"\b[A-Z][a-z]+(?: [A-Z][a-z]+)+\b", t):
+                if not any(m == n or m in n or n in m for n in named | companies):
+                    problems.append(f"pitch {pid}: `{k}` names {m!r}, who is not a presenter of this pitch with consent (D14)")
         for tid in p.get("trade_ids") or []:
             t = trades.get(tid)
             if not t:
@@ -540,6 +579,9 @@ def check_pitches(positions, doc, today):
             if not isinstance(c, dict) or not all(str(c.get(k) or "").strip() for k in CONSENT_KEYS):
                 problems.append(f"pitch {pid}: presenter {label} has no consent record "
                                 "(consent: given_by, date, source); a member is named only with their own consent (D14)")
+                continue
+            if not all(isinstance(c.get(k), str) for k in CONSENT_KEYS):
+                problems.append(f"pitch {pid}: presenter {label} consent fields must be text")
                 continue
             if sorted(set(c) - CONSENT_KEYS):
                 problems.append(f"pitch {pid}: presenter {label} consent has {sorted(set(c) - CONSENT_KEYS)}; "

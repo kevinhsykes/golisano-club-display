@@ -280,7 +280,9 @@ class Pitches(unittest.TestCase):
         return build.check_pitches(self.POSITIONS, doc, self.TODAY)
 
     def test_committed_pitches_pass(self):
-        self.assertEqual(self.check(self.DOC), [])
+        # against the real date, so a consent recorded after Dec 17 still passes
+        today = datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+        self.assertEqual(build.check_pitches(self.POSITIONS, self.DOC, today), [])
         self.assertTrue(all(w["consent"]["given_by"] == w["name"] for p in self.DOC["pitches"] for w in p["presenters"]))
 
     def test_a_well_formed_row_passes(self):
@@ -309,6 +311,22 @@ class Pitches(unittest.TestCase):
             self.assertEqual(len(problems), 1, extra)
             self.assertIn("only `name` and `consent` are allowed", problems[0])
         self.assertIn("unknown fields ['email']", self.check(self.row(email="a@example.edu"))[0])
+
+    def test_nested_fields_are_checked(self):
+        # council (Astra): extra fields inside a vote, or an object as a consent source, used to be published
+        self.assertIn("only", self.check(self.row(vote={"result": "passed", "email": "a@example.edu"}))[0])
+        self.assertIn("whole number", self.check(self.row(vote={"result": "passed", "for": "7 incl. A Member"}))[0])
+        who = {"name": "A Member", "consent": {"given_by": "A Member", "date": "2026-12-17", "source": {"email": "a@example.edu"}}}
+        self.assertIn("must be text", self.check(self.row(presenters=[who]))[0])
+        self.assertEqual(self.check(self.row(vote={"result": "passed", "for": 7, "against": 2, "abstain": 0, "date": "2026-11-10"})), [])
+
+    def test_free_text_names_only_this_rows_presenters(self):
+        # council (Astra): with the presenters removed, the source still named the member
+        problems = self.check(self.row(presenters=[], source="Kevin Sykes in chat: he pitched MU"))
+        self.assertTrue(any("names 'Kevin Sykes'" in x for x in problems), problems)
+        self.assertEqual(self.check(self.row(source="A Member in chat: pitched Micron Technology")), [])
+        self.assertTrue(any("email address" in x for x in self.check(self.row(source="ask a@example.edu"))))
+        self.assertTrue(any("long number" in x for x in self.check(self.row(thesis="student 12345678"))))
 
     def test_unknown_symbol_or_trade_refuses(self):
         self.assertIn("not in positions.json", self.check(self.row(symbol="ZZZZ"))[0])
