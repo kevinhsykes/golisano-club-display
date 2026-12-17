@@ -417,21 +417,27 @@ class Tv(BrowserCase):
         # Mixed sources: every row names its own.
         self.assertEqual(r2.value["marks"], ["Yahoo Finance", "Yahoo Finance", "Federal Reserve"])
 
-    def test_news_slide_starts_below_the_stale_price_alarm(self):
-        # The red "Prices are not updating" band is drawn over the top of every slide; on this one it hid the
-        # credit and the first headline. Shown here by hand, so the test does not depend on the market clock.
-        fx = self.news_fixture("news-alarm.json")
-        act = "(async () => { document.getElementById('alarm').hidden = false; await new Promise(r => setTimeout(r, 100)); })()"
-        probe = """(() => { const b = s => document.querySelector(s).getBoundingClientRect();
-          const items = [...document.querySelectorAll('#s-news .nw-item')].filter(n => n.getClientRects().length);
-          return { alarm: b('#alarm').bottom, credit: b('#s-news .nw-credit').top, first: items[0].getBoundingClientRect().top,
-                   last: items.at(-1).getBoundingClientRect().bottom, slides: b('#slides').bottom, shown: items.length }; })()"""
-        r = self.check(f"tv.html?panel=news&news=all&marketnews={fx}&now={self.NEWS_NOW}", size=(1920, 1080), act=act, probe=probe)
-        self.assertClean(r)
-        v = r.value
-        self.assertGreater(v["credit"], v["alarm"], v)
-        self.assertGreater(v["first"], v["alarm"], v)
-        self.assertLessEqual(v["last"], v["slides"] + 1, f"headlines run past the slide area {v}")
+    def test_stale_prices_turn_the_header_note_red_and_cover_no_slide(self):
+        # Kevin, Dec 17: no red band over the slides. It hid the top of the heat map and the news slide, and the
+        # "Saved prices" pill, the header note and the footer's quote times already say how old the prices are.
+        # At NEWS_NOW (a 2030 market morning) the prices are stale, so the notice is in its alarm state.
+        fx = self.news_fixture("news-stale.json")
+        probe = """(() => { const r = id => document.getElementById(id).getBoundingClientRect(), p = document.getElementById('pricenote'),
+            t = document.getElementById('title'), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          return { band: !!document.getElementById('alarm'), cls: p.className, text: p.textContent, right: Math.round(r('pricenote').right),
+                   cut: p.scrollWidth > p.clientWidth + 1, titleCut: t.scrollWidth > t.clientWidth + 1,
+                   hits: ['title', 'clock'].filter(id => hit(r('pricenote'), r(id))) }; })()"""
+        for panel in ("overview", "trades", "chart", "moves", "news"):
+            r = self.check(f"tv.html?panel={panel}&news=all&marketnews={fx}&now={self.NEWS_NOW}", size=(1920, 1080), probe=probe)
+            self.assertClean(r)
+            v = r.value
+            self.assertFalse(v["band"], f"{panel}: no banner over the slides {v}")
+            self.assertIn("alarm", v["cls"].split(), f"{panel}: the header note shows the alarm {v}")
+            self.assertEqual(v["text"], "Prices are not updating", v)
+            self.assertLessEqual(v["right"], self.STAGE_RIGHT, f"{panel}: note past the edge {v}")
+            self.assertFalse(v["cut"], f"{panel}: note text cut {v}")
+            self.assertFalse(v["titleCut"], f"{panel}: title cut {v}")
+            self.assertEqual(v["hits"], [], f"{panel}: note overlaps {v}")
 
     def test_news_slide_leaves_the_rotation_when_there_is_nothing_fresh(self):
         with_fed, no_fed = self.news_fixture("news-fed.json"), self.news_fixture("news-nofed.json", fed=False)
