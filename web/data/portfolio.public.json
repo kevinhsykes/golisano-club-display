@@ -134,7 +134,7 @@
     332.67,
     327.68,
     326.57,
-    328.855
+    328.44
    ]
   },
   {
@@ -224,7 +224,7 @@
     408.5,
     415.79,
     454.45,
-    501.1
+    500.0
    ]
   },
   {
@@ -314,7 +314,7 @@
     253.28,
     250.87,
     250.29,
-    259.1
+    259.42
    ]
   },
   {
@@ -404,7 +404,7 @@
     561.38,
     554.25,
     558.17,
-    563.435
+    563.87
    ]
   },
   {
@@ -494,7 +494,7 @@
     235.7,
     242.28,
     252.0,
-    266.06
+    265.8525
    ]
   },
   {
@@ -592,7 +592,7 @@
     266.59,
     262.57,
     266.0,
-    279.59
+    279.68
    ]
   },
   {
@@ -682,7 +682,7 @@
     500.69,
     487.88,
     487.91,
-    490.3
+    490.79
    ]
   },
   {
@@ -772,7 +772,7 @@
     659.14,
     657.72,
     677.91,
-    709.3
+    706.41
    ]
   },
   {
@@ -862,7 +862,7 @@
     195.06,
     192.22,
     205.33,
-    217.375
+    216.99
    ]
   },
   {
@@ -952,7 +952,7 @@
     428.19,
     422.28,
     422.29,
-    440.2849
+    439.71
    ]
   },
   {
@@ -1042,7 +1042,7 @@
     59.41,
     58.57,
     59.6,
-    60.34
+    60.425
    ]
   },
   {
@@ -1140,7 +1140,7 @@
     123.62,
     119.22,
     123.28,
-    137.475
+    137.68
    ]
   },
   {
@@ -1230,7 +1230,7 @@
     12.45,
     12.04,
     11.98,
-    12.755
+    12.6551
    ]
   },
   {
@@ -1320,7 +1320,7 @@
     697.43,
     688.57,
     696.15,
-    717.0199
+    716.59
    ]
   },
   {
@@ -1410,7 +1410,7 @@
     362.57,
     366.18,
     363.56,
-    376.805
+    374.21
    ]
   },
   {
@@ -1500,7 +1500,7 @@
     108.59,
     107.17,
     107.69,
-    109.62
+    109.28
    ]
   },
   {
@@ -1597,7 +1597,7 @@
     739.65,
     743.26,
     801.79,
-    836.2165
+    835.25
    ]
   },
   {
@@ -1694,7 +1694,7 @@
     532.2,
     528.5,
     544.63,
-    568.125
+    567.605
    ]
   }
  ],
@@ -1798,184 +1798,184 @@
   }
  ],
  "quotes": {
-  "collected_at_utc": "2026-12-17T18:52:34Z",
+  "collected_at_utc": "2026-12-17T19:17:07Z",
   "items": [
    {
     "symbol": "AAPL",
-    "price": "328.70",
+    "price": "328.46",
     "previous_close": "326.57",
-    "provider_update_at_utc": "2026-12-17T18:52:32Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:05Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AAPL/"
    },
    {
     "symbol": "AMD",
-    "price": "501.28",
+    "price": "500.01",
     "previous_close": "454.45",
-    "provider_update_at_utc": "2026-12-17T18:52:26Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:05Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AMD/"
    },
    {
     "symbol": "AMZN",
-    "price": "259.00",
+    "price": "259.40",
     "previous_close": "250.29",
-    "provider_update_at_utc": "2026-12-17T18:52:33Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:04Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AMZN/"
    },
    {
     "symbol": "BRK/B",
-    "price": "563.04",
+    "price": "563.87",
     "previous_close": "558.17",
-    "provider_update_at_utc": "2026-12-17T18:52:35Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:06Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/BRK-B/"
    },
    {
     "symbol": "CEG",
-    "price": "265.99",
+    "price": "265.86",
     "previous_close": "252.00",
-    "provider_update_at_utc": "2026-12-17T18:52:33Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:01Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/CEG/"
    },
    {
     "symbol": "GOOGL",
-    "price": "279.59",
+    "price": "279.64",
     "previous_close": "266.00",
-    "provider_update_at_utc": "2026-12-17T18:52:34Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:07Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/GOOGL/"
    },
    {
     "symbol": "LIN",
-    "price": "489.91",
+    "price": "490.77",
     "previous_close": "487.91",
-    "provider_update_at_utc": "2026-12-17T18:52:22Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:16:47Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/LIN/"
    },
    {
     "symbol": "META",
-    "price": "709.00",
+    "price": "706.57",
     "previous_close": "677.91",
-    "provider_update_at_utc": "2026-12-17T18:52:25Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:09Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/META/"
    },
    {
     "symbol": "MKSI",
-    "price": "217.28",
+    "price": "217.04",
     "previous_close": "205.33",
-    "provider_update_at_utc": "2026-12-17T18:51:12Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:03Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MKSI/"
    },
    {
     "symbol": "MSFT",
-    "price": "440.28",
+    "price": "439.74",
     "previous_close": "422.29",
-    "provider_update_at_utc": "2026-12-17T18:52:36Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:11Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MSFT/"
    },
    {
     "symbol": "NFLX",
-    "price": "60.30",
+    "price": "60.42",
     "previous_close": "59.60",
-    "provider_update_at_utc": "2026-12-17T18:52:30Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:11Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/NFLX/"
    },
    {
     "symbol": "NVDA",
-    "price": "137.42",
+    "price": "137.87",
     "previous_close": "123.28",
-    "provider_update_at_utc": "2026-12-17T18:52:37Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:04Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/NVDA/"
    },
    {
     "symbol": "SOFI",
-    "price": "12.74",
+    "price": "12.66",
     "previous_close": "11.98",
-    "provider_update_at_utc": "2026-12-17T18:52:36Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:12Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/SOFI/"
    },
    {
     "symbol": "SPY",
-    "price": "716.70",
+    "price": "716.61",
     "previous_close": "696.15",
-    "provider_update_at_utc": "2026-12-17T18:52:35Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:10Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/SPY/"
    },
    {
     "symbol": "TSLA",
-    "price": "376.76",
+    "price": "374.17",
     "previous_close": "363.56",
-    "provider_update_at_utc": "2026-12-17T18:52:28Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:12Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/TSLA/"
    },
    {
     "symbol": "UPS",
-    "price": "109.62",
+    "price": "109.30",
     "previous_close": "107.69",
-    "provider_update_at_utc": "2026-12-17T18:52:37Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:05Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/UPS/"
    },
    {
     "symbol": "MU",
-    "price": "835.96",
+    "price": "835.15",
     "previous_close": "801.79",
-    "provider_update_at_utc": "2026-12-17T18:52:38Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:13Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MU/"
    },
    {
     "symbol": "CAT",
-    "price": "567.99",
+    "price": "567.75",
     "previous_close": "544.63",
-    "provider_update_at_utc": "2026-12-17T18:52:39Z",
-    "retrieved_at_utc": "2026-12-17T18:52:34Z",
+    "provider_update_at_utc": "2026-12-17T19:17:05Z",
+    "retrieved_at_utc": "2026-12-17T19:17:07Z",
     "session": "regular",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/CAT/"
@@ -2537,18 +2537,18 @@
   },
   {
    "date": "2026-12-17",
-   "as_of_utc": "2026-12-17T18:52:39Z",
+   "as_of_utc": "2026-12-17T19:17:13Z",
    "kind": "intraday",
-   "spy": "716.70",
+   "spy": "716.61",
    "note": "Shares held then x saved quotes",
-   "twr": "-0.09665898",
-   "gain": "-0.01638458",
-   "picks_gain": "-0.02355103",
-   "spy_gain": "0.02900215"
+   "twr": "-0.09737954",
+   "gain": "-0.01716917",
+   "picks_gain": "-0.02478399",
+   "spy_gain": "0.02887294"
   }
  ],
  "risk": {
-  "portfolio_beta": "1.3815",
+  "portfolio_beta": "1.3809",
   "method": "cov(r_i, r_m) / var(r_m) on daily simple returns over the past year, market SPY, dates where both have a close; at least 120 returns. Portfolio: market-value weighted, holdings without a beta excluded and the rest re-weighted.",
   "window_start": "2025-12-16",
   "window_end": "2026-12-16",
@@ -2958,9 +2958,9 @@
    "exit_date": "2026-12-09",
    "exit_price": "96.03",
    "estimated": true,
-   "price": "101.28",
+   "price": "101.66",
    "previous_close": "97.84",
-   "provider_update_at_utc": "2026-12-17T18:52:09Z",
+   "provider_update_at_utc": "2026-12-17T19:17:13Z",
    "spark": [
     157.6,
     152.83,
@@ -3027,7 +3027,7 @@
     94.11,
     96.06,
     97.84,
-    101.38
+    101.7099
    ]
   },
   {
@@ -3037,9 +3037,9 @@
    "exit_date": "2026-12-09",
    "exit_price": "79.19",
    "estimated": true,
-   "price": "82.74",
+   "price": "82.98",
    "previous_close": "78.06",
-   "provider_update_at_utc": "2026-12-17T18:52:31Z",
+   "provider_update_at_utc": "2026-12-17T19:17:02Z",
    "spark": [
     123.76,
     132.98,
@@ -3106,7 +3106,7 @@
     75.55,
     74.13,
     78.06,
-    82.955
+    82.98
    ]
   }
  ],
