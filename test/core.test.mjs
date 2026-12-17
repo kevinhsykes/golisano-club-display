@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceTotal, spyTotal, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
+import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceTotal, spyTotal, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, tickerNews, ago, agoShort,
   raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey,
   monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths,
   webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE, sortRows } from '../web/core.js';
@@ -627,6 +627,37 @@ test('headlines: a check older than 3 days, or a broken file, gives null (the pa
   for (const bad of [null, {}, { items: [] }, { checked_at_utc: 'x', items: [] }, { checked_at_utc: '2026-11-12T10:00:00Z' }]) assert.equal(selectNews(bad, now), null);
 });
 
+test('ticker: holdings and market headlines, newest first, deduplicated, stale files and tips left out', () => {
+  const now = Date.parse('2026-12-09T22:00:00Z');
+  const hr = h => new Date(now - h * 3600e3).toISOString();
+  const hold = (symbol, link, h, title = `${symbol} ${link}`) => ({ symbol, title, link: `https://x.test/${link}`, published_utc: hr(h) });
+  const mk = (topic, link, h, title = `${topic} ${link}`, source = 'Yahoo Finance') => ({ topic, label: topic.toUpperCase(), title, link: `https://m.test/${link}`, published_utc: hr(h), source });
+  const holdings = { checked_at_utc: hr(1), items: [hold('NVDA', 'a', 1), hold('NVDA', 'b', 2), hold('MU', 'c', 3), hold('MU', 'tip', 0.5, '3 Stocks to Buy Now: MU'),
+    hold('MU', 'pred', 0.6, 'Prediction: MU Will Be Worth More Than Apple'),
+    hold('SOLD', 's', 1), hold('MU', 'old', 24 * 5)] };
+  const market = { checked_at_utc: hr(1), items: [mk('fed', 'f1', 0.5), mk('fed', 'f2', 1.5), mk('fed', 'f3', 2.5), mk('fed', 'off', 0.2, 'Federal Reserve issues FOMC statement', 'Federal Reserve'),
+    mk('oil', 'o1', 4, 'NVDA a'), { ...mk('oil', 'http', 1), link: 'http://m.test/x' }] };
+  const r = tickerNews(holdings, market, now, { held: new Set(['NVDA', 'MU']) });
+  assert.deepEqual(r.items.map(i => i.link.slice(15)), ['off', 'f1', 'a', 'f2', 'c']);   // 1 per holding, 2 per topic+source, dup title of 'a' dropped
+  assert.deepEqual(r.items.map(i => i.kind), ['market', 'market', 'holding', 'market', 'holding']);
+  assert.equal(r.items[2].tag, 'NVDA');
+  assert.equal(r.items[0].tag, 'FED');
+  assert.deepEqual(r.sources.sort(), ['Federal Reserve', 'Yahoo Finance']);
+  // Either file alone still works; a stale or broken file adds nothing; nothing at all gives null.
+  assert.equal(tickerNews(holdings, null, now, { held: new Set(['NVDA', 'MU']) }).items.length, 2);
+  assert.equal(tickerNews({ ...holdings, checked_at_utc: hr(80) }, market, now).items.every(i => i.kind === 'market'), true);
+  assert.equal(tickerNews(null, { items: 'x' }, now), null);
+  assert.equal(tickerNews({ checked_at_utc: hr(80), items: [] }, { checked_at_utc: hr(1), items: [] }, now), null);
+  // The TV keeps Yahoo off until open row O5 is decided: Fed items only, and no holding headlines.
+  const fedOnly = tickerNews(holdings, market, now, { held: new Set(['NVDA', 'MU']), sources: new Set(['Federal Reserve']) });
+  assert.deepEqual(fedOnly.items.map(i => i.title), ['Federal Reserve issues FOMC statement']);
+  assert.deepEqual(fedOnly.sources, ['Federal Reserve']);
+  // A short tape keeps the Fed's own release even when newer news stories would fill it.
+  const olderFed = { ...market, items: market.items.map(i => (i.source === 'Federal Reserve' ? { ...i, published_utc: hr(3) } : i)) };
+  assert.deepEqual(tickerNews(null, olderFed, now, { maxMarket: 1 }).items.map(i => i.source), ['Federal Reserve']);
+  assert.equal(tickerNews(holdings, { ...market, items: market.items.filter(i => i.source !== 'Federal Reserve') }, now, { sources: new Set(['Federal Reserve']) }), null);
+});
+
 test('ago: relative time in words', () => {
   const now = Date.parse('2026-11-12T14:00:00Z');
   const at2 = ms => ago(now - ms, now);
@@ -636,6 +667,18 @@ test('ago: relative time in words', () => {
   assert.equal(at2(5 * 3600e3), '5 hours ago');
   assert.equal(at2(30 * 3600e3), 'yesterday');
   assert.equal(at2(4 * 86400e3), '4 days ago');
+});
+
+test('agoShort: a headline\'s age in a few letters (TV news slide)', () => {
+  const now = Date.parse('2026-11-12T14:00:00Z');
+  const at = ms => agoShort(now - ms, now);
+  assert.equal(at(10e3), '1m');                 // never "0m"
+  assert.equal(at(-60e3), '1m');                // a clock a little ahead never gives a negative age
+  assert.equal(at(59 * 60e3), '59m');
+  assert.equal(at(60 * 60e3), '1h');
+  assert.equal(at(23.9 * 3600e3), '23h');       // whole hours, rounded down
+  assert.equal(at(24 * 3600e3), '1d');
+  assert.equal(at(4.5 * 86400e3), '4d');
 });
 
 test('selectNews preserves full teaser and renderer appends it as text', async () => {
@@ -1273,4 +1316,23 @@ test('TV end labels stay inside the plot when many series end together (#88)', (
   // one series: the label sits beside its line's end, not moved
   const one = timeChart([series[0]], { w, h, fmt: v => v.toFixed(1), padT, padB, font });
   assert.match(one, /class="endvalue club"/);
+});
+
+// ---------- next up (TV) ----------
+import { upcomingEvents, daysBetween } from '../web/core.js';
+test('next up: events from today through the window, owed pay dates included, oldest first', () => {
+  const P = { calendar_events: { events: [
+    { symbol: 'MU', type: 'earnings', date: '2026-12-17', time: 'after close', confirmed: true },
+    { symbol: 'UPS', type: 'earnings', date: '2027-01-26', confirmed: false },
+    { symbol: 'MSFT', type: 'ex_dividend', date: '2027-02-18', amount: '0.98' },
+    { symbol: 'LIN', type: 'ex_dividend', date: '2027-01-05', amount: '1.60' },
+    { symbol: 'OLD', type: 'earnings', date: '2026-12-16' },
+    { symbol: 'X', type: 'split', date: '2026-12-20' },
+  ] }, dividends: [{ symbol: 'NVDA', pay_date: '2026-12-23', per_share: '0.01', amount: '0.12' }, { symbol: 'LIN', pay_date: '2026-12-17', per_share: '1.5' }] };
+  const ev = upcomingEvents(P, '2026-12-17', 60);
+  assert.deepEqual(ev.map(e => `${e.date} ${e.symbol} ${e.kind}`), ['2026-12-17 LIN pay', '2026-12-17 MU earn', '2026-12-23 NVDA pay', '2027-01-05 LIN ex', '2027-01-26 UPS earn']);
+  assert.equal(upcomingEvents({}, '2026-12-17').length, 0);
+  assert.equal(daysBetween('2026-12-17', '2026-12-17'), 0);
+  assert.equal(daysBetween('2026-12-31', '2027-01-02'), 2);
+  assert.equal(daysBetween('2027-03-13', '2027-03-15'), 2);   // across the DST change
 });

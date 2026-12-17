@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import {
   startIndex, rangeStart, rebase, returnsOf, mean, stdev, annualVol, rollingVol, correlation, betaOf, drawdown,
   closeMaps, alignedReturns, corrMatrix, corrOrder, basketReturns, linkedContrib, whatIf, cone, probBelow, normCdf,
-  incomeByMonth, concentration, monthGrid, monthlyReturns, dailyFrom, DAY,
+  incomeByMonth, concentration, monthGrid, monthlyReturns, dailyFrom, dayRows, rankDays, prevTradingDay, DAY,
 } from '../web/analytics.js';
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
@@ -220,4 +220,61 @@ test('alignedReturns: a window with no close in it is empty, not the whole histo
   assert.deepEqual(r.dates, []);
   assert.deepEqual(r.rets, { A: [], B: [] });
   assert.equal(alignedReturns(maps, ['A', 'B'], '2026-01-01').dates.length, 1);
+});
+
+// ---------- best and worst days ----------
+// A hand-made series: statement (9:45), Sept 22 close, then four full days; a trade on day 4 moves $100 in.
+const daysPayload = () => ({ daily: {
+  dates: ['2026-09-22', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-28'],
+  ts: ['2026-09-22T13:45:00Z', '2026-09-22T20:00:00Z', '2026-09-23T20:00:00Z', '2026-09-24T20:00:00Z', '2026-09-25T20:00:00Z', '2026-09-28T20:00:00Z'],
+  twr: [0, 0.05, 0.05, 0.05, 0.05, 0.05], ret: [0, 0.05, 0.02, -0.01, 0.03, -0.02],
+  value: ['1000', '1050', '1071', '1060.29', '1195.10', '1171.20'], flow: ['0', '0', '0', '0', '100', '0'],
+  spy: [null, 500, 505, 500, 510, 505], contrib: {}, weight: {},
+} });
+
+test('day rows: Sept 22 (statement to close) is left out; dollars take out the money a trade moved; gap is club minus SPY', () => {
+  const rows = dayRows(dailyFrom(daysPayload()));
+  assert.deepEqual(rows.map(r => r.date), ['2026-09-23', '2026-09-24', '2026-09-25', '2026-09-28']);
+  near(rows[0].usd, 21, 1e-6);                 // 1071 - 1050
+  near(rows[2].usd, 1195.10 - 1060.29 - 100, 1e-6);   // the $100 bought with new money is not a gain
+  assert.equal(rows[2].trade, true); assert.equal(rows[0].trade, false);
+  near(rows[0].spy, 0.01); near(rows[0].gap, 0.01);  // 2% club vs 1% SPY
+});
+
+test('rank days: best and worst by each measure, earlier day first on a tie, no padding', () => {
+  const R = rankDays(dayRows(dailyFrom(daysPayload())), 'ret', 10);
+  assert.deepEqual(R.best.map(r => [r.date, r.rank]), [['2026-09-25', 1], ['2026-09-23', 2], ['2026-09-24', 3], ['2026-09-28', 4]]);
+  assert.equal(R.worst[0].date, '2026-09-28'); assert.equal(R.count, 4); assert.equal(R.live, null);
+  const tie = rankDays([{ t: 2, x: 1 }, { t: 1, x: 1 }, { t: 3, x: NaN }], 'x', 10);
+  assert.deepEqual(tie.best.map(r => r.t), [1, 2]); assert.equal(tie.count, 2);
+  assert.equal(rankDays(dayRows(dailyFrom(daysPayload())), 'usd', 2).best.length, 2);
+});
+
+test('rank days: today is ranked with the rest; a live point for a saved day, or after a missed close, is never counted', () => {
+  const live = { t: Date.parse('2026-09-29T17:00:00Z'), ymd: '2026-09-29', twr: (1.05 * 1.04) - 1, usd: 46.8, spy: 510.05, spyPrev: 505 };
+  const R = rankDays(dayRows(dailyFrom(daysPayload(), live)), 'ret', 10);
+  assert.equal(R.live.date, '2026-09-29'); assert.equal(R.live.rank, 1); near(R.live.ret, 0.04, 1e-9); near(R.live.usd, 46.8);
+  near(R.live.spy, 0.01, 1e-9);
+  // same date as the newest saved close: the same day again
+  const again = dayRows(dailyFrom(daysPayload(), { ...live, ymd: '2026-09-28' }));
+  assert.equal(again.some(r => r.live), false);
+  // quotes' previous close is not the newest saved close (a missed build): the live figures span two days
+  const lag = dayRows(dailyFrom(daysPayload(), { ...live, spyPrev: 498 }));
+  assert.equal(lag.some(r => r.live), false);
+});
+
+test('rank days: a missed close is caught by the calendar even when SPY barely moved', () => {
+  // newest saved close is Sept 28 (a Monday); the live day is Sept 30, so Sept 29 is missing. SPY's
+  // previous close matches the saved one, so only the date shows the gap.
+  const live = { t: Date.parse('2026-09-30T17:00:00Z'), ymd: '2026-09-30', twr: 0.06, usd: 10, spy: 506, spyPrev: 505,
+    prevYmd: prevTradingDay('2026-09-30') };
+  assert.equal(dayRows(dailyFrom(daysPayload(), live)).some(r => r.live), false);
+  const ok = { ...live, ymd: '2026-09-29', t: Date.parse('2026-09-29T17:00:00Z'), prevYmd: prevTradingDay('2026-09-29') };
+  assert.equal(dayRows(dailyFrom(daysPayload(), ok)).some(r => r.live), true);
+});
+
+test('previous trading day skips weekends and exchange holidays', () => {
+  assert.equal(prevTradingDay('2026-09-28'), '2026-09-25');                    // Monday -> Friday
+  assert.equal(prevTradingDay('2026-11-27', ['2026-11-26']), '2026-11-25');    // day after Thanksgiving
+  assert.equal(prevTradingDay('2026-12-17'), '2026-12-16');
 });

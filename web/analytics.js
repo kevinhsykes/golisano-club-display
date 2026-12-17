@@ -19,6 +19,7 @@ export function dailyFrom(payload, live = null) {
     contrib: Object.fromEntries(Object.entries(d.contrib || {}).map(([s, v]) => [s, [...v]])),
     divContrib: Object.fromEntries(Object.entries(d.div_contrib || {}).map(([s, v]) => [s, [...v]])),
     weight: d.weight || {},
+    flow: d.flow ? d.flow.map(Number) : null, spy: d.spy ? d.spy.map(x => (x === null ? null : Number(x))) : null,
   };
   if (live && live.t > out.t.at(-1) + 60000 && Number.isFinite(live.twr)) {
     const prev = out.twr.at(-1);
@@ -28,6 +29,11 @@ export function dailyFrom(payload, live = null) {
     out.twrTotal.push(Number.isFinite(live.twrTotal) ? live.twrTotal : (1 + out.twrTotal.at(-1)) * (1 + live.twr) / (1 + prev) - 1);
     if (out.value) out.value.push(live.value ?? null);
     if (out.index) out.index.push(live.index ?? null);
+    if (out.flow) out.flow.push(null);   // the live day's dollars come from the caller (live.usd)
+    if (out.spy) out.spy.push(Number.isFinite(live.spy) ? live.spy : null);
+    out.liveUsd = Number.isFinite(live.usd) ? live.usd : null;
+    out.liveSpyPrev = Number.isFinite(live.spyPrev) ? live.spyPrev : null;
+    out.livePrevYmd = live.prevYmd || null;
     // Each holding's share of the live point, so contribution columns add up to the live return:
     // weight at the last close x the stock's move since then, scaled to the live point's return
     // (cash and rounding make the raw sum differ slightly). Unscaled when that return is ~0.
@@ -45,6 +51,59 @@ export function dailyFrom(payload, live = null) {
   out.level = out.twr.map(x => 1 + x);
   out.levelTotal = out.twrTotal.map(x => 1 + x);
   return out;
+}
+
+// ---------- best and worst days ----------
+// The trading day before `ymd` (YYYY-MM-DD): weekends and the exchange's weekday holidays skipped.
+export function prevTradingDay(ymd, holidays = []) {
+  const off = new Set(holidays), d = new Date(`${ymd}T12:00:00Z`);
+  for (let k = 0; k < 14; k++) {
+    d.setUTCDate(d.getUTCDate() - 1);
+    const y = d.toISOString().slice(0, 10), w = d.getUTCDay();
+    if (w !== 0 && w !== 6 && !off.has(y)) return y;
+  }
+  return null;
+}
+// One row per full trading day: the club's return, its dollar change with money moved by trades taken out
+// (value - previous value - flow), the S&P 500 (SPY price) that day and the gap in points. Point 0 (the
+// 9:45 AM statement) and point 1 (Sept 22, statement to close: not a full day) are left out. A live
+// point whose date is already saved is the same day again, so it is dropped, never counted twice.
+export function dayRows(D) {
+  if (!D) return [];
+  const n = D.dates.length, rows = [];
+  for (let i = 2; i < n; i++) {
+    const live = !!D.live && i === n - 1;
+    if (live && D.dates[i] === D.dates[i - 1]) continue;
+    // The live day must start from the newest saved close: when saved closes lag (a missed build), the
+    // quotes' previous close is not that point, the live figures would span two days, so it is left out.
+    if (live && D.liveSpyPrev && D.spy?.[i - 1] && Math.abs(D.liveSpyPrev / D.spy[i - 1] - 1) > 0.0005) continue;
+    // ...and by the exchange calendar: SPY can close at nearly the same price two days running, so a
+    // missed day is caught by its date too (the trading day before the live one must be the newest saved).
+    if (live && D.livePrevYmd && D.dates[i - 1] !== D.livePrevYmd) continue;
+    const ret = D.ret[i];
+    const usd = !D.value ? null : live ? D.liveUsd ?? null
+      : Number.isFinite(D.value[i]) && Number.isFinite(D.value[i - 1]) ? D.value[i] - D.value[i - 1] - (D.flow?.[i] || 0) : null;
+    const s0 = D.spy?.[i - 1], s1 = D.spy?.[i];
+    const spy = s0 > 0 && s1 > 0 ? s1 / s0 - 1 : null;
+    rows.push({ i, date: D.dates[i], t: D.t[i], live, ret, usd, spy, gap: spy === null ? null : ret - spy, trade: !!D.flow?.[i] });
+  }
+  return rows;
+}
+// The n best and n worst rows by key ('ret', 'usd' or 'gap'), each with its rank (1 = best, or 1 = worst).
+// Rows without the figure are left out. Ties: the earlier day ranks first. A list is not padded and its
+// rows keep their sign: with few up days, a "best" day can be a loss. live: the live row and its rank
+// from the top, so a page can show it even when it is in neither list.
+export function rankDays(rows, key, n = 10) {
+  const ok = rows.filter(r => Number.isFinite(r[key]));
+  const desc = [...ok].sort((a, b) => b[key] - a[key] || a.t - b.t);
+  const asc = [...ok].sort((a, b) => a[key] - b[key] || a.t - b.t);
+  const lv = ok.find(r => r.live);
+  return {
+    count: ok.length,
+    best: desc.slice(0, n).map((r, k) => ({ ...r, rank: k + 1 })),
+    worst: asc.slice(0, n).map((r, k) => ({ ...r, rank: k + 1 })),
+    live: lv ? { ...lv, rank: desc.indexOf(lv) + 1 } : null,
+  };
 }
 
 // The base point of a range: the last point at or before `fromMs` (0 when none or fromMs is null), so the
