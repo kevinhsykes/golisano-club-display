@@ -41,6 +41,24 @@ class BuildGuards(unittest.TestCase):
         r = self.build()
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_daily_spy_is_the_spy_close_on_each_date(self):
+        # web/analytics.js dayRows() sets the club's day beside SPY's from daily.spy: one value per point,
+        # none for the 9:45 AM statement point, and each the SPY close the daily series valued SPY at that
+        # day. Check: SPY's value that day (weight x value) / daily.spy is a whole number of shares. A list
+        # shifted by one day, or a close from another source, gives fractional shares.
+        shutil.copytree(ROOT / "web" / "data" / "history", self.tmp / "web" / "data" / "history")
+        r = self.build()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        d = json.loads((self.tmp / "out.json").read_text())["daily"]
+        self.assertIsNotNone(d)
+        self.assertEqual(len(d["spy"]), len(d["dates"]))
+        self.assertIsNone(d["spy"][0])
+        for i in range(1, len(d["dates"])):
+            px, w, v = d["spy"][i], d["weight"]["SPY"][i], float(d["value"][i])
+            self.assertIsNotNone(px, d["dates"][i])
+            shares = w * v / px
+            self.assertAlmostEqual(shares, round(shares), delta=0.01, msg=f'{d["dates"][i]}: {shares} SPY shares')
+
     def test_saved_snapshot_without_a_held_symbol_is_skipped_not_fatal(self):
         # A snapshot saved after the MU/CAT buy but before they were recorded (no MU/CAT quotes).
         cur = json.loads((self.src / "quotes-current.json").read_text())

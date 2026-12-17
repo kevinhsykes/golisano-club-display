@@ -221,6 +221,20 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 .cal i { position: absolute; border: 3px solid; }
 .cal b { position: absolute; font: 800 26px/1 var(--sans); padding: 2px 6px; background: #000; }
 
+/* ---- best and worst days ---- */
+.s-days { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; column-gap: 56px; row-gap: 10px; }
+.s-days h3 { margin: 0 0 4px; font: 800 28px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.drow { display: grid; grid-template-columns: 44px 1fr 310px 180px; align-items: center; column-gap: 18px; height: 58px; border-bottom: 1px solid var(--line); }
+.drow .n { font: 600 24px var(--sans); color: var(--faint); text-align: right; }
+.drow .dt { font: 700 34px/1 var(--sans); letter-spacing: -.01em; white-space: nowrap; }
+.drow .v { text-align: right; font: 800 38px/1 var(--sans); letter-spacing: -.02em; }
+.drow .o { text-align: right; font: 500 24px/1.15 var(--sans); color: var(--muted); white-space: nowrap; }
+.drow.live { box-shadow: inset 0 0 0 3px var(--amber); border-radius: 10px; }
+.livetag { display: inline-block; margin-left: 12px; padding: 4px 10px; border-radius: 6px; background: var(--amber); color: #1a1200; font: 800 18px/1 var(--sans); letter-spacing: .08em; vertical-align: middle; }
+.s-days .today { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 12px 18px; border: 2px solid var(--amber); border-radius: 12px; font: 600 30px var(--sans); }
+.s-days .today b { font-weight: 800; } .s-days .today span { color: var(--muted); font: 500 24px var(--sans); }
+.s-days .none { font: 500 28px var(--sans); color: var(--muted); padding: 24px 0; }
+
 /* ---- trades ---- */
 .s-trades { display: grid; grid-template-columns: 1fr 600px; gap: 48px; }
 .tl { display: flex; flex-direction: column; }
@@ -368,6 +382,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
       <p>Coloured frames are drawn <b>1% to 8%</b> in from each edge of this screen. <b>Please photograph the whole TV.</b> The smallest number you can see on all four sides tells us how much this TV cuts off its edges, so nothing on the display gets cut off.</p>
       <p style="font-size:26px">Shown for a few days only. Educational display, not investment advice.</p></div></section>
     <section class="slide s-next" id="s-next" data-title="Next up" data-dur="22"></section>
+    <section class="slide s-days" id="s-days" data-title="Our 10 best and worst days" data-dur="24"></section>
     <section class="slide s-heat" id="s-heat" data-title="Today across the portfolio" data-dur="18"></section>
     <section class="slide s-chart card" id="s-chart" data-title="All saved history: Club vs S&amp;P 500" data-dur="20"></section>
     <section class="slide s-months card" id="s-months" data-title="Club vs S&amp;P 500, month by month" data-dur="20"></section>
@@ -382,7 +397,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 <script type="module">
 import {
   fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el,
-  sinceTotal, spyTotal, withDivs, isNew, totalGain, priceNotice, moveHeadline, kindLabel, shortName, swapCheck,
+  sinceStatement, sinceTotal, spyTotal, withDivs, isNew, totalGain, priceNotice, moveHeadline, kindLabel, shortName, swapCheck,
   dividendTotals, projectionStatus, positionNotes, fundedBySales, legSides, topAndBottom, ratingsCount,
   raceData, raceWindow, drawRace, gapText, gapTrend, pointWhen, monthData, drawMonths, monthHeadline, monthLead,
   fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, arrow, dir, fmtTime, fmtDay, fmtShortDate, fmtYmd,
@@ -390,6 +405,7 @@ import {
 } from './core.js';
 import { esc, sparkline, timeChart, flowSvg, treemap, moveColor } from './ui.js';
 import { qrSvg } from './qr.js';
+import { dailyFrom, dayRows, rankDays, prevTradingDay } from './analytics.js';
 
 const params = new URLSearchParams(location.search);
 const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
@@ -533,7 +549,7 @@ function safe(f) { try { f(); } catch (e) { if (params.has('debug')) document.bo
 function render() {
   S = compute(base());
   // One broken slide must not take the others down: each renders on its own.
-  [renderStatus, renderOverview, renderMoves, renderHoldings, renderHeat, renderNext, renderTrades, renderNew, renderChart, renderMonths, renderScore, renderOutlook, renderNews, renderLower].forEach(safe);
+  [renderStatus, renderOverview, renderMoves, renderHoldings, renderHeat, renderNext, renderDays, renderTrades, renderNew, renderChart, renderMonths, renderScore, renderOutlook, renderNews, renderLower].forEach(safe);
   setSlides();
 }
 
@@ -800,6 +816,48 @@ function renderNext() {
     <div class="foot">${earnFrom ? `Earnings dates from ${earnFrom} (the company's date, or "expected" when it is an estimate); ` : ''}${exFrom ? `ex-dividend dates from ${exFrom}; ` : ''}paydays from public dividend records${got ? `; dates checked ${fmtShortDate(Date.parse(got))}` : ''}.</div>`;
 }
 
+// ---------- slide: the club's 10 best and worst days ----------
+// One slide; its ranking changes on each pass through the loop: club return, then points against the
+// S&P 500, then dollars (skipped when amounts are hidden). Today is always shown with its rank.
+let daysPass = -1;
+// The daily series with today's point, as web/club.js summary() builds it (the TV does not load club.js).
+function tvDaily() {
+  const b = base(), tNow = newestQuote(payload.quotes.items);
+  const spyQ = payload.quotes.items.find(q => q.symbol === 'SPY');
+  return dailyFrom(b, { t: tNow, ymd: etParts(new Date(tNow)).ymd, twr: sinceStatement(b, S), twrTotal: sinceTotal(b, S),
+    usd: S.dayChange, spy: spyQ ? Number(spyQ.price) : null, spyPrev: spyQ ? Number(spyQ.previous_close) : null,
+    prevYmd: prevTradingDay(etParts(new Date(tNow)).ymd, b.calendar?.weekday_holidays || []) });
+}
+function renderDays() {
+  const sl = $('s-days');
+  const D = tvDaily();
+  const rows = dayRows(D);
+  if (rows.length < 3) { sl.dataset.skip = '1'; return; }
+  delete sl.dataset.skip;
+  const d = showDollars();
+  const modes = [
+    { key: 'ret', title: 'by club return', fmt: x => fmtPct(x, 2), other: r => `S&P ${fmtPct(r.spy, 2)}` },
+    { key: 'gap', title: 'against the S&P 500', fmt: x => fmtPct(x, 2).replace('%', ' pts'), other: r => `club ${fmtPct(r.ret, 2)} · S&P ${fmtPct(r.spy, 2)}` },
+    ...(d ? [{ key: 'usd', title: 'in dollars', fmt: x => fmtSignedUsd(x), other: r => fmtPct(r.ret, 2) }] : []),
+  ];
+  // ?rank=ret|gap|usd pins one measure (pinned panels and screenshots)
+  const pin = modes.findIndex(x => x.key === params.get('rank'));
+  const m = modes[pin >= 0 ? pin : Math.max(0, daysPass) % modes.length];
+  const R = rankDays(rows, m.key, 10);
+  const open = fr?.level === 'live';
+  const tag = r => (r.live ? `<span class="livetag">${open ? 'SO FAR' : 'LATEST'}</span>` : '');
+  const label = r => fmtShortDate(Date.parse(`${r.date}T16:00:00Z`));
+  const col = (list, cls, title) => `<div><h3 class="${cls}">${title}</h3>${list.length ? list.map(r => `<div class="drow${r.live ? ' live' : ''}">
+    <div class="n">${r.rank}</div><div class="dt">${label(r)}${tag(r)}</div>
+    <div class="o">${m.other(r)}</div><div class="v ${dir(r[m.key])}">${m.fmt(r[m.key])}</div></div>`).join('') : '<div class="none">No days yet.</div>'}</div>`;
+  const lv = R.live, inList = lv && (R.best.some(r => r.live) || R.worst.some(r => r.live));
+  const today = lv && !inList ? `<div class="today"><div><b>${open ? 'Today so far' : `Latest, ${label(lv)}`}</b> <b class="${dir(lv[m.key])}">${m.fmt(lv[m.key])}</b> · ${ordinal(lv.rank)} best of ${R.count} days</div><span>Saved prices, not a live feed</span></div>`
+    : `<div class="today"><div>${R.count} full trading days since Sept 22${lv ? `, ${open ? 'today so far' : 'the latest prices'} included` : ''} · ranked ${m.title}</div><span>Saved prices, not a live feed</span></div>`;
+  sl.dataset.title = `Our 10 best and worst days, ${m.title}`;
+  sl.innerHTML = col(R.best, 'up', 'Best days') + col(R.worst, 'down', 'Worst days') + today;
+}
+const ordinal = n => `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+
 // ---------- slide: trades and what happened next ----------
 function renderTrades() {
   const d = showDollars();
@@ -1049,7 +1107,7 @@ function renderNews() {
 // ---------- rotation ----------
 let SLIDES = [], idx = -1, timer = null;
 function setSlides() {
-  const order = ['s-overview', ...(etParts(now()).ymd <= CAL_UNTIL || CONFIG.panel === 'cal' ? ['s-cal'] : []), 's-next', 's-moves', 's-new', ...holdingPages, 's-heat', 's-news', 's-chart', 's-trades', 's-score', 's-outlook', 's-months'];
+  const order = ['s-overview', ...(etParts(now()).ymd <= CAL_UNTIL || CONFIG.panel === 'cal' ? ['s-cal'] : []), 's-next', 's-moves', 's-new', ...holdingPages, 's-heat', 's-news', 's-days', 's-chart', 's-trades', 's-score', 's-outlook', 's-months'];
   const cur = SLIDES[idx];
   SLIDES = order.filter(id => $(id) && !$(id).dataset.skip);
   const pin = CONFIG.panel ? SLIDES.indexOf(`s-${CONFIG.panel}`) : -1;
@@ -1059,6 +1117,8 @@ function setSlides() {
 function show() {
   document.querySelectorAll('.slide').forEach(n => n.classList.toggle('on', n.id === SLIDES[idx]));
   const cur = $(SLIDES[idx]);
+  // the best-and-worst-days slide ranks by the next measure each time it comes round
+  if (SLIDES[idx] === 's-days' && !CONFIG.panel) { daysPass++; safe(renderDays); }
   $('cal').hidden = !(calOn || SLIDES[idx] === 's-cal');
   if (!$('cal').hidden) calNotice();
   $('title').textContent = cur.dataset.title || '';
