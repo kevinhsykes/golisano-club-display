@@ -395,6 +395,8 @@ class Tv(BrowserCase):
     NEWS_PROBE = """(() => { const s = document.getElementById('s-news');
       return { skip: s.dataset.skip || '', on: s.classList.contains('on'), slides: document.querySelectorAll('#progress i').length,
                titles: [...s.querySelectorAll('.nw-item .t')].map(t => t.textContent), credit: s.querySelector('.nw-credit')?.textContent || '',
+               marks: [...s.querySelectorAll('.nw-item .m small')].map(t => t.textContent),
+               ages: [...s.querySelectorAll('.nw-item .m')].map(m => m.lastChild.textContent),
                text: s.innerText, tape: document.getElementById('tape').textContent }; })()"""
 
     def test_news_slide_shows_fed_items_only_by_default(self):
@@ -404,12 +406,16 @@ class Tv(BrowserCase):
         v = r.value
         self.assertTrue(v["on"], v)
         self.assertEqual(v["titles"], ["Federal Reserve issues FOMC statement"])
-        self.assertEqual(v["credit"], "Headlines, not advice · via Federal Reserve · titles as published")
+        self.assertEqual(v["credit"], "Headlines, not advice · via Federal Reserve")
+        self.assertEqual(v["marks"], [], "one source: named in the credit only")
+        self.assertEqual(v["ages"], ["4h"])   # published 11:00, now 15:00
         self.assertNotIn("Headlines", v["tape"], "the price tape stays prices only")
         r2 = self.check(f"tv.html?panel=news&news=all&marketnews={fx}&now={self.NEWS_NOW}", size=(1920, 1080), probe=self.NEWS_PROBE)
         self.assertClean(r2)
         self.assertEqual(len(r2.value["titles"]), 3, r2.value)
         self.assertIn("Yahoo Finance", r2.value["credit"])
+        # Mixed sources: every row names its own.
+        self.assertEqual(r2.value["marks"], ["Yahoo Finance", "Yahoo Finance", "Federal Reserve"])
 
     def test_news_slide_starts_below_the_stale_price_alarm(self):
         # The red "Prices are not updating" band is drawn over the top of every slide; on this one it hid the

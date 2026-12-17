@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceTotal, spyTotal, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, tickerNews, ago,
+import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceTotal, spyTotal, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, tickerNews, ago, agoShort,
   raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey,
   monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths,
   webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE, sortRows } from '../web/core.js';
@@ -617,6 +617,18 @@ test('ago: relative time in words', () => {
   assert.equal(at2(5 * 3600e3), '5 hours ago');
   assert.equal(at2(30 * 3600e3), 'yesterday');
   assert.equal(at2(4 * 86400e3), '4 days ago');
+});
+
+test('agoShort: a headline\'s age in a few letters (TV news slide)', () => {
+  const now = Date.parse('2026-11-12T14:00:00Z');
+  const at = ms => agoShort(now - ms, now);
+  assert.equal(at(10e3), '1m');                 // never "0m"
+  assert.equal(at(-60e3), '1m');                // a clock a little ahead never gives a negative age
+  assert.equal(at(59 * 60e3), '59m');
+  assert.equal(at(60 * 60e3), '1h');
+  assert.equal(at(23.9 * 3600e3), '23h');       // whole hours, rounded down
+  assert.equal(at(24 * 3600e3), '1d');
+  assert.equal(at(4.5 * 86400e3), '4d');
 });
 
 test('selectNews preserves full teaser and renderer appends it as text', async () => {
