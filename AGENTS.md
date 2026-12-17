@@ -54,6 +54,7 @@ The goal is the best investment club site in the world (decision D1). We usually
 3. Run `npm test` and `python3 -m unittest discover -s test -p 'test_*.py'`. All tests must pass.
 4. For a change to a page, put screenshots in the pull request: a TV page (`tv.html`,
    `board.html`) at 1920x1080 only; a web page at 1440 wide and at phone width (390).
+5. Open it with the `file-pr` skill and comment with `leaving-pr-comments` (`.claude/skills/`).
 
 ## How the club works here
 
