@@ -72,6 +72,35 @@ a:hover { text-decoration-color: currentColor; }
 .notice-line { font-size: var(--fs-small); color: var(--muted); padding: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .notice-line.note { color: var(--amber); }
 .notice-line.note::before { content: "●"; font-size: 10px; }
+/* headline bar (site.js newsBar, issue #55): one line under the notice line. Scrolls on wide screens; hover, keyboard
+   focus or the Pause button stop it. Phones and reduced motion: a still strip that scrolls sideways instead. */
+.newsbar { display: flex; align-items: center; gap: 12px; margin-top: 10px; height: 40px; padding: 0 6px 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: var(--fs-small); overflow: hidden; }
+.nb-lbl { flex: none; font: 650 var(--fs-label) var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+.nb-viewport { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+.nb-track { display: flex; flex: none; width: max-content; animation: nb-scroll var(--nb-dur, 60s) linear infinite; }
+.nb-list { display: flex; align-items: center; flex: none; margin: 0; padding: 0; list-style: none; min-width: 100vw; }   /* a short list still loops without a gap */
+.nb-list li { flex: none; display: inline-flex; align-items: baseline; gap: 8px; padding-right: 36px; }
+.nb-tag { font: 650 var(--fs-tag) var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 5px; background: var(--surface2); color: var(--muted); }
+.nb-list a { color: var(--text); font-weight: 600; text-decoration: none; }
+.nb-list a:hover { text-decoration: underline; }
+.nb-list a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+.nb-src { color: var(--muted); font-size: var(--fs-caption); }
+.nb-btn { flex: none; cursor: pointer; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--line2); background: var(--surface); color: var(--muted); font: 600 var(--fs-caption) var(--sans); }
+.nb-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@keyframes nb-scroll { to { transform: translateX(-50%); } }
+.newsbar.nb-paused .nb-track, .nb-viewport:hover .nb-track, .nb-viewport:focus-within .nb-track { animation-play-state: paused; }
+/* keyboard focus on a headline: stand still and scroll sideways, so the focused link is on screen */
+.nb-viewport:has(:focus-visible) { overflow-x: auto; } .nb-viewport:has(:focus-visible) .nb-track { animation: none; }
+@media (max-width: 640px), (prefers-reduced-motion: reduce) {
+  .nb-viewport { overflow-x: auto; scrollbar-width: none; } .nb-track { animation: none; }
+  .nb-list { min-width: 0; }
+  .nb-list[aria-hidden="true"], .nb-btn { display: none; }
+}
+/* phones: the label on its own line, so the headlines get the whole width */
+@media (max-width: 640px) {
+  .newsbar { flex-wrap: wrap; height: auto; gap: 2px 8px; padding: 6px 10px 4px; }
+  .nb-lbl { flex-basis: 100%; } .nb-viewport { height: 30px; }
+}
 .alarm { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--alarm-bg); color: var(--alarm); border: 1px solid currentColor; font-weight: 600; }
 .alarm[hidden] { display: none; }
 
