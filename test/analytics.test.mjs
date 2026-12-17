@@ -278,3 +278,14 @@ test('previous trading day skips weekends and exchange holidays', () => {
   assert.equal(prevTradingDay('2026-11-27', ['2026-11-26']), '2026-11-25');    // day after Thanksgiving
   assert.equal(prevTradingDay('2026-12-17'), '2026-12-16');
 });
+
+test('a live point for a day already saved is not added (it counted every holding\'s day twice)', () => {
+  const P = { daily: { dates: ['2026-12-16', '2026-12-16', '2026-12-17'], ts: ['2026-12-16T14:45:00Z', '2026-12-16T21:00:00Z', '2026-12-17T21:00:00Z'],
+    twr: [0, 0.01, 0.02], ret: [0, 0.01, 0.0099], contrib: { A: [0, 0.01, 0.0099] }, weight: { A: [1, 1, 1] } } };
+  const sameDay = { t: Date.parse('2026-12-17T21:02:48Z'), ymd: '2026-12-17', twr: 0.02, moves: { A: 0.0099 } };
+  const D = dailyFrom(P, sameDay);
+  assert.equal(D.t.length, 3); assert.equal(D.live, undefined);
+  near(D.contrib.A.reduce((a, b) => a + b, 0), 0.0199, 1e-12);        // not 0.0298
+  const nextDay = { ...sameDay, t: Date.parse('2026-12-18T15:00:00Z'), ymd: '2026-12-18', twr: 0.03 };
+  assert.equal(dailyFrom(P, nextDay).t.length, 4);
+});

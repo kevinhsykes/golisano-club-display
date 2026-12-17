@@ -21,7 +21,10 @@ export function dailyFrom(payload, live = null) {
     weight: d.weight || {},
     flow: d.flow ? d.flow.map(Number) : null, spy: d.spy ? d.spy.map(x => (x === null ? null : Number(x))) : null,
   };
-  if (live && live.t > out.t.at(-1) + 60000 && Number.isFinite(live.twr)) {
+  // A live point only for a day after the newest saved one: quotes a few minutes after a saved close
+  // belong to that saved day, and a second point for it counted every holding's whole day twice
+  // (overview contribution total -5.57 against the -9.4% return, Dec 17 after the close).
+  if (live && live.t > out.t.at(-1) + 60000 && Number.isFinite(live.twr) && !(live.ymd && live.ymd <= out.dates.at(-1))) {
     const prev = out.twr.at(-1);
     out.t.push(live.t); out.dates.push(live.ymd || out.dates.at(-1));
     out.ret.push((1 + live.twr) / (1 + prev) - 1);
