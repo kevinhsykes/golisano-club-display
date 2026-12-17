@@ -191,16 +191,19 @@ python -m venv .venv-cal
 .venv-cal/bin/python tools/renew_calendar.py --through 2036
 ```
 
-`tools/renew_calendar.py` always starts on January 1 of the current year, so the rest of the year
-stays covered, and refuses to write a file that ends sooner than the current one. Then check the
-new years against NYSE's own list (nyse.com, "Holidays & Trading Hours") and run the tests. The
-command reproduces the 2026-2027 file byte for byte with version 4.13.2.
+`tools/renew_calendar.py` keeps the current file's first day, because the club's history since
+Sept 2026 is read against these dates, and refuses to write a file that starts later or ends sooner
+than the current one. A date in the current file that the package does not know (a closure added by
+hand) is kept and listed. Then check the new years against NYSE's own list (nyse.com, "Holidays &
+Trading Hours") and run the tests. With version 4.13.2, `--start 2026-01-01 --through 2027`
+reproduces the original 2026-2027 file byte for byte. `.venv-cal` is in `.gitignore`.
 
 When the range runs out, nothing stops and no banner appears: the market clock in `web/core.js`
 then treats every weekday as a trading day with a 4 PM close. `seenStatus` reads prices that stop
-during those hours as the market having closed (a holiday or an early close), so the pages say
-"Market closed" with the last closing prices. Inside the range, prices that stop during the session
-stay a red alarm. The Worker keeps fetching on those days (`shouldFetch` in `worker/index.js` does
+the way a holiday or an early close stops them as the market having closed: the newest price is the
+previous weekday's close, or it is from the same day at or after 12:45 PM. The pages then say
+"Market closed" with closing prices. Prices that stop in the morning, or that are more than a day
+old, still show the red alarm, and inside the range nothing changes. The Worker keeps fetching on those days (`shouldFetch` in `worker/index.js` does
 not check the range), which costs a few wasted requests and nothing else.
 
 ## Beta

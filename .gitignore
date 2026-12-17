@@ -10,3 +10,5 @@ web/version.json
 # tools/screens.py output
 screens-out/
 page-check-*/
+# tools/renew_calendar.py's Python environment (README, "Yearly")
+.venv*/

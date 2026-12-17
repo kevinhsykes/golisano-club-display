@@ -291,9 +291,9 @@ After a deployment, check `index.html`, `tv.html`, `trades.html`, `screens.html`
 
 `data/source/xnys-calendar.json` states a range from January 1, 2026 through December 31, 2036. Its source is `exchange_calendars 4.13.4 XNYS`. NYSE has announced holidays through 2028; later years follow the package's rules.
 
-`tools/renew_calendar.py` writes the file. It starts on January 1 of the current year and refuses to shorten the range. With version 4.13.2 and the range 2026-2027 it reproduces the earlier file byte for byte. The README, "Yearly", gives the command.
+`tools/renew_calendar.py` writes the file. It keeps the current first day, refuses to start later or end sooner, and keeps dates added by hand that the package lacks. With version 4.13.2 and `--start 2026-01-01 --through 2027` it reproduces the earlier file byte for byte. The README, "Yearly", gives the command.
 
-Outside the range, `marketStatus` treats every weekday as a session with a 4 PM close and sets `calendarKnown` to false. No banner shows. `seenStatus` in `web/core.js` then reads prices that stopped during the session as a closed market: the pages show "Market closed" and closing prices. Inside the range, stopped prices remain an alarm. `shouldFetch` in `worker/index.js` does not check `calendarKnown`, so the Worker keeps fetching on unknown holidays.
+Outside the range, `marketStatus` treats every weekday as a session with a 4 PM close and sets `calendarKnown` to false. No banner shows. `seenStatus` in `web/core.js` then reads prices that stopped like a holiday (the newest price is the previous weekday's close) or an early close (the same day, at or after 12:45 PM) as a closed market: the pages show "Market closed" and closing prices. Other stops, and any stop inside the range, remain an alarm. `shouldFetch` in `worker/index.js` does not check `calendarKnown`, so the Worker keeps fetching on unknown holidays.
 
 ## Dependency inventory
 

@@ -1,7 +1,8 @@
 // Shared shell for the web pages: data loading, the top bar and its page menu, the price notice, theme and learn mode,
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
-import { fetchJson, mergeQuotes, marketStatus, seenStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows } from './core.js';
+import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows } from './core.js';
 import { installCards } from './cards.js';
+import { seenStatus } from './core.js';
 
 export const params = new URLSearchParams(location.search);
 const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);

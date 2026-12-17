@@ -12,13 +12,14 @@ Run (README, "Yearly"):
   .venv-cal/bin/python -m pip install exchange_calendars        (Windows: .venv-cal\\Scripts\\python)
   .venv-cal/bin/python tools/renew_calendar.py --through 2036
 
-The new file always starts on January 1 of the current year (New York), so the rest of this year
-stays covered. It refuses to write a file that ends sooner than the one it replaces.
-Dates after the last year NYSE has announced are worked out from today's rules: a new holiday or a
-one-off closure (for example a national day of mourning) is added to `weekday_holidays` by hand,
-through a pull request (docs/HANDOFF.md).
-The output matches the file's existing format exactly: a renewal with the same version and range
-reproduces the old file byte for byte (checked for 4.13.2 and 4.13.4, 2026-2027).
+The new file keeps the current file's first day (the club's history since Sept 2026 is read against
+these dates), and the script refuses to write a file that starts later or ends sooner than the
+current one. Dates in the current file that the package does not know (a one-off closure added by
+hand, for example a national day of mourning) are kept, and listed.
+Dates after the last year NYSE has announced are worked out from today's rules: check them against
+NYSE's list (nyse.com, "Holidays & Trading Hours").
+The output matches the file's existing format exactly: with version 4.13.2,
+`--start 2026-01-01 --through 2027` reproduces the original 2026-2027 file byte for byte.
 """
 import argparse
 import datetime
@@ -54,21 +55,45 @@ def build_calendar(start, end):
     }
 
 
+def keep_hand_added(old, new):
+    """Copy into `new` every holiday or early close of `old` inside new's range that the package left
+    out. Returns the copied dates, so the person renewing can check them."""
+    lo, hi = new["range"]
+    kept = []
+    for d in old.get("weekday_holidays", []):
+        if lo <= d <= hi and d not in new["weekday_holidays"] and d not in new["early_closes"]:
+            new["weekday_holidays"].append(d)
+            kept.append(d)
+    for d, t in old.get("early_closes", {}).items():
+        if lo <= d <= hi and d not in new["early_closes"] and d not in new["weekday_holidays"]:
+            new["early_closes"][d] = t
+            kept.append(d)
+    new["weekday_holidays"].sort()
+    new["early_closes"] = dict(sorted(new["early_closes"].items()))
+    return sorted(kept)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--through", type=int, required=True, help="last year to cover, for example 2036")
-    ap.add_argument("--start", help="first day, YYYY-MM-DD (default: January 1 of this year, New York)")
+    ap.add_argument("--start", help="first day, YYYY-MM-DD (default: the current file's first day)")
     ap.add_argument("--out", type=pathlib.Path, default=OUT)
     a = ap.parse_args(argv)
-    start = a.start or f"{datetime.datetime.now(ZoneInfo('America/New_York')).year}-01-01"
+    if not 2000 <= a.through <= 2200:
+        sys.exit(f"--through {a.through}: give a four-digit year, for example 2036")
+    old = json.loads(a.out.read_text(encoding="utf-8")) if a.out.exists() else None
+    this_year = f"{datetime.datetime.now(ZoneInfo('America/New_York')).year}-01-01"
+    start = a.start or (old["range"][0] if old else this_year)
     end = f"{a.through}-12-31"
-    if a.out.exists():
-        old_end = json.loads(a.out.read_text(encoding="utf-8"))["range"][1]
-        if end < old_end:
-            sys.exit(f"refusing: the new file would end {end}, before the current one ({old_end})")
-    text = json.dumps(build_calendar(start, end), indent=1) + "\n"
-    a.out.write_text(text, encoding="utf-8", newline="\n")
+    if old and (start > old["range"][0] or end < old["range"][1]):
+        sys.exit(f"refusing: the new file ({start} to {end}) would not cover the current one "
+                 f"({old['range'][0]} to {old['range'][1]})")
+    cal = build_calendar(start, end)
+    kept = keep_hand_added(old, cal) if old else []
+    a.out.write_text(json.dumps(cal, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {a.out} ({start} to {end})")
+    if kept:
+        print("kept from the current file (not in exchange_calendars; check they are still right): " + ", ".join(kept))
 
 
 if __name__ == "__main__":
