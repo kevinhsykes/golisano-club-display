@@ -489,6 +489,68 @@ class Tv(BrowserCase):
         self.assertClean(r)
         self.assertIn("Not in this data", r.value)
         self.assertNotIn("A price is missing", r.value)
+class WebNewsBar(BrowserCase):
+    """The headline bar under the notice line on the web pages (site.js newsBar, issue #55)."""
+
+    NOW = "2030-01-15T15:00:00Z"
+    PROBE = """(() => { const b = document.getElementById('newsbar'); if (!b) return null;
+      const live = [...b.querySelectorAll('.nb-list:not([aria-hidden]) a')], copy = [...b.querySelectorAll('.nb-list[aria-hidden="true"] a')];
+      return { label: b.querySelector('.nb-lbl').textContent, links: live.map(a => [a.textContent, a.getAttribute('href'), a.target]),
+               srcs: [...b.querySelectorAll('.nb-list:not([aria-hidden]) .nb-src')].map(s => s.textContent),
+               copyTab: copy.map(a => a.tabIndex), anim: getComputedStyle(b.querySelector('.nb-track')).animationName,
+               btn: getComputedStyle(b.querySelector('.nb-btn')).display, pageW: document.documentElement.scrollWidth, vw: innerWidth,
+               afterNotice: document.getElementById('notice-line')?.nextElementSibling === b }; })()"""
+
+    def fixture(self, name):
+        item = lambda title, link, h, source: {"topic": "fed", "label": "Fed & rates", "title": title, "link": f"https://example.test/{link}",
+                                              "published_utc": f"2030-01-15T{14 - h:02d}:00:00Z", "source": source}
+        return self.browser.fixture(name, {"schema": "market-news.v1", "checked_at_utc": "2030-01-15T14:30:00Z", "items": [
+            item("Treasury yields slip before the jobs report", "y1", 1, "Yahoo Finance"),
+            item("5 Stocks to Buy Before the Fed Meets", "tip", 1, "Yahoo Finance"),
+            item("Federal Reserve issues FOMC statement", "f1", 3, "Federal Reserve")]})
+
+    def test_wide_screen_scrolls_with_linked_credited_headlines_and_no_tips(self):
+        fx = self.fixture("bar.json")
+        r = self.check(f"index.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), probe=self.PROBE)
+        self.assertClean(r)
+        v = r.value
+        self.assertIsNotNone(v, "no headline bar")
+        self.assertEqual(v["label"], "Headlines, not advice")
+        self.assertEqual(v["links"], [["Treasury yields slip before the jobs report", "https://example.test/y1", "_blank"],
+                                      ["Federal Reserve issues FOMC statement", "https://example.test/f1", "_blank"]])
+        self.assertEqual(v["srcs"], ["Yahoo Finance · 2h", "Federal Reserve · 4h"])   # published 13:00 and 11:00, now 15:00
+        self.assertEqual(v["copyTab"], [-1, -1], "the loop's copy is out of the tab order")
+        self.assertEqual(v["anim"], "nb-scroll")
+        self.assertTrue(v["afterNotice"])
+        self.assertLessEqual(v["pageW"], v["vw"], "the bar must not make the page scroll sideways")
+
+    def test_keyboard_focus_stops_it(self):
+        fx = self.fixture("bar-key.json")
+        act = "(async () => { document.querySelector('#newsbar a').focus(); await new Promise(r => setTimeout(r, 100)); })()"
+        r = self.check(f"index.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), act=act,
+                       probe="[document.activeElement.closest('#newsbar') !== null, getComputedStyle(document.querySelector('#newsbar .nb-track')).animationPlayState, getComputedStyle(document.querySelector('#newsbar .nb-track')).animationName]")
+        self.assertClean(r)
+        self.assertTrue(r.value[0])
+        self.assertTrue(r.value[1] == "paused" or r.value[2] == "none", r.value)
+
+    def test_phone_stands_still_and_fits(self):
+        fx = self.fixture("bar-phone.json")
+        r = self.check(f"index.html?marketnews={fx}&now={self.NOW}", size=(390, 844), probe=self.PROBE)
+        self.assertClean(r)
+        v = r.value
+        self.assertEqual(v["anim"], "none")
+        self.assertEqual(v["btn"], "none")
+        self.assertLessEqual(v["pageW"], v["vw"])
+
+    def test_other_pages_share_it_and_a_missing_file_hides_it(self):
+        fx = self.fixture("bar-trades.json")
+        r = self.check(f"trades.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), probe=self.PROBE)
+        self.assertClean(r)
+        self.assertEqual(len(r.value["links"]), 2)
+        gone = self.check(f"index.html?marketnews=__fixtures/none.json&now={self.NOW}", size=(1440, 900), probe="document.getElementById('newsbar')")
+        self.assertIsNone(gone.value)
+
+
 def center(sel: str, fx: float = 0.5, fy: float = 0.5) -> str:
     """JS: scroll the element into view and give the window point at (fx, fy) of its box."""
     return (f"(() => {{ const n = document.querySelector('{sel}'); n.scrollIntoView({{ block: 'center' }});"

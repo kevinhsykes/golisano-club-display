@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 114,
-  "python": 322,
-  "why_last_change": "Market news slide (#55) on top of best and worst days (#112): test/test_market_news.py and browser checks for the news slide; Node adds tickerNews and agoShort tests."
+  "python": 330,
+  "why_last_change": "Website headline bar (#55): 4 source checks and 4 browser checks for newsBar(), on top of the market news slide."
 }
