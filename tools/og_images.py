@@ -21,6 +21,7 @@ CARDS = {
     "index": ("Our portfolio", "Holdings, return against the S&P 500, trades and dividends, every number explained."),
     "holding": ("One holding, in full", "Price with our trades, lots, analyst targets, beta and dividends."),
     "performance": ("What moved our return", "Each holding's contribution, the benchmarks, and what every trade did."),
+    "day": ("A day in the portfolio", "Any trading day since Sept 22: the market, the club and every holding."),
     "allocation": ("Where the money is", "Weights, industries, sector coverage against the S&P 500 and look-through."),
     "risk": ("How bumpy is the ride", "Beta, drawdown, volatility, correlation and the market's share of every move."),
     "outlook": ("What analysts and beta expect", "Targets against CAPM, a scorecard, and a range of outcomes with its method."),

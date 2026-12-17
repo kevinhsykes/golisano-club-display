@@ -16,6 +16,7 @@ export function dailyFrom(payload, live = null) {
   const out = {
     t: d.ts.map(x => Date.parse(x)), dates: [...d.dates], twr: [...d.twr], twrTotal: [...(d.twr_total || d.twr)],
     ret: [...d.ret], value: d.value ? d.value.map(Number) : null, index: d.index ? [...d.index] : null,
+    flow: d.flow ? d.flow.map(Number) : null,
     contrib: Object.fromEntries(Object.entries(d.contrib || {}).map(([s, v]) => [s, [...v]])),
     divContrib: Object.fromEntries(Object.entries(d.div_contrib || {}).map(([s, v]) => [s, [...v]])),
     weight: d.weight || {},
@@ -27,6 +28,7 @@ export function dailyFrom(payload, live = null) {
     out.twr.push(live.twr);
     out.twrTotal.push(Number.isFinite(live.twrTotal) ? live.twrTotal : (1 + out.twrTotal.at(-1)) * (1 + live.twr) / (1 + prev) - 1);
     if (out.value) out.value.push(live.value ?? null);
+    if (out.flow) out.flow.push(0);
     if (out.index) out.index.push(live.index ?? null);
     // Each holding's share of the live point, so contribution columns add up to the live return:
     // weight at the last close x the stock's move since then, scaled to the live point's return
@@ -320,4 +322,131 @@ export function corrClusters(M, threshold = 0.5) {
     return n ? s / n : null;
   };
   return groups.map(g => ({ members: [...g].sort((a, b) => a - b), avg: inner(g) })).sort((a, b) => b.members.length - a.members.length || (b.avg ?? 0) - (a.avg ?? 0));
+}
+
+// ---------- one day (day.html) ----------
+// The daily series' point 0 is the statement (9:45 AM ET, Sept 22) and point 1 the Sept 22 close, so both
+// carry the date 2026-09-22. A day is a point i >= 1: its move runs from point i-1 to point i, and day 1
+// (Sept 22) runs from the statement to that close. The index of the day for `ymd`: the last point with that
+// date, never 0; for a date with no point (a weekend, a holiday, a typo), the last day before it, else day 1.
+export function dayIndex(dates, ymd) {
+  if (!Array.isArray(dates) || dates.length < 2) return -1;
+  let best = -1;
+  for (let i = 1; i < dates.length; i++) if (dates[i] <= ymd) best = i;
+  return best === -1 ? 1 : best;
+}
+// The days of the series, oldest first: one index per date (the last point of a date), never point 0.
+export function dayIndices(dates) {
+  const out = [];
+  for (let i = 1; i < (dates?.length || 0); i++) if (dates[i + 1] !== dates[i]) out.push(i);
+  return out;
+}
+
+// One day, holding by holding. D: dailyFrom(); i: a day (dayIndex). closes: Map(sym -> Map(date -> close))
+// from closeMaps(), for each holding's own move that day; without a close (or on Sept 22, which starts at
+// the statement's market values) the move is contribution / weight at the start of the day, which is the
+// same number for a holding with no trade that day.
+//   contrib: price contribution (pts of the club's return; the rows add up to D.ret[i] exactly)
+//   div: dividend contribution on an ex-date; total = contrib + div
+//   w0, w1: weight at the start (previous close or the statement) and at the end of the day
+//   dollars: total x the money at work that morning (previous value + money a trade moved in), full payload only
+// Rows held at either end of the day, or with any contribution; biggest contribution first.
+export function dayBreakdown(D, i, closes = null) {
+  if (!D || !(i >= 1) || i >= D.ret.length) return null;
+  const base = D.value ? (Number(D.value[i - 1]) || 0) + (D.flow ? Number(D.flow[i]) || 0 : 0) : null;
+  const syms = new Set([...Object.keys(D.contrib || {}), ...Object.keys(D.divContrib || {})]);
+  const rows = [];
+  for (const s of syms) {
+    const c = Number(D.contrib?.[s]?.[i]) || 0, dv = Number(D.divContrib?.[s]?.[i]) || 0;
+    const w0 = Number(D.weight?.[s]?.[i - 1]) || 0, w1 = Number(D.weight?.[s]?.[i]) || 0;
+    if (!w0 && !w1 && !c && !dv) continue;
+    let move = null;
+    const m = closes?.get?.(s), a = D.dates[i - 1], b = D.dates[i];
+    if (i > 1 && m && m.get(a) > 0 && m.get(b) > 0) move = m.get(b) / m.get(a) - 1;
+    else if (w0 > 0) move = c / w0;
+    rows.push({ symbol: s, contrib: c, div: dv, total: c + dv, w0, w1, move, dollars: base === null ? null : (c + dv) * base });
+  }
+  rows.sort((x, y) => y.total - x.total || x.symbol.localeCompare(y.symbol));
+  const ret = Number(D.ret[i]) || 0, div = rows.reduce((a, r) => a + r.div, 0);
+  return { i, date: D.dates[i], ret, div, total: ret + div, base, dollars: base === null ? null : (ret + div) * base,
+    valueEnd: base === null ? null : base * (1 + ret), rows };
+}
+
+// Up, down and flat counts of the holdings held at the start of the day (by their own move).
+export function breadth(rows, eps = 5e-5) {
+  const held = rows.filter(r => r.w0 > 0 && Number.isFinite(r.move));
+  return { up: held.filter(r => r.move > eps).length, down: held.filter(r => r.move < -eps).length,
+    flat: held.filter(r => Math.abs(r.move) <= eps).length, n: held.length };
+}
+
+// Rows summed by a key (sector, super sector): [{ key, value, w0, n, symbols }], biggest value first.
+export function groupRows(rows, keyOf, valueOf = r => r.total) {
+  const m = new Map();
+  for (const r of rows) {
+    const k = keyOf(r);
+    const g = m.get(k) || { key: k, value: 0, w0: 0, n: 0, symbols: [] };
+    g.value += valueOf(r); g.w0 += r.w0 || 0; g.n++; g.symbols.push(r.symbol);
+    m.set(k, g);
+  }
+  return [...m.values()].sort((a, b) => b.value - a.value || String(a.key).localeCompare(String(b.key)));
+}
+
+// Where day i ranks among the given days by value (1 = the highest): { rank, of, fromTop, fromBottom }.
+// Ties share the better rank.
+export function rankAmong(values, days, i) {
+  const v = values[i];
+  if (!Number.isFinite(v) || !days.includes(i)) return null;
+  const higher = days.filter(k => values[k] > v).length, lower = days.filter(k => values[k] < v).length;
+  return { rank: higher + 1, of: days.length, fromTop: higher + 1, fromBottom: lower + 1 };
+}
+export const ordinal = n => {
+  const k = Math.abs(n) % 100, e = k >= 11 && k <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[k % 10] || 'th');
+  return `${n}${e}`;
+};
+
+// How many days in a row, ending with day i, `test(k)` held (scanning back through `days`, oldest first).
+export function streak(days, i, test) {
+  let n = 0;
+  for (let p = days.indexOf(i); p >= 0 && test(days[p]); p--) n++;
+  return n;
+}
+
+// Day returns of a level series on each day of the daily series: lv[i] / lv[i-1] - 1 (null when missing).
+export const dayReturns = lv => lv.map((x, i) => (i && x > 0 && lv[i - 1] > 0 ? x / lv[i - 1] - 1 : null));
+
+// The trading days in calendar weeks, Monday to Friday, for a heat calendar: [{ monday, days: [ymd x 5] }].
+// Every weekday from the week of the first date to the week of the last is listed; the page colours the
+// ones it has data for and greys holidays.
+export function weekRows(firstYmd, lastYmd) {
+  if (!firstYmd || !lastYmd || lastYmd < firstYmd) return [];
+  const day = ymd => new Date(`${ymd}T12:00:00Z`);
+  const iso = d => d.toISOString().slice(0, 10);
+  const start = day(firstYmd); start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  const out = [];
+  for (const d = start; iso(d) <= lastYmd; d.setUTCDate(d.getUTCDate() + 7)) {
+    const days = [0, 1, 2, 3, 4].map(k => { const x = new Date(d); x.setUTCDate(x.getUTCDate() + k); return iso(x); });
+    out.push({ monday: days[0], days });
+  }
+  return out;
+}
+
+// The public payload has no daily series: the club's day moves come from its saved closing snapshots
+// (history[], kind 'close', the last one of each date), chained from the statement. Approximate: a snapshot
+// is a few minutes after the bell, not the official close. A day counts only when the point before it is the
+// close of the trading day before (tradingDays: sorted dates, e.g. SPY's closes) or the statement that same
+// morning; otherwise its return is null (a gap in the saved snapshots). Returns { dates, t, twr, ret }.
+export function dailyFromHistory(history, tradingDays = null) {
+  const pts = [];
+  for (const h of history || []) {
+    if (h.kind !== 'statement' && h.kind !== 'close') continue;
+    const p = { date: h.date, t: Date.parse(h.as_of_utc), twr: Number(h.twr), kind: h.kind };
+    if (!Number.isFinite(p.twr)) continue;
+    if (h.kind === 'close' && pts.at(-1)?.kind === 'close' && pts.at(-1).date === h.date) pts[pts.length - 1] = p;
+    else pts.push(p);
+  }
+  if (pts.length < 2) return null;
+  const prevDay = ymd => { let b = null; for (const d of tradingDays || []) { if (d < ymd) b = d; else break; } return b; };
+  const ok = k => !tradingDays || (pts[k - 1].kind === 'statement' ? pts[k - 1].date === pts[k].date : pts[k - 1].date === prevDay(pts[k].date));
+  return { dates: pts.map(p => p.date), t: pts.map(p => p.t), twr: pts.map(p => p.twr),
+    ret: pts.map((p, k) => (k ? (ok(k) ? (1 + p.twr) / (1 + pts[k - 1].twr) - 1 : null) : 0)), approx: true };
 }

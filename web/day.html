@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A day in the portfolio · Investment Club</title>
+<meta property="og:title" content="A day in the Investment Club's portfolio">
+<meta property="og:description" content="Any trading day since Sept 22, 2026: the club against the S&P 500, what each holding did, sectors, trades and dividends.">
+<meta property="og:image" content="og/day.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<style>
+/* One trading day: day.html?d=YYYY-MM-DD (default: the newest day). */
+.dayhead { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+.dayhead h1 { margin: 6px 0 0; font: 750 var(--fs-title)/1.1 var(--sans); letter-spacing: -.028em; text-wrap: balance; }
+.dayhead p { margin: 6px 0 0; color: var(--muted); max-width: 720px; }
+.daynav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.daynav .navb { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--surface); font: 600 var(--fs-small) var(--sans); color: var(--text); white-space: nowrap; }
+.daynav .navb:hover { background: var(--surface2); }
+.daynav .navb[aria-disabled="true"] { opacity: .4; cursor: default; }
+.daynav .navb:focus-visible, .daynav input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.daynav input[type="date"] { font: 600 var(--fs-small) var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; padding: 6px 10px; color-scheme: inherit; }
+.daynav kbd { font: 600 var(--fs-caption) var(--sans); color: var(--muted); }
+
+/* the strip of every day: a picker that also shows each day's colour */
+.strip { margin-top: 18px; display: flex; gap: 3px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.strip a { flex: none; scroll-snap-align: center; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; border-radius: 8px; padding: 4px 0 5px; }
+.strip a .m { font: 650 var(--fs-tag) var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); height: 12px; }
+.strip a .c { width: 26px; height: 26px; border-radius: 6px; background: var(--hc); display: grid; place-items: center; font: 650 var(--fs-caption) var(--sans); color: var(--text); }
+.strip a:hover .c { box-shadow: 0 0 0 2px var(--line2); }
+.strip a[aria-current="date"] .c { box-shadow: 0 0 0 2.5px var(--text); }
+.strip a[aria-current="date"] { background: var(--surface2); }
+.strip a.live .c { outline: 1.5px dashed var(--muted); outline-offset: -3px; }
+
+/* the headline: club against the S&P 500 */
+.vs { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); }
+.vs > div { padding: 22px 24px; border-left: 1px solid var(--line); min-width: 0; }
+.vs > div:first-child { border-left: 0; }
+.vs .who { display: flex; align-items: center; gap: 8px; }
+.vs .who i { width: 14px; border-top: 3px solid var(--c); display: inline-block; }
+.vs .who i.dash { border-top-style: dotted; }
+.vs .s { font-size: var(--fs-small); color: var(--muted); margin-top: 8px; line-height: 1.45; }
+.vs .s b { color: var(--text); font-weight: 650; }
+.verdictbar { padding: 14px 24px; border-top: 1px solid var(--line); font: 650 var(--fs-lead)/1.45 var(--sans); }
+.verdictbar .tag { display: inline-block; margin-right: 8px; }
+@media (max-width: 760px) { .vs { grid-template-columns: 1fr; } .vs > div { border-left: 0; border-top: 1px solid var(--line); padding: 18px 16px; } .vs > div:first-child { border-top: 0; } .verdictbar { padding: 14px 16px; } }
+.kpis .v small { font: 600 var(--fs-small) var(--sans); color: var(--muted); letter-spacing: 0; }
+@media (max-width: 640px) { .kpis { grid-template-columns: 1fr 1fr; } .kpis > div { border-left: 0; border-top: 1px solid var(--line); } .kpis > div:nth-child(-n+2) { border-top: 0; } .kpis > div:nth-child(even) { border-left: 1px solid var(--line); } }
+
+/* gainers and losers */
+.movers { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin-top: 12px; }
+.movers h4 { margin: 0 0 4px; font: 650 var(--fs-label) var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.movers ol { list-style: none; margin: 0; padding: 0; }
+.movers li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.movers li a { font-weight: 720; text-decoration: none; justify-self: start; text-align: left; }
+.movers li .nm { color: var(--muted); font-size: var(--fs-small); grid-column: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.movers li .mv { font-weight: 700; text-align: right; }
+.movers li .pt { font-size: var(--fs-small); color: var(--muted); text-align: right; }
+@media (max-width: 420px) { .movers { grid-template-columns: 1fr; } }
+
+/* what else happened */
+.evlist { list-style: none; margin: 12px 0 0; padding: 0; }
+.evlist li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.evlist li:last-child { border-bottom: 0; }
+.evlist .k { font: 700 var(--fs-tag)/1.9 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.evlist .k.buy { color: var(--up); } .evlist .k.sell { color: var(--down); } .evlist .k.div { color: var(--gold); } .evlist .k.earn { color: var(--s-iwm); }
+.evlist .src { font-size: var(--fs-caption); color: var(--faint); }
+.news a { font-weight: 600; }
+
+/* heat calendar: weeks across, Monday to Friday down */
+.heatcal { display: grid; grid-template-rows: auto repeat(5, var(--hs)); grid-auto-flow: column; grid-auto-columns: var(--hs); gap: 4px; --hs: 30px; overflow-x: auto; padding: 4px 2px 8px; }
+@media (max-width: 640px) { .heatcal { --hs: 22px; gap: 3px; } }
+@media (min-width: 1280px) { .heatcal { --hs: 40px; gap: 5px; } .heatcal .hd { font-size: var(--fs-caption); } }
+.heatcal .mo { font: 650 var(--fs-tag)/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; align-self: end; padding-bottom: 3px; }
+.heatcal .hd { border-radius: 5px; background: var(--hc, transparent); display: grid; place-items: center; font: 600 var(--fs-tag) var(--sans); color: var(--text); text-decoration: none; }
+.heatcal a.hd:hover { box-shadow: 0 0 0 2px var(--line2); }
+.heatcal .hd[aria-current="date"] { box-shadow: 0 0 0 2.5px var(--text); }
+.heatcal .hd.none { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--faint); }
+.heatcal .hd.off { background: transparent; }
+.heatcal .hd.live { outline: 1.5px dashed var(--muted); outline-offset: -3px; }
+.heatkey { display: flex; align-items: center; gap: 6px; font-size: var(--fs-caption); color: var(--muted); margin-top: 6px; flex-wrap: wrap; }
+.heatkey i { width: 18px; height: 12px; border-radius: 3px; display: inline-block; background: var(--hc); }
+.heatkey i.none { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.rankl { list-style: none; margin: 8px 0 0; padding: 0; counter-reset: r; }
+.rankl li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 86px; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); counter-increment: r; }
+.rankl li::before { content: counter(r); color: var(--faint); font-size: var(--fs-small); }
+.rankl li[aria-current] a { font-weight: 750; }
+.rankl li .sp { font-size: var(--fs-small); color: var(--muted); text-align: right; }
+.two { display: grid; grid-template-columns: 1fr; gap: 18px; }
+@media (min-width: 700px) and (max-width: 1279.98px) { .two { grid-template-columns: 1fr 1fr; gap: 0 24px; } }
+.rankl li a { white-space: nowrap; }
+/* sector parts: name, a diverging bar around zero, the points */
+.secbars .sb { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(70px, 1fr) 54px; gap: 10px; align-items: center; padding: 5px 0; font-size: var(--fs-small); }
+.secbars .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.secbars .track { position: relative; height: 12px; border-radius: 3px; background: var(--surface2); }
+.secbars .track i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.secbars .track i.pos { background: var(--up); } .secbars .track i.neg { background: var(--down); }
+.secbars .track .z { position: absolute; top: -3px; bottom: -3px; width: 1.5px; background: var(--line2); }
+.secbars b { text-align: right; font-weight: 700; }
+.ichart .mk.note { fill: var(--text); }
+.scat .sdot.pick { --c: var(--gold); } .scat .sdot.pick .dot { stroke: var(--text); stroke-width: 2; }
+.daytbl td.sec { text-align: left; color: var(--muted); max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+.daytbl tr.sold td:first-child .tick::after { content: " sold since"; font: 600 var(--fs-tag) var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.empty { padding: 26px 24px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="notice-line" id="notice-line"></div>
+  <div class="alarm" id="alarm" role="alert" hidden></div>
+  <div class="dayhead">
+    <div><div class="kicker">A day in the portfolio</div><h1 id="title">Loading the day…</h1>
+      <p id="lede">How the club did against the S&amp;P 500, and what each holding added or took away.</p></div>
+    <div class="daynav" id="daynav"></div>
+  </div>
+  <nav class="strip" id="strip" aria-label="Every saved trading day"></nav>
+
+  <section style="margin-top:14px"><div class="card" id="vs"></div></section>
+  <section style="margin-top:16px"><div class="card kpis" id="kpis" style="margin-top:0"></div></section>
+
+  <div class="w21">
+    <div class="card pad"><div class="head"><h3 id="bars-title">Who moved the club</h3><span class="chart-hint">click a bar for the holding</span></div><div id="bars" style="margin-top:12px"></div>
+      <div class="seclegend" id="bars-legend"></div>
+      <p class="note method" data-label="How to read it">Each bar is a holding's <span data-learn="contrib">contribution</span>: its weight at the start of the day × its own move, in percentage points of the club's return. The bars add up to the club's return that day, dividends included. The number beside the name is the stock's own move. The square is its sector's colour.</p></div>
+    <div class="stack">
+      <div class="card pad"><div class="head"><h3>Biggest moves</h3><span class="chart-hint">the stock's own move</span></div><div class="movers" id="movers"></div></div>
+      <div class="card pad"><div class="head"><h3>By sector</h3><span class="chart-hint">pts of the club's return</span></div><div id="sectors" style="margin-top:12px"></div><div class="seclegend" id="sec-legend"></div></div>
+    </div>
+  </div>
+
+  <div class="w2">
+    <div class="card pad"><div class="head"><h3>The market that day</h3><span class="chart-hint">close to close</span></div><div id="market" style="margin-top:12px"></div>
+      <p class="note method" data-label="What each line is">Club: the time-weighted return of the holdings (cash is not in it). S&amp;P 500: SPY, with its dividend on an ex-dividend day, the same rule as the club. Nasdaq-100 (QQQ), Russell 2000 (IWM) and S&amp;P 500 equal weight (RSP): price only. All from the saved daily closes.</p></div>
+    <div class="card pad"><div class="head"><h3>Also that day</h3><span class="chart-hint">trades, dividends, earnings, headlines</span></div><ul class="evlist" id="events"></ul></div>
+  </div>
+
+  <section><div class="sec-h"><h2>Every holding that day</h2><span class="aside" id="tbl-aside">click a column to sort</span></div>
+    <div class="card tcard"><div class="tbl-wrap"><table class="tbl daytbl" id="tbl"></table></div></div></section>
+
+  <div class="w2">
+    <section><div class="card chart-card"><div class="head"><h3>Since Sept 22, to this close</h3><span class="chart-hint"><span class="mouse">Drag to zoom · </span>click a day to open it</span></div>
+      <div id="since" style="margin-top:8px"></div>
+      <p class="note method" data-label="How to read it">The club's <span data-learn="twr">time-weighted return</span> since the Sept 22 statement, dividends included, against the S&amp;P 500 (SPY, dividends included). The black diamond is the day on this page.</p></div></section>
+    <section><div class="card chart-card"><div class="head"><h3>Every day: club against the S&amp;P 500</h3><span class="chart-hint">one dot a day; click to open</span></div>
+      <div id="scatter" style="margin-top:8px"></div>
+      <p class="note method" data-label="How to read it">Across: the S&amp;P 500's move that day. Up: the club's. Above the diagonal line the club beat the S&amp;P 500 (green dot), below it the club fell behind (red). The gold dot is the day on this page.</p></div></section>
+  </div>
+
+  <section><div class="sec-h"><h2>Every day since Sept 22</h2><span class="aside">colour = the club's return that day; click a day</span></div>
+    <div class="w21" style="margin-top:0">
+      <div class="card pad"><div id="heat"></div><div class="heatkey" id="heatkey"></div></div>
+      <div class="card pad"><div class="two" id="ranks"></div></div>
+    </div></section>
+</main>
+<script type="module">
+import { fmtPct, fmtUsd, fmtSignedUsd, fmtPrice, dir, etParts, fmtTime, topAndBottom, shortName, fetchJson } from './core.js';
+import { esc } from './ui.js';
+import { dayIndex, dayIndices, dayBreakdown, breadth, groupRows, rankAmong, ordinal, streak, dayReturns, weekRows, dailyFromHistory, closeMaps } from './analytics.js';
+import { timeChart, hbars, scatter, fillTip, fitHeight, divColor } from './charts.js';
+import { $, sortable, topbar, loadPayload, renderStatus, footer, link, applyLearn, term, histories, history, say, palette } from './site.js';
+import { summary, benchLevels, sectorOf, superOf, secSwatch, secLegend, calendarEvents, sym, SUPER_LABEL } from './club.js';
+
+topbar('day.html');
+const P = await loadPayload();
+const X = summary(P);
+renderStatus(P);
+const DOL = X.d;   // dollar amounts shown (full payload, no ?amounts=hide)
+
+// ---------- the series: the full payload's daily points, or the public payload's closing snapshots ----------
+// A live point (prices newer than the last close) is today so far; one with the same date as the last
+// close is only the after-hours drift and is left out.
+function trimLive(D) {
+  if (!D?.live || D.dates.at(-1) > D.dates.at(-2)) return D;
+  const cut = a => (Array.isArray(a) ? a.slice(0, -1) : a);
+  const o = { ...D, live: false };
+  for (const k of ['t', 'dates', 'twr', 'twrTotal', 'ret', 'value', 'index', 'flow', 'level', 'levelTotal']) o[k] = cut(D[k]);
+  o.contrib = Object.fromEntries(Object.entries(D.contrib).map(([s, v]) => [s, cut(v)]));
+  o.divContrib = Object.fromEntries(Object.entries(D.divContrib).map(([s, v]) => [s, cut(v)]));
+  return o;
+}
+const FULL = !!X.daily;
+const spyFile = await history('SPY');
+let V;
+if (FULL) V = trimLive(X.daily);
+else {
+  const H = dailyFromHistory(P.history, (spyFile?.closes || []).map(c => c.date).filter(d => d >= '2026-09-22'));
+  V = H && { ...H, levelTotal: H.twr.map(x => 1 + x), level: H.twr.map(x => 1 + x), live: false };
+}
+if (!V) {
+  $('title').textContent = 'No saved days in this build';
+  $('vs').innerHTML = '<div class="empty note">The daily series is not in this build. Run <code>python3 build.py</code>.</div>';
+  footer(P);
+  throw new Error('no daily series');
+}
+const LIVE_I = V.live ? V.dates.length - 1 : -1;
+const clubDay = FULL ? dayReturns(V.levelTotal) : V.ret.map((r, i) => (i ? r : null));
+const DAYS = dayIndices(V.dates).filter(i => Number.isFinite(clubDay[i]));
+const BENCH_IDS = ['SPY', 'QQQ', 'IWM', 'RSP'];
+const LV = await benchLevels(P, V, BENCH_IDS, FULL);
+// Only SPY has a price at the statement (9:45 AM Sept 22); the others start at that day's close, so they have no
+// Sept 22 move (a day whose start and end share a date), not a 0.00% one.
+const BR = Object.fromEntries(BENCH_IDS.map(id => [id, LV[id] ? dayReturns(LV[id]).map((x, i) => (id !== 'SPY' && i && V.dates[i - 1] === V.dates[i] ? null : x)) : []]));
+const spyDay = BR.SPY;
+
+// every symbol the club held since Sept 22 (daily contributions) or holds now (public payload)
+const holdingOf = s => P.holdings.find(h => h.symbol === s) || null;
+const nameOf = s => holdingOf(s)?.name || (P.watch || []).find(w => w.symbol === s)?.name || s;
+const SYMS = FULL ? Object.keys(V.contrib) : P.holdings.map(h => h.symbol);
+const closes = closeMaps(await histories(SYMS));
+const sectorName = s => { const h = holdingOf(s); return h ? sectorOf(h) : 'Sold since'; };
+let newsDoc = null;
+try { newsDoc = await fetchJson('data/news.json'); } catch { /* no headlines */ }
+
+// ---------- formatting ----------
+const pts = v => (Math.abs(v) < 0.00005 ? '0.00' : `${v > 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(2)}`);
+const A = FULL ? '' : '≈';
+const pctA = (v, n = 2) => (Number.isFinite(v) ? `${A}${fmtPct(v, n)}` : '—');
+const longDate = ymd => new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${ymd}T12:00:00Z`));
+const shortD = ymd => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${ymd}T12:00:00Z`));
+const wkD = ymd => new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${ymd}T12:00:00Z`));
+const dayUrl = i => link(`day.html?d=${V.dates[i]}`);
+const maxAbs = Math.max(0.005, ...DAYS.map(i => Math.abs(clubDay[i])));
+const heat = v => (Number.isFinite(v) ? divColor(v, maxAbs * 0.8) : 'transparent');
+const isLive = i => i === LIVE_I;
+const dayLabel = i => (isLive(i) ? `${shortD(V.dates[i])} so far` : i === DAYS[0] && V.dates[i] === '2026-09-22' ? 'Sept 22 (from 9:45 AM)' : shortD(V.dates[i]));
+
+// ---------- which day ----------
+const pickFrom = ymd => {
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return DAYS.at(-1);
+  const i = dayIndex(V.dates, ymd);
+  // a day with no return (a gap in the public snapshots) falls back to the day before it that has one
+  return [...DAYS].reverse().find(k => k <= i) ?? DAYS[0];
+};
+let cur = pickFrom(new URLSearchParams(location.search).get('d'));
+function go(i, push = true) {
+  if (i === undefined || i === cur) return;
+  cur = i;
+  if (push) {
+    const p = new URLSearchParams(location.search);
+    p.set('d', V.dates[i]);
+    window.history.pushState(null, '', `${location.pathname}?${p}`);
+  }
+  render();
+}
+const step = k => { const p = DAYS.indexOf(cur) + k; if (p >= 0 && p < DAYS.length) go(DAYS[p]); };
+addEventListener('popstate', () => go(pickFrom(new URLSearchParams(location.search).get('d')), false));
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || palette.isOpen()) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest?.('svg, .ichart')) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+});
+palette.extra.push(
+  { group: 'This page', label: 'Previous day', kbd: '←', run: () => step(-1) },
+  { group: 'This page', label: 'Next day', kbd: '→', run: () => step(1) },
+  { group: 'This page', label: 'Newest day', run: () => go(DAYS.at(-1)) },
+);
+
+// ---------- one render per day ----------
+function render() {
+  const i = cur, ymd = V.dates[i];
+  const B = FULL ? dayBreakdown(V, i, closes) : publicBreakdown(i);
+  const club = clubDay[i], spy = spyDay[i], gap = Number.isFinite(spy) ? club - spy : null;
+  document.title = `${shortD(ymd)}, ${ymd.slice(0, 4)} · A day in the portfolio · Investment Club`;
+  $('title').textContent = isLive(i) ? `${longDate(ymd)}, so far` : longDate(ymd);
+  $('lede').innerHTML = isLive(i)
+    ? `Today is not over: these are saved prices from ${esc(fmtTime(V.t[i]))}, not a close. The day is final after the 4 PM close is saved.`
+    : i === DAYS[0] && ymd === '2026-09-22' ? 'The first day on record runs from the Sept 22 statement (9:45 AM ET) to that day\'s close.'
+    : `How the club did against the S&amp;P 500, and what each holding added or took away. <a href="${link('methods.html')}">How it is worked out</a>.`;
+  drawNav(i);
+  drawStrip(i);
+  drawVs(i, B, club, spy, gap);
+  drawKpis(i, B, club, spy);
+  drawBars(i, B);
+  drawMovers(B);
+  drawSectors(B);
+  drawMarket(i, club);
+  drawEvents(i, B);
+  drawTable(B);
+  drawSince(i);
+  drawScatter(i);
+  drawHeat(i);
+  drawRanks(i);
+  applyLearn(document);
+}
+
+// The public payload: each holding's own move from its closes (no weights for past days, so no contribution).
+function publicBreakdown(i) {
+  const a = V.dates[i - 1], b = V.dates[i];
+  const rows = SYMS.map(s => {
+    const m = closes.get(s), move = m && m.get(a) > 0 && m.get(b) > 0 && a !== b ? m.get(b) / m.get(a) - 1 : null;
+    return { symbol: s, move, contrib: null, div: 0, total: null, w0: 1, w1: null, dollars: null };
+  }).filter(r => r.move !== null).sort((x, y) => y.move - x.move);
+  return { i, date: b, ret: V.ret[i], div: 0, total: V.ret[i], base: null, dollars: null, valueEnd: null, rows, publicOnly: true };
+}
+
+function drawNav(i) {
+  const p = DAYS.indexOf(i);
+  const btn = (id, label, k, hint) => `<button type="button" class="navb" id="${id}" aria-disabled="${p + k < 0 || p + k >= DAYS.length}" aria-label="${hint}">${label}</button>`;
+  $('daynav').innerHTML = `${btn('prev', '← Previous', -1, 'Previous trading day (←)')}
+    <label class="vh" for="pick">Go to a day</label><input type="date" id="pick" value="${V.dates[i]}" min="${V.dates[DAYS[0]]}" max="${V.dates[DAYS.at(-1)]}">
+    ${btn('next', 'Next →', 1, 'Next trading day (→)')}
+    ${p < DAYS.length - 1 ? `<button type="button" class="navb" id="newest">Newest</button>` : ''}`;
+  $('prev').onclick = () => step(-1);
+  $('next').onclick = () => step(1);
+  if ($('newest')) $('newest').onclick = () => go(DAYS.at(-1));
+  $('pick').onchange = e => { if (e.target.value) go(pickFrom(e.target.value)); };
+}
+
+function drawStrip(i) {
+  let lastMonth = '';
+  $('strip').innerHTML = DAYS.map(k => {
+    const ymd = V.dates[k], mo = ymd.slice(0, 7);
+    const lab = mo !== lastMonth ? new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(Date.parse(`${ymd}T12:00:00Z`)) : '';
+    lastMonth = mo;
+    return `<a href="${dayUrl(k)}" data-i="${k}" class="${isLive(k) ? 'live' : ''}" style="--hc:${heat(clubDay[k])}"${k === i ? ' aria-current="date"' : ''} aria-label="${esc(wkD(ymd))}: club ${pctA(clubDay[k])}" data-tip="${esc(wkD(ymd))}${isLive(k) ? ' (so far)' : ''}: club ${pctA(clubDay[k])}${Number.isFinite(spyDay[k]) ? `, S&amp;P 500 ${fmtPct(spyDay[k])}` : ''}"><span class="m">${lab}</span><span class="c">${Number(ymd.slice(8))}</span></a>`;
+  }).join('');
+  $('strip').querySelectorAll('a').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); go(Number(a.dataset.i)); }));
+  const on = $('strip').querySelector('[aria-current]');
+  if (on) $('strip').scrollLeft = on.offsetLeft - $('strip').clientWidth / 2 + on.offsetWidth / 2;
+}
+
+function drawVs(i, B, club, spy, gap) {
+  const won = gap !== null && Math.abs(gap) >= 0.00005 ? gap > 0 : null;
+  const sinceClub = V.levelTotal[i] - 1, sinceSpy = LV.SPY?.[i] != null ? LV.SPY[i] - 1 : null;
+  const dollars = DOL && B.dollars !== null ? `<div class="s"><b class="${dir(B.dollars)}">${fmtSignedUsd(B.dollars)}</b> on the day${B.div ? `, ${fmtUsd(B.div * B.base, true)} of it dividends` : ''} · holdings <b>${fmtUsd(B.valueEnd)}</b> at ${isLive(i) ? 'the last saved price' : 'the close'}</div>` : '';
+  $('vs').innerHTML = `<div class="vs">
+    <div><div class="lab who"><i style="--c:var(--s-club)"></i>${term('twr', 'Club')}${FULL ? '' : ' (≈)'}</div><div class="stat-big ${dir(club)}">${pctA(club)}</div>${dollars}
+      <div class="s">${FULL ? (B.div ? 'dividends included' : 'price moves; no dividend that day') : 'from the saved closing snapshots, price only'}</div></div>
+    <div><div class="lab who"><i class="dash" style="--c:var(--s-spy)"></i>${term('benchmark', 'S&amp;P 500')}</div><div class="stat-big ${dir(spy ?? 0)}">${Number.isFinite(spy) ? fmtPct(spy, 2) : '—'}</div>
+      <div class="s">SPY, close to close${FULL ? ', with its dividend on an ex-date' : ''}</div></div>
+    <div><div class="lab">Gap</div><div class="stat-big ${gap === null ? 'muted' : dir(gap)}">${gap === null ? '—' : `${A}${pts(gap)}`}<small class="muted" style="font-size:var(--fs-small);letter-spacing:0"> pts</small></div>
+      <div class="s">since Sept 22 at this close: club <b class="${dir(sinceClub)}">${pctA(sinceClub, 1)}</b>${sinceSpy !== null ? `, S&amp;P 500 <b class="${dir(sinceSpy)}">${fmtPct(sinceSpy, 1)}</b>` : ''}</div></div></div>
+    <div class="verdictbar">${won === null ? '' : `<span class="tag pill2 ${won ? 'up' : 'down'}">${won ? 'Ahead' : 'Behind'}</span>`}${verdict(i, club, spy, gap, B)}</div>`;
+}
+function verdict(i, club, spy, gap, B) {
+  if (gap === null) return 'No S&amp;P 500 close is saved for this day.';
+  const when = isLive(i) ? 'so far today' : `on ${wkD(V.dates[i])}`;
+  const lead = Math.abs(gap) < 0.00005 ? `The club matched the S&amp;P 500 ${when}.`
+    : `The club ${gap > 0 ? 'beat' : 'trailed'} the S&amp;P 500 by ${Math.abs(gap * 100).toFixed(2)} points ${when}${(club > 0) !== (spy > 0) && Math.abs(spy) > 0.0005 ? `, ${club > 0 ? 'rising' : 'falling'} while the market ${spy > 0 ? 'rose' : 'fell'}` : ''}.`;
+  if (B.publicOnly || !B.rows.length) return lead;
+  const top = B.rows[0], bot = B.rows.at(-1);
+  const big = Math.abs(top.total) >= Math.abs(bot.total) ? top : bot;
+  return `${lead} The biggest single ${big.total >= 0 ? 'lift' : 'drag'}: ${esc(sym(big.symbol))}, ${pts(big.total)} pts${Number.isFinite(big.move) ? ` (the stock ${fmtPct(big.move, 1)})` : ''}.`;
+}
+
+function drawKpis(i, B, club, spy) {
+  const r = rankAmong(clubDay, DAYS, i), n = DAYS.length;
+  const rankTxt = !r ? '—' : r.fromTop <= r.fromBottom ? (r.fromTop === 1 ? 'Best' : `${ordinal(r.fromTop)} best`) : (r.fromBottom === 1 ? 'Worst' : `${ordinal(r.fromBottom)} worst`);
+  const br = breadth(B.rows);
+  const up = streak(DAYS, i, k => clubDay[k] > 0), dn = streak(DAYS, i, k => clubDay[k] < 0);
+  const beat = streak(DAYS, i, k => Number.isFinite(spyDay[k]) && clubDay[k] > spyDay[k]), lag = streak(DAYS, i, k => Number.isFinite(spyDay[k]) && clubDay[k] < spyDay[k]);
+  const beatAll = DAYS.filter(k => Number.isFinite(spyDay[k]) && clubDay[k] > spyDay[k]).length;
+  const spyRank = rankAmong(spyDay, DAYS.filter(k => Number.isFinite(spyDay[k])), i);
+  const k = (l, v, s, cls = '') => `<div><div class="lab">${l}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
+  $('kpis').innerHTML = [
+    k('Rank', `${rankTxt} <small>of ${n}</small>`, `the club's ${n} saved days since Sept 22${spyRank ? ` · S&amp;P 500's ${spyRank.fromTop <= spyRank.fromBottom ? `${ordinal(spyRank.fromTop)} best` : `${ordinal(spyRank.fromBottom)} worst`}` : ''}`),
+    k(term('breadth', 'Breadth'), `${br.up} <small>up</small> · ${br.down} <small>down</small>`, `of the ${br.n} holdings held that morning${br.flat ? `, ${br.flat} flat` : ''}`),
+    k('Streak', up ? `${up} <small>up day${up > 1 ? 's' : ''}</small>` : dn ? `${dn} <small>down day${dn > 1 ? 's' : ''}</small>` : '—', up > 1 || dn > 1 ? 'in a row for the club, ending this day' : `the club ${club > 0 ? 'rose' : club < 0 ? 'fell' : 'was flat'}; the day before ${prevWord(i)}`),
+    k('Against the S&amp;P 500', beat ? `${beat} <small>day${beat > 1 ? 's' : ''} ahead</small>` : lag ? `${lag} <small>day${lag > 1 ? 's' : ''} behind</small>` : '—', `in a row · ahead on ${beatAll} of ${n} days`),
+  ].join('');
+}
+const prevWord = i => { const p = DAYS[DAYS.indexOf(i) - 1]; return p === undefined ? 'is not on record' : clubDay[p] > 0 ? 'was up' : clubDay[p] < 0 ? 'was down' : 'was flat'; };
+
+function drawBars(i, B) {
+  const host = $('bars');
+  if (B.publicOnly) {
+    $('bars-title').textContent = 'What each holding did';
+    say(host, 'The percent-only data has no weights for past days, so this shows each holding\'s own move, not its contribution.');
+    hbars(host, B.rows.map(r => ({ label: sym(r.symbol), value: r.move, swatch: `sec-${superOf(sectorName(r.symbol)) || 'none'}`, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`),
+      tip: t => fillTip(t, `${sym(r.symbol)} · ${nameOf(r.symbol)}`, [{ label: 'its own move that day', value: fmtPct(r.move, 2), cls: dir(r.move) }]) })),
+    { fmt: v => fmtPct(v, 1), labelW: 70, height: 24, axisFmt: v => `${(v * 100).toFixed(0)}%` });
+  } else {
+    $('bars-title').textContent = `Who moved the club, ${dayLabel(i)}`;
+    const rows = B.rows.filter(r => Math.abs(r.total) > 1e-7 || r.w0 > 0);
+    const nUp = rows.filter(r => r.total > 0).length, nDn = rows.filter(r => r.total < 0).length;
+    say(host, `The bars add up to <b class="${dir(B.total)}">${pts(B.total)} pts</b>, the club's ${fmtPct(B.total, 2)}: <b>${nUp}</b> holdings added to it and <b>${nDn}</b> took away.`);
+    hbars(host, rows.map(r => ({ label: sym(r.symbol), sub: Number.isFinite(r.move) ? fmtPct(r.move, 1) : '', value: r.total, cls: r.total >= 0 ? 'pos' : 'neg',
+      swatch: `sec-${superOf(sectorName(r.symbol)) || 'none'}`, href: link(`holding.html?s=${encodeURIComponent(r.symbol)}`),
+      tip: t => fillTip(t, `${sym(r.symbol)} · ${nameOf(r.symbol)}`, [
+        { label: 'pts of the club\'s return', value: pts(r.total), cls: dir(r.total) },
+        { label: 'the stock\'s own move', value: Number.isFinite(r.move) ? fmtPct(r.move, 2) : '—', cls: dir(r.move ?? 0) },
+        { label: 'weight at the start of the day', value: `${(r.w0 * 100).toFixed(1)}%` },
+        ...(DOL && r.dollars !== null ? [{ label: 'in dollars', value: fmtSignedUsd(r.dollars), cls: dir(r.dollars) }] : []),
+        ...(r.div ? [{ label: 'of it the dividend', value: pts(r.div) }] : []),
+      ], r.w0 === 0 ? 'Bought during the day: its part is the move after the trade.' : r.w1 === 0 && !isLive(i) ? 'Sold during the day: its part is the move before the trade.' : null) })),
+    { fmt: pts, labelW: 124, height: 24, axisFmt: v => `${(v * 100).toFixed(1)}` });
+  }
+  $('bars-legend').innerHTML = `<span>Square = <span data-learn="supersector">how the sector moves with the economy</span>:</span>${secLegend()}`;
+}
+
+function drawMovers(B) {
+  const held = B.rows.filter(r => r.w0 > 0 && Number.isFinite(r.move)).sort((a, b) => b.move - a.move);
+  const { top, bottom } = topAndBottom(held, 4);
+  const li = r => `<li><a href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}">${secSwatch(sectorName(r.symbol))}${esc(sym(r.symbol))}</a><span class="mv ${dir(r.move)}">${fmtPct(r.move, 2)}</span>
+    <span class="nm">${esc(shortName(r.symbol, nameOf(r.symbol)))}</span><span class="pt">${r.total === null ? '' : `${pts(r.total)} pts`}</span></li>`;
+  $('movers').innerHTML = `<div><h4>Gainers</h4><ol>${top.filter(r => r.move > 0).map(li).join('') || '<li class="note">None rose.</li>'}</ol></div>
+    <div><h4>Losers</h4><ol>${bottom.filter(r => r.move < 0).map(li).join('') || '<li class="note">None fell.</li>'}</ol></div>`;
+}
+
+function drawSectors(B) {
+  const host = $('sectors');
+  if (B.publicOnly) { host.innerHTML = '<p class="note">Sector parts need the club\'s weights for that day, which only the full data has.</p>'; $('sec-legend').innerHTML = ''; say(host, ''); return; }
+  const g = groupRows(B.rows, r => sectorName(r.symbol)).filter(x => Math.abs(x.value) > 1e-7 || x.w0 > 0);
+  const sup = groupRows(B.rows, r => superOf(sectorName(r.symbol)) || 'none').filter(x => x.key !== 'none');
+  say(host, sup.length ? sup.map(x => `${SUPER_LABEL[x.key]} <b class="${dir(x.value)}">${pts(x.value)}</b>`).join(' · ') + ' pts' : '');
+  // HTML bars, not the SVG ones: sector names are long and this card is narrow
+  const lo = Math.min(0, ...g.map(x => x.value)), hi = Math.max(0, ...g.map(x => x.value)), span = hi - lo || 1;
+  const pc = v => `${(100 * v).toFixed(2)}%`;
+  host.innerHTML = `<div class="secbars">${g.map(x => `<div class="sb" data-tip="${esc(x.key)}: ${pts(x.value)} pts of the club's return; ${(x.w0 * 100).toFixed(1)}% of the club at the start${x.w0 > 0 ? `, so the group moved ${fmtPct(x.value / x.w0, 2)}` : ''} (${esc(x.symbols.map(sym).join(', '))})">
+    <span class="nm">${secSwatch(x.key)}${esc(x.key)}</span><span class="track" aria-hidden="true"><span class="z" style="left:${pc(-lo / span)}"></span><i class="${x.value >= 0 ? 'pos' : 'neg'}" style="left:${pc((Math.min(0, x.value) - lo) / span)};width:${pc(Math.abs(x.value) / span)}"></i></span><b class="${dir(x.value)}">${pts(x.value)}</b></div>`).join('')}</div>`;
+  $('sec-legend').innerHTML = secLegend();
+}
+
+function drawMarket(i, club) {
+  const NAMES = { SPY: 'S&P 500', QQQ: 'Nasdaq-100', IWM: 'Russell 2000', RSP: 'S&P 500 equal weight' };
+  const SHORT = { SPY: 'S&P 500', QQQ: 'Nasdaq', IWM: 'Russell', RSP: 'Equal wt' };   // fits the phone's label column
+  const rows = [{ label: 'Club', value: club, cls: 'club', tip: t => fillTip(t, 'The club', [{ label: FULL ? 'dividends included' : 'from saved closing snapshots', value: pctA(club), cls: dir(club) }]) },
+    ...BENCH_IDS.filter(id => Number.isFinite(BR[id][i])).map(id => ({ label: SHORT[id], sub: id, value: BR[id][i], cls: id === 'SPY' ? 'spy' : BR[id][i] >= 0 ? 'pos' : 'neg',
+      tip: t => fillTip(t, `${NAMES[id]} (${id})`, [{ label: id === 'SPY' && FULL ? 'close to close, dividend in' : 'close to close, price only', value: fmtPct(BR[id][i], 2), cls: dir(BR[id][i]) }]) }))];
+  const sm = BR.RSP[i], sp = BR.SPY[i], small = BR.IWM[i];
+  const notes = [];
+  if (Number.isFinite(sm) && Number.isFinite(sp) && Math.abs(sm - sp) >= 0.004) notes.push(sm > sp ? 'the average stock beat the big ones (equal weight ahead of the S&amp;P 500)' : 'the biggest companies carried the index (S&amp;P 500 ahead of equal weight)');
+  if (Number.isFinite(small) && Number.isFinite(sp) && Math.abs(small - sp) >= 0.006) notes.push(small > sp ? 'small companies did better' : 'small companies did worse');
+  say($('market'), notes.length ? `${notes.join('; ').replace(/^./, c => c.toUpperCase())}.` : Number.isFinite(sp) ? `A ${Math.abs(sp) < 0.003 ? 'quiet' : Math.abs(sp) < 0.01 ? 'normal' : 'big'} day for the S&amp;P 500: ${fmtPct(sp, 2)}.` : '');
+  hbars($('market'), rows, { fmt: v => fmtPct(v, 2), labelW: 130, height: 28, axisFmt: v => `${(v * 100).toFixed(1)}%` });
+}
+
+function drawEvents(i, B) {
+  const ymd = V.dates[i], out = [];
+  const moveOf = s => B.rows.find(r => r.symbol === s)?.move;
+  const reaction = s => { const m = moveOf(s); return Number.isFinite(m) ? ` The stock moved <b class="${dir(m)}">${fmtPct(m, 1)}</b> that day.` : ''; };
+  const memo = (P.moves || []).find(m => m.date === ymd);
+  for (const t of (P.trades || []).filter(x => x.trade_date === ymd).sort((a, b) => a.executed_at_utc.localeCompare(b.executed_at_utc))) {
+    const what = `${t.type === 'buy' ? 'Bought' : 'Sold'} ${DOL && t.shares ? `${Number(t.shares)} ` : ''}<b>${esc(sym(t.symbol))}</b> at ${t.estimated ? 'about ' : ''}$${fmtPrice(t.price)}${t.time_note ? `, ${esc(t.time_note)}` : ''}`;
+    out.push(`<li><span class="k ${t.type}">${t.type === 'buy' ? 'Bought' : 'Sold'}</span><span>${what}.${t.estimated ? ' <span class="src">Estimated price (the club\'s report, not a brokerage fill).</span>' : ''}</span></li>`);
+  }
+  if (memo) out.push(`<li><span class="k">Memo</span><span><a href="${link(`moves.html?d=${ymd}`)}">Read the trade memo for this day →</a></span></li>`);
+  for (const x of (P.dividends || []).filter(x => x.ex_date === ymd)) {
+    out.push(`<li><span class="k div">Ex-dividend</span><span><b>${esc(sym(x.symbol))}</b>: $${Number(x.per_share).toFixed(Number(x.per_share) < 1 ? 3 : 2)} a share${DOL && x.amount ? ` × ${Number(x.shares)} = ${fmtUsd(x.amount, true)}` : ''}, counted in the club's return this day${x.pay_date ? `; paid ${esc(shortD(x.pay_date))}` : ''}. <span class="src">${esc(x.status_text || '')}</span></span></li>`);
+  }
+  for (const x of (P.dividends || []).filter(x => x.pay_date === ymd && x.ex_date !== ymd)) {
+    out.push(`<li><span class="k div">Paid</span><span><b>${esc(sym(x.symbol))}</b> paid its dividend (ex ${esc(shortD(x.ex_date))})${DOL && x.amount ? `: ${fmtUsd(x.amount, true)}` : ''}. Cash, not a gain on this day: it counted on the ex-date.</span></li>`);
+  }
+  for (const e of calendarEvents(P).filter(e => e.date === ymd)) {
+    if (e.type === 'earnings') out.push(`<li><span class="k earn">Earnings</span><span><b>${esc(sym(e.symbol))}</b> reports${e.time ? ` ${esc(e.time)}` : ''}${e.confirmed ? '' : ' (estimated date)'}.${reaction(e.symbol)} <span class="src">${e.source_url ? `<a href="${esc(e.source_url)}" rel="noopener">source</a>` : ''}</span></span></li>`);
+    else if (e.type === 'ex_dividend') out.push(`<li><span class="k div">Ex-dividend</span><span><b>${esc(sym(e.symbol))}</b> is declared to go ex-dividend${e.amount ? ` ($${esc(e.amount)} a share)` : ''}.</span></li>`);
+  }
+  // headlines published that day (ET) for the holdings that moved most; saved for the last few days only
+  if (newsDoc?.items) {
+    const absMove = s => Math.abs(moveOf(s) ?? 0);
+    const seen = new Set(), per = new Map();
+    const items = newsDoc.items.filter(n => n && typeof n.title === 'string' && /^https:\/\//.test(n.link || '') && Date.parse(n.published_utc) && etParts(new Date(Date.parse(n.published_utc))).ymd === ymd && B.rows.some(r => r.symbol === n.symbol))
+      .sort((a, b) => absMove(b.symbol) - absMove(a.symbol) || Date.parse(b.published_utc) - Date.parse(a.published_utc))
+      .filter(n => { const k = n.title.trim().toLowerCase(); if (seen.has(k) || (per.get(n.symbol) || 0) >= 2) return false; seen.add(k); per.set(n.symbol, (per.get(n.symbol) || 0) + 1); return true; }).slice(0, 6);
+    for (const n of items) out.push(`<li class="news"><span class="k">${esc(sym(n.symbol))} ${Number.isFinite(moveOf(n.symbol)) ? `<span class="${dir(moveOf(n.symbol))}">${fmtPct(moveOf(n.symbol), 1)}</span>` : ''}</span><span><a href="${esc(n.link)}" rel="noopener" target="_blank">${esc(n.title)}</a> <span class="src">${esc(fmtTime(Date.parse(n.published_utc)))} · Yahoo Finance</span></span></li>`);
+  }
+  if (!out.length) out.push('<li><span class="k">—</span><span class="note" style="margin:0">No trade, dividend or earnings date on record for this day. Headlines are saved for the last few days only.</span></li>');
+  $('events').innerHTML = out.join('');
+}
+
+let tsort = null;
+function drawTable(B) {
+  const pub = B.publicOnly, hasDiv = B.rows.some(r => r.div);
+  const cols = [{ k: 'symbol', label: 'Holding', text: true }, { k: 'sector', label: 'Sector', cls: 'l', text: true }, { k: 'move', label: 'Own move' },
+    ...(pub ? [] : [{ k: 'w0', label: `${term('weight', 'Weight')} at start` }, { k: 'total', label: `${term('contrib', 'Contribution')}, pts` }]),
+    ...(hasDiv ? [{ k: 'div', label: 'of it dividend' }] : []),
+    ...(DOL && !pub ? [{ k: 'dollars', label: 'Dollars' }] : [])];
+  tsort = sortable({ id: 't', def: pub ? 'move' : 'total', cols, tie: r => r.symbol, onChange: () => drawTable(B),
+    get: (r, k) => (k === 'sector' ? sectorName(r.symbol) : k === 'symbol' ? sym(r.symbol) : r[k]) });
+  const cell = (k, r) => {
+    const v = r[k];
+    if (k === 'symbol') return `<td><span class="sym"><a class="tick" href="${link(`holding.html?s=${encodeURIComponent(r.symbol)}`)}">${esc(sym(r.symbol))}</a><span class="nm">${esc(shortName(r.symbol, nameOf(r.symbol)))}</span></span></td>`;
+    if (k === 'sector') return `<td class="sec">${secSwatch(sectorName(r.symbol))}${esc(sectorName(r.symbol))}</td>`;
+    if (!Number.isFinite(v)) return '<td class="muted">—</td>';
+    if (k === 'move') return `<td class="${dir(v)}">${fmtPct(v, 2)}</td>`;
+    if (k === 'w0') return `<td>${(v * 100).toFixed(1)}%</td>`;
+    if (k === 'total' || k === 'div') return `<td class="${dir(v)}">${pts(v)}</td>`;
+    if (k === 'dollars') return `<td class="${dir(v)}">${fmtSignedUsd(v)}</td>`;
+    return `<td>${v}</td>`;
+  };
+  const rows = tsort.rows(B.rows);
+  const foot = pub ? '' : `<tfoot><tr><td>Club</td><td></td><td class="${dir(B.total)}">${fmtPct(B.total, 2)}</td><td>${(B.rows.reduce((a, r) => a + r.w0, 0) * 100).toFixed(1)}%</td><td class="${dir(B.total)}">${pts(B.total)}</td>${hasDiv ? `<td>${pts(B.div)}</td>` : ''}${DOL ? `<td class="${dir(B.dollars)}">${fmtSignedUsd(B.dollars)}</td>` : ''}</tr></tfoot>`;
+  $('tbl').innerHTML = `<thead>${tsort.head()}</thead><tbody>${rows.map(r => `<tr class="${holdingOf(r.symbol) ? '' : 'sold'}">${cols.map(c => cell(c.k, r)).join('')}</tr>`).join('')}</tbody>${foot}`;
+  tsort.bind($('tbl'));
+  $('tbl-aside').textContent = pub ? 'own moves from the saved closes; weights are in the full data only' : `${B.rows.length} holdings · the contributions add up to the club's ${fmtPct(B.total, 2)} · click a column to sort`;
+  applyLearn($('tbl'));
+}
+
+function drawSince(i) {
+  const at = k => ({ t: V.t[k], y: V.levelTotal[k] - 1 });
+  const club = V.t.map((_, k) => at(k));
+  const spy = LV.SPY ? V.t.map((t, k) => ({ t, y: LV.SPY[k] - 1 })).filter(p => Number.isFinite(p.y)) : [];
+  timeChart($('since'), {
+    series: [{ id: 'club', name: 'Club', cls: 's-club', area: true, width: 2.4, points: club }, ...(spy.length ? [{ id: 'spy', name: 'S&P 500', cls: 's-spy', dash: true, points: spy }] : [])],
+    markers: [{ t: V.t[i], series: 'club', kind: 'note', label: `${dayLabel(i)}: ${pctA(V.levelTotal[i] - 1, 1)}`, sub: 'this page' }],
+    base: 0, yFmt: v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)}%`, tipFmt: v => pctA(v, 2), endFmt: v => pctA(v, 1), height: fitHeight(240, 290),
+    tipExtra: t => { const k = V.t.indexOf(t); return k > 0 && Number.isFinite(clubDay[k]) ? [{ key: 's-muted', label: 'club that day', value: pctA(clubDay[k]) }] : []; },
+    onPick: t => { const k = V.t.indexOf(t); if (k >= 0) go(pickFrom(V.dates[k])); },
+  });
+}
+
+function drawScatter(i) {
+  const ok = DAYS.filter(k => Number.isFinite(spyDay[k]));
+  const n = ok.length, ahead = ok.filter(k => clubDay[k] > spyDay[k]).length;
+  say($('scatter'), n ? `The club beat the S&amp;P 500 on <b>${ahead} of ${n}</b> days. Dots far from the line are days the picks made the difference.` : '');
+  scatter($('scatter'), ok.map(k => ({ x: spyDay[k], y: clubDay[k], r: k === i ? 0.03 : 0, label: k === i ? shortD(V.dates[k]) : '',
+    cls: k === i ? 'pick' : clubDay[k] >= spyDay[k] ? 'above' : 'below', href: dayUrl(k),
+    tip: t => fillTip(t, wkD(V.dates[k]) + (isLive(k) ? ' (so far)' : ''), [{ key: 's-club', label: 'club', value: pctA(clubDay[k]), cls: dir(clubDay[k]) }, { key: 's-spy', label: 'S&P 500', value: fmtPct(spyDay[k], 2), cls: dir(spyDay[k]) },
+      { label: 'gap, pts', value: pts(clubDay[k] - spyDay[k]), cls: dir(clubDay[k] - spyDay[k]) }]) })),
+  { xFmt: v => `${(v * 100).toFixed(1)}%`, yFmt: v => `${(v * 100).toFixed(1)}%`, xLabel: 'S&P 500 that day →', yLabel: '↑ Club that day', line: { slope: 1, intercept: 0, label: 'same as the S&P 500' } });
+}
+
+function drawHeat(i) {
+  const first = V.dates[DAYS[0]], last = V.dates[DAYS.at(-1)];
+  const byDate = new Map(DAYS.map(k => [V.dates[k], k]));
+  const hol = new Set(P.calendar?.weekday_holidays || []);
+  let h = '', lastMo = '';
+  for (const w of weekRows(first, last)) {
+    // a week that starts a new month (in the range) gets the month's name over its column
+    const nd = w.days.find(d => d >= first && d <= last && d.slice(0, 7) !== lastMo);
+    const moLab = nd ? new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(Date.parse(`${nd}T12:00:00Z`)) : '';
+    if (nd) lastMo = nd.slice(0, 7);
+    h += `<div class="mo">${moLab}</div>`;
+    for (const d of w.days) {
+      const k = byDate.get(d);
+      if (k === undefined) {
+        const why = d < first || d > last ? '' : hol.has(d) ? 'market holiday' : 'no saved close';
+        h += why ? `<span class="hd none" role="img" aria-label="${esc(wkD(d))}: ${why}" data-tip="${esc(wkD(d))}: ${why}">${Number(d.slice(8))}</span>` : '<span class="hd off"></span>';
+      } else {
+        h += `<a class="hd${isLive(k) ? ' live' : ''}" href="${dayUrl(k)}" data-i="${k}" style="--hc:${heat(clubDay[k])}"${k === i ? ' aria-current="date"' : ''} aria-label="${esc(wkD(d))}: club ${pctA(clubDay[k])}" data-tip="${esc(wkD(d))}${isLive(k) ? ' (so far)' : ''}: club ${pctA(clubDay[k])}${Number.isFinite(spyDay[k]) ? `, S&amp;P 500 ${fmtPct(spyDay[k])}` : ''}">${Number(d.slice(8))}</a>`;
+      }
+    }
+  }
+  $('heat').innerHTML = `<div class="heatcal" role="group" aria-label="Every trading day since Sept 22, coloured by the club's return">${h}</div>`;
+  $('heat').querySelectorAll('a.hd').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); go(Number(a.dataset.i)); }));
+  const m = maxAbs * 0.8;
+  $('heatkey').innerHTML = `<span>Club that day:</span><i style="--hc:${heat(-m)}"></i><span>${fmtPct(-m, 1)} or worse</span><i style="--hc:${heat(0)}"></i><span>0</span><i style="--hc:${heat(m)}"></i><span>${fmtPct(m, 1)} or better</span><i class="none"></i><span>holiday or no saved close</span>`;
+}
+
+function drawRanks(i) {
+  const sorted = [...DAYS].sort((a, b) => clubDay[b] - clubDay[a]);
+  const li = k => `<li${k === i ? ' aria-current="true"' : ''}><a href="${dayUrl(k)}" data-i="${k}">${esc(wkD(V.dates[k]))}${isLive(k) ? ' (so far)' : ''}</a><b class="${dir(clubDay[k])}">${pctA(clubDay[k])}</b><span class="sp">S&amp;P ${Number.isFinite(spyDay[k]) ? fmtPct(spyDay[k], 1) : '—'}</span></li>`;
+  $('ranks').innerHTML = `<div><div class="lab">Best days</div><ol class="rankl">${sorted.slice(0, 5).map(li).join('')}</ol></div>
+    <div><div class="lab">Worst days</div><ol class="rankl">${sorted.slice(-5).reverse().map(li).join('')}</ol></div>`;
+  $('ranks').querySelectorAll('a[data-i]').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); e.stopPropagation(); go(Number(a.dataset.i)); scrollTo({ top: 0, behavior: 'smooth' }); }));
+}
+
+render();
+footer(P, [el2('p', `The day's numbers come from the saved daily closes in data/history and the holdings on record that day (the Sept 22 statement plus every recorded trade). Saved prices, not a live feed.${FULL ? '' : ' Percent-only data: the club\'s day is approximate (≈), from closing snapshots a few minutes after the bell.'}`)]);
+function el2(tag, text) { const n = document.createElement(tag); n.textContent = text; return n; }
+</script>
+</body>
+</html>

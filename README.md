@@ -15,7 +15,7 @@ measurements. The Cloudflare Worker below refreshes every minute once a licensed
 | Web view | `/` (`index.html`) | Phones and laptops. The Canvas page links here. Sortable holdings table. |
 | Trades | `/trades.html` | Every buy and sale since the Sept 22 statement, with realized gains and stop-loss rules. |
 | Trade memo | `/moves.html` | One trade day: what was sold and bought, before and after, cash, results. The TV's QR code opens it. |
-| More pages | `/holding.html`, `/performance.html`, `/allocation.html`, `/risk.html`, `/outlook.html`, `/dividends.html`, `/calendar.html`, `/report.html`, `/methods.html` | One holding; what moved the return; where the money is; risk; forecasts and the Sept 22 scorecard; dividends; dates; a printable monthly report; how each number is made. Every address is in `docs/addresses.md`. |
+| More pages | `/holding.html`, `/performance.html`, `/day.html`, `/allocation.html`, `/risk.html`, `/outlook.html`, `/dividends.html`, `/calendar.html`, `/report.html`, `/methods.html` | One holding; what moved the return; any single day since Sept 22 (`?d=YYYY-MM-DD`); where the money is; risk; forecasts and the Sept 22 scorecard; dividends; dates; a printable monthly report; how each number is made. Every address is in `docs/addresses.md`. |
 | Feed | `/feed.xml` | Atom feed of trade days (symbols and trade prices only). |
 | Quotes API | `/api/quotes` | Latest complete set of quotes, one per holding (last good set if a refresh fails). |
 | History API | `/api/history` | One closing snapshot per trading day. |
@@ -222,7 +222,7 @@ logic against a fake feed and fake storage.
 (git-ignored): the TV pages (`tv.html`, one picture per panel, and `board.html`) at 1920x1080 only,
 and the web pages at 1440x900 and 390x844, light and dark, with and without `?amounts=hide`. It
 prints each page, its size and any console errors. It also measures the top bar of every web page
-(at 1440 and 390, and at 1180 and 1280 without a picture): all 9 page links fully visible or folded
+(at 1440 and 390, and at 1180 and 1280 without a picture): all 10 page links fully visible or folded
 into the Menu button, no sideways scrolling, and the line under the bar starting with "Saved prices,
 not a live feed", even before the data loads. At 390 it opens and closes the Menu. It needs Chromium or Chrome (on the PATH, or
 `--chromium PATH`); run `python3 build.py` first. Options: `--only tv|web`, `--page index`,

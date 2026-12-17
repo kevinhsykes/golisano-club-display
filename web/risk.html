@@ -71,7 +71,7 @@ import { fmtPct, fmtUsd, fmtSignedUsd, dir, fmtWeight } from './core.js';
 import { esc } from './ui.js';
 import { drawdown, rollingVol, annualVol, betaOf, correlation, closeMaps, alignedReturns, corrMatrix, corrOrder, corrClusters, basketReturns, whatIf, returnsOf, marketSplit, DAY } from './analytics.js';
 import { timeChart, hbars, heatmap, fillTip, divColor, scatter, splitBars, fitHeight } from './charts.js';
-import { $, say, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term, histories } from './site.js';
+import { $, say, topbar, loadPayload, renderStatus, footer, link, state, segmented, applyLearn, term, histories, openDay } from './site.js';
 import { summary, sym, ymdLabel } from './club.js';
 
 topbar('risk.html');
@@ -129,7 +129,7 @@ function render() {
   ].join('');
   // drawdown chart
   timeChart($('dd'), { series: [{ id: 'c', name: 'Club', cls: 's-club', area: true, width: 2.2, points: ts.map((t, i) => ({ t, y: ddc.dd[i] })) }, { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ts.map((t, i) => ({ t, y: dds.dd[i] })) }],
-    base: 0, yFmt: v => `${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: fitHeight(220, 260) });
+    base: 0, yFmt: v => `${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: fitHeight(220, 260), onPick: openDay });
   say($('dd'), ddc.current < -1e-9
     ? `The club is <b class="down">${fmtPct(-ddc.current, 1).replace('+', '')}</b> below its high; the S&amp;P 500 is ${dds.current < -1e-9 ? `<span class="down">${fmtPct(-dds.current, 1).replace('+', '')}</span> below its own` : 'at a high'}.`
     : `The club is <b class="up">at a high</b>; the S&amp;P 500 is ${dds.current < -1e-9 ? `<span class="down">${fmtPct(-dds.current, 1).replace('+', '')}</span> below its own` : 'at a high too'}.`);

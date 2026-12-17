@@ -6,6 +6,7 @@ import {
   startIndex, rangeStart, rebase, returnsOf, mean, stdev, annualVol, rollingVol, correlation, betaOf, drawdown,
   closeMaps, alignedReturns, corrMatrix, corrOrder, basketReturns, linkedContrib, whatIf, cone, probBelow, normCdf,
   incomeByMonth, concentration, monthGrid, monthlyReturns, dailyFrom, DAY,
+  dayIndex, dayIndices, dayBreakdown, breadth, groupRows, rankAmong, ordinal, streak, dayReturns, weekRows, dailyFromHistory,
 } from '../web/analytics.js';
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
@@ -220,4 +221,99 @@ test('alignedReturns: a window with no close in it is empty, not the whole histo
   assert.deepEqual(r.dates, []);
   assert.deepEqual(r.rets, { A: [], B: [] });
   assert.equal(alignedReturns(maps, ['A', 'B'], '2026-01-01').dates.length, 1);
+});
+
+// ---------- one day (day.html) ----------
+// A small daily series: statement, the Sept 22 close, then two days. A holds 60% and B 40% at the start;
+// on Sept 24 the club buys C with 10 of new money (flow), and B goes ex-dividend.
+const dayD = () => ({
+  dates: ['2026-09-22', '2026-09-22', '2026-09-23', '2026-09-24'],
+  t: [0, 1, 2, 3],
+  ret: [0, 0.01, -0.02, 0.005],
+  value: [100, 101, 98.98, 109.4749],
+  flow: [0, 0, 0, 10],
+  contrib: { A: [0, 0.012, -0.006, 0.004], B: [0, -0.002, -0.014, -0.001], C: [0, 0, 0, 0.002] },
+  divContrib: { B: [0, 0, 0, 0.0005] },
+  weight: { A: [0.6, 0.6059, 0.6, 0.55], B: [0.4, 0.3941, 0.4, 0.36], C: [0, 0, 0, 0.09] },
+});
+
+test('dayIndex: Sept 22 is day 1 (statement to close), a date with no point falls back to the day before', () => {
+  const { dates } = dayD();
+  assert.equal(dayIndex(dates, '2026-09-22'), 1);
+  assert.equal(dayIndex(dates, '2026-09-23'), 2);
+  assert.equal(dayIndex(dates, '2026-09-26'), 3);   // a Saturday: the Friday before
+  assert.equal(dayIndex(dates, '2026-01-01'), 1);   // before the first day: the first day
+  assert.equal(dayIndex(['2026-09-22'], '2026-09-22'), -1);
+  assert.deepEqual(dayIndices(dates), [1, 2, 3]);
+  assert.deepEqual(dayIndices(['2026-09-22', '2026-09-22', '2026-09-23', '2026-09-23']), [1, 3], 'one index per date: its last point');
+});
+
+test('dayBreakdown: contributions add up to the day exactly, dollars on the money at work, moves from closes', () => {
+  const D = dayD();
+  const closes = new Map([['A', new Map([['2026-09-23', 50], ['2026-09-24', 50.4]])]]);
+  const b = dayBreakdown(D, 3, closes);
+  near(b.rows.reduce((a, r) => a + r.contrib, 0), D.ret[3]);
+  near(b.rows.reduce((a, r) => a + r.total, 0), b.total);
+  near(b.total, 0.0055);
+  near(b.div, 0.0005);
+  near(b.base, 108.98);                     // previous value + the money the trade moved in
+  near(b.dollars, 0.0055 * 108.98);
+  near(b.valueEnd, 108.98 * 1.005);
+  assert.deepEqual(b.rows.map(r => r.symbol), ['A', 'C', 'B']);
+  near(b.rows[0].move, 0.008);              // A: from its closes
+  near(b.rows[2].move, -0.001 / 0.4);       // B: no closes, contribution / weight at the start
+  assert.equal(b.rows[1].move, null, 'C was not held at the start and has no closes');
+  near(b.rows[1].w1, 0.09);
+  // Sept 22 runs from the statement: never from closes (there is no Sept 21 close in the series)
+  const s22 = dayBreakdown(D, 1, closes);
+  near(s22.rows.find(r => r.symbol === 'A').move, 0.012 / 0.6);
+  assert.equal(dayBreakdown(D, 0), null);
+  assert.equal(dayBreakdown(D, 9), null);
+  assert.equal(dayBreakdown({ ...D, value: null }, 2).dollars, null, 'percent-only: no dollars');
+});
+
+test('breadth counts the holdings held at the start; groupRows sums by a key', () => {
+  const rows = [{ symbol: 'A', w0: 0.5, move: 0.01, total: 0.005 }, { symbol: 'B', w0: 0.3, move: -0.02, total: -0.006 },
+    { symbol: 'C', w0: 0.2, move: 0, total: 0 }, { symbol: 'D', w0: 0, move: null, total: 0.001 }];
+  assert.deepEqual(breadth(rows), { up: 1, down: 1, flat: 1, n: 3 });
+  const g = groupRows(rows, r => (r.symbol < 'C' ? 'x' : 'y'));
+  assert.deepEqual(g.map(x => [x.key, +x.value.toFixed(6), x.n]), [['y', 0.001, 2], ['x', -0.001, 2]]);
+  near(g[1].w0, 0.8);
+});
+
+test('rankAmong, ordinal and streak', () => {
+  const v = [0, 0.01, -0.02, 0.03, 0.01, -0.01];
+  const days = [1, 2, 3, 4, 5];
+  assert.deepEqual(rankAmong(v, days, 3), { rank: 1, of: 5, fromTop: 1, fromBottom: 5 });
+  assert.deepEqual(rankAmong(v, days, 2), { rank: 5, of: 5, fromTop: 5, fromBottom: 1 });
+  assert.equal(rankAmong(v, days, 4).rank, 2, 'a tie shares the better rank');
+  assert.equal(rankAmong(v, days, 0), null);
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 103, 111].map(ordinal), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '103rd', '111th']);
+  assert.equal(streak(days, 5, k => v[k] < 0), 1);
+  assert.equal(streak(days, 4, k => v[k] > 0), 2);
+  assert.equal(streak(days, 2, k => v[k] > 0), 0);
+  assert.deepEqual(dayReturns([1, 1.1, 0, 1.21]).map(x => (x === null ? null : +x.toFixed(6))), [null, 0.1, null, null]);
+});
+
+test('weekRows: Monday to Friday weeks covering the range', () => {
+  const w = weekRows('2026-09-22', '2026-10-05');
+  assert.deepEqual(w.map(x => x.monday), ['2026-09-21', '2026-09-28', '2026-10-05']);
+  assert.deepEqual(w[0].days, ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25']);
+  assert.deepEqual(weekRows('2026-10-05', '2026-09-22'), []);
+});
+
+test('dailyFromHistory: closing snapshots chained from the statement; a gap gives no day return', () => {
+  const H = [
+    { date: '2026-09-22', kind: 'statement', as_of_utc: '2026-09-22T13:45:00Z', twr: '0' },
+    { date: '2026-09-22', kind: 'close', as_of_utc: '2026-09-22T20:01:00Z', twr: '0.01' },
+    { date: '2026-09-23', kind: 'intraday', as_of_utc: '2026-09-23T15:00:00Z', twr: '0.5' },
+    { date: '2026-09-23', kind: 'close', as_of_utc: '2026-09-23T20:01:00Z', twr: '0.0302' },
+    { date: '2026-09-23', kind: 'close', as_of_utc: '2026-09-23T20:05:00Z', twr: '0.0302' },
+    { date: '2026-09-25', kind: 'close', as_of_utc: '2026-09-25T20:01:00Z', twr: '0.04' },
+  ];
+  const d = dailyFromHistory(H, ['2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25']);
+  assert.deepEqual(d.dates, ['2026-09-22', '2026-09-22', '2026-09-23', '2026-09-25']);
+  near(d.ret[1], 0.01); near(d.ret[2], 0.02);
+  assert.equal(d.ret[3], null, 'no saved close on Sept 24');
+  assert.equal(dailyFromHistory(H.slice(0, 1)), null);
 });
