@@ -313,7 +313,9 @@ syntax in the workflow file" (Events that trigger workflows, above). Today that 
 
 ## Yearly work
 
-- Before January 2028, regenerate `data/source/xnys-calendar.json` (README, "Yearly").
+- `data/source/xnys-calendar.json` covers NYSE holidays through 2036. When NYSE announces a new
+  year's holidays, compare them with the file; renew it with one command if a rule changed
+  (README, "Yearly").
 - Once a year, read the "Which feed" section of the README. The saved prices come from a Yahoo
   Finance snapshot, which is for personal use. A licensed feed (the Twelve Data non-profit program
   is the first one to try) is the correct long-term source for a public screen.
@@ -335,7 +337,7 @@ syntax in the workflow file" (Events that trigger workflows, above). Today that 
 | The calendar has no earnings or ex-dividend dates, or old ones | Open the last scheduled `pages` run, open the build job, and read the "Refresh saved prices" step for `WARNING` lines from `tools/snapshot_calendar.py`. It runs at most once a day; a failed source keeps the previous dates. To refresh by hand: `python3 tools/snapshot_calendar.py`, then a pull request. |
 | The headlines panel is empty | Open the last scheduled `pages` run, open the build job, and read the "Refresh saved prices" step. Look for the line "... headlines from ... holdings; failed: ...". Yahoo can stop its feeds. A failure here never stops prices or the deploy. |
 | NYSE announces a special closure (for example a national day of mourning) | Add the date (`YYYY-MM-DD`) to `weekday_holidays` in `data/source/xnys-calendar.json` through a pull request. Without it, the pages treat the day as open and can show the yellow banner. |
-| TV shows "Exchange calendar needs updating" | The calendar file ran out. See README, "Yearly". |
+| The pages say "Market closed" on a weekday during market hours | Either a holiday after the calendar file ran out (see README, "Yearly"), or the prices stopped updating after the file ran out. Check the date against NYSE's holiday list. |
 | A `pages` run fails at "Commit refreshed prices" with "push declined" or "rule violations" | The `main needs checks` ruleset (Settings > Rules > Rulesets) only lets the refresh push with the `price-refresh` deploy key. Check that Settings > Deploy keys still lists `price-refresh` with write access and that the secret `PRICE_REFRESH_DEPLOY_KEY` exists (Settings > Secrets and variables > Actions). To replace the key, make a new pair, add the public half as the deploy key and the private half as the secret. To unblock the prices right away, set the ruleset to Disabled, then fix the key. |
 
 ## Kevin's backup refresh (goes away at the handoff)

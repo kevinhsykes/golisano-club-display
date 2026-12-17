@@ -1,6 +1,6 @@
 // Shared shell for the web pages: data loading, the top bar and its page menu, the price notice, theme and learn mode,
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
-import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows } from './core.js';
+import { fetchJson, mergeQuotes, marketStatus, seenStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows } from './core.js';
 import { installCards } from './cards.js';
 
 export const params = new URLSearchParams(location.search);
@@ -369,8 +369,9 @@ export async function refresh(p) {
 // The line under the bar: market state, then the required notice (always), then how old the
 // prices are; an alarm banner (which repeats the notice) only when it is needed.
 export function renderStatus(p) {
-  const st = marketStatus(now(), p.calendar);
-  const fr = freshness(p.quotes.items, st, now(), p.quotes.meta?.delay_minutes || 0);
+  const delay = p.quotes.meta?.delay_minutes || 0;
+  const st = seenStatus(marketStatus(now(), p.calendar), p.quotes.items, now(), delay);
+  const fr = freshness(p.quotes.items, st, now(), delay);
   const n = priceNotice(fr, st);
   if (!$('notice-text')) noticeLineShell();
   $('notice-line').className = `notice-line ${n.tone === 'note' ? 'note' : ''}`;

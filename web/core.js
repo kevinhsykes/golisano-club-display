@@ -112,6 +112,21 @@ export function marketStatus(now, cal) {
   };
 }
 
+// After the calendar file runs out (issue #47), every weekday looks like a full trading day. Then
+// prices that stopped are read as the market having closed (a holiday, or an early close):
+// "Market closed" and "Closing prices" instead of a red alarm. Only outside the calendar's range,
+// because inside it a stop during the session is a real outage and must stay an alarm.
+export function seenStatus(status, items, now, delayMinutes = 0) {
+  if (status.calendarKnown || !items?.length) return status;
+  const newest = newestQuote(items);
+  const { ymd, minutes } = etParts(new Date(newest));
+  const limit = delayMinutes ? delayMinutes + 15 : STALE_OPEN_MINUTES;
+  const stopped = status.state === 'open' ? (now - newest) / 60000 > limit
+    : status.state === 'after' ? ymd < status.ymd : false;
+  if (!stopped) return status;
+  return { ...status, state: 'closed', earlyClose: null, lastClosedSession: ymd, lastClosedAt: minutes, inferred: true };
+}
+
 // live | closed | stale, with the reason in plain words.
 export function freshness(items, status, now, delayMinutes = 0) {
   const newest = newestQuote(items);
@@ -691,10 +706,10 @@ export function compareChart(seriesIn, { width, height, pad = 18, left = 62, rig
 // ---------- spike additions: alarm level, names, trade-day stories, swaps, dividends, projections ----------
 
 // How loud the price-age notice should be. Only prices that stop updating while the market is open
-// (or an exchange calendar that ran out) is an alarm; everything else is a quiet note beside the
-// "Saved prices" notice: { tone: 'ok' | 'note' | 'alarm', text }.
+// are an alarm; everything else is a quiet note beside the "Saved prices" notice:
+// { tone: 'ok' | 'note' | 'alarm', text }. An exchange calendar that ran out is not an alarm: see
+// seenStatus.
 export function priceNotice(fr, status) {
-  if (!status.calendarKnown) return { tone: 'alarm', text: 'Exchange calendar needs updating; holidays and early closes are unknown.' };
   if (fr.level === 'stale' && status.state === 'open') return { tone: 'alarm', text: `${fr.reason}. Numbers are from ${fmtTime(fr.newest)}, not now.` };
   if (fr.level === 'stale') return { tone: 'note', text: `Prices as of ${fmtTime(fr.newest)}, ${fmtShortDate(fr.newest)}` + (fr.reason === 'Last saved prices are from before the close' ? ' (before the close)' : '') };
   if (fr.level === 'closed') return { tone: 'ok', text: `Closing prices, ${fmtShortDate(fr.newest)}` };

@@ -333,7 +333,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 </div></div>
 <script type="module">
 import {
-  fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, freshness, compute, el,
+  fetchJson, fetchVersion, buildChanged, mergeQuotes, marketStatus, seenStatus, freshness, compute, el,
   sinceTotal, spyTotal, withDivs, isNew, totalGain, priceNotice, moveHeadline, kindLabel, shortName, swapCheck,
   dividendTotals, projectionStatus, positionNotes, fundedBySales, legSides, topAndBottom, ratingsCount,
   raceData, raceWindow, drawRace, gapText, gapTrend, pointWhen, monthData, drawMonths, monthHeadline, monthLead,
@@ -434,8 +434,9 @@ function render() {
 
 let fr = null;
 function renderStatus() {
-  const st = marketStatus(now(), payload.calendar);
-  fr = freshness(payload.quotes.items, st, now(), payload.quotes.meta?.delay_minutes || 0);
+  const delay = payload.quotes.meta?.delay_minutes || 0;
+  const st = seenStatus(marketStatus(now(), payload.calendar), payload.quotes.items, now(), delay);
+  fr = freshness(payload.quotes.items, st, now(), delay);
   const mkt = $('mkt');
   mkt.className = `mkt ${st.state}`;
   mkt.textContent = st.holiday ? 'Market holiday' : STATUS_LABEL[st.state] + (st.earlyClose && (st.state === 'pre' || st.state === 'open') ? ' · closes 1 PM' : '');

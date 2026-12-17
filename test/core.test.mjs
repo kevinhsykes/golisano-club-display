@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { compute, marketStatus, freshness, mergeQuotes, historySeries, comparisonSeries, sinceStatement, spySinceStatement, sinceTotal, spyTotal, sinceSeries, hundredStory, costBasisWalk, costBasisStory, positionNotes, isNew, totalGain, selectNews, ago,
   raceData, raceWindow, raceXScale, gapTrend, weekBase, snapshotStatus, pointWhen, tradeEvents, gapText, pct1, raceStatusKey,
   monthData, monthHeadline, monthLead, monthVerdict, monthSpoken, HEADLINE_MIN_SESSIONS, chartStatusKey, gapSigned, drawMonths,
-  webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE, sortRows } from '../web/core.js';
+  webChartView, tvChartMode, noticeLine, alarmText, priceNotice, SAVED_NOTICE, seenStatus, STATUS_LABEL, sortRows } from '../web/core.js';
 
 import { fitHeight } from '../web/charts.js';
 
@@ -134,6 +134,50 @@ test('the line under the top bar starts with the notice: before data, with no qu
   // A licensed feed's delay notice (README, "Display rules") takes the same first place.
   const lic = { ...p, quotes: { ...p.quotes, meta: { delay_minutes: 15, attribution: 'Data provided by X' } } };
   assert.ok(noticeLine(lic, ok).startsWith('Prices delayed 15 minutes · Data provided by X · '));
+});
+
+test('after the calendar runs out, prices that stopped read as Market closed, not an alarm (#47)', () => {
+  // A calendar that ended 2026-12-31: 2027 holidays and early closes are unknown to it.
+  const ran = { range: ['2026-01-01', '2026-12-31'], weekday_holidays: [], early_closes: {} };
+  const qs = iso => ['AAA', 'BBB'].map(symbol => ({ symbol, provider_update_at_utc: iso }));
+  const look = (iso, items) => {
+    const st = seenStatus(marketStatus(at(iso), ran), items, at(iso));
+    const fr = freshness(items, st, at(iso));
+    return { st, fr, n: priceNotice(fr, st) };
+  };
+  // MLK Day 2027 (Mon Jan 18) at noon, last prices from Friday's close: closed, closing prices.
+  const fri = qs('2027-01-15T21:00:00Z');
+  const mlk = look('2027-01-18T17:00:00Z', fri);
+  assert.equal(marketStatus(at('2027-01-18T17:00:00Z'), ran).state, 'open');       // what the clock alone says
+  assert.deepEqual([mlk.st.state, mlk.st.calendarKnown, mlk.fr.level, mlk.n.tone], ['closed', false, 'closed', 'ok']);
+  assert.equal(STATUS_LABEL[mlk.st.state], 'Market closed');
+  assert.match(mlk.n.text, /^Closing prices, /);
+  assert.equal(look('2027-01-18T22:00:00Z', fri).st.state, 'closed');               // 5 PM: not "After hours"
+  // Day after Thanksgiving 2027 (early close at 1 PM) at 3 PM, prices stopped at 1 PM.
+  const early = look('2027-11-26T20:00:00Z', qs('2027-11-26T18:00:00Z'));
+  assert.deepEqual([early.st.state, early.st.lastClosedSession, early.fr.level, early.n.tone], ['closed', '2027-11-26', 'closed', 'ok']);
+  // A normal day with fresh prices stays open and live; no "calendar needs updating" alarm.
+  const live = look('2027-01-19T15:00:00Z', qs('2027-01-19T14:50:00Z'));
+  assert.deepEqual([live.st.state, live.fr.level, live.n.tone], ['open', 'live', 'ok']);
+  // Inside the calendar's range nothing changes: prices that stop during the session stay an alarm.
+  const cal = oct9().calendar, inRange = marketStatus(at('2026-10-09T15:30:00Z'), cal);
+  assert.equal(seenStatus(inRange, qs('2026-10-09T14:00:00Z'), at('2026-10-09T15:30:00Z')), inRange);
+});
+
+test('the NYSE calendar file: sorted weekdays inside its range, starting on January 1 (#47)', () => {
+  const cal = JSON.parse(readFileSync(new URL('../data/source/xnys-calendar.json', import.meta.url), 'utf8'));
+  const [from, to] = cal.range;
+  assert.match(from, /^\d{4}-01-01$/);
+  assert.match(cal.source, /^exchange_calendars \S+ XNYS$/);
+  for (const list of [cal.weekday_holidays, Object.keys(cal.early_closes)]) {
+    assert.deepEqual([...list].sort(), list);
+    for (const d of list) {
+      assert.ok(d >= from && d <= to, `${d} is outside ${from}..${to}`);
+      assert.ok(new Date(`${d}T12:00:00Z`).getUTCDay() % 6 !== 0, `${d} is a weekend day`);
+    }
+  }
+  for (const t of Object.values(cal.early_closes)) assert.match(t, /^(0\d|1[0-5]):[0-5]\d$/);
+  for (const d of Object.keys(cal.early_closes)) assert.ok(!cal.weekday_holidays.includes(d), `${d} is both a holiday and an early close`);
 });
 
 test('mergeQuotes keeps last good prices on incomplete or older snapshots', () => {

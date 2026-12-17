@@ -172,12 +172,36 @@ stop-loss level and its distance (amber within 5%, red at or below).
 
 ## Yearly
 
-`data/source/xnys-calendar.json` covers 2026-2027 (generated with `exchange_calendars`).
-Regenerate it before January 2028. When the calendar runs out, nothing stops: the market clock in
-`web/core.js` then treats every weekday as a trading day with a normal 4 PM close, so 2028
-holidays show as open days and early closes are missed. The Worker keeps fetching on those days
-(`shouldFetch` in `worker/index.js` does not check the range). Only `tv.html` warns, with the banner
-"Exchange calendar needs updating". `index.html` and `trades.html` show no warning.
+`data/source/xnys-calendar.json` lists NYSE weekday holidays and early closes from 2026 through
+2036 (issue #47). NYSE has announced dates through 2028; later years are worked out from today's
+holiday rules by the `exchange_calendars` package. The file has four fields:
+
+- `source`: the package version and calendar, for example `exchange_calendars 4.13.4 XNYS`.
+- `range`: the first and last day the file covers, `["YYYY-01-01", "YYYY-12-31"]`.
+- `weekday_holidays`: sorted `YYYY-MM-DD` weekdays when the market is closed.
+- `early_closes`: `{"YYYY-MM-DD": "HH:MM"}`, the New York closing time on short days.
+
+A new holiday or a one-off closure (for example a national day of mourning) goes into
+`weekday_holidays` by hand, through a pull request. To make a new file (a new holiday rule, or
+before the range ends), on any computer with Python:
+
+```sh
+python -m venv .venv-cal
+.venv-cal/bin/python -m pip install exchange_calendars    # Windows: .venv-cal\Scripts\python
+.venv-cal/bin/python tools/renew_calendar.py --through 2036
+```
+
+`tools/renew_calendar.py` always starts on January 1 of the current year, so the rest of the year
+stays covered, and refuses to write a file that ends sooner than the current one. Then check the
+new years against NYSE's own list (nyse.com, "Holidays & Trading Hours") and run the tests. The
+command reproduces the 2026-2027 file byte for byte with version 4.13.2.
+
+When the range runs out, nothing stops and no banner appears: the market clock in `web/core.js`
+then treats every weekday as a trading day with a 4 PM close. `seenStatus` reads prices that stop
+during those hours as the market having closed (a holiday or an early close), so the pages say
+"Market closed" with the last closing prices. Inside the range, prices that stop during the session
+stay a red alarm. The Worker keeps fetching on those days (`shouldFetch` in `worker/index.js` does
+not check the range), which costs a few wasted requests and nothing else.
 
 ## Beta
 
