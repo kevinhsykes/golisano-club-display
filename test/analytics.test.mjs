@@ -6,7 +6,7 @@ import {
   startIndex, rangeStart, rebase, returnsOf, mean, stdev, annualVol, rollingVol, correlation, betaOf, drawdown,
   closeMaps, alignedReturns, corrMatrix, corrOrder, basketReturns, linkedContrib, whatIf, cone, probBelow, normCdf,
   incomeByMonth, concentration, monthGrid, monthlyReturns, dailyFrom, dayRows, rankDays, prevTradingDay, DAY,
-  dayIndices, dayIndex, dayBreakdown, liveDayOk, withoutLive,
+  dayIndices, dayIndex, dayBreakdown, liveDayOk, withoutLive, spyExDividendDay, spyPrevMatches,
 } from '../web/analytics.js';
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} vs ${b}`);
@@ -395,6 +395,30 @@ test('liveDayOk: Dec 1 after a pre-auction 4:00 PM save keeps today once daily.s
   assert.equal(liveDayOk(saved), false, 'the old 4:00 PM save: today was dropped all day');
   const row = dayRows(official).find(r => r.live);
   near(row.spy, 739.05 / 732.92 - 1, 1e-12);       // +0.84%, the S&P 500's published day
+});
+
+test("liveDayOk: on SPY's ex-dividend day Yahoo's previous close is the close less the dividend", () => {
+  // Dec 18, 2026, the third Friday of December: SPY's quote said previous close $716.80; the official Dec 17
+  // close was $719.14 ($2.34 apart, the dividend). Any other day the 0.05% check stands.
+  assert.equal(spyExDividendDay('2026-12-18'), true);
+  assert.equal(spyExDividendDay('2026-12-17'), false);
+  assert.equal(spyExDividendDay('2026-11-20'), false, 'not a quarter-end month');
+  assert.equal(spyExDividendDay('2025-12-19'), true);
+  assert.equal(spyExDividendDay('2025-09-19'), true);
+  assert.equal(spyExDividendDay('2027-03-18', ['2027-03-19']), true, 'the Friday a holiday: the Thursday');
+  const payload = { calendar: { weekday_holidays: [] }, daily: {
+    dates: ['2026-09-22', '2026-12-16', '2026-12-17'],
+    ts: ['2026-09-22T13:45:00Z', '2026-12-16T21:00:00Z', '2026-12-17T21:00:00Z'],
+    twr: [0, -0.07, -0.05], ret: [0, -0.07, 0.0215], value: ['1000', '930', '950'], flow: ['0', '0', '0'],
+    spy: [null, 696.15, 719.14], contrib: {}, weight: {},
+  } };
+  const live = { t: Date.parse('2026-12-18T15:00:00Z'), ymd: '2026-12-18', twr: -0.049, usd: 1, spy: 718.44, spyPrev: 716.80,
+    prevYmd: prevTradingDay('2026-12-18') };
+  assert.equal(liveDayOk(dailyFrom(payload, live)), true, 'ex-dividend day: the lower previous close is SPY going ex');
+  assert.equal(liveDayOk(dailyFrom(payload, { ...live, spyPrev: 721.5 })), false, 'above the saved close is not a dividend');
+  assert.equal(spyPrevMatches(716.80, 719.14, false), false, 'any other day: still 0.05%');
+  assert.equal(spyPrevMatches(716.80, 719.14, true), true);
+  assert.equal(spyPrevMatches(700, 719.14, true), false, 'over 1% below is not a dividend');
 });
 
 // ---------- finished closes only (decision D15; the same rule as tools/risk.py load_closes) ----------
