@@ -96,10 +96,15 @@ def weight_step(value, prices):
 def public_view(positions, history, trades):
     """Coarse figures per holdings period, and model values for every saved point.
 
-    A holdings period starts at the statement or at a trade time. Its reference prices are fixed for
-    good when the period starts: the prices of the last saved point before the trade (saved points
-    before a recorded trade never change, because build.py refuses a trade newer than the newest
-    quote), and the trade price for a symbol bought at that moment. At those prices, and only there,
+    A holdings period starts at the statement or at a trade time. Its reference prices are the prices
+    of the last saved point before the trade, and the trade price for a symbol bought at that moment.
+    No saved point is ever added before a recorded trade (build.py refuses a trade newer than the newest
+    quote), but a closing point is final only once every holding's official close has settled (decision
+    D15): until then a saved snapshot stands in (build.py logs each one), and when the official close
+    arrives that point's prices and value change once, and with them the reference figures and the
+    time-weighted chain of every later period. The official close settles at 4:15 PM, normally long
+    before the next trade; only a history refresh that keeps failing can leave a stand-in before a
+    trade. Apart from that one change, the reference figures are fixed. At those prices, and only there,
     the true figures are rounded: each weight (to the period's step), each holding's gain vs cost
     (HOLDING_GAIN_STEP), and the portfolio's gain vs net money put in, the stock picks' gain and the
     time-weighted return (PORTFOLIO_STEP). Every other number is the model: the rounded weights,
@@ -211,6 +216,31 @@ def official_closes(symbols, calendar):
             pts = None
         closes[sym] = {d.isoformat(): c for d, c in (pts or [])}
     return closes
+
+
+def settle_quotes(quotes, official, calendar):
+    """The current quotes with a finished session's official close in place of the saved price (D15).
+
+    When the newest quote is at or after its session's close (by the clock, as for `history`) and Yahoo's
+    official close for that session has settled (`official`, from official_closes), each quote dated that
+    session takes the official close as its price. previous_close is kept, so the day's change runs from
+    the previous official close to this one, and the overview, `daily` and `history` agree on a finished day
+    (Dec 10: $95,343.28 at the saved quotes, $95,331.29 at the official closes). A quote with no settled
+    close keeps its saved price; a quote dated an earlier session is left alone. Returns new dicts."""
+    if not quotes:
+        return []
+    newest = max(q["provider_update_at_utc"] for q in quotes)
+    day = extras.et_date(newest)
+    if newest < daily_mod.close_utc(day, calendar):
+        return [dict(q) for q in quotes]
+    out = []
+    for q in quotes:
+        c = (official.get(q["symbol"]) or {}).get(day)
+        if c is not None and extras.et_date(q["provider_update_at_utc"]) == day and Decimal(str(c)) != Decimal(q["price"]):
+            px = Decimal(str(c))
+            q = {**q, "price": str(px.quantize(Decimal("0.01")) if px.as_tuple().exponent > -2 else px)}
+        out.append(dict(q))
+    return out
 
 
 def daily_block(positions, statement, calendar, divs, snaps=(), official=None):
@@ -751,6 +781,9 @@ def main(public, out):
     # Yahoo's official daily closes (D15): a closing point is valued at these, never at the saved quotes,
     # which can be the last trade before the closing auction (Nov 30: SPY $731.66 saved, $732.92 official).
     official = official_closes(symbols_ever(positions), calendar)
+    # The overview, the holdings and the day's change read the current quotes: on a finished session whose
+    # official close has settled, they use that close too, so they agree with `daily` and `history`.
+    current = {**current, "quotes": settle_quotes(current["quotes"], official, calendar)}
     for snap in history_snaps + [current]:
         closed = all(q.get("session") == "closed" for q in snap["quotes"])
         latest = max(q["provider_update_at_utc"] for q in snap["quotes"])
@@ -998,11 +1031,12 @@ def main(public, out):
         # Full payload only: actual vs the pace of the baseline's forecasts (tools/scorecard.py). Its
         # exact return series and weights would give the share counts back, so the public payload has none.
         "scorecard": None if public else score,
-        # Full payload only: one point per trading day since the statement (tools/daily.py), valued from
-        # the same closing prices as `history` wherever a saved closing snapshot exists.
         # What the S&P 500 benchmark holds (State Street; tools/snapshot_benchmark.py): sector and constituent
         # weights of SPY, public data with no club figures.
         "benchmark": load("benchmark-spy.json") if (SRC / "benchmark-spy.json").exists() else None,
+        # Full payload only: one point per trading day since the statement (tools/daily.py), valued at Yahoo's
+        # official closes (D15) like the closing points of `history`, with the same saved snapshot standing in
+        # where an official close is not published yet; the two agree at every close to the cent.
         "daily": None if public else daily_block(positions, statement, calendar, divs, history_snaps + [current], official),
         "calendar": calendar,
         # Newest daily close in web/data/history/SPY.json (the chart and risk figures use these files).

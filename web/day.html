@@ -71,7 +71,7 @@
 <script type="module">
 import { fmtPct, fmtUsd, fmtSignedUsd, dir, fmtTime, shortName } from './core.js';
 import { esc } from './ui.js';
-import { dayIndices, dayIndex, dayBreakdown, closeMaps, liveDayOk, withoutLive } from './analytics.js';
+import { dayIndices, dayIndex, dayBreakdown, closeMaps, settledCloses, liveDayOk, withoutLive } from './analytics.js';
 import { hideCard } from './cards.js';
 import { hbars, fillTip, divColor } from './charts.js';
 import { $, sortable, topbar, loadPayload, renderStatus, footer, link, applyLearn, term, histories, history, say, palette } from './site.js';
@@ -83,7 +83,7 @@ const X = summary(P);
 const { st } = renderStatus(P);
 const DOL = X.d;   // dollar amounts shown (full payload, no ?amounts=hide)
 const spyFile = await history('SPY');
-const spyClose = new Map((spyFile?.closes || []).map(c => [c.date, Number(c.close)]));
+const spyClose = new Map(spyFile ? settledCloses(spyFile, P.calendar) : []);   // finished closes only (D15)
 const SPY_Q = P.quotes.items.find(q => q.symbol === 'SPY');
 
 // ---------- the series: the full payload's daily points ----------
@@ -128,7 +128,7 @@ function start() {
 
   // ---------- the club's and the S&P 500's day ----------
   // Both as on Performance's "Best and worst days" (analytics.js dayRows): the club's price return (V.ret)
-  // and SPY's price move from the daily series' SPY closes (build.py's saved closing snapshots), so the two
+  // and SPY's price move from the daily series' SPY closes (Yahoo's official closes, decision D15), so the two
   // pages agree. Dividends that went ex that day are shown apart. Sept 22 runs from the statement's SPY
   // price (9:45 AM). The saved SPY history file only fills a close the daily series lacks.
   const clubDay = i => Number(V.ret[i]) || 0;
@@ -321,7 +321,7 @@ function start() {
 
   // Each holding's saved daily closes, for its own move; then the first render.
   histories(SYMS).then(files => {
-    for (const [s, m] of closeMaps(files)) closes.set(s, m);
+    for (const [s, m] of closeMaps(files, P.calendar)) closes.set(s, m);
     render();
     footer(P, [Object.assign(document.createElement('p'), { textContent: 'Each day comes from the daily series build.py makes from the saved closes and the holdings on record that day (the Sept 22 statement plus every recorded trade), the same series as Performance. Saved prices, not a live feed.' })]);
   });

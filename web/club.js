@@ -1,7 +1,7 @@
 // Portfolio-level numbers several pages share: headline returns, the daily series with a live point,
 // benchmark lines, upcoming events and grouping. Built on core.js (TV and web) and analytics.js.
 import { calendarEvents, upcomingEvents, compute, totalGain, sinceStatement, spySinceStatement, sinceTotal, spyTotal, dividendTotals, newestQuote, etParts, fmtShortDate, positionChart, fmtPrice } from './core.js';
-import { dailyFrom, prevTradingDay } from './analytics.js';
+import { dailyFrom, prevTradingDay, benchLevelsFrom } from './analytics.js';
 import { timeChart } from './charts.js';
 import { histories, computeBase, dollarsShown, now } from './site.js';
 
@@ -35,36 +35,10 @@ export function spyDividends(P, from, through) {
   return (P.dividends || []).filter(x => x.symbol === 'SPY' && x.ex_date > from && x.ex_date <= through);
 }
 
-// Growth levels (1 = start) for each benchmark on the daily series' points. Point 0 is the statement
-// (9:45 AM Sept 22): SPY uses the statement's SPY price; the others have no price for that minute, so
-// they start at the Sept 22 close. SPY with dividends adds each dividend per share on its ex-date.
+// Growth levels (1 = start) for each benchmark on the daily series' points: analytics.js benchLevelsFrom
+// (SPY from the daily series' own closes, the others from their finished closes only, decision D15).
 export async function benchLevels(P, daily, ids, withDiv, from = daily.dates[0]) {
-  const files = await histories(ids);
-  const out = {};
-  for (const id of ids) {
-    const f = files[id];
-    if (!f) continue;
-    const m = new Map(f.closes.map(c => [c.date, Number(c.close)]));
-    const dates = daily.dates;
-    const pxAt = i => {
-      if (id === 'SPY' && i === 0) return Number(P.history[0].spy);
-      if (i === dates.length - 1 && daily.live && id === 'SPY') return Number(P.quotes.items.find(q => q.symbol === 'SPY')?.price) || m.get(dates[i]);
-      if (i === 0) return m.get(dates[1]) ?? m.get(dates[0]);
-      // newest close at or before this date
-      let ymd = dates[i];
-      for (let k = 0; k < 5 && !m.has(ymd); k++) { const x = new Date(`${ymd}T12:00:00Z`); x.setUTCDate(x.getUTCDate() - 1); ymd = x.toISOString().slice(0, 10); }
-      return m.get(ymd);
-    };
-    const p0 = pxAt(0);
-    const divs = id === 'SPY' && withDiv ? spyDividends(P, from, dates.at(-1)) : [];
-    out[id] = dates.map((ymd, i) => {
-      const px = pxAt(i);
-      if (!(px > 0) || !(p0 > 0)) return null;
-      const dps = divs.filter(x => x.ex_date <= ymd && i > 0).reduce((a, x) => a + Number(x.per_share), 0);
-      return (px + dps) / p0;
-    });
-  }
-  return out;
+  return benchLevelsFrom(P, daily, await histories(ids), ids, withDiv, from);
 }
 
 // Upcoming events: declared dividends the club is owed (pay date ahead), plus the calendar file from

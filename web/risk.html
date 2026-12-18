@@ -90,7 +90,7 @@ if (!D) {
 let splitR = state.get('split', 'since'), basis = state.get('basis', 'club'), win = Number(state.get('win', '20')), betaMode = state.get('beta', 'beta'), corrWin = state.get('cw', '1y');
 const held = X.S.rows.map(r => r.symbol);
 const files = await histories([...new Set([...held, 'SPY'])]);
-const maps = closeMaps(files);
+const maps = closeMaps(files, P.calendar);
 const weights = Object.fromEntries(X.S.rows.map(r => [r.symbol, r.weight]));
 // Club since Sept 22: daily returns from the build (closes only, no live point). SPY on the same dates.
 const n = D ? D.t.length - (D.live ? 1 : 0) : 0;
