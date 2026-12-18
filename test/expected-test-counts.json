@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 123,
-  "python": 345,
-  "why_last_change": "Next up lists only owed dividends (audit fix, #126): node +1 (test/core.test.mjs, a paid payday today is left out and an owed one kept)."
+  "python": 350,
+  "why_last_change": "The Yahoo close guard: six new Python tests in test_risk replace one (net +5): a bar fetched before close + 15 minutes is provisional, one fetched after is a close, the fetch time (not the last-trade time) decides, a file without a fetch time uses the last-trade time as the bound, an early close settles 15 minutes after 1 PM, and every saved history file passes the guard. Node stays at main's 123 (#126)."
 }
