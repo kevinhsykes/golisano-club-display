@@ -146,3 +146,9 @@ class Layout(unittest.TestCase):
         self.assertEqual({s.panel: s.query for s in plan if s.panel}, {"no-data": "?data=data/missing.json", "menu": ""})
         self.assertEqual([s.width for s in plan if s.panel == "menu"], [390])
         self.assertEqual([s.page for s in screens.layout_plan(pages, "risk")], ["risk.html", "risk.html"])
+
+    def test_layout_plan_checks_the_day_grid_light_and_dark_at_390_and_1440(self):
+        plan = screens.layout_plan({"day.html": "", "calendar.html": ""})
+        grid = {(s.width, s.theme) for s in plan if s.panel == "daygrid"}
+        self.assertEqual(grid, {(390, "light"), (390, "dark"), (1440, "light"), (1440, "dark")})
+        self.assertEqual(set(screens.PAGE_CHECKS), {"menu", "daygrid"})
