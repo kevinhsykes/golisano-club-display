@@ -19,7 +19,7 @@ Site today: `https://kevinhsykes.github.io/golisano-club-display/`, written `SIT
 | `SITE/moves.html?d=YYYY-MM-DD` | The memo for one trade day; the TV's QR code opens it. Without `?d`, the latest trade day | Anyone who scans the TV, and members |
 | `SITE/trades.html` | Every trade since the Sept 22 statement, with realized results and cost-basis steps; `#pitches` lists who pitched each holding and how it has done against the S&P 500 | Members |
 | `SITE/performance.html` | What moved the return: contribution by holding, benchmarks, month by month, switch checks | Members |
-| `SITE/day.html?d=YYYY-MM-DD` | One trading day since Sept 22: the club against the S&P 500, and what each holding added or took away (bars that add up to the club's price return, the figure Performance ranks, with dividends apart, and a table). Without `?d`, the newest day (today so far while the market is open) | Members |
+| `SITE/day.html?d=YYYY-MM-DD` | One trading day since Sept 22, picked from a month grid of every day (club and S&P 500 per day, compounded by week and month): the club against the S&P 500, and what each holding added or took away (bars that add up to the club's price return, the figure Performance ranks, with dividends apart, and a table). Without `?d`, the newest day (today so far while the market is open) | Members |
 | `SITE/allocation.html` | Where the money is: treemap, concentration, sector coverage against the S&P 500, SPY look-through | Members |
 | `SITE/risk.html` | Beta, drawdown, volatility, correlation, market-vs-stock split, what-if | Members |
 | `SITE/outlook.html` | Analyst targets and CAPM, the Sept 22 scorecard, range of outcomes | Members |

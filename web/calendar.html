@@ -24,7 +24,7 @@
   <div class="notice-line" id="notice-line"></div>
   <div class="alarm" id="alarm" role="alert" hidden></div>
   <div class="ph"><div><div class="kicker">Calendar</div><h1>What is coming up</h1>
-    <p>Earnings and dividend dates for what we hold, our trade days, and the days the market is closed or closes early.</p></div>
+    <p>Earnings and dividend dates for what we hold, our trade days, and the days the market is closed or closes early. Each past trading day shows the club's % change that day; click it for <a href="day.html">that day</a>.</p></div>
     <button class="btn ghost" id="ics" type="button">Add upcoming dates to your calendar (.ics)</button></div>
   <div class="controls"><span class="ctl-lab">Show</span><div id="c-kinds"></div></div>
   <section class="w2" style="margin-top:14px">
@@ -40,6 +40,7 @@ import { fmtYmd } from './core.js';
 import { esc } from './ui.js';
 import { $, say, topbar, loadPayload, renderStatus, footer, link, state, chips, now } from './site.js';
 import { summary, sym, renderMonth, shiftMonth, calendarEvents } from './club.js';
+import { dayIndices, liveDayOk, withoutLive } from './analytics.js';
 import { etParts, fmtPerShare } from './core.js';
 
 topbar('calendar.html');
@@ -50,6 +51,13 @@ let ym = state.get('m', etParts(now()).ymd.slice(0, 7));   // New York's month, 
 let kinds = state.list('k', ['earn', 'ex', 'pay', 'trade', 'mkt']);
 const cal = calendarEvents(P);
 const holdings = new Set(X.S.rows.map(r => r.symbol));
+// The club's day on every saved trading day, as the Days page shows it (its price return), each a link to it.
+const RETURNS = (() => {
+  let V = X.daily;
+  if (V?.live && !liveDayOk(V)) V = withoutLive(V);
+  if (!V) return null;
+  return Object.fromEntries(dayIndices(V.dates).map(i => [V.dates[i], { ret: Number(V.ret[i]), href: link(`day.html?d=${V.dates[i]}`) }]));
+})();
 const all = [
   ...cal.filter(e => e.type === 'earnings').map(e => ({ date: e.date, kind: 'earn', label: `${sym(e.symbol)} earnings`, sym: e.symbol,
     detail: `${e.time ? esc(e.time) + ' · ' : ''}${e.confirmed === false ? 'expected, not confirmed' : 'confirmed'}`, src: e.source_url, href: link(`holding.html?s=${encodeURIComponent(e.symbol)}`) })),
@@ -64,7 +72,7 @@ function render() {
   chips($('c-kinds'), [{ v: 'earn', label: 'Earnings' }, { v: 'ex', label: 'Ex-dividend' }, { v: 'pay', label: 'Pay dates' }, { v: 'trade', label: 'Trade days' }, { v: 'mkt', label: 'Market hours' }], kinds, v => { kinds = v; state.set({ k: v }); render(); }, 'Show');
   const shown = all.filter(e => kinds.includes(e.kind));
   $('m-lab').textContent = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(`${ym}-15T12:00:00Z`));
-  renderMonth($('cal'), ym, shown.map(e => ({ ...e, kind: e.kind === 'mkt' ? 'trade' : e.kind })), P.calendar);
+  renderMonth($('cal'), ym, shown.map(e => ({ ...e, kind: e.kind === 'mkt' ? 'trade' : e.kind })), P.calendar, RETURNS);
   const today = etParts(now()).ymd, end = new Date(`${today}T12:00:00Z`); end.setUTCDate(end.getUTCDate() + 60);
   const up = shown.filter(e => e.date >= today && e.date <= end.toISOString().slice(0, 10)).sort((a, b) => a.date.localeCompare(b.date));
   { const inM = shown.filter(e => e.date.startsWith(ym)), nE = inM.filter(e => e.kind === 'earn').length, nX = inM.filter(e => e.kind === 'ex').length;
