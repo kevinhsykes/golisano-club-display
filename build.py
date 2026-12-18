@@ -9,6 +9,12 @@ and records every later trade in `transactions` (see tools/holdings.py). Each hi
 is valued with the holdings held at that moment, so a new buy never changes past points, and
 the return since the statement is time-weighted: the money a trade moves is not gain.
 
+A finished session is valued at Yahoo's official daily close (web/data/history, after the closing
+auction) for every holding and for SPY, in `history` and `daily` alike (decision D15). The saved
+quote snapshots value only the session still in progress, and stand in for a finished session only
+until its official close is published (tools/risk.py load_closes: fetched at least 15 minutes after
+the close).
+
 Run:  python build.py            -> web/data/portfolio.json, full (dollar amounts included)
       python build.py --public --out web/data/portfolio.public.json
                                  -> percent-only payload, approximate (see public_view)
@@ -192,28 +198,47 @@ def scorecard_block(history, records, spy_divs):
             "method": scorecard.__doc__.strip(), "points": out}
 
 
-def daily_block(positions, statement, calendar, divs, snaps=()):
-    """The daily series (tools/daily.py) formatted for the full payload. The public payload has none:
-    exact daily weights and returns give the share counts back (see public_view). One price per close: where a saved closing snapshot exists for a day (every quote's session "closed",
-    the same snapshots build.py values `history` with), its quotes replace that day's chart-API close, so
-    the daily series and the history agree on that day to the cent."""
+def official_closes(symbols, calendar):
+    """{symbol: {ymd: close}}: Yahoo's official daily closes (chart API, web/data/history), finished
+    sessions only. risk.load_closes keeps a session's bar only when the file was fetched at least
+    15 minutes after that session's close, after the closing auction (decision D15)."""
     closes = {}
-    for sym in symbols_ever(positions):
+    for sym in sorted(set(symbols) | {risk.MARKET}):
         try:
             pts = risk.load_closes(HISTORY, sym, calendar)
         except Exception as e:
-            print(f"daily {sym}: history unreadable ({type(e).__name__}: {e})", file=sys.stderr)
+            print(f"closes {sym}: history unreadable ({type(e).__name__}: {e})", file=sys.stderr)
             pts = None
         closes[sym] = {d.isoformat(): c for d, c in (pts or [])}
-    # One closing price per session, decided by the clock (never by the quotes' session flag): a saved
-    # snapshot whose newest quote is at or after that session's close is the session's close, for this
-    # series and for `history` alike. Later snapshots of the same session replace earlier ones.
+    return closes
+
+
+def daily_block(positions, statement, calendar, divs, snaps=(), official=None):
+    """The daily series (tools/daily.py) formatted for the full payload. The public payload has none:
+    exact daily weights and returns give the share counts back (see public_view).
+
+    One price per close (decision D15): a finished session is valued at Yahoo's official daily close
+    (`official`, from official_closes) for every holding and for SPY. A saved closing snapshot (newest
+    quote at or after the session's close) only stands in for a holding with no official close for that
+    session yet, and each stand-in is logged. `history` values its closing points the same way, so the
+    daily series and the history agree at every close to the cent."""
+    official = official if official is not None else official_closes(symbols_ever(positions), calendar)
+    closes = {s: dict(c) for s, c in official.items()}
+    # The last saved snapshot at or after a session's close, by the clock (never by the quotes' session
+    # flag); later snapshots of the same session replace earlier ones. Used only where no official close is.
+    saved = {}
     for snap in sorted((x for x in snaps if x["quotes"]), key=lambda x: max(q["provider_update_at_utc"] for q in x["quotes"])):
         newest = max(q["provider_update_at_utc"] for q in snap["quotes"])
         day = extras.et_date(newest)
         if newest >= daily_mod.close_utc(day, calendar):
             for q in snap["quotes"]:
-                closes.setdefault(q["symbol"], {})[day] = float(q["price"])
+                saved[(q["symbol"], day)] = float(q["price"])
+    held_ever = set(symbols_ever(positions)) | {risk.MARKET}
+    for (sym, day), px in sorted(saved.items(), key=lambda x: (x[0][1], x[0][0])):
+        if day not in closes.setdefault(sym, {}):
+            closes[sym][day] = px
+            if sym in held_ever:
+                print(f"daily {sym}: no official close for {day} yet; saved snapshot {px} used", file=sys.stderr)
     sv = {s: r["statement_market_value"] for s, r in statement.items()}
     d = daily_mod.daily_series(positions, closes, calendar, sv, divs)
     if d is None:
@@ -223,7 +248,8 @@ def daily_block(positions, statement, calendar, divs, snaps=()):
         print(f"daily {sym}: no close on {day}; previous close used", file=sys.stderr)
     q = lambda x, n=8: float(round(x, n))
     held_ever = [s for s in d["contrib"] if any(w for w in d["weight"][s]) or any(c for c in d["contrib"][s])]
-    out = {"method": "Shares held at each day's close x that day's saved close (web/data/history). "
+    out = {"method": "Shares held at each day's close x Yahoo's official close that day (web/data/history, after "
+                     "the closing auction; a saved snapshot only until the official close is published). "
                      "Return r = value / (previous value + money moved by trades that day) - 1; "
                      "contributions split r by holding and add up to it exactly. Dividends count on their ex-date.",
            "dates": d["dates"], "ts": d["ts"],
@@ -235,8 +261,9 @@ def daily_block(positions, statement, calendar, divs, snaps=()):
            "filled": [list(x) for x in d["filled"]]}
     out["value"] = [money(x) for x in d["value"]]
     out["flow"] = [money(x) for x in d["flow"]]
-    # SPY's saved close on each point's date (null for the 9:45 AM statement point), so a page can set
-    # the club's day beside the S&P 500's without loading web/data/history (the TV loads only the payload).
+    # SPY's official close on each point's date (null for the 9:45 AM statement point): the price the club's
+    # own SPY shares were valued at that day, so a page can set the club's day beside the S&P 500's without
+    # loading web/data/history (the TV loads only the payload).
     spy = closes.get("SPY") or {}
     out["spy"] = [None] + [spy.get(x) for x in d["dates"][1:]]
     return out
@@ -721,6 +748,9 @@ def main(public, out):
                 # _w: value weight of each holding at this point (scorecard only; never in a payload)
                 "_w": {s: dec(r["statement_market_value"]) / statement_value for s, r in statement.items()}}]
     history.append({**SEPT29, "value": dec(SEPT29["value"])})
+    # Yahoo's official daily closes (D15): a closing point is valued at these, never at the saved quotes,
+    # which can be the last trade before the closing auction (Nov 30: SPY $731.66 saved, $732.92 official).
+    official = official_closes(symbols_ever(positions), calendar)
     for snap in history_snaps + [current]:
         closed = all(q.get("session") == "closed" for q in snap["quotes"])
         latest = max(q["provider_update_at_utc"] for q in snap["quotes"])
@@ -731,14 +761,28 @@ def main(public, out):
             # The time-weighted chain stays right because flows are summed between kept points.
             print(f"history point {latest} skipped: no quote for {sorted(set(held) - have)}", file=sys.stderr)
             continue
+        snapshot_value(held, snap["quotes"], latest)      # refuses a snapshot missing a holding
+        day = extras.et_date(latest)
+        # A snapshot saved at or after the session's close is that session's close (by the clock).
+        is_close = closed or latest >= daily_mod.close_utc(day, calendar)
         px = {q["symbol"]: dec(q["price"]) for q in snap["quotes"]}
-        val = snapshot_value(held, snap["quotes"], latest)
+        n_official = 0
+        if is_close:
+            # A finished session: each price is that session's official close; the saved quote only for a
+            # symbol whose official close is not published yet (daily_block logs those).
+            for s in set(px) | {"SPY"}:
+                c = (official.get(s) or {}).get(day)
+                if c is not None:
+                    px[s] = dec(c)
+                    n_official += s in held
+        val = sum(held[s] * px[s] for s in held)
         history.append({"date": latest[:10], "as_of_utc": latest,
                         "value": val,
-                        # A snapshot saved at or after the session's close is that session's close (by the clock).
-                        "kind": "close" if closed or latest >= daily_mod.close_utc(extras.et_date(latest), calendar) else "intraday",
-                        "spy": next((q["price"] for q in snap["quotes"] if q["symbol"] == "SPY"), None),
-                        "note": "Shares held then x saved quotes",
+                        "kind": "close" if is_close else "intraday",
+                        "spy": str(px["SPY"]) if "SPY" in px else None,
+                        "note": ("Shares held then x Yahoo's official close" if is_close and n_official == len(held)
+                                 else "Shares held then x official closes, saved quotes where none is published yet"
+                                 if n_official else "Shares held then x saved quotes"),
                         "_prices": px, "_w": {s: held[s] * px[s] / val for s in held}})
     # Per point: cost held then, SPY position then, the outside flow since the previous point,
     # and the time-weighted return since the statement (flows count at the start of a period).
@@ -959,7 +1003,7 @@ def main(public, out):
         # What the S&P 500 benchmark holds (State Street; tools/snapshot_benchmark.py): sector and constituent
         # weights of SPY, public data with no club figures.
         "benchmark": load("benchmark-spy.json") if (SRC / "benchmark-spy.json").exists() else None,
-        "daily": None if public else daily_block(positions, statement, calendar, divs, history_snaps + [current]),
+        "daily": None if public else daily_block(positions, statement, calendar, divs, history_snaps + [current], official),
         "calendar": calendar,
         # Newest daily close in web/data/history/SPY.json (the chart and risk figures use these files).
         "price_history": price_history,

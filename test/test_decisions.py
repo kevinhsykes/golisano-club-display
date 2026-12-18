@@ -117,6 +117,22 @@ class ConfirmedDecisionsHold(unittest.TestCase):
         for page in ("trades.html", "holding.html"):
             self.assertNotRegex((ROOT / "web" / page).read_text(encoding="utf-8").lower(), r"leaderboard|top pitcher|best pitcher")
 
+    def test_d15_finished_sessions_at_the_official_close(self):
+        # The row, the method in words and the README say it; the guards live in test_risk, test_build,
+        # test_scorecard and analytics.test.mjs.
+        rows = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
+        row = next(line for line in rows.splitlines() if line.startswith("| D15 |"))
+        for phrase in ("official daily close", "closing auction", "every benchmark", "session in progress",
+                       "Kevin Sykes, Dec 17, 2026", "C 5, B 4, A 2"):
+            self.assertIn(phrase, row)
+        self.assertIn("D15", (ROOT / "web" / "methods.html").read_text(encoding="utf-8"))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("official daily close", readme.split("## Display rules", 1)[1].split("\n## ", 1)[0])
+        import sys
+        sys.path.insert(0, str(ROOT / "tools"))
+        import risk
+        self.assertEqual(risk.SETTLE.total_seconds(), 15 * 60)
+
     def test_d10_claude_md_is_exactly_the_agents_import(self):
         self.assertEqual((ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip(), "@AGENTS.md")
 

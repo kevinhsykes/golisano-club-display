@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 123,
-  "python": 358,
-  "why_last_change": "Council round 3 on the Yahoo close guard: Python +2 (S1: a file whose newest date has two rows, one $1 and one $719, drops both, with no fetch time and when fetched at 4:05 PM; S2 adds out-of-range cases to test/fixtures/zoned-times.json: hour 24, minute or second 60, a zone minute of 60, Feb 30, Apr 31, month 13). Node stays at main's 123 (#126). Before: council round 2, R1 (a file with no usable fetch time never has its newest bar accepted) and R2 (one fetch-time format shared with the browser)."
+  "node": 124,
+  "python": 360,
+  "why_last_change": "Decision D15 (finished sessions at Yahoo's official close) adds four Python tests and one Node test: a saved snapshot stands in until the official close is published (test_build); every saved SPY previous close matches daily.spy within the liveDayOk tolerance (test_build); history closing points carry the official SPY close (test_scorecard); the D15 row, methods and README say it (test_decisions); liveDayOk keeps Dec 1 after a pre-auction save (analytics.test.mjs). test_daily_spy_is_the_spy_close_on_each_date is rewritten, not added. Node starts from main's 123 (#126)."
 }
