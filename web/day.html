@@ -17,8 +17,7 @@
 .daynav .navb { all: unset; cursor: pointer; display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--surface); font: 600 var(--fs-small) var(--sans); color: var(--text); white-space: nowrap; }
 .daynav .navb:hover { background: var(--surface2); }
 .daynav .navb[aria-disabled="true"] { opacity: .4; cursor: default; }
-.daynav .navb:focus-visible, .daynav input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.daynav input[type="date"] { font: 600 var(--fs-small) var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; padding: 6px 10px; color-scheme: inherit; }
+.daynav .navb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* The month: every weekday as a cell coloured by the club's return, with the % printed in it (colour never
    stands alone), a Week column compounding its days, and a chip per month. It is the page's day picker. */
@@ -28,7 +27,7 @@
 .mtop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .mtop h2 { margin: 0; font: 700 var(--fs-lead)/1.2 var(--sans); }
 .mnav { display: flex; align-items: center; gap: 6px; }
-.mnav button { all: unset; cursor: pointer; width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 9px; border: 1px solid var(--line2); font: 650 16px/1 var(--sans); color: var(--text); }
+.mnav button { all: unset; cursor: pointer; width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 9px; border: 1px solid var(--line2); font: 650 var(--fs-body)/1 var(--sans); color: var(--text); }
 .mnav button:hover { background: var(--surface2); }
 .mnav button[aria-disabled="true"] { opacity: .35; cursor: default; }
 .mnav button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -45,13 +44,13 @@
 .mg .dow.wkh { color: var(--muted); }
 .mg .c { position: relative; min-height: 64px; border-radius: 9px; padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; font-variant-numeric: tabular-nums; text-decoration: none; color: var(--text); background: var(--surface2); }
 .mg .c .n { font: 650 var(--fs-caption)/1 var(--sans); color: var(--muted); display: flex; align-items: center; gap: 3px; }
-.mg .c .r { font: 750 13px/1.1 var(--sans); letter-spacing: -.01em; white-space: nowrap; }
-.mg .c .s { font: 600 10.5px/1.15 var(--sans); color: var(--muted); white-space: nowrap; display: none; }
+.mg .c .r { font: 750 var(--fs-small)/1.1 var(--sans); letter-spacing: -.01em; white-space: nowrap; }
+.mg .c .s { font: 600 var(--fs-tag)/1.15 var(--sans); color: var(--muted); white-space: nowrap; display: none; }
 .mg .c .mk { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; }
-.mg .c .mk i { font: 750 9px/1 var(--sans); font-style: normal; padding: 2px 3px; border-radius: 4px; background: var(--surface); color: var(--text); border: 1px solid var(--line2); }
-.mg .c .av { font: 750 9px/1 var(--sans); }
+.mg .c .mk i { font: 750 var(--fs-tag)/1 var(--sans); font-style: normal; padding: 2px 3px; border-radius: 4px; background: var(--surface); color: var(--text); border: 1px solid var(--line2); }
+.mg .c .av { font: 750 var(--fs-tag)/1 var(--sans); }
 .mg .pc { display: none; }   /* the % sign: room for it only in a wide grid; the legend says the figures are % */
-.mg .c .r { font-size: 12.5px; }
+.mg .c .r { font-size: var(--fs-caption); }
 .mg a.c { background: var(--hc); cursor: pointer; }
 .mg a.c:hover { box-shadow: 0 0 0 2px var(--line2); }
 .mg a.c:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -59,17 +58,17 @@
 .mg a.c.live { outline: 1.5px dashed var(--text); outline-offset: -4px; }
 .mg .c.out { background: transparent; }
 .mg .c.closed { background: repeating-linear-gradient(135deg, var(--surface2) 0 5px, transparent 5px 9px); }
-.mg .c.closed .r, .mg .c.gap .r, .mg .c.before .r { font: 600 10.5px/1.15 var(--sans); color: var(--faint); }
+.mg .c.closed .r, .mg .c.gap .r, .mg .c.before .r { font: 600 var(--fs-tag)/1.15 var(--sans); color: var(--faint); }
 .mg .c.future, .mg .c.before { background: transparent; border: 1px dashed var(--line2); }
 .mg a.c.future { background: transparent; }
 .mg .wk { background: transparent; border: 1px solid var(--line); justify-content: center; gap: 3px; }
-.mg .wk .r { font-size: 12.5px; } .mg .wk .r.up { color: var(--up); } .mg .wk .r.down { color: var(--down); }
+.mg .wk .r { font-size: var(--fs-caption); } .mg .wk .r.up { color: var(--up); } .mg .wk .r.down { color: var(--down); }
 .mlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: var(--fs-caption); color: var(--muted); }
-.mlegend i { font: 750 9px/1 var(--sans); font-style: normal; padding: 2px 3px; border-radius: 4px; background: var(--surface); color: var(--text); border: 1px solid var(--line2); margin-right: 4px; }
+.mlegend i { font: 750 var(--fs-tag)/1 var(--sans); font-style: normal; padding: 2px 3px; border-radius: 4px; background: var(--surface); color: var(--text); border: 1px solid var(--line2); margin-right: 4px; }
 .mlegend .sw { display: inline-block; width: 26px; height: 10px; border-radius: 3px; vertical-align: -1px; margin: 0 4px; background: linear-gradient(90deg, var(--hc-dn), var(--surface2), var(--hc-up)); }
 @container (min-width: 520px) {
   .mg .c { min-height: 74px; padding: 6px 8px; }
-  .mg .c .r { font-size: 15px; }
+  .mg .c .r { font-size: var(--fs-body); }
   .mg .c .s { display: block; }
   .mg .c .av { display: none; }
   .mg .pc { display: inline; }
