@@ -3,12 +3,12 @@
  "name": "Alphabet Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-17T21:00:01Z",
- "price": 279.92,
- "previous_close": 306.57,
- "day_high": 280.85,
- "day_low": 270.91,
- "volume": 35127656,
+ "as_of_utc": "2026-12-18T15:17:16Z",
+ "price": 278.11,
+ "previous_close": 296.72,
+ "day_high": 279.51,
+ "day_low": 276.03,
+ "volume": 8596941,
  "week52_high": 408.61,
  "week52_low": 259.0,
  "closes": [
@@ -1019,8 +1019,12 @@
   {
    "date": "2026-12-17",
    "close": 279.92
+  },
+  {
+   "date": "2026-12-18",
+   "close": 278.11
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-18T00:22:05Z"
+ "retrieved_at_utc": "2026-12-18T15:17:18Z"
 }
