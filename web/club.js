@@ -1,7 +1,7 @@
 // Portfolio-level numbers several pages share: headline returns, the daily series with a live point,
 // benchmark lines, upcoming events and grouping. Built on core.js (TV and web) and analytics.js.
 import { calendarEvents, upcomingEvents, compute, totalGain, sinceStatement, spySinceStatement, sinceTotal, spyTotal, dividendTotals, newestQuote, etParts, fmtShortDate, positionChart, fmtPrice } from './core.js';
-import { dailyFrom, prevTradingDay, benchLevelsFrom } from './analytics.js';
+import { dailyFrom, prevTradingDay, benchLevelsFrom, settledFile } from './analytics.js';
 import { timeChart } from './charts.js';
 import { histories, computeBase, dollarsShown, now } from './site.js';
 
@@ -126,7 +126,8 @@ export const SINCE_START = Date.parse('2026-09-21T00:00:00Z');
 export function priceChart(host, { P, symbol, row, hist, livePx, from, showAvg = true, showTr = true, height }) {
   if (!hist) { host.innerHTML = '<p class="note">No saved price history for this symbol.</p>'; return; }
   const trades = (P.trades || []).filter(t => t.symbol === symbol);
-  const pc = positionChart(hist.closes, row || { symbol, avg_cost_steps: [] }, trades);
+  // finished closes only (decision D15); the newest quote is added below as the live point
+  const pc = positionChart(settledFile(hist, P.calendar).closes, row || { symbol, avg_cost_steps: [] }, trades);
   const last = pc.pts.at(-1)?.t || Date.now();
   const pts = pc.pts.filter(p => p.t >= from);
   if (!pts.length) { host.innerHTML = '<p class="note">No saved prices in this range.</p>'; return; }

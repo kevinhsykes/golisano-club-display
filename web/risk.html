@@ -97,8 +97,14 @@ const n = D ? D.t.length - (D.live ? 1 : 0) : 0;
 const clubRet = D ? D.ret.slice(2, n) : [];   // skip the statement point and the statement->first close step
 const clubDates = D ? D.dates.slice(2, n) : [];
 const spyMap = maps.get('SPY');
-// (no SPY history file: NaN returns, which the figures below print as a dash, instead of a throw that stopped the page)
-const spyRet = clubDates.map((d, i) => { const prev = i ? clubDates[i - 1] : D.dates[1]; return spyMap ? spyMap.get(d) / spyMap.get(prev) - 1 : NaN; });
+// SPY on the club's own dates comes from the daily series (daily.spy: Yahoo's official close on a finished
+// session, or the documented stand-in, decision D15), the price the club's SPY shares were valued at, as on
+// the day page. The settled history file only fills a close the series lacks. Its newest bar can be dropped
+// (fetched before the auction settled, or history lagging a day), so it can not be the source by itself.
+const spyAt = i => { const x = Number(D.spy?.[i]); return x > 0 ? x : spyMap?.get(D.dates[i]); };
+const spyRet = clubDates.map((d, i) => spyAt(i + 2) / spyAt(i + 1) - 1);
+// A return that still can not be formed (no close either way) leaves the S&P 500 figures as dashes, never NaN.
+const spyOk = r => r.length > 0 && r.every(Number.isFinite);
 // Look-through: today's holdings at today's weights over the past year of closes.
 const yearAgo = new Date(Date.now() - 366 * DAY).toISOString().slice(0, 10);
 const AR = alignedReturns(maps, [...new Set([...held, 'SPY'])], yearAgo);
@@ -114,38 +120,43 @@ function render() {
   segmented($('c-basis'), [{ v: 'club', label: 'Club since Sept 22' }, { v: 'look', label: "Today's holdings, past year" }], basis, v => { basis = v; state.set({ basis }); render(); }, 'History');
   const s = series();
   const ts = [Date.parse(`${basis === 'club' ? D.dates[1] : AR.dates[0]}T21:00:00Z`) - (basis === 'club' ? 0 : DAY), ...s.dates.map(d => Date.parse(`${d}T21:00:00Z`))];
-  const cl = lev(s.club), sl = lev(s.spy);
+  const hasSpy = spyOk(s.spy);
+  const cl = lev(s.club), sl = lev(hasSpy ? s.spy : s.club.map(() => 0));
   const ddc = drawdown(cl), dds = drawdown(sl);
-  const vc = annualVol(s.club), vs = annualVol(s.spy);
-  const rb = betaOf(s.spy, s.club), rc = correlation(s.spy, s.club);
+  const vc = annualVol(s.club), vs = hasSpy ? annualVol(s.spy) : NaN;
+  const rb = hasSpy ? betaOf(s.spy, s.club) : NaN, rc = hasSpy ? correlation(s.spy, s.club) : NaN;
+  const spyBelow = !hasSpy ? '—' : dds.current < -1e-9 ? fmtPct(dds.current, 1) : 'at a high';
   const pb = X.beta;
   const k = (l, v, cls, sub) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${sub}</div></div>`;
   $('kpis').innerHTML = [
     k(term('beta', 'Beta, holdings'), pb === null ? '—' : pb.toFixed(2), '', 'each holding\'s 1-year beta, weighted by value'),
     k(basis === 'club' ? 'Beta, as it happened' : 'Beta, look-through', Number.isFinite(rb) ? rb.toFixed(2) : '—', '', `${s.club.length} daily returns vs SPY · correlation ${Number.isFinite(rc) ? rc.toFixed(2) : '—'}`),
-    k(term('vol', 'Volatility'), `${(vc * 100).toFixed(1)}%`, '', `a year · S&amp;P 500 ${(vs * 100).toFixed(1)}%`),
-    k(term('drawdown', 'Worst drawdown'), fmtPct(ddc.max, 1), 'down', `S&amp;P 500 ${fmtPct(dds.max, 1)}`),
-    k('Below the high now', ddc.current < -1e-9 ? fmtPct(ddc.current, 1) : 'At a high', ddc.current < 0 ? 'down' : 'up', `S&amp;P 500 ${dds.current < -1e-9 ? fmtPct(dds.current, 1) : 'at a high'}`),
+    k(term('vol', 'Volatility'), `${(vc * 100).toFixed(1)}%`, '', `a year · S&amp;P 500 ${Number.isFinite(vs) ? `${(vs * 100).toFixed(1)}%` : '—'}`),
+    k(term('drawdown', 'Worst drawdown'), fmtPct(ddc.max, 1), 'down', `S&amp;P 500 ${hasSpy ? fmtPct(dds.max, 1) : '—'}`),
+    k('Below the high now', ddc.current < -1e-9 ? fmtPct(ddc.current, 1) : 'At a high', ddc.current < 0 ? 'down' : 'up', `S&amp;P 500 ${spyBelow}`),
   ].join('');
   // drawdown chart
-  timeChart($('dd'), { series: [{ id: 'c', name: 'Club', cls: 's-club', area: true, width: 2.2, points: ts.map((t, i) => ({ t, y: ddc.dd[i] })) }, { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ts.map((t, i) => ({ t, y: dds.dd[i] })) }],
+  timeChart($('dd'), { series: [{ id: 'c', name: 'Club', cls: 's-club', area: true, width: 2.2, points: ts.map((t, i) => ({ t, y: ddc.dd[i] })) },
+    ...(hasSpy ? [{ id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ts.map((t, i) => ({ t, y: dds.dd[i] })) }] : [])],
     base: 0, yFmt: v => `${(v * 100).toFixed(0)}%`, tipFmt: v => fmtPct(v, 1), endFmt: v => fmtPct(v, 1), height: fitHeight(220, 260),
     // only the club's own history has club days to open; look-through runs a year back, before Sept 22
     onPick: basis === 'club' ? openDay : null });
   $('dd-hint').textContent = basis === 'club' ? 'click a day to open it' : 'hover for values';
+  const spySay = high => (!hasSpy ? 'the S&amp;P 500 has no close for every day here' : dds.current < -1e-9
+    ? `the S&amp;P 500 is <span class="down">${fmtPct(-dds.current, 1).replace('+', '')}</span> below its own` : `the S&amp;P 500 is ${high}`);
   say($('dd'), ddc.current < -1e-9
-    ? `The club is <b class="down">${fmtPct(-ddc.current, 1).replace('+', '')}</b> below its high; the S&amp;P 500 is ${dds.current < -1e-9 ? `<span class="down">${fmtPct(-dds.current, 1).replace('+', '')}</span> below its own` : 'at a high'}.`
-    : `The club is <b class="up">at a high</b>; the S&amp;P 500 is ${dds.current < -1e-9 ? `<span class="down">${fmtPct(-dds.current, 1).replace('+', '')}</span> below its own` : 'at a high too'}.`);
+    ? `The club is <b class="down">${fmtPct(-ddc.current, 1).replace('+', '')}</b> below its high; ${spySay('at a high')}.`
+    : `The club is <b class="up">at a high</b>; ${spySay('at a high too')}.`);
   // a series that never fell has no trough (troughI 0 read dates[-1])
   const dPeak = s.dates[ddc.peakI - 1] ? ymdLabel(s.dates[ddc.peakI - 1]) : 'the start', dTrough = s.dates[ddc.troughI - 1] ? ymdLabel(s.dates[ddc.troughI - 1]) : 'the start';
   $('dd-note').innerHTML = `${s.label}. ${ddc.max < 0 ? `The worst fall was ${fmtPct(ddc.max, 1)}, from ${esc(dPeak)} to ${esc(dTrough)}${ddc.recoveredI > 0 ? `, made back by ${esc(ymdLabel(s.dates[ddc.recoveredI - 1]))}` : ', and it has not been made back yet'}` : 'It has not fallen below a previous high'}. Price only, from daily closes${basis === 'look' ? '; look-through uses today\'s weights for the whole year, so it shows what these holdings did, not what the club did' : ''}.`;
   // rolling vol
   segmented($('c-win'), [{ v: '10', label: '10d' }, { v: '20', label: '20d' }, { v: '60', label: '60d' }], String(win), v => { win = Number(v); state.set({ win: String(win) }); render(); }, 'Window');
-  const rvc = rollingVol(s.club, win), rvs = rollingVol(s.spy, win);
+  const rvc = rollingVol(s.club, win), rvs = hasSpy ? rollingVol(s.spy, win) : s.club.map(() => null);
   const tv = s.dates.map(d => Date.parse(`${d}T21:00:00Z`));
   const ok = (arr) => tv.map((t, i) => ({ t, y: arr[i] })).filter(p => p.y !== null);
   if (ok(rvc).length < 2) $('vol').innerHTML = `<p class="note">Needs more than ${win} daily returns: switch the window or use "Today's holdings, past year".</p>`;
-  else timeChart($('vol'), { series: [{ id: 'c', name: 'Club', cls: 's-club', width: 2.2, points: ok(rvc) }, { id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ok(rvs) }],
+  else timeChart($('vol'), { series: [{ id: 'c', name: 'Club', cls: 's-club', width: 2.2, points: ok(rvc) }, ...(hasSpy ? [{ id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ok(rvs) }] : [])],
     yFmt: v => `${Math.round(v * 100)}%`, tipFmt: v => `${(v * 100).toFixed(1)}% a year`, endFmt: v => `${(v * 100).toFixed(0)}%`, height: fitHeight(220, 260), base: null });
   { const lc = [...rvc].reverse().find(v => v !== null), ls = [...rvs].reverse().find(v => v !== null);
     if (Number.isFinite(lc) && Number.isFinite(ls)) $('vol-say').innerHTML = `Over the last ${win} days the club swung at <b>${(lc * 100).toFixed(0)}% a year</b>, ${lc > ls ? 'more' : 'less'} than the S&amp;P 500's ${(ls * 100).toFixed(0)}%. Higher means a bumpier ride.`; }

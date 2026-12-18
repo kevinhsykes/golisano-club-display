@@ -59,10 +59,12 @@ test('drawdown: deepest fall from a running peak, and when it was recovered', ()
   assert.equal(drawdown([1, 1.1, 1.2]).max, 0);
 });
 
+// Files fetched the morning after their newest bar: every bar is a finished close (decision D15).
+const FETCHED_JAN6 = '2026-01-06T14:00:00Z';
 test('aligned returns use only dates where every symbol has a close', () => {
   const m = closeMaps({
-    A: { closes: [{ date: '2026-01-01', close: 10 }, { date: '2026-01-02', close: 11 }, { date: '2026-01-05', close: 12.1 }] },
-    B: { closes: [{ date: '2026-01-01', close: 20 }, { date: '2026-01-05', close: 22 }] },
+    A: { retrieved_at_utc: FETCHED_JAN6, closes: [{ date: '2026-01-01', close: 10 }, { date: '2026-01-02', close: 11 }, { date: '2026-01-05', close: 12.1 }] },
+    B: { retrieved_at_utc: FETCHED_JAN6, closes: [{ date: '2026-01-01', close: 20 }, { date: '2026-01-05', close: 22 }] },
   });
   const a = alignedReturns(m, ['A', 'B']);
   assert.deepEqual(a.dates, ['2026-01-05']);
@@ -216,7 +218,8 @@ test('corrOrder: NaN correlations (no variance, too few closes) rank last instea
 });
 
 test('alignedReturns: a window with no close in it is empty, not the whole history', () => {
-  const maps = closeMaps({ A: { closes: [{ date: '2026-01-02', close: 10 }, { date: '2026-01-05', close: 11 }] }, B: { closes: [{ date: '2026-01-02', close: 5 }, { date: '2026-01-05', close: 5.5 }] } });
+  const maps = closeMaps({ A: { retrieved_at_utc: FETCHED_JAN6, closes: [{ date: '2026-01-02', close: 10 }, { date: '2026-01-05', close: 11 }] },
+    B: { retrieved_at_utc: FETCHED_JAN6, closes: [{ date: '2026-01-02', close: 5 }, { date: '2026-01-05', close: 5.5 }] } });
   const r = alignedReturns(maps, ['A', 'B'], '2026-06-01');
   assert.deepEqual(r.dates, []);
   assert.deepEqual(r.rets, { A: [], B: [] });
@@ -395,11 +398,11 @@ test('liveDayOk: Dec 1 after a pre-auction 4:00 PM save keeps today once daily.s
 });
 
 // ---------- finished closes only (decision D15; the same rule as tools/risk.py load_closes) ----------
-import { settledCloses, fetchedAt, newestSession, benchLevelsFrom, SETTLE_MINUTES } from '../web/analytics.js';
+import { settledCloses, fetchedAt, zonedMs, benchLevelsFrom, SETTLE_MINUTES } from '../web/analytics.js';
 
 const CAL = { weekday_holidays: ['2026-12-25'], early_closes: { '2026-11-27': '13:00' } };
 const ONE_DOLLAR = [{ date: '2026-12-15', close: 700 }, { date: '2026-12-16', close: 710 }, { date: '2026-12-17', close: 1 }];
-const lastDate = (f, now) => settledCloses(f, CAL, now).at(-1)[0];
+const lastDate = f => settledCloses(f, CAL).at(-1)[0];
 
 test('settledCloses: a bar fetched before close + 15 minutes is provisional, after it a close', () => {
   const at = t => ({ closes: ONE_DOLLAR, as_of_utc: '2026-12-17T21:00:00Z', retrieved_at_utc: t });
@@ -418,19 +421,29 @@ test('settledCloses: a bar fetched before close + 15 minutes is provisional, aft
   assert.equal(lastDate(early('2026-11-27T18:15:00Z')), '2026-11-27');
 });
 
-test('settledCloses: no usable fetch time drops a newest bar on the newest session; a naive time is unusable', () => {
-  const dec17 = h => Date.parse(`2026-12-17T${h}:00Z`);
-  assert.equal(lastDate({ closes: ONE_DOLLAR }, dec17('21:05')), '2026-12-16');     // the $1 bar, 4:05 PM
-  assert.equal(lastDate({ closes: ONE_DOLLAR }, Date.parse('2026-12-18T01:00:00Z')), '2026-12-16');  // 8 PM
-  assert.equal(lastDate({ closes: ONE_DOLLAR.slice(0, 2) }, dec17('15:00')), '2026-12-16');          // older bar kept
+test('settledCloses: no usable fetch time never accepts the newest bar, whatever the clock; a naive time is unusable', () => {
+  assert.equal(lastDate({ closes: ONE_DOLLAR }), '2026-12-16');                        // the planted $1 bar
+  // Council round 2 (R1): the old rule kept a timestamp-free newest bar once the clock passed its day. A $1 bar
+  // dated a session long finished (any run after Nov 2026: the "next day" case) is still not a close.
+  const nov = [{ date: '2026-11-18', close: 590 }, { date: '2026-11-19', close: 595 }, { date: '2026-11-20', close: 1 }];
+  assert.deepEqual(settledCloses({ closes: nov }, CAL), [['2026-11-18', 590], ['2026-11-19', 595]]);
+  assert.equal(settledCloses.length, 1);                                               // no clock argument
+  assert.deepEqual(settledCloses({ closes: ONE_DOLLAR.slice(0, 2) }, CAL), [['2026-12-15', 700]]);  // older bars stay
   assert.equal(fetchedAt({ retrieved_at_utc: '2026-12-17T21:20:00' }), null);
   assert.equal(fetchedAt({ retrieved_at_utc: '2026-12-17T21:20:00', as_of_utc: '2026-12-17T21:00:00Z' }), Date.parse('2026-12-17T21:00:00Z'));
-  assert.equal(lastDate({ closes: ONE_DOLLAR, retrieved_at_utc: '2026-12-17T21:20:00' }, dec17('23:00')), '2026-12-16');
-  assert.equal(newestSession('2026-12-19', CAL), '2026-12-18');
-  assert.equal(newestSession('2026-12-27', CAL), '2026-12-24');
+  assert.equal(lastDate({ closes: ONE_DOLLAR, retrieved_at_utc: '2026-12-17T21:20:00' }), '2026-12-16');
   // closeMaps applies the same rule
-  const m = closeMaps({ X: { closes: ONE_DOLLAR, retrieved_at_utc: '2026-12-17T21:05:00Z' } }, CAL);
+  const m = closeMaps({ X: { closes: ONE_DOLLAR, retrieved_at_utc: '2026-12-17T21:05:00Z' }, Y: { closes: nov } }, CAL);
   assert.deepEqual([...m.get('X').keys()], ['2026-12-15', '2026-12-16']);
+  assert.deepEqual([...m.get('Y').keys()], ['2026-11-18', '2026-11-19']);
+});
+
+test('zonedMs reads fetch times exactly as tools/risk.py does (shared fixture; lowercase z is a zone)', () => {
+  // Council round 2 (R2): the browser rejected "...z" and the build rejected nothing the browser read the same way.
+  const { cases } = JSON.parse(readFileSync(new URL('./fixtures/zoned-times.json', import.meta.url), 'utf8'));
+  assert.ok(cases.length >= 10);
+  for (const c of cases) assert.equal(zonedMs(c.s), c.utc === null ? null : Date.parse(c.utc), c.s);
+  assert.equal(fetchedAt({ retrieved_at_utc: '2026-12-17T21:20:00z' }), Date.parse('2026-12-17T21:20:00Z'));
 });
 
 test('benchLevelsFrom: a 4:05 PM provisional bar never sets a finished day (Astra: report showed December -99.86%)', () => {

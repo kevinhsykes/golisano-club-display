@@ -7,10 +7,12 @@ The cases come from the local-model UI audit of Dec 10, 2026 (each test names th
 Needs Chromium or Chrome (CHROME_PATH or the PATH) and the built payloads; skipped without a browser.
 """
 import copy
+import datetime
 import json
 import sys
 import unittest
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -211,6 +213,104 @@ class Analytics(BrowserCase):
         self.assertClean(r)
         self.assertEqual(r.value[0], 5)
         self.assertGreater(r.value[1], 5)
+
+
+class ProvisionalBars(BrowserCase):
+    """Council round 2 on decision D15: a history file whose newest bar is not a finished close (fetched at
+    4:05 PM, before the closing auction settled) or a history that lags the daily series by a day must not
+    change a figure. Each page is opened three times with test copies of data/history: `settled` (closes up
+    to the newest finished day, fetched after it settled), `provisional` (the same, but that day's bar is a
+    planted $1 fetched at 4:05 PM ET) and `lagging` (that day's bar missing). The real files are untouched."""
+
+    ET = ZoneInfo("America/New_York")
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        d = full_payload()["daily"]
+        cls.day = d["dates"][len(d["dates"]) - 1 - (1 if d.get("live") else 0)]   # newest finished day
+
+    def tearDown(self):
+        self.browser.clear_history_fixtures()
+
+    def at_et(self, ymd, hh, mm):
+        t = datetime.datetime.combine(datetime.date.fromisoformat(ymd), datetime.time(hh, mm), self.ET)
+        return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def plant(self, symbols, how):
+        prev = None
+        for s in symbols:
+            doc = json.loads((ROOT / "web" / "data" / "history" / f"{s.replace('/', '-')}.json").read_text())
+            closes = [c for c in doc["closes"] if c["date"] < self.day]
+            prev = closes[-1]["date"]
+            if how == "settled":
+                closes.append(next((c for c in doc["closes"] if c["date"] == self.day), {"date": self.day, "close": closes[-1]["close"]}))
+                fetched = self.at_et(self.day, 18, 0)
+            elif how == "provisional":
+                closes.append({"date": self.day, "close": 1.0})           # what a pre-auction bar must never become
+                fetched = self.at_et(self.day, 16, 5)
+            else:                                                          # lagging: that day's bar not saved yet
+                fetched = self.at_et(prev, 18, 0)
+            self.browser.history_fixture(s, {**doc, "closes": closes, "as_of_utc": fetched, "retrieved_at_utc": fetched})
+        return prev
+
+    def runs(self, symbols, url, probe, cases=("settled", "provisional", "lagging"), **kw):
+        out = {}
+        for how in cases:
+            self.plant(symbols, how)
+            r = self.check(url, probe=probe, **kw)
+            self.assertClean(r)
+            out[how] = r.value
+            self.browser.clear_history_fixtures()
+        return out
+
+    RISK = """({ kpis: document.getElementById('kpis').innerText, say: document.querySelector('#dd + .say, #dd ~ .say')?.innerText
+      || document.getElementById('dd').parentElement.innerText, series: document.querySelectorAll('#dd .endval').length })"""
+
+    def test_risk_page_s_and_p_figures_ignore_a_provisional_or_lagging_spy_close(self):
+        # R3 (Neon, Astra): spyRet read spyMap.get(d) after the settle rule dropped the newest SPY close:
+        # "S&P 500 NaN%", no beta or correlation, a false "S&P 500 at a high". The club-period S&P series is
+        # daily.spy, so all three runs show the same figures.
+        v = self.runs(["SPY"], "risk.html", self.RISK)
+        self.assertEqual(v["provisional"], v["settled"])
+        self.assertEqual(v["lagging"], v["settled"])
+        self.assertRegex(v["settled"]["kpis"], r"correlation -?\d\.\d\d")
+        self.assertRegex(v["settled"]["kpis"], r"S&P 500 \d+\.\d%")
+        self.assertEqual(v["settled"]["series"], 2, "the drawdown chart lost its S&P 500 line")
+
+    def test_switch_check_ignores_a_provisional_bar(self):
+        # R4 (Neon): the switch check read raw closes; a planted 4:05 PM $1 bar ended the charts at Sold -99.9%.
+        P = full_payload()
+        syms = sorted({l["symbol"] for m in P["moves"] for l in m["legs"]})
+        probe = "[...document.querySelectorAll('#sw .endval')].map(t => t.textContent)"
+        v = self.runs(syms, "performance.html", probe, cases=("settled", "provisional"), wait=1.5)
+        self.assertTrue(v["provisional"], "no switch chart drew")
+        self.assertFalse([x for x in v["provisional"] if x.startswith(("−9", "-9")) and len(x) >= 6], v["provisional"])
+        # settled ends a day later than provisional (that day's close is in); the provisional run must match a
+        # run whose files simply end the day before
+        self.plant(syms, "lagging")
+        lag = self.check("performance.html", probe=probe, wait=1.5)
+        self.assertClean(lag)
+        self.assertEqual(v["provisional"], lag.value)
+
+    HOLDING = "[...document.querySelectorAll('#chart .endval')].map(t => t.textContent)"
+
+    def test_holding_charts_ignore_a_provisional_bar(self):
+        # R5 (Astra): holding.html's "vs the S&P 500" line and club.js priceChart read raw closes (-99.9%, "$1.00").
+        for url in ("holding.html?s=MU", "holding.html?s=MU&vs=1"):
+            v = self.runs(["MU", "SPY"], url, self.HOLDING, cases=("provisional", "lagging"))
+            self.assertTrue(v["provisional"], url)
+            self.assertEqual(v["provisional"], v["lagging"], url)
+            self.assertNotIn("$1.00", v["provisional"], url)
+            self.assertFalse([x for x in v["provisional"] if x.startswith(("−9", "-9")) and len(x) >= 6], (url, v["provisional"]))
+
+    def test_overview_price_chart_ignores_a_provisional_bar(self):
+        # R5: the overview's open holding row draws priceChart too
+        probe = """[...document.querySelectorAll('.lots-chart[data-s="MU"] .endval')].map(t => t.textContent)"""
+        v = self.runs(["MU"], "index.html?open=MU", probe, cases=("provisional", "lagging"), wait=1.5)
+        self.assertTrue(v["provisional"], "the open row drew no chart")
+        self.assertEqual(v["provisional"], v["lagging"])
+        self.assertNotIn("$1.00", v["provisional"])
 
 
 class HoldingTradesDividends(BrowserCase):

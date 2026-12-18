@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 128,
-  "python": 362,
-  "why_last_change": "Council round 1 on D15 (#128): four Node tests (settledCloses: the settle rule and the no-fetch-time and naive-time cases; benchLevelsFrom: a 4:05 PM provisional bar never sets a finished day, and the live point) and two Python tests (the overview quotes use the settled official close, Dec 10 replay; lagging history uses the documented stand-in and the checks accept it). test_daily_spy_is_the_spy_close_on_each_date now checks every holding's value, and the stand-in test always checks a day. Earlier: D15 added four Python tests and one Node test. Node starts from main's 123 (#126)."
+  "node": 129,
+  "python": 373,
+  "why_last_change": "Council round 2 on D15 (#128): Node +1 (net: the no-fetch-time settledCloses test is rewritten for the clock-free rule; new: zonedMs reads test/fixtures/zoned-times.json exactly as tools/risk.py does). Python +11: four browser tests (test_page_check ProvisionalBars: risk.html S&P figures with a 4:05 PM and a lagging SPY history; the switch check; the holding page and the overview price chart), five test_build checks tests (one closing snapshot missing with lagging history; one symbol lagging; a filled day; the checks still fail on a wrong value; a stale quote takes the finished session's close), spark/close_on skip a provisional bar, and official closes are written with two decimals. Stacked on #127 (Python 356, Node 123)."
 }

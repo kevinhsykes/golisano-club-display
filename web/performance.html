@@ -81,7 +81,7 @@
 <script type="module">
 import { swapCheck, moveHeadline, kindLabel, fmtPct, fmtPrice, fmtSignedUsd, dir, fmtYmd, fmtShortDate } from './core.js';
 import { esc } from './ui.js';
-import { startIndex, rangeStart, linkedContrib, monthlyReturns, dayRows, rankDays } from './analytics.js';
+import { startIndex, rangeStart, linkedContrib, monthlyReturns, dayRows, rankDays, closeMaps } from './analytics.js';
 import { timeChart, hbars, columns, fillTip, fitHeight } from './charts.js';
 import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories, say, openDay } from './site.js';
 import { summary, BENCH, benchLevels, groupOf, hasSectors, sym, ymdLabel, superOf, secLegend } from './club.js';
@@ -245,6 +245,7 @@ async function drawSwitch() {
   if (!moves.length) { $('sw').innerHTML = '<p class="note">No trade day both sold and bought.</p>'; return; }
   const syms = [...new Set(moves.flatMap(m => m.legs.map(l => l.symbol)))];
   const files = await histories(syms);
+  const settled = closeMaps(files, P.calendar);   // finished closes only (decision D15): never a provisional bar
   $('sw').innerHTML = moves.map((m, k) => {
     const c = swapCheck(m, prices);
     // a symbol with no leg, trade or current price (no longer watched) shows a dash, not NaN or a throw
@@ -258,7 +259,7 @@ async function drawSwitch() {
   }).join('');
   moves.forEach((m, k) => {
     const basket = (w, typ) => {
-      const parts = Object.entries(w).map(([s, x]) => { const tr = m.legs.find(l => l.symbol === s)?.trades.find(t => t.type === typ); return { s, x: Number(x), p0: Number(tr?.price), m: new Map((files[s]?.closes || []).map(c => [c.date, Number(c.close)])) }; }).filter(p => p.p0 > 0);
+      const parts = Object.entries(w).map(([s, x]) => { const tr = m.legs.find(l => l.symbol === s)?.trades.find(t => t.type === typ); return { s, x: Number(x), p0: Number(tr?.price), m: settled.get(s) || new Map() }; }).filter(p => p.p0 > 0);
       const dates = [...(parts[0]?.m.keys() || [])].filter(dd => dd >= m.date && parts.every(p => p.m.has(dd)));
       return dates.map(dd => ({ t: Date.parse(`${dd}T21:00:00Z`), y: parts.reduce((a, p) => a + p.x * (p.m.get(dd) / p.p0 - 1), 0) / parts.reduce((a, p) => a + p.x, 0) }));
     };
