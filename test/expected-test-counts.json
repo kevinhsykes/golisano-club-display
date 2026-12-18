@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 123,
-  "python": 355,
-  "why_last_change": "Council round 2 on the Yahoo close guard (R1): a file with no usable fetch time never has its newest bar accepted, whatever the clock; load_closes takes no clock and newest_session is gone. Three test_risk tests replaced by four (net +1): the planted $1 bar is still rejected after midnight, older bars stay, and a zero close does not shield the newest real bar. Node stays at main's 123 (#126)."
+  "python": 356,
+  "why_last_change": "Council round 2 on the Yahoo close guard: R1, a file with no usable fetch time never has its newest bar accepted, whatever the clock (three test_risk tests replaced by four: the planted $1 bar is still rejected after midnight, older bars stay, a zero close does not shield the newest real bar); R2, one fetch-time format shared with the browser (+1: test/fixtures/zoned-times.json, read by test_risk and, in #128, analytics.test.mjs). Node stays at main's 123 (#126)."
 }

@@ -14,6 +14,7 @@ not dividend-adjusted).
 """
 import datetime
 import json
+import re
 import statistics
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -53,14 +54,22 @@ def settled(day, fetched, calendar=None):
     return fetched >= close_time(day, calendar) + SETTLE
 
 
+# The one time format both readers accept (web/analytics.js zonedMs mirrors it; both are tested on
+# test/fixtures/zoned-times.json): a date, a time to the minute or second (optional fraction), and a zone
+# (Z, z, +HH, +HHMM or +HH:MM).
+ZONED = re.compile(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d{1,6})?)?(?:[Zz]|[+-]\d\d(?::?\d\d)?)")
+
+
 def _aware(t):
     """An ISO time string as an aware datetime, or None when it is missing, unreadable or naive
-    (no zone: the moment it names is unknown, so it can not bound anything)."""
+    (no zone: the moment it names is unknown, so it can not bound anything). Only the ZONED format."""
+    s = t if isinstance(t, str) else ""
+    if not ZONED.fullmatch(s):
+        return None
     try:
-        v = datetime.datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+        return datetime.datetime.fromisoformat(s[:-1] + "+00:00" if s[-1] in "Zz" else s)
     except ValueError:
         return None
-    return v if v.tzinfo else None
 
 
 def fetched_at(doc):

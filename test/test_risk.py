@@ -197,6 +197,17 @@ class History(unittest.TestCase):
         self.write_doc(self.SPY_ONE_DOLLAR, retrieved_at_utc="2026-12-17T21:20:00")
         self.assertEqual(risk.load_closes(self.tmp, "X")[-1][0], datetime.date(2026, 12, 16))
 
+    def test_fetch_time_format_matches_the_browser(self):
+        # Council round 2 (R2): web/analytics.js zonedMs reads the same fixture; a time one side reads and
+        # the other does not would make the site and the build keep different closes. Lowercase z is a zone.
+        cases = json.loads((ROOT / "test" / "fixtures" / "zoned-times.json").read_text())["cases"]
+        for c in cases:
+            got = risk._aware(c["s"])
+            want = c["utc"] and datetime.datetime.fromisoformat(c["utc"].replace("Z", "+00:00"))
+            self.assertEqual(got, want, c["s"])
+        self.assertEqual(risk.fetched_at({"retrieved_at_utc": "2026-12-17T21:20:00z"}),
+                         datetime.datetime(2026, 12, 17, 21, 20, tzinfo=datetime.timezone.utc))
+
     def test_saved_history_files_carry_a_zoned_fetch_time(self):
         # The guard can check a saved file's newest bar only through retrieved_at_utc. Every file that
         # tools/snapshot_history.py wrote must carry it with a zone, so no real close takes the
