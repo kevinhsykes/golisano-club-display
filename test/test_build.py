@@ -51,6 +51,19 @@ def session_before(ymd, cal):
     return x.isoformat()
 
 
+def spy_ex_dividend_day(ymd, cal):
+    """SPY's ex-dividend day: the third Friday of March, June, September and December, or the session before
+    it when that Friday is a holiday (the same rule as web/analytics.js spyExDividendDay)."""
+    d = datetime.date.fromisoformat(ymd)
+    if d.month % 3:
+        return False
+    first = datetime.date(d.year, d.month, 1)
+    ex = first + datetime.timedelta(days=(4 - first.weekday()) % 7 + 14)
+    if ex.isoformat() in set(cal.get("weekday_holidays") or []):
+        ex = datetime.date.fromisoformat(session_before(ex.isoformat(), cal))
+    return d == ex
+
+
 def no_ci_env():
     """The environment without GitHub Actions' variables: a scratch build with lagging history must not
     set history_stale=true for the real workflow (build.py report_stale_history)."""
@@ -278,7 +291,8 @@ class BuildGuards(unittest.TestCase):
         previous session (by the exchange calendar) is in the series with an official SPY close. Skipped, as
         the build allows: a previous session valued at a stand-in (history lagging: a saved price may differ),
         or one missing from the series (history lagging and that session's closing snapshot never saved: the
-        series steps over it, so the close before it is a different session's). At least one is checked."""
+        series steps over it, so the close before it is a different session's). At least one is checked. Returns
+        the sessions checked at 0.05% (SPY's ex-dividend day is checked at its own rule and left out)."""
         d = out["daily"]
         cal = json.loads((self.src / "xnys-calendar.json").read_text())
         official = official_closes(hist, cal)["SPY"]
@@ -293,7 +307,11 @@ class BuildGuards(unittest.TestCase):
             prev = session_before(day, cal)
             if prev not in spy or prev not in official:
                 continue
-            self.assertLessEqual(abs(float(q["previous_close"]) / spy[prev] - 1), 0.0005, f"{day}: previous close {q['previous_close']} vs daily.spy {prev} {spy[prev]}")
+            r = float(q["previous_close"]) / spy[prev] - 1
+            if spy_ex_dividend_day(day, cal):   # Yahoo's previous close is the close less the dividend (Dec 18, 2026)
+                self.assertTrue(-0.01 <= r <= 0.0005, f"{day} (SPY ex-dividend): previous close {q['previous_close']} vs daily.spy {prev} {spy[prev]}")
+                continue   # checked, but not returned: the 0.05% sensitivity test needs an ordinary day
+            self.assertLessEqual(abs(r), 0.0005, f"{day}: previous close {q['previous_close']} vs daily.spy {prev} {spy[prev]}")
             checked.append(prev)
         self.assertTrue(checked, "no previous close was checked")
         return checked

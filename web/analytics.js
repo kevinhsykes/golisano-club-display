@@ -39,6 +39,7 @@ export function dailyFrom(payload, live = null) {
     out.liveUsd = Number.isFinite(live.usd) ? live.usd : null;
     out.liveSpyPrev = Number.isFinite(live.spyPrev) ? live.spyPrev : null;
     out.livePrevYmd = live.prevYmd || null;
+    out.liveSpyEx = spyExDividendDay(live.ymd || out.dates.at(-1), payload.calendar?.weekday_holidays || []);
     // Each holding's share of the live point, so contribution columns add up to the live return:
     // weight at the last close x the stock's move since then, scaled to the live point's return
     // (cash and rounding make the raw sum differ slightly). Unscaled when that return is ~0.
@@ -59,6 +60,23 @@ export function dailyFrom(payload, live = null) {
 }
 
 // ---------- best and worst days ----------
+// SPY goes ex-dividend on the third Friday of March, June, September and December (the trading day before
+// it when that Friday is an exchange holiday). On that day Yahoo's quote gives as "previous close" the
+// close less the dividend (Dec 18, 2026: $716.80 against the $719.14 official close of Dec 17).
+export function spyExDividendDay(ymd, holidays = []) {
+  const [y, m] = ymd.split('-').map(Number);
+  if (m % 3) return false;
+  const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  let ex = `${y}-${String(m).padStart(2, '0')}-${String(1 + ((5 - first + 7) % 7) + 14).padStart(2, '0')}`;
+  if (holidays.includes(ex)) ex = prevTradingDay(ex, holidays);
+  return ymd === ex;
+}
+// Whether SPY's quoted previous close is the saved close before it: within 0.05%, or on SPY's ex-dividend
+// day up to 1% below it (the dividend is about 0.3%). A missed session is caught by the calendar as well.
+export function spyPrevMatches(prev, saved, exDay = false) {
+  const r = prev / saved - 1;
+  return Math.abs(r) <= 0.0005 || (exDay && r < 0 && r >= -0.01);
+}
 // The trading day before `ymd` (YYYY-MM-DD): weekends and the exchange's weekday holidays skipped.
 export function prevTradingDay(ymd, holidays = []) {
   const off = new Set(holidays), d = new Date(`${ymd}T12:00:00Z`);
@@ -83,7 +101,7 @@ export function liveDayOk(D) {
   if (!D?.live) return false;
   const i = D.dates.length - 1;
   if (i < 1 || D.dates[i] === D.dates[i - 1]) return false;
-  if (D.liveSpyPrev && D.spy?.[i - 1] && Math.abs(D.liveSpyPrev / D.spy[i - 1] - 1) > 0.0005) return false;
+  if (D.liveSpyPrev && D.spy?.[i - 1] && !spyPrevMatches(D.liveSpyPrev, D.spy[i - 1], D.liveSpyEx)) return false;
   if (D.livePrevYmd && D.dates[i - 1] !== D.livePrevYmd) return false;
   return true;
 }
