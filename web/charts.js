@@ -180,6 +180,9 @@ export function markTip(host, node, build) {
 //   base: number | null                                   dashed reference line (0% or $100)
 //   yFmt, tipFmt, height, padR, zoom: true, onZoom(t0, t1) | null, endLabels: true, xMin, xMax
 //   ariaLabel, tipNote(t) -> string, tipExtra(t) -> rows
+//   onPick(t): open the day at time t (a point's time). A mouse click that is not a drag, Enter on the
+//     focused chart, or a second tap on the same day on a phone calls it. A mouse click waits a moment,
+//     so a double-click still resets the zoom instead of leaving the page.
 // }
 export function timeChart(host, opts) {
   host.classList.add('chost');
@@ -200,6 +203,10 @@ function watchWidth(host, fn) {
 }
 
 function render(host, o, state) {
+  // a day the user clicked opens after a short wait (so a double-click can reset the zoom). The timer lives on
+  // the host, so a redraw, a zoom, Escape or the next press cancels it.
+  const cancelPick = () => { clearTimeout(host._pickTimer); host._pickTimer = 0; };
+  cancelPick();
   const W = Math.max(280, host.clientWidth || 600), narrow = W < 560;
   const H = o.height ? (typeof o.height === 'function' ? o.height(W) : o.height) : fitHeight(240, 320)(W);
   const font = narrow ? 11 : 12;
@@ -363,7 +370,8 @@ function render(host, o, state) {
     rows.sort((a, b) => b.y - a.y);
     const near = markerPos.filter(mp => Math.abs(mp.x - x) < 11);
     const extra = (o.tipExtra ? o.tipExtra(t) : []) || [];
-    fillTip(tip, (o.tipTitle || fmtTipDate)(t), [...rows, ...extra, ...near.map(mp => ({ key: `mkk ${mp.m.kind}`, label: mp.m.sub || '', value: mp.m.label }))], o.tipNote ? o.tipNote(t) : null);
+    const note = [o.tipNote ? o.tipNote(t) : null, o.onPick ? 'Click, or tap again, to open this day.' : null].filter(Boolean).join(' ') || null;
+    fillTip(tip, (o.tipTitle || fmtTipDate)(t), [...rows, ...extra, ...near.map(mp => ({ key: `mkk ${mp.m.kind}`, label: mp.m.sub || '', value: mp.m.label }))], note);
     placeTip(tip, host, px ?? x, Math.min(...vis.map((s, k) => (dots[k].getAttribute('visibility') === 'visible' ? Number(dots[k].getAttribute('cy')) : H)), H / 2));
   };
   const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); };
@@ -374,10 +382,16 @@ function render(host, o, state) {
     return best;
   };
   const local = e => { const b = svg.getBoundingClientRect(); return (e.clientX - b.left) * (W / b.width); };
-  let drag = null;
+  // lastPointer: the pointer of the latest press. On iOS Safari a tap's click event is a MouseEvent with no
+  // pointerType, so the click handler asks the press (pointerdown), not the click, whether it was a touch.
+  let drag = null, dragged = false, armed = false, tapped = -1, lastPointer = 'mouse';
   svg.addEventListener('pointerdown', e => {
-    // a tap shows that day's card and keeps it (until a tap elsewhere or Escape)
-    if (!isMouse(e)) { const x = local(e); showAt(idxAt(x), x * (svg.getBoundingClientRect().width / W)); pin(host, hide); }
+    dragged = false;
+    lastPointer = e.pointerType || 'mouse';
+    cancelPick();
+    // a tap shows that day's card and keeps it (until a tap elsewhere or Escape); with onPick, a second tap
+    // on the same day opens it
+    if (!isMouse(e)) { const x = local(e), i = idxAt(x); armed = i === tapped && !tip.hidden; tapped = i; showAt(i, x * (svg.getBoundingClientRect().width / W)); pin(host, hide); }
     if (o.zoom === false || e.button) return;
     drag = { x0: local(e), id: e.pointerId, type: e.pointerType };
   });
@@ -386,6 +400,7 @@ function render(host, o, state) {
     if (drag && drag.type === 'mouse' && Math.abs(x - drag.x0) > 4) {
       const a = Math.max(padL, Math.min(drag.x0, x)), b = Math.min(W - padR, Math.max(drag.x0, x));
       brush.setAttribute('x', r1(a)); brush.setAttribute('width', r1(b - a));
+      dragged = true;   // the brush shows: this press is a drag, never a click on a day
     }
     showAt(idxAt(x), x * (svg.getBoundingClientRect().width / W));
   });
@@ -395,6 +410,8 @@ function render(host, o, state) {
     const was = drag; drag = null;
     brush.setAttribute('width', 0);
     if (was.type === 'mouse' && b - a > 12) {
+      dragged = true;
+      cancelPick();
       const tA = t0 + ((a - padL) / (W - padL - padR)) * (t1 - t0), tB = t0 + ((b - padL) / (W - padL - padR)) * (t1 - t0);
       if (times.filter(t => t >= tA && t <= tB).length >= 2) {
         state.zoom = [tA, tB];
@@ -403,17 +420,31 @@ function render(host, o, state) {
     }
   });
   svg.addEventListener('pointerleave', e => { if (!drag && isMouse(e)) hide(); });
-  svg.addEventListener('dblclick', () => { if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } });
+  if (o.onPick) {
+    svg.style.cursor = 'pointer';
+    svg.addEventListener('click', e => {
+      const touch = lastPointer !== 'mouse';
+      // a touch: the first tap on a day only pins its card; a second tap on the same day opens it
+      if (dragged || (touch && !armed)) return;
+      const t = times[idxAt(local(e))];
+      cancelPick();
+      if (t === undefined) return;
+      if (touch) o.onPick(t);
+      else if (e.detail < 2) host._pickTimer = setTimeout(() => { host._pickTimer = 0; o.onPick(t); }, 500);   // 500 ms: the Windows default double-click time (council round 2)
+    });
+  }
+  svg.addEventListener('dblclick', () => { cancelPick(); if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } });
   svg.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showAt(Math.max(0, Math.min(times.length - 1, (cur < 0 ? times.length - 1 : cur + (e.key === 'ArrowRight' ? 1 : -1))))); }
+    else if (e.key === 'Enter' && o.onPick && cur >= 0) { e.preventDefault(); o.onPick(times[cur]); }
     else if (e.key === 'Home') { e.preventDefault(); showAt(0); } else if (e.key === 'End') { e.preventDefault(); showAt(times.length - 1); }
-    else if (e.key === 'Escape') { hide(); if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } }
+    else if (e.key === 'Escape') { cancelPick(); hide(); if (state.zoom) { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); } }
   });
   svg.addEventListener('blur', () => { if (pinned.get(host) !== hide) hide(); });
   if (state.zoom) {
     const btn = h('button', 'zoomreset', 'Reset zoom');
     btn.type = 'button';
-    btn.onclick = () => { state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); };
+    btn.onclick = () => { cancelPick(); state.zoom = null; o.onZoom ? o.onZoom(null) : render(host, o, state); };
     host.append(btn);
   }
 }
