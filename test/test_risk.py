@@ -1,5 +1,6 @@
 """Checks for tools/risk.py (beta vs SPY): python3 -m unittest discover -s test -p 'test_*.py'"""
 import datetime
+import inspect
 import json
 import random
 import shutil
@@ -161,24 +162,30 @@ class History(unittest.TestCase):
 
     SPY_ONE_DOLLAR = [("2026-12-15", 700.0), ("2026-12-16", 710.0), ("2026-12-17", 1.0)]
 
-    def test_unverifiable_newest_bar_on_the_newest_session_is_provisional(self):
-        # A file with no fetch time and a $1 bar for today (Dec 17): nothing shows that bar settled, so
-        # it is not a close, at 4:05 PM or later that evening. The older closes stay.
+    def test_unverifiable_newest_bar_is_provisional(self):
+        # A file with no fetch time and a $1 bar for Dec 17: nothing shows that bar settled, so it is not a
+        # close. The older closes stay.
         self.write_doc(self.SPY_ONE_DOLLAR)
-        for hhmm in ((16, 5), (20, 0)):
-            now = datetime.datetime(2026, 12, 17, *hhmm, tzinfo=risk.ET)
-            self.assertEqual(risk.load_closes(self.tmp, "X", now=now)[-1], (datetime.date(2026, 12, 16), 710.0))
+        self.assertEqual(risk.load_closes(self.tmp, "X")[-1], (datetime.date(2026, 12, 16), 710.0))
 
-    def test_unverifiable_older_bar_stays_once_a_later_session_is_the_newest(self):
-        self.write_doc(self.SPY_ONE_DOLLAR[:2])                          # newest bar Dec 16
-        now = datetime.datetime(2026, 12, 17, 10, 0, tzinfo=risk.ET)    # Dec 17 is the newest session
-        self.assertEqual(risk.load_closes(self.tmp, "X", now=now)[-1][0], datetime.date(2026, 12, 16))
+    def test_unverifiable_newest_bar_stays_provisional_after_midnight(self):
+        # Council round 2 (R1): the old rule dropped the newest bar only while its date was the newest
+        # session, so once the clock passed midnight the planted $1 bar became a close though nothing was
+        # re-fetched. Here the $1 bar is dated a session that ended long before the clock (any run after
+        # Nov 2026), the "next day" case; it is still not a close. load_closes takes no clock at all.
+        self.write_doc([("2026-11-18", 590.0), ("2026-11-19", 595.0), ("2026-11-20", 1.0)])
+        self.assertEqual(risk.load_closes(self.tmp, "X"),
+                         [(datetime.date(2026, 11, 18), 590.0), (datetime.date(2026, 11, 19), 595.0)])
+        self.assertNotIn("now", inspect.signature(risk.load_closes).parameters)
 
-    def test_newest_session_skips_weekends_and_holidays(self):
-        cal = {"weekday_holidays": ["2026-12-25"]}
-        self.assertEqual(risk.newest_session(datetime.date(2026, 12, 19), cal), datetime.date(2026, 12, 18))
-        self.assertEqual(risk.newest_session(datetime.date(2026, 12, 27), cal), datetime.date(2026, 12, 24))
-        self.assertEqual(risk.newest_session(datetime.date(2026, 12, 17), cal), datetime.date(2026, 12, 17))
+    def test_unverifiable_older_bars_stay(self):
+        self.write_doc(self.SPY_ONE_DOLLAR[:2])                          # newest bar Dec 16: dropped
+        self.assertEqual(risk.load_closes(self.tmp, "X"), [(datetime.date(2026, 12, 15), 700.0)])
+
+    def test_unverifiable_newest_positive_bar_is_the_one_dropped(self):
+        # A zero close is not a bar; the newest real bar behind it is still unverified.
+        self.write_doc(self.SPY_ONE_DOLLAR + [("2026-12-18", 0)])
+        self.assertEqual(risk.load_closes(self.tmp, "X")[-1][0], datetime.date(2026, 12, 16))
 
     def test_naive_time_does_not_raise_and_is_unverifiable(self):
         # No zone: the moment is unknown. It must not raise (an aware/naive compare would) and must not
@@ -188,8 +195,7 @@ class History(unittest.TestCase):
         self.assertEqual(risk.fetched_at({"retrieved_at_utc": "2026-12-17T21:20:00", "as_of_utc": "2026-12-17T21:00:00Z"}),
                          datetime.datetime(2026, 12, 17, 21, 0, tzinfo=datetime.timezone.utc))
         self.write_doc(self.SPY_ONE_DOLLAR, retrieved_at_utc="2026-12-17T21:20:00")
-        now = datetime.datetime(2026, 12, 17, 18, 0, tzinfo=risk.ET)
-        self.assertEqual(risk.load_closes(self.tmp, "X", now=now)[-1][0], datetime.date(2026, 12, 16))
+        self.assertEqual(risk.load_closes(self.tmp, "X")[-1][0], datetime.date(2026, 12, 16))
 
     def test_saved_history_files_carry_a_zoned_fetch_time(self):
         # The guard can check a saved file's newest bar only through retrieved_at_utc. Every file that
@@ -221,7 +227,8 @@ class ReviewedMoves(unittest.TestCase):
         closes = [{"date": "2026-05-01", "close": 108.0}, {"date": "2026-05-04", "close": 108.81},
                   {"date": "2026-05-05", "close": 152.8}, {"date": "2026-05-06", "close": 151.0},
                   {"date": "2026-05-07", "close": 230.0}]
-        (self.tmp / "DOCN.json").write_text(json.dumps({"symbol": "DOCN", "closes": closes}))
+        (self.tmp / "DOCN.json").write_text(json.dumps({"symbol": "DOCN", "retrieved_at_utc": "2026-05-08T21:00:00Z",
+                                                         "closes": closes}))
         pts = risk.load_closes(self.tmp, "DOCN")
         flagged = [d.isoformat() for d, _ in risk.big_moves(pts)]
         self.assertEqual(flagged, ["2026-05-05", "2026-05-07"])
@@ -231,7 +238,8 @@ class ReviewedMoves(unittest.TestCase):
     def test_bad_closes_are_dropped(self):
         closes = [{"date": "2026-05-01", "close": 10.0}, {"date": "2026-05-04", "close": 0},
                   {"date": "2026-05-05", "close": -3}, {"date": "2026-05-06", "close": 11.0}]
-        (self.tmp / "X.json").write_text(json.dumps({"symbol": "X", "closes": closes}))
+        (self.tmp / "X.json").write_text(json.dumps({"symbol": "X", "retrieved_at_utc": "2026-05-07T21:00:00Z",
+                                                      "closes": closes}))
         self.assertEqual([c for _, c in risk.load_closes(self.tmp, "X")], [10.0, 11.0])
 
 

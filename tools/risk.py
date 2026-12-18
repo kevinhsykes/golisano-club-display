@@ -74,17 +74,7 @@ def fetched_at(doc):
     return None
 
 
-def newest_session(today, calendar=None):
-    """The newest trading session on or before `today` (a date): a weekday that is not an exchange
-    holiday in the calendar."""
-    holidays = set((calendar or {}).get("weekday_holidays") or [])
-    d = today
-    while d.weekday() >= 5 or d.isoformat() in holidays:
-        d -= datetime.timedelta(days=1)
-    return d
-
-
-def load_closes(history_dir, symbol, calendar=None, now=None):
+def load_closes(history_dir, symbol, calendar=None):
     """[(date, close)] from a history file, oldest first: finished closes only.
 
     The history snapshot can run during market hours or just after the bell, so the newest bar can be
@@ -93,11 +83,12 @@ def load_closes(history_dir, symbol, calendar=None, now=None):
     plus SETTLE (15 minutes); a provisional bar is dropped. Closes of zero or below are dropped (a bad
     bar would divide by zero).
 
-    A file with no usable fetch time can not show its newest bar settled. That bar is dropped when its
-    session could still be in progress or before its auction: its date is the newest session on or
-    before today (`now`, default the clock, in ET). Older bars are kept as they were before this guard:
-    they can not be checked either, but files written by tools/snapshot_history.py always carry
-    retrieved_at_utc, so this path is for old or hand-made files. Missing file: None."""
+    A file with no usable fetch time can not show its newest bar settled, whatever the clock says now:
+    nothing was re-fetched, so that bar may still be the intraday or pre-auction price it was when the
+    file was written. Its newest bar is therefore never a close. Older bars are kept as they were before
+    this guard: a later bar exists, so their sessions had ended when the file was written (they can not
+    be checked against the auction either, but files written by tools/snapshot_history.py always carry
+    retrieved_at_utc, so this path is for old or hand-made files). Missing file: None."""
     p = Path(history_dir) / f"{symbol.replace('/', '-')}.json"
     if not p.exists():
         return None
@@ -108,10 +99,8 @@ def load_closes(history_dir, symbol, calendar=None, now=None):
     if fetched:
         while pts and not settled(pts[-1][0], fetched, calendar):
             pts.pop()
-    else:
-        today = (now or datetime.datetime.now(ET)).astimezone(ET).date()
-        while pts and pts[-1][0] >= newest_session(today, calendar):
-            pts.pop()
+    elif pts:
+        pts.pop()
     return pts
 
 
