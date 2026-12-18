@@ -129,14 +129,18 @@ export function applyLearn(root = document) {
 export const term = (key, text) => `<span data-learn="${key}">${text}</span>`;
 
 // ---------- pages ----------
+// The order follows the questions members ask, most often first (council of Claude Opus, GLM and
+// Kimi, Dec 17, 2026): how are we doing (Overview), what did we trade (Trades), why (Performance,
+// then one day of it), what we own and its risk and outlook, income and dates, then the printable
+// Report. The phone Menu uses the same order. Shortcuts go by letter (G T, G P...), not position.
 export const PAGES = [
   ['index.html', 'Overview', 'o', 'Value, performance, holdings'],
+  ['trades.html', 'Trades', 't', 'Every trade day, realized results, since we sold'],
   ['performance.html', 'Performance', 'p', 'What drove the return; trade switch checks'],
   ['day.html', 'Days', 'y', 'Any day since Sept 22: the club, the S&P 500, every holding'],
   ['allocation.html', 'Allocation', 'a', 'Treemap, industries, concentration'],
   ['risk.html', 'Risk', 'r', 'Beta, drawdown, volatility, correlation, what-if'],
   ['outlook.html', 'Outlook', 'u', 'Analyst targets, CAPM, scorecard, range of outcomes'],
-  ['trades.html', 'Trades', 't', 'Every trade day, realized results, since we sold'],
   ['dividends.html', 'Dividends', 'd', 'Payments, income by month'],
   ['calendar.html', 'Calendar', 'c', 'Ex-dividend and earnings dates'],
   ['report.html', 'Report', 'm', 'Printable monthly report'],
