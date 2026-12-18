@@ -220,7 +220,8 @@ class ProvisionalBars(BrowserCase):
     4:05 PM, before the closing auction settled) or a history that lags the daily series by a day must not
     change a figure. Each page is opened three times with test copies of data/history: `settled` (closes up
     to the newest finished day, fetched after it settled), `provisional` (the same, but that day's bar is a
-    planted $1 fetched at 4:05 PM ET) and `lagging` (that day's bar missing). The real files are untouched."""
+    planted $1 fetched 5 minutes after that day's close: 4:05 PM ET, or 1:05 PM on an early close) and
+    `lagging` (that day's bar missing). The real files are untouched."""
 
     ET = ZoneInfo("America/New_York")
 
@@ -237,6 +238,14 @@ class ProvisionalBars(BrowserCase):
         t = datetime.datetime.combine(datetime.date.fromisoformat(ymd), datetime.time(hh, mm), self.ET)
         return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    def provisional_at(self, ymd):
+        """5 minutes after `ymd`'s close in the payload's exchange calendar (council round 3, S4): 4:05 PM ET,
+        or 1:05 PM on an early close. A fixed 4:05 PM is long after a 1 PM close settled, so the planted $1
+        bar would count as that day's close and the test would fail on the day after Thanksgiving."""
+        hhmm = ((full_payload().get("calendar") or {}).get("early_closes") or {}).get(ymd, "16:00")
+        close = datetime.datetime.combine(datetime.date.fromisoformat(ymd), datetime.time.fromisoformat(hhmm), self.ET)
+        return (close + datetime.timedelta(minutes=5)).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     def plant(self, symbols, how):
         prev = None
         for s in symbols:
@@ -248,7 +257,7 @@ class ProvisionalBars(BrowserCase):
                 fetched = self.at_et(self.day, 18, 0)
             elif how == "provisional":
                 closes.append({"date": self.day, "close": 1.0})           # what a pre-auction bar must never become
-                fetched = self.at_et(self.day, 16, 5)
+                fetched = self.provisional_at(self.day)
             else:                                                          # lagging: that day's bar not saved yet
                 fetched = self.at_et(prev, 18, 0)
             self.browser.history_fixture(s, {**doc, "closes": closes, "as_of_utc": fetched, "retrieved_at_utc": fetched})
@@ -303,6 +312,57 @@ class ProvisionalBars(BrowserCase):
             self.assertEqual(v["provisional"], v["lagging"], url)
             self.assertNotIn("$1.00", v["provisional"], url)
             self.assertFalse([x for x in v["provisional"] if x.startswith(("−9", "-9")) and len(x) >= 6], (url, v["provisional"]))
+
+    def test_a_provisional_bar_on_an_early_close_day(self):
+        # Council round 3 (S4, Astra): with the newest finished day an early close (Nov 27, 1 PM), a bar fetched
+        # at 1:05 PM is provisional; the fixture used 4:05 PM there, and the charts showed -99.9%.
+        cal = (full_payload().get("calendar") or {}).get("early_closes") or {}
+        days = [d for d in full_payload()["daily"]["dates"] if d in cal]
+        if not days:
+            self.skipTest("no early close in the daily series")
+        self.day = days[-1]
+        self.assertEqual(self.provisional_at("2026-11-27"), "2026-11-27T18:05:00Z")     # 1:05 PM ET
+        self.assertEqual(self.provisional_at("2026-11-30"), "2026-11-30T21:05:00Z")     # 4:05 PM ET
+        v = self.runs(["MU", "SPY"], "holding.html?s=MU&vs=1", self.HOLDING, cases=("provisional", "lagging"))
+        self.assertTrue(v["provisional"])
+        self.assertEqual(v["provisional"], v["lagging"])
+        self.assertNotIn("$1.00", v["provisional"])
+
+    def test_holding_whose_only_bar_is_provisional_says_so(self):
+        # Council round 3 (S5, Astra): settle-filtering removed MU's only bar (fetched 4:05 PM) and the chart
+        # threw on pc.pts[0]. It says there is no settled close yet instead.
+        doc = json.loads((ROOT / "web" / "data" / "history" / "MU.json").read_text())
+        self.browser.history_fixture("MU", {**doc, "closes": [{"date": self.day, "close": 1.0}],
+                                            "as_of_utc": self.provisional_at(self.day), "retrieved_at_utc": self.provisional_at(self.day)})
+        for url in ("holding.html?s=MU", "holding.html?s=MU&range=1y", "holding.html?s=MU&vs=1"):
+            r = self.check(url, probe="document.getElementById('chart').innerText")
+            self.assertClean(r)
+            self.assertIn("No settled close yet", r.value, url)
+
+    def test_volatility_sentence_follows_the_history_switch(self):
+        # Council round 3 (S6, Neon): with no S&P 500 figure on the club's history, switching from look-through
+        # to the club left the look-through sentence ("... than the S&P 500's ...%") in #vol-say. One SPY close
+        # is removed from daily.spy and from SPY's history, so the club history has no S&P 500 return there;
+        # look-through still has one (its dates come from the histories).
+        P = full_payload()
+        d = P["daily"]
+        i = len(d["dates"]) - (3 if d.get("live") else 2)               # a recent finished day
+        gone = d["dates"][i]
+        d["spy"][i] = None
+        url = self.browser.fixture("vol-no-spy.json", P)
+        doc = json.loads((ROOT / "web" / "data" / "history" / "SPY.json").read_text())
+        self.browser.history_fixture("SPY", {**doc, "closes": [c for c in doc["closes"] if c["date"] != gone]})
+        say = "document.getElementById('vol-say').innerText"
+        look = self.check(f"risk.html?basis=look&data={url}", probe=say)
+        self.assertClean(look)
+        self.assertIn("S&P 500's", look.value, "look-through should compare with the S&P 500")
+        switched = self.check(f"risk.html?basis=look&data={url}", probe=say, settle=1.0,
+                              act="document.querySelector('#c-basis button[data-v=\"club\"]').click()")
+        fresh = self.check(f"risk.html?basis=club&data={url}", probe=say)
+        self.assertClean(switched)
+        self.assertNotIn("S&P 500", switched.value)
+        self.assertEqual(switched.value, fresh.value)
+        self.assertRegex(fresh.value, r"club swung at \d+% a year")
 
     def test_overview_price_chart_ignores_a_provisional_bar(self):
         # R5: the overview's open holding row draws priceChart too

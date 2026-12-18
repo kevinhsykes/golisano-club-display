@@ -438,8 +438,17 @@ test('settledCloses: no usable fetch time never accepts the newest bar, whatever
   assert.deepEqual([...m.get('Y').keys()], ['2026-11-18', '2026-11-19']);
 });
 
+test('settledCloses: every row dated an unverified or provisional newest date is dropped (council round 3, S1)', () => {
+  // Astra: two Dec 17 rows ($719 and $1) and no fetch time. Sorting put $1 first and one pop kept it.
+  const two = [{ date: '2026-12-16', close: 710 }, { date: '2026-12-17', close: 719 }, { date: '2026-12-17', close: 1 }];
+  assert.deepEqual(settledCloses({ closes: two }, CAL), [['2026-12-16', 710]]);
+  assert.deepEqual(settledCloses({ closes: two, retrieved_at_utc: '2026-12-17T21:05:00Z' }, CAL), [['2026-12-16', 710]]);   // 4:05 PM ET
+  assert.deepEqual(settledCloses({ closes: two, retrieved_at_utc: 'not a time' }, CAL), [['2026-12-16', 710]]);
+});
+
 test('zonedMs reads fetch times exactly as tools/risk.py does (shared fixture; lowercase z is a zone)', () => {
   // Council round 2 (R2): the browser rejected "...z" and the build rejected nothing the browser read the same way.
+  // Council round 3 (S2): the browser took "T24:00Z" and rolled Feb 30 into March; the build took a zone minute of 60.
   const { cases } = JSON.parse(readFileSync(new URL('./fixtures/zoned-times.json', import.meta.url), 'utf8'));
   assert.ok(cases.length >= 10);
   for (const c of cases) assert.equal(zonedMs(c.s), c.utc === null ? null : Date.parse(c.utc), c.s);

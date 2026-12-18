@@ -63,6 +63,8 @@ const order = [...S.rows].sort((a, c) => c.weight - a.weight).map(r => r.symbol)
 function chart() {
   const host = $('chart');
   if (!hist) { host.innerHTML = '<p class="note">No saved price history for this symbol.</p>'; return; }
+  // the settle rule (D15) can drop a history's only bar (fetched before the closing auction settled)
+  if (!hist.closes.length) { host.innerHTML = '<p class="note">No settled close yet for this symbol: its saved price history has no finished session.</p>'; return; }
   const holding = row || { symbol: SYM, avg_cost_steps: [] };
   const pc = positionChart(hist.closes, holding, trades);
   const last = pc.pts.at(-1)?.t || Date.now();

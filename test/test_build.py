@@ -37,6 +37,20 @@ def closing_snapshots(src, cal):
     return out
 
 
+def day_of(t):
+    """The New York date of a UTC time string."""
+    return datetime.datetime.fromisoformat(t.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+
+
+def session_before(ymd, cal):
+    """The NYSE session before `ymd` (weekends and the calendar's weekday holidays skipped)."""
+    holidays = set(cal.get("weekday_holidays") or [])
+    x = datetime.date.fromisoformat(ymd) - datetime.timedelta(days=1)
+    while x.weekday() >= 5 or x.isoformat() in holidays:
+        x -= datetime.timedelta(days=1)
+    return x.isoformat()
+
+
 def no_ci_env():
     """The environment without GitHub Actions' variables: a scratch build with lagging history must not
     set history_stale=true for the real workflow (build.py report_stale_history)."""
@@ -178,26 +192,18 @@ class BuildGuards(unittest.TestCase):
         official = official_closes(hist, cal)["SPY"]
         spy = dict(zip(d["dates"][2:], d["spy"][2:]))
         snaps = json.loads((self.src / "historical-quotes.json").read_text()) + [json.loads((self.src / "quotes-current.json").read_text())]
-        holidays = set(cal.get("weekday_holidays") or [])
-
-        def session_before(ymd):
-            x = datetime.date.fromisoformat(ymd) - datetime.timedelta(days=1)
-            while x.weekday() >= 5 or x.isoformat() in holidays:
-                x -= datetime.timedelta(days=1)
-            return x.isoformat()
-
-        checked = 0
+        checked = []
         for s in snaps:
             q = next((q for q in s["quotes"] if q["symbol"] == "SPY" and q.get("previous_close")), None)
             if not q:
                 continue
-            day = datetime.datetime.fromisoformat(q["provider_update_at_utc"].replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
-            prev = session_before(day)
+            day = day_of(q["provider_update_at_utc"])
+            prev = session_before(day, cal)
             if prev not in spy or prev not in official:
                 continue
             self.assertLessEqual(abs(float(q["previous_close"]) / spy[prev] - 1), 0.0005, f"{day}: previous close {q['previous_close']} vs daily.spy {prev} {spy[prev]}")
-            checked += 1
-        self.assertGreater(checked, 0, "no previous close was checked")
+            checked.append(prev)
+        self.assertTrue(checked, "no previous close was checked")
         return checked
 
     def test_quote_previous_close_is_the_saved_close_before_it(self):
@@ -251,12 +257,14 @@ class BuildGuards(unittest.TestCase):
             p.write_text(json.dumps(doc))
 
     def lagging_build(self, cut, symbols=None, drop_snapshot_day=None):
+        """Build with the history files (all, or `symbols`; set() for none) cut to closes through `cut`. Can
+        run again in the same test (the history is copied afresh)."""
         hist = self.tmp / "web" / "data" / "history"
+        shutil.rmtree(hist, ignore_errors=True)
         shutil.copytree(ROOT / "web" / "data" / "history", hist)
         self.lag_history(hist, cut, symbols)
         if drop_snapshot_day:                      # that session's saved snapshots never ran
             cal = json.loads((self.src / "xnys-calendar.json").read_text())
-            day_of = lambda t: datetime.datetime.fromisoformat(t.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
             self.edit("historical-quotes.json", lambda h: h.__setitem__(slice(None), [
                 x for x in h if not x["quotes"] or day_of(max(q["provider_update_at_utc"] for q in x["quotes"])) != drop_snapshot_day]))
             self.assertNotIn(drop_snapshot_day, closing_snapshots(self.src, cal))
@@ -268,43 +276,78 @@ class BuildGuards(unittest.TestCase):
     def spy_days(self):
         return sorted(c["date"] for c in json.loads((ROOT / "web" / "data" / "history" / "SPY.json").read_text())["closes"])
 
+    def saved_session(self, symbol=None):
+        """(cut, day) for the fixtures below, chosen from what the data actually has (council round 3, S3):
+        `day` is the newest session before the current quotes' day that has a saved closing snapshot in
+        historical-quotes.json with a SPY quote (and a `symbol` quote, held at that close, when given); `cut`
+        is the session before it. A real gap the build accepts (a closing snapshot never saved, a history that
+        lags, a bar fetched before the auction settled) then changes which day is used, never whether the test
+        passes. Skips, saying why, only when no session qualifies."""
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        positions = json.loads((self.src / "positions.json").read_text())
+        cur = json.loads((self.src / "quotes-current.json").read_text())
+        today = day_of(max(q["provider_update_at_utc"] for q in cur["quotes"]))
+        hist = json.loads((self.src / "historical-quotes.json").read_text())
+        snaps = {}
+        for x in hist:
+            if x["quotes"]:
+                newest = max(q["provider_update_at_utc"] for q in x["quotes"])
+                if newest >= daily_mod.close_utc(day_of(newest), cal):
+                    snaps[day_of(newest)] = {q["symbol"] for q in x["quotes"]}
+        for day in sorted(snaps, reverse=True):
+            if day >= today or "SPY" not in snaps[day]:
+                continue
+            if symbol and (symbol not in snaps[day]
+                           or symbol not in build.holdings_at(positions, daily_mod.close_utc(day, cal))[0]):
+                continue
+            return session_before(day, cal), day
+        self.skipTest(f"no saved closing snapshot before {today} has a SPY quote{' and a held ' + symbol + ' quote' if symbol else ''}")
+
     def test_checks_accept_lagging_history_with_one_closing_snapshot_missing(self):
-        # Council round 2 (R7, Astra): history two sessions behind and the middle session's closing snapshot
-        # never saved. The build succeeds (that session has no price at all, so the series steps over it);
-        # the checks compared the next quote's previous close (the skipped session's official close) with
-        # the close two sessions back and failed, which would block the automatic refresh.
-        days = self.spy_days()
-        cut, missing = days[-3], days[-2]
+        # Council round 2 (R7, Astra): history lagging and one session's closing snapshot never saved. The
+        # build succeeds (that session has no price at all, so the series steps over it); the checks compared
+        # the next quote's previous close (the skipped session's official close) with the close two sessions
+        # back and failed, which would block the automatic refresh.
+        cut, missing = self.saved_session()
         out, hist, _ = self.lagging_build(cut, drop_snapshot_day=missing)
         self.assertNotIn(missing, out["daily"]["dates"])
         self.check_finished_days(out, hist)
         self.check_previous_closes(out, hist)
 
     def test_checks_accept_one_symbol_lagging(self):
-        # Council round 2 (R7, Astra): only AAPL's history lags (its fetch failed, the others did not).
-        days = self.spy_days()
-        out, hist, r = self.lagging_build(days[-3], symbols={"AAPL"})
+        # Council round 2 (R7, Astra): only AAPL's history lags (its fetch failed, the others did not). The
+        # fixture adds AAPL stand-ins; any other stand-in must be one the build of the data as committed already
+        # uses (council round 3, S3: MU lagging alone, or SPY fetched at 4:05 PM, is not the fixture's doing).
+        cut, day = self.saved_session("AAPL")
+        base = set(self.check_finished_days(*self.lagging_build(cut, symbols=set())[:2]))
+        out, hist, r = self.lagging_build(cut, symbols={"AAPL"})
         stand_ins = self.check_finished_days(out, hist)
         self.check_previous_closes(out, hist)
-        self.assertTrue(stand_ins and all(s == "AAPL" for s, _ in stand_ins), stand_ins)
-        self.assertIn("daily AAPL: no official close for", r.stderr)
+        self.assertIn(("AAPL", day), stand_ins)
+        self.assertLessEqual({x for x in stand_ins if x[0] != "AAPL"}, base, stand_ins)
+        self.assertIn(f"daily AAPL: no official close for {day} yet; saved snapshot", r.stderr)
 
     def test_checks_accept_a_filled_day(self):
         # AAPL's history lags and one lagged session's closing snapshot has no AAPL quote: the build carries
-        # AAPL's previous price that day (logged, listed in daily.filled); the checks accept the same.
-        days = self.spy_days()
+        # AAPL's previous price that day (logged, listed in daily.filled); the checks accept the same. Only that
+        # AAPL's are new in daily.filled (council round 3, S3).
+        cut, day = self.saved_session("AAPL")
         cal = json.loads((self.src / "xnys-calendar.json").read_text())
-        day_of = lambda t: datetime.datetime.fromisoformat(t.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        base = {tuple(x) for x in self.lagging_build(cut, symbols=set())[0]["daily"]["filled"]}
 
         def drop_aapl(h):
             for x in h:
-                if x["quotes"] and day_of(max(q["provider_update_at_utc"] for q in x["quotes"])) == days[-2]:
+                if x["quotes"] and day_of(max(q["provider_update_at_utc"] for q in x["quotes"])) == day:
                     x["quotes"] = [q for q in x["quotes"] if q["symbol"] != "AAPL"]
         self.edit("historical-quotes.json", drop_aapl)
-        self.assertNotIn("AAPL", closing_snapshots(self.src, cal)[days[-2]])
-        out, hist, r = self.lagging_build(days[-3], symbols={"AAPL"})
-        self.assertIn([days[-2], "AAPL"], out["daily"]["filled"])
-        self.assertIn(f"daily AAPL: no close on {days[-2]}; previous close used", r.stderr)
+        self.assertNotIn("AAPL", closing_snapshots(self.src, cal)[day])
+        out, hist, r = self.lagging_build(cut, symbols={"AAPL"})
+        new = {tuple(x) for x in out["daily"]["filled"]} - base
+        self.assertIn((day, "AAPL"), new)
+        # Any other new fill is AAPL's too, after the cut: a session whose closing snapshot was never saved
+        # (the series keeps it through SPY's official close) has no AAPL price once AAPL's history lags.
+        self.assertTrue(all(s == "AAPL" and d > cut for d, s in new), new)
+        self.assertIn(f"daily AAPL: no close on {day}; previous close used", r.stderr)
         self.check_finished_days(out, hist)
         self.check_previous_closes(out, hist)
 
@@ -321,7 +364,8 @@ class BuildGuards(unittest.TestCase):
             with self.assertRaises(AssertionError, msg=key):
                 self.check_finished_days(bad, hist)
         bad = json.loads(json.dumps(out))
-        bad["daily"]["spy"][-2] = round(bad["daily"]["spy"][-2] * 1.002, 2)   # 0.2% off: liveDayOk would drop the day
+        i = bad["daily"]["dates"].index(self.check_previous_closes(out, hist)[-1])   # a day the check reads
+        bad["daily"]["spy"][i] = round(bad["daily"]["spy"][i] * 1.002, 2)   # 0.2% off: liveDayOk would drop the day
         with self.assertRaises(AssertionError):
             self.check_previous_closes(bad, hist)
 
@@ -571,6 +615,83 @@ class BuildGuards(unittest.TestCase):
         r = self.build()
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("dividend AAPL 2027-12-10: counted as earned or paid", r.stderr)
+
+
+class RealDataGaps(unittest.TestCase):
+    """Council round 3 (S3, Astra): the automatic price refresh (pages.yml, tools/fleet_refresh.sh) runs this
+    suite on the data as committed. A gap that build.py accepts must not fail it, or the refresh stops. Each
+    case changes a scratch copy of the repository the way real data can go wrong, checks build.py still
+    succeeds, then runs this whole file there: every test must pass, none skipped."""
+    NESTED = "CLUB_DATA_GAP_NESTED"       # set inside the copy, so the copy does not start copies itself
+
+    def setUp(self):
+        if os.environ.get(self.NESTED):
+            self.skipTest("already running inside a RealDataGaps copy")
+        self.tmp = Path(tempfile.mkdtemp(prefix="club-gaps-"))
+        shutil.copy(ROOT / "build.py", self.tmp)
+        for d in ("tools", "data", "test", "web/data/history"):
+            shutil.copytree(ROOT / d, self.tmp / d, ignore=shutil.ignore_patterns("__pycache__"))
+        self.src, self.hist = self.tmp / "data" / "source", self.tmp / "web" / "data" / "history"
+        self.cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        self.spy = sorted(c["date"] for c in json.loads((self.hist / "SPY.json").read_text())["closes"])
+
+    def tearDown(self):
+        if hasattr(self, "tmp"):
+            shutil.rmtree(self.tmp)
+
+    def lag(self, files, cut):
+        when = datetime.datetime.fromisoformat(daily_mod.close_utc(cut, self.cal).replace("Z", "+00:00"))
+        for p in files:
+            doc = json.loads(p.read_text())
+            doc["closes"] = [c for c in doc["closes"] if c["date"] <= cut]
+            doc["as_of_utc"] = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+            doc["retrieved_at_utc"] = (when + datetime.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            p.write_text(json.dumps(doc))
+
+    def suite_passes(self):
+        r = subprocess.run([sys.executable, "build.py", "--out", str(self.tmp / "out.json")], cwd=self.tmp,
+                           capture_output=True, text=True, env=no_ci_env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "test", "-p", "test_build.py"],
+                           cwd=self.tmp, capture_output=True, text=True, env={**no_ci_env(), self.NESTED: "1"})
+        tail = r.stderr[-3000:]
+        self.assertEqual(r.returncode, 0, tail)
+        # The copy's own RealDataGaps tests skip (no recursion); nothing else may.
+        skipped = int(r.stderr.rsplit("skipped=", 1)[1].split(")")[0]) if "skipped=" in r.stderr else 0
+        self.assertEqual(skipped, len(unittest.TestLoader().getTestCaseNames(RealDataGaps)), tail)
+
+    def test_one_closing_snapshot_missing(self):
+        # Dec 16's closing snapshot removed (Astra): the build steps over nothing (SPY's official close keeps
+        # the day) and logs a previous close used; the filled-day fixture raised KeyError: '2026-12-16'.
+        cur = json.loads((self.src / "quotes-current.json").read_text())
+        today = day_of(max(q["provider_update_at_utc"] for q in cur["quotes"]))
+        p = self.src / "historical-quotes.json"
+        snaps = json.loads(p.read_text())
+        closing = lambda x: x["quotes"] and max(q["provider_update_at_utc"] for q in x["quotes"]) >= daily_mod.close_utc(
+            day_of(max(q["provider_update_at_utc"] for q in x["quotes"])), self.cal)
+        day = max(day_of(max(q["provider_update_at_utc"] for q in x["quotes"])) for x in snaps if closing(x)
+                  and day_of(max(q["provider_update_at_utc"] for q in x["quotes"])) < today)
+        p.write_text(json.dumps([x for x in snaps if not (closing(x) and day_of(max(
+            q["provider_update_at_utc"] for q in x["quotes"])) == day)]))
+        self.assertNotIn(day, closing_snapshots(self.src, self.cal))
+        self.suite_passes()
+
+    def test_one_symbol_lagging(self):
+        self.lag([self.hist / "MU.json"], self.spy[-3])           # MU's history fetch failed for two sessions
+        self.suite_passes()
+
+    def test_every_history_lagging(self):
+        self.lag(list(self.hist.glob("*.json")), self.spy[-3])
+        self.suite_passes()
+
+    def test_spy_history_fetched_before_the_auction_settled(self):
+        p = self.hist / "SPY.json"                                 # fetched 4:05 PM on its newest bar's day
+        doc = json.loads(p.read_text())
+        close = datetime.datetime.fromisoformat(daily_mod.close_utc(self.spy[-1], self.cal).replace("Z", "+00:00"))
+        doc["as_of_utc"] = close.strftime("%Y-%m-%dT%H:%M:%SZ")
+        doc["retrieved_at_utc"] = (close + datetime.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        p.write_text(json.dumps(doc))
+        self.suite_passes()
 
 
 class DataChecks(unittest.TestCase):

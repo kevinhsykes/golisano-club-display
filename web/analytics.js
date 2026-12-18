@@ -206,17 +206,21 @@ export function drawdown(levels) {
 // session's close (16:00 ET, or the early close in the payload's exchange calendar). A provisional newest
 // bar is dropped. A file with no usable fetch time never has its newest bar accepted, whatever the clock says:
 // nothing was re-fetched, so that bar may still be the intraday or pre-auction price it was when the file was
-// written. Older bars stay. A time without a zone names no moment.
+// written, and when several rows carry that newest date none of them is a close (which one is real can not be
+// told). Older bars stay. A time without a zone names no moment.
 export const SETTLE_MINUTES = 15;
 const closeMinutes = (ymd, cal) => {
   const t = cal?.early_closes?.[ymd];
   return t ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) : 16 * 60;
 };
 // The one time format both readers accept (tools/risk.py ZONED; both tested on test/fixtures/zoned-times.json):
-// a date, a time to the minute or second (optional fraction), and a zone (Z, z, +HH, +HHMM or +HH:MM).
-const ZONED = /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d{1,6})?)?(?:[Zz]|[+-]\d\d(?::?\d\d)?)$/;
+// a date, a time to the minute or second (optional fraction), and a zone (Z, z, +HH, +HHMM or +HH:MM). Every
+// field is range-checked (Date.parse takes "T24:00" and rolls Feb 30 into March; Python rejects both): month
+// 01-12, a day the month has, hour 00-23, minute and second 00-59, a zone of at most 23:59.
+const ZONED = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?)$/;
 export function zonedMs(s) {
-  if (typeof s !== 'string' || !ZONED.test(s)) return null;
+  const m = typeof s === 'string' ? ZONED.exec(s) : null;
+  if (!m || Number(m[3]) > new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate()) return null;
   const iso = s.replace(' ', 'T').replace(/z$/, 'Z').replace(/([+-]\d\d)$/, '$1:00').replace(/([+-]\d\d)(\d\d)$/, '$1:$2');
   const t = Date.parse(iso);
   return Number.isFinite(t) ? t : null;
@@ -241,9 +245,10 @@ export function settledCloses(file, cal = null) {
   if (SETTLED.has(file)) return pts;   // settledFile already applied the rule (a second pass must not drop more)
   const f = fetchedAt(file);
   if (f !== null) {
-    while (pts.length && !settledAt(pts.at(-1)[0], f, cal)) pts.pop();
-  } else {
-    pts.pop();
+    while (pts.length && !settledAt(pts.at(-1)[0], f, cal)) pts.pop();   // every row of a provisional date
+  } else if (pts.length) {
+    const newest = pts.at(-1)[0];
+    while (pts.length && pts.at(-1)[0] === newest) pts.pop();             // every row dated the newest date
   }
   return pts;
 }

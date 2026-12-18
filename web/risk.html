@@ -159,7 +159,10 @@ function render() {
   else timeChart($('vol'), { series: [{ id: 'c', name: 'Club', cls: 's-club', width: 2.2, points: ok(rvc) }, ...(hasSpy ? [{ id: 's', name: 'S&P 500', cls: 's-spy', dash: true, points: ok(rvs) }] : [])],
     yFmt: v => `${Math.round(v * 100)}%`, tipFmt: v => `${(v * 100).toFixed(1)}% a year`, endFmt: v => `${(v * 100).toFixed(0)}%`, height: fitHeight(220, 260), base: null });
   { const lc = [...rvc].reverse().find(v => v !== null), ls = [...rvs].reverse().find(v => v !== null);
-    if (Number.isFinite(lc) && Number.isFinite(ls)) $('vol-say').innerHTML = `Over the last ${win} days the club swung at <b>${(lc * 100).toFixed(0)}% a year</b>, ${lc > ls ? 'more' : 'less'} than the S&amp;P 500's ${(ls * 100).toFixed(0)}%. Higher means a bumpier ride.`; }
+    if (Number.isFinite(lc) && Number.isFinite(ls)) $('vol-say').innerHTML = `Over the last ${win} days the club swung at <b>${(lc * 100).toFixed(0)}% a year</b>, ${lc > ls ? 'more' : 'less'} than the S&amp;P 500's ${(ls * 100).toFixed(0)}%. Higher means a bumpier ride.`;
+    // no S&P 500 figure for this history: say the club's alone (a sentence from the other history must not stay)
+    else if (Number.isFinite(lc)) $('vol-say').innerHTML = `Over the last ${win} days the club swung at <b>${(lc * 100).toFixed(0)}% a year</b>. Higher means a bumpier ride.`;
+    else $('vol-say').textContent = 'How much the value swings, in yearly terms. Higher means a bumpier ride.'; }
   $('vol-note').textContent = `Standard deviation of the last ${win} daily returns, × √252 to put it in yearly terms. ${s.label}.`;
   // beta by holding
   segmented($('c-beta'), [{ v: 'beta', label: 'Beta' }, { v: 'contrib', label: 'Weight × beta' }], betaMode, v => { betaMode = v; state.set({ beta: v }); render(); }, 'Show');
