@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-18T00:22:31Z",
+ "checked_at_utc": "2026-12-18T18:20:39Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,92 +46,74 @@
  ],
  "items": [
   {
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "The Fed’s Hammack Sees “a Few More” Rate Hikes in 2027",
+   "link": "https://247wallst.com/investing/2026/12/18/the-feds-hammack-sees-a-few-more-rate-hikes-in-2027/?.tsrc=rss",
+   "published_utc": "2026-12-18T17:43:09Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Oil Market Seen Returning to Supply Surplus in 2027 After 2026 Shock",
+   "link": "https://finance.yahoo.com/energy/articles/oil-market-seen-returning-supply-173342990.html?.tsrc=rss",
+   "published_utc": "2026-12-18T17:33:42Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Mizuho outlines its preferred oil and gas stocks for 2027",
+   "link": "https://finance.yahoo.com/energy/articles/mizuho-outlines-preferred-oil-gas-160007728.html?.tsrc=rss",
+   "published_utc": "2026-12-18T16:00:07Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Iran’s Escalation Threatens to Send Oil Prices Even Higher",
+   "link": "https://finance.yahoo.com/energy/articles/iran-escalation-threatens-send-oil-160000406.html?.tsrc=rss",
+   "published_utc": "2026-12-18T16:00:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
    "topic": "volatility",
    "label": "Volatility",
-   "title": "Stock Market Today, Dec. 17: Stocks Surge as Nvidia Jumps Nearly 12%. Is Wall Street's AI Sell-Off Over?",
-   "link": "https://www.fool.com/coverage/stock-market-today/2026/12/17/stock-market-today-dec-17-stocks-surge-as-nvidia-jumps-nearly-12-is-wall-street-s-ai-sell-off-over/?.tsrc=rss",
-   "published_utc": "2026-12-17T22:54:15Z",
+   "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors at the Opening Bell",
+   "link": "https://247wallst.com/investing/2026/12/18/vix-today-what-wall-streets-fear-gauge-is-telling-investors-at-the-opening-bell-2/?.tsrc=rss",
+   "published_utc": "2026-12-18T15:11:28Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "Market Volatility Is Accelerating as the Year Nears a Close. 3 Consumer Stocks That Have What It Takes to Weather the Storm.",
-   "link": "https://www.fool.com/investing/2026/12/17/market-volatility-is-accelerating-as-the-year-nears-a-close-3-consumer-stocks-that-have-what-it-takes-to-weather-the-storm/?.tsrc=rss",
-   "published_utc": "2026-12-17T22:35:02Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Petrobras Stock And 2 Latin American Oil Producers Back In Focus",
-   "link": "https://finance.yahoo.com/energy/articles/petrobras-stock-2-latin-american-221324405.html?.tsrc=rss",
-   "published_utc": "2026-12-17T22:13:24Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "yields",
-   "label": "Treasury yields",
-   "title": "Update: US Equity Indexes Jump as Semiconductor Mega-Caps Rally Amid Gains in Treasury Yields, Crude Oil",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-jump-semiconductor-221258722.html?.tsrc=rss",
-   "published_utc": "2026-12-17T22:12:58Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
+   "feed": "yahoo-vix"
   },
   {
    "topic": "dollar",
    "label": "U.S. dollar",
-   "title": "Canadian dollar set for best day in over two weeks as greenback halts rally",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/canadian-dollar-set-best-day-201918509.html?.tsrc=rss",
-   "published_utc": "2026-12-17T20:19:18Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Goldman Sachs sees twist in oil supply amid Hormuz crisis",
-   "link": "https://www.thestreet.com/investing/goldman-sachs-sees-twist-in-oil-supply-amid-hormuz-crisis?.tsrc=rss",
-   "published_utc": "2026-12-17T19:03:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "U.S. Global Investors’ Frank Holmes sees travel industry opportunities in 2027 as oil prices ease",
-   "link": "https://finance.yahoo.com/video/2026-12-17-us-global-183546369.html?.tsrc=rss",
-   "published_utc": "2026-12-17T18:55:06Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Global Economic and Foreign Exchange Outlook Covers U.S. GDP, Inflation, Fed Policy and Forecasts for the Dollar, Euro, Yen, Yuan and Other Major Currencies",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/global-economic-foreign-exchange-outlook-164400416.html?.tsrc=rss",
-   "published_utc": "2026-12-17T16:44:00Z",
+   "title": "US Dollar Rises Early Friday Ahead of Current Account, Michigan Sentiment",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-rises-early-friday-124031023.html?.tsrc=rss",
+   "published_utc": "2026-12-18T12:40:31Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
   {
    "topic": "dollar",
    "label": "U.S. dollar",
-   "title": "Dollar Falls as Stocks Surge",
-   "link": "https://www.barchart.com/story/news/9332082/dollar-falls-as-stocks-surge?.tsrc=rss",
-   "published_utc": "2026-12-17T15:37:47Z",
+   "title": "He’s Still Chasing Elk in His 70s and Buys LTC Insurance Before His Health Turns. Every Dollar It Pays Out Becomes a Dollar Medicaid Never Touches",
+   "link": "https://247wallst.com/personal-finance/2026/12/18/hes-still-chasing-elk-in-his-70s-and-buys-ltc-insurance-before-his-health-turns-every-dollar-it-pays-out-becomes-a-dollar-medicaid-never-touches/?.tsrc=rss",
+   "published_utc": "2026-12-18T12:03:48Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
   {
-   "topic": "geopolitics",
-   "label": "Geopolitics & trade",
-   "title": "European Central Bank raises rates by a quarter point to contain inflation intensified by Iran war",
-   "link": "https://finance.yahoo.com/economy/policy/articles/european-central-bank-raises-key-131719958.html?.tsrc=rss",
-   "published_utc": "2026-12-17T13:17:19Z",
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Raised Guidance Might Change The Case For Investing In Dollar General (DG)",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/raised-guidance-might-change-case-101532733.html?.tsrc=rss",
+   "published_utc": "2026-12-18T10:15:32Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
@@ -141,6 +123,15 @@
    "title": "Volatility and stagflation ahead for markets, Nvidia pares back all gains from Huang's return",
    "link": "https://finance.yahoo.com/video/volatility-and-stagflation-ahead-for-markets-nvidia-pares-back-all-gains-from-huangs-return-183915938.html?.tsrc=rss",
    "published_utc": "2026-12-16T18:39:15Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "What the latest VIX spike may be trying to tell investors",
+   "link": "https://finance.yahoo.com/video/what-the-latest-vix-spike-may-be-trying-to-tell-investors-175831474.html?.tsrc=rss",
+   "published_utc": "2026-12-16T17:58:31Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
   }
