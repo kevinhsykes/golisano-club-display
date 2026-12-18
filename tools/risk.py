@@ -36,27 +36,49 @@ REVIEWED_MOVES = {
 }
 
 
-def load_closes(history_dir, symbol, calendar=None):
-    """[(date, close)] from a history file, oldest first, without a still-open day's bar.
+# Yahoo's daily bar for a session becomes the official close only after the closing auction prints,
+# which can be a few minutes after the bell. A bar fetched sooner than this after the close is provisional.
+SETTLE = datetime.timedelta(minutes=15)
 
-    The snapshot runs during market hours, so the newest point can be an intraday price.
-    It is dropped while the file's as_of time is before that day's close (16:00 ET, or the
-    early close in the exchange calendar). Closes of zero or below are dropped (a bad
-    bar would divide by zero). Missing file: None."""
+
+def close_time(day, calendar=None):
+    """The regular close of `day` (a date) in ET: 16:00, or the early close in the exchange calendar."""
+    hhmm = ((calendar or {}).get("early_closes") or {}).get(day.isoformat(), "16:00")
+    return datetime.datetime.combine(day, datetime.time.fromisoformat(hhmm), ET)
+
+
+def settled(day, fetched, calendar=None):
+    """True when a bar for session `day` fetched at `fetched` (an aware datetime) is that session's
+    finished close: fetched at or after the close (16:00 ET or the early close) plus SETTLE."""
+    return fetched >= close_time(day, calendar) + SETTLE
+
+
+def fetched_at(doc):
+    """When a history file was fetched (aware datetime), or None. retrieved_at_utc is the fetch time;
+    a file without it falls back to as_of_utc (Yahoo's last trade time), which is never later than the
+    fetch, so the guard can only be stricter."""
+    t = doc.get("retrieved_at_utc") or doc.get("as_of_utc")
+    return datetime.datetime.fromisoformat(t.replace("Z", "+00:00")) if t else None
+
+
+def load_closes(history_dir, symbol, calendar=None):
+    """[(date, close)] from a history file, oldest first: finished closes only.
+
+    The history snapshot can run during market hours or just after the bell, so the newest bar can be
+    an intraday price or a close from before the closing auction. A bar counts only when the file was
+    fetched at or after that session's close (16:00 ET, or the early close in the exchange calendar)
+    plus SETTLE (15 minutes); a provisional bar is dropped. Closes of zero or below are dropped (a bad
+    bar would divide by zero). A file with no fetch time keeps every bar. Missing file: None."""
     p = Path(history_dir) / f"{symbol.replace('/', '-')}.json"
     if not p.exists():
         return None
     doc = json.loads(p.read_text(encoding="utf-8"))
     pts = sorted((datetime.date.fromisoformat(c["date"]), float(c["close"]))
                  for c in doc.get("closes", []) if c.get("close") is not None and float(c["close"]) > 0)
-    if pts and doc.get("as_of_utc"):
-        asof = datetime.datetime.fromisoformat(doc["as_of_utc"].replace("Z", "+00:00")).astimezone(ET)
-        last = pts[-1][0]
-        if asof.date() == last:
-            hhmm = ((calendar or {}).get("early_closes") or {}).get(last.isoformat(), "16:00")
-            close_at = datetime.datetime.combine(last, datetime.time.fromisoformat(hhmm), ET)
-            if asof < close_at:
-                pts.pop()
+    fetched = fetched_at(doc)
+    if fetched:
+        while pts and not settled(pts[-1][0], fetched, calendar):
+            pts.pop()
     return pts
 
 

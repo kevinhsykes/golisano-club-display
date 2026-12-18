@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 122,
-  "python": 345,
-  "why_last_change": "The day page (#117) adds four Node tests: dayIndices and dayIndex pick the day; dayBreakdown adds up exactly, including a traded holding with a starting weight and the index bounds; liveDayOk and withoutLive share the live-day rule with Performance."
+  "python": 350,
+  "why_last_change": "The Yahoo close guard: six new Python tests in test_risk replace one (net +5): a bar fetched before close + 15 minutes is provisional, one fetched after is a close, the fetch time (not the last-trade time) decides, a file without a fetch time uses the last-trade time as the bound, an early close settles 15 minutes after 1 PM, and every saved history file passes the guard."
 }

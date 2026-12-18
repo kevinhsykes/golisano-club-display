@@ -96,26 +96,79 @@ class History(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
-    def write(self, as_of):
+    def write(self, as_of, retrieved=None):
         doc = {"symbol": "X", "as_of_utc": as_of, "closes": [
             {"date": "2026-11-27", "close": 10}, {"date": "2026-11-30", "close": 11}, {"date": "2026-12-01", "close": 12}]}
+        if retrieved:
+            doc["retrieved_at_utc"] = retrieved
         (self.tmp / "X.json").write_text(json.dumps(doc))
+
+    def last(self, cal=None):
+        return risk.load_closes(self.tmp, "X", cal)[-1][0]
 
     def test_open_day_bar_dropped(self):
-        self.write("2026-12-01T18:17:00Z")                    # 1:17 PM ET: still trading
-        self.assertEqual(risk.load_closes(self.tmp, "X")[-1][0], datetime.date(2026, 11, 30))
+        self.write("2026-12-01T18:17:00Z", "2026-12-01T18:17:30Z")     # 1:17 PM ET: still trading
+        self.assertEqual(self.last(), datetime.date(2026, 11, 30))
 
-    def test_closed_day_bar_kept(self):
-        self.write("2026-12-01T21:00:00Z")                    # 4:00 PM ET
-        self.assertEqual(risk.load_closes(self.tmp, "X")[-1][0], datetime.date(2026, 12, 1))
+    def test_bar_fetched_before_the_auction_settles_is_provisional(self):
+        # Fetched 4:05 PM ET: Yahoo's bar can still be the last trade before the closing auction
+        # (Nov 30: $731.66 at 4:00 PM, official close $732.92). Not a close yet.
+        self.write("2026-12-01T21:00:00Z", "2026-12-01T21:05:00Z")
+        self.assertEqual(self.last(), datetime.date(2026, 11, 30))
+        self.write("2026-12-01T21:00:00Z", "2026-12-01T21:14:59Z")     # one second short of 4:15 PM
+        self.assertEqual(self.last(), datetime.date(2026, 11, 30))
+
+    def test_bar_fetched_after_close_plus_15_minutes_is_a_close(self):
+        self.write("2026-12-01T21:00:00Z", "2026-12-01T21:15:00Z")     # 4:15 PM ET exactly
+        self.assertEqual(self.last(), datetime.date(2026, 12, 1))
+        self.write("2026-12-01T21:00:00Z", "2026-12-02T05:00:00Z")     # overnight
+        self.assertEqual(self.last(), datetime.date(2026, 12, 1))
+
+    def test_fetch_time_not_last_trade_time_decides(self):
+        # as_of_utc (Yahoo's last trade, 4:00 PM) says nothing about the auction; the fetch time does.
+        self.write("2026-12-01T21:20:00Z", "2026-12-01T21:05:00Z")
+        self.assertEqual(self.last(), datetime.date(2026, 11, 30))
+
+    def test_without_fetch_time_last_trade_time_is_the_bound(self):
+        # Older files have no retrieved_at_utc: as_of_utc is never later than the fetch, so it is a safe bound.
+        self.write("2026-12-01T21:00:00Z")                              # 4:00 PM ET: provisional
+        self.assertEqual(self.last(), datetime.date(2026, 11, 30))
+        self.write("2026-12-01T21:15:00Z")
+        self.assertEqual(self.last(), datetime.date(2026, 12, 1))
 
     def test_early_close_from_calendar(self):
-        doc = {"symbol": "X", "as_of_utc": "2026-11-27T18:30:00Z", "closes": [   # 1:30 PM ET after a 1 PM close
-            {"date": "2026-11-26", "close": 10}, {"date": "2026-11-27", "close": 11}]}
-        (self.tmp / "X.json").write_text(json.dumps(doc))
+        doc = {"symbol": "X", "as_of_utc": "2026-11-27T18:00:00Z", "retrieved_at_utc": "2026-11-27T18:30:00Z",
+               "closes": [{"date": "2026-11-26", "close": 10}, {"date": "2026-11-27", "close": 11}]}
+        (self.tmp / "X.json").write_text(json.dumps(doc))                 # 1:30 PM ET after a 1 PM close
         cal = {"early_closes": {"2026-11-27": "13:00"}}
         self.assertEqual(len(risk.load_closes(self.tmp, "X", cal)), 2)
-        self.assertEqual(len(risk.load_closes(self.tmp, "X")), 1)
+        self.assertEqual(len(risk.load_closes(self.tmp, "X")), 1)        # a 4 PM close is hours away
+
+    def test_early_close_settles_15_minutes_after_1_pm(self):
+        cal = {"early_closes": {"2026-11-27": "13:00"}}
+        doc = {"symbol": "X", "as_of_utc": "2026-11-27T18:00:00Z", "retrieved_at_utc": "2026-11-27T18:10:00Z",
+               "closes": [{"date": "2026-11-26", "close": 10}, {"date": "2026-11-27", "close": 11}]}
+        (self.tmp / "X.json").write_text(json.dumps(doc))                 # 1:10 PM ET: provisional
+        self.assertEqual(len(risk.load_closes(self.tmp, "X", cal)), 1)
+        self.assertTrue(risk.settled(datetime.date(2026, 11, 27),
+                                     datetime.datetime(2026, 11, 27, 13, 15, tzinfo=risk.ET), cal))
+        self.assertFalse(risk.settled(datetime.date(2026, 11, 27),
+                                      datetime.datetime(2026, 11, 27, 13, 14, 59, tzinfo=risk.ET), cal))
+
+    def test_real_files_keep_every_bar_fetched_after_the_close(self):
+        # Every saved history file today: each bar it keeps was fetched at least 15 minutes after that
+        # session's close, and only the newest bars can be dropped.
+        cal = json.loads((ROOT / "data" / "source" / "xnys-calendar.json").read_text())
+        hist = ROOT / "web" / "data" / "history"
+        for p in sorted(hist.glob("*.json")):
+            doc = json.loads(p.read_text())
+            pts = risk.load_closes(hist, p.stem, cal)
+            fetched = risk.fetched_at(doc)
+            self.assertTrue(pts, p.name)
+            self.assertTrue(risk.settled(pts[-1][0], fetched, cal), p.name)
+            raw = sorted(c["date"] for c in doc["closes"] if c.get("close"))
+            dropped = [d for d in raw if d > pts[-1][0].isoformat()]
+            self.assertLessEqual(len(dropped), 1, p.name)
 
     def test_missing_file(self):
         self.assertIsNone(risk.load_closes(self.tmp, "BRK/B"))
