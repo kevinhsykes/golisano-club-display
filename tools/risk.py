@@ -14,6 +14,7 @@ not dividend-adjusted).
 """
 import datetime
 import json
+import re
 import statistics
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -36,27 +37,86 @@ REVIEWED_MOVES = {
 }
 
 
-def load_closes(history_dir, symbol, calendar=None):
-    """[(date, close)] from a history file, oldest first, without a still-open day's bar.
+# Yahoo's daily bar for a session becomes the official close only after the closing auction prints,
+# which can be a few minutes after the bell. A bar fetched sooner than this after the close is provisional.
+SETTLE = datetime.timedelta(minutes=15)
 
-    The snapshot runs during market hours, so the newest point can be an intraday price.
-    It is dropped while the file's as_of time is before that day's close (16:00 ET, or the
-    early close in the exchange calendar). Closes of zero or below are dropped (a bad
-    bar would divide by zero). Missing file: None."""
+
+def close_time(day, calendar=None):
+    """The regular close of `day` (a date) in ET: 16:00, or the early close in the exchange calendar."""
+    hhmm = ((calendar or {}).get("early_closes") or {}).get(day.isoformat(), "16:00")
+    return datetime.datetime.combine(day, datetime.time.fromisoformat(hhmm), ET)
+
+
+def settled(day, fetched, calendar=None):
+    """True when a bar for session `day` fetched at `fetched` (an aware datetime) is that session's
+    finished close: fetched at or after the close (16:00 ET or the early close) plus SETTLE."""
+    return fetched >= close_time(day, calendar) + SETTLE
+
+
+# The one time format both readers accept (web/analytics.js zonedMs mirrors it; both are tested on
+# test/fixtures/zoned-times.json): a date, a time to the minute or second (optional fraction), and a zone
+# (Z, z, +HH, +HHMM or +HH:MM). Every field is range-checked here, so neither reader can accept a time
+# the other rejects: month 01-12, day 01-31 (a day the month does not have, such as Feb 30, is rejected by
+# fromisoformat here and by an explicit check in zonedMs), hour 00-23 (no 24:00), minute and second 00-59,
+# and a zone of at most 23:59 with minutes 00-59.
+ZONED = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])[T ](?:[01]\d|2[0-3]):[0-5]\d"
+                   r"(?::[0-5]\d(?:\.\d{1,6})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?)")
+
+
+def _aware(t):
+    """An ISO time string as an aware datetime, or None when it is missing, unreadable or naive
+    (no zone: the moment it names is unknown, so it can not bound anything). Only the ZONED format."""
+    s = t if isinstance(t, str) else ""
+    if not ZONED.fullmatch(s):
+        return None
+    try:
+        return datetime.datetime.fromisoformat(s[:-1] + "+00:00" if s[-1] in "Zz" else s)
+    except ValueError:
+        return None
+
+
+def fetched_at(doc):
+    """When a history file was fetched (aware datetime), or None. retrieved_at_utc is the fetch time;
+    a file without a usable one falls back to as_of_utc (Yahoo's last trade time), which is never later
+    than the fetch, so the guard can only be stricter. A time without a zone is not usable."""
+    for key in ("retrieved_at_utc", "as_of_utc"):
+        v = _aware(doc.get(key)) if doc.get(key) else None
+        if v:
+            return v
+    return None
+
+
+def load_closes(history_dir, symbol, calendar=None):
+    """[(date, close)] from a history file, oldest first: finished closes only.
+
+    The history snapshot can run during market hours or just after the bell, so the newest bar can be
+    an intraday price or a close from before the closing auction. A bar counts only when the file was
+    fetched at or after that session's close (16:00 ET, or the early close in the exchange calendar)
+    plus SETTLE (15 minutes); a provisional bar is dropped. Closes of zero or below are dropped (a bad
+    bar would divide by zero).
+
+    A file with no usable fetch time can not show its newest bar settled, whatever the clock says now:
+    nothing was re-fetched, so that bar may still be the intraday or pre-auction price it was when the
+    file was written. Its newest bar is therefore never a close, and when several rows carry that newest
+    date, none of them is (which one is real can not be told). Older bars are kept as they were before
+    this guard: a later bar exists, so their sessions had ended when the file was written (they can not
+    be checked against the auction either, but files written by tools/snapshot_history.py always carry
+    retrieved_at_utc, so this path is for old or hand-made files). Missing file: None."""
     p = Path(history_dir) / f"{symbol.replace('/', '-')}.json"
     if not p.exists():
         return None
     doc = json.loads(p.read_text(encoding="utf-8"))
     pts = sorted((datetime.date.fromisoformat(c["date"]), float(c["close"]))
                  for c in doc.get("closes", []) if c.get("close") is not None and float(c["close"]) > 0)
-    if pts and doc.get("as_of_utc"):
-        asof = datetime.datetime.fromisoformat(doc["as_of_utc"].replace("Z", "+00:00")).astimezone(ET)
-        last = pts[-1][0]
-        if asof.date() == last:
-            hhmm = ((calendar or {}).get("early_closes") or {}).get(last.isoformat(), "16:00")
-            close_at = datetime.datetime.combine(last, datetime.time.fromisoformat(hhmm), ET)
-            if asof < close_at:
-                pts.pop()
+    fetched = fetched_at(doc)
+    if fetched:
+        while pts and not settled(pts[-1][0], fetched, calendar):
+            pts.pop()                                   # pops every row of a provisional date
+    elif pts:
+        newest = pts[-1][0]
+        while pts and pts[-1][0] == newest:             # every row dated the newest date, not only one
+            pts.pop()
     return pts
 
 
