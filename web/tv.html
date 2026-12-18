@@ -41,7 +41,7 @@ header.top { position: absolute; left: 72px; right: 72px; top: 40px; height: 110
 header.top .toprow { display: flex; justify-content: space-between; align-items: center; gap: 40px; min-width: 0; }
 header.top .toprow + .toprow { align-items: baseline; }
 header.top .kicker { font: 600 20px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
-header.top h1 { margin: 0; font: 700 54px/1.1 var(--sans); letter-spacing: -.025em; }
+header.top h1 { margin: -2.7px 0; font: 700 54px/1.2 var(--sans); letter-spacing: -.025em; }
 header.top h1 small { font: 500 30px var(--sans); color: var(--muted); letter-spacing: -.01em; margin-left: 18px; }
 /* The exchange delay notice and the clock must always be on screen (README "Display rules", D7): the
    status never shrinks; a title too long for its row gives way (ellipsis) instead of pushing them off the stage. */
@@ -277,7 +277,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
 .rc-leader { fill: none; stroke-width: 2; } .rc-leader.rc-club { stroke: var(--gold); } .rc-leader.rc-spy { stroke: var(--spy); }
 .rc-event { stroke: rgba(255,255,255,.3); stroke-width: 2; stroke-dasharray: 8 8; } .rc-evlabel { fill: var(--muted); font-size: 22px; }
 .m-sub { font: 700 34px/1.2 var(--sans); margin-top: 8px; } .rc-verdict .m-sub span { display: inline; margin: 0; }
-.m-side { text-align: right; font: 500 23px/1.5 var(--sans); color: var(--muted); white-space: nowrap; }
+.m-side { text-align: right; font: 500 21px/1.55 var(--sans); color: var(--muted); white-space: nowrap; }
 .np-spark { margin-top: auto; } .np-spark svg { width: 100%; height: 220px; margin-top: 12px; }
 .np-note { grid-column: 1 / -1; font: 600 26px var(--sans); color: var(--amber); margin-bottom: -8px; } .m-sub .c { color: var(--gold); } .m-sub .s { color: var(--spy); } .m-sub .d { color: var(--faint); padding: 0 12px; font-weight: 400; }
 .mb-club { fill: var(--gold); stroke: var(--gold); } .mb-spy { fill: var(--spy); stroke: var(--spy); }
@@ -784,8 +784,8 @@ function renderNext() {
   const detail = e => {
     const r = held.get(e.symbol), sh = Number(r.shares);
     if (e.kind === 'earn') return `${fmtWeight(r.weight)} of the portfolio`;
-    if (e.kind === 'ex') return `${e.amount ? `${fmtPerShare(e.amount)} a share` : 'amount not declared yet'}${d && e.amount && sh > 0 ? ` · about ${usd(sh * Number(e.amount))} to us` : ''}`;
-    return `${fmtPerShare(e.amount)} a share${d && e.row?.amount ? ` · ${usd(Number(e.row.amount))} to us` : ''}`;
+    if (e.kind === 'ex') return `${e.amount ? `${fmtPerShare(e.amount)} a share` : 'amount not declared yet'}${d && e.amount && sh > 0 ? ` · about ${fmtUsd(sh * Number(e.amount), true)} to us` : ''}`;
+    return `${fmtPerShare(e.amount)} a share${d && e.row?.amount ? ` · ${fmtUsd(Number(e.row.amount), true)} to us` : ''}`;
   };
   const chip = e => `<span class="kchip ${e.kind}">${e.kind === 'earn' ? 'EARNINGS' : e.kind === 'ex' ? 'EX-DIVIDEND' : 'PAYDAY'}</span>`;
   // the big card: the soonest event; on one day, earnings before ex-dividend before a payday
@@ -927,7 +927,7 @@ function renderChart() {
   sl.innerHTML = `<div class="rc-head"><div class="rc-verdict"><b>${esc(gapText(Wn.end.g))}</b><span>${trend ? esc(trend.text) + ' · ' : ''}from ${esc(pointWhen(Wn.base))} · ${esc(pointWhen(Wn.end))}</span></div>
       <div class="rc-rets"><div><small class="c">Club</small><b class="c">${pct1(Wn.end.c)}</b></div><div><small class="s">S&amp;P 500</small><b class="s">${pct1(Wn.end.s)}</b></div></div></div>
     <div class="plotbox" id="rc-box"></div>
-    <div class="rc-note">Every saved price since the Sept 22 statement. Club: time-weighted return, so a trade's money is not gain or loss. S&amp;P 500: SPY price, no dividends. Dashed lines mark trade days. Dotted stretches have no saved prices and are drawn shorter.</div>`;
+    <div class="rc-note">Every saved price since the Sept 22 statement. Club: price only, time-weighted, so a trade's money is not gain or loss. S&amp;P 500: SPY price, no dividends. Dashed lines mark trade days. Dotted stretches have no saved prices and are drawn shorter.</div>`;
   const box = $('rc-box');
   const w = box.clientWidth || 1700, h = box.clientHeight || 520;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -948,7 +948,7 @@ function renderMonths() {
       <div class="m-sub"><span class="c">Club ${pct1(H.c)}</span><span class="d">·</span><span class="s">S&amp;P 500 ${pct1(H.s)}</span></div></div>
       <div class="m-side">${O ? `${esc(monthLead(O))}<br>Club ${pct1(O.c)} · S&amp;P 500 ${pct1(O.s)}<br>` : ''}All saved history: Club ${pct1(M.total.c)} · S&amp;P 500 ${pct1(M.total.s)}</div></div>
     <div class="plotbox" id="mb-box"></div>
-    <div class="rc-note">pts = percentage points · Club: time-weighted return · S&amp;P 500: SPY price, no dividends${M.rows.find(r => r.partial) ? ` · *${esc(M.rows.find(r => r.partial).short)} partial: our records start ${esc(fmtShortDate(Date.parse(M.first.ymd + 'T16:00:00Z')))}` : ''}</div>`;
+    <div class="rc-note">pts = percentage points · Club: price only, time-weighted · S&amp;P 500: SPY price, no dividends${M.rows.find(r => r.partial) ? ` · *${esc(M.rows.find(r => r.partial).short)} partial: our records start ${esc(fmtShortDate(Date.parse(M.first.ymd + 'T16:00:00Z')))}` : ''}</div>`;
   const box = $('mb-box');
   const w = box.clientWidth || 1700, h = box.clientHeight || 520;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1067,7 +1067,7 @@ function renderLower() {
   $('tape').innerHTML = items.join('') + items.join('');
   $('tape').style.setProperty('--tape-duration', `${items.length * 5}s`);
   const est = (payload.trades || []).some(x => x.estimated);
-  $('fine-l').textContent = `Educational display, not investment advice · Dividends from public records${est ? ' · Some trade prices are market-price estimates' : ''}`;
+  $('fine-l').textContent = `Educational display, not investment advice · Dividends from public records${est ? ' · Some trade prices are estimates' : ''}`;
   const src = payload.quotes.meta?.attribution || [...new Set(payload.quotes.items.map(q => q.provider))].join(', ');
   $('fine-r').textContent = `${src} · quotes ${fmtTime(oldestQuote(payload.quotes.items))}–${fmtTime(newestQuote(payload.quotes.items))}, ${fmtDay(newestQuote(payload.quotes.items))}`;
 }

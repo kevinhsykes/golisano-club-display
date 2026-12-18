@@ -846,13 +846,13 @@ export function calendarEvents(P) {
   return Array.isArray(raw) ? raw.filter(e => e && e.symbol && e.date && (e.type === 'earnings' || e.type === 'ex_dividend')) : [];
 }
 // Events from `today` (ET date, YYYY-MM-DD) through `days` later, oldest first: calendar events plus
-// the pay dates of dividends the club is owed (public records). kind: earn | ex | pay.
+// the pay dates of dividends the club is still owed (status "owed": a paid one is not news). kind: earn | ex | pay.
 export function upcomingEvents(P, today, days = 60) {
   const end = new Date(`${today}T12:00:00Z`); end.setUTCDate(end.getUTCDate() + days);
   const endY = end.toISOString().slice(0, 10);
   const out = [];
   for (const e of calendarEvents(P)) if (e.date >= today && e.date <= endY) out.push({ ...e, kind: e.type === 'earnings' ? 'earn' : 'ex' });
-  for (const x of P.dividends || []) if (x.pay_date && x.pay_date >= today && x.pay_date <= endY) out.push({ symbol: x.symbol, date: x.pay_date, kind: 'pay', type: 'pay', amount: x.per_share, row: x });
+  for (const x of P.dividends || []) if (x.status === 'owed' && x.pay_date && x.pay_date >= today && x.pay_date <= endY) out.push({ symbol: x.symbol, date: x.pay_date, kind: 'pay', type: 'pay', amount: x.per_share, row: x });
   return out.sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
 }
 // Whole calendar days from one ET date to another (both YYYY-MM-DD): 0 today, 1 tomorrow.

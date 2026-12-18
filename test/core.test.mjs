@@ -1323,6 +1323,14 @@ test('TV end labels stay inside the plot when many series end together (#88)', (
 
 // ---------- next up (TV) ----------
 import { upcomingEvents, daysBetween } from '../web/core.js';
+test('next up: a dividend already paid is not listed as a payday; an owed one is kept', () => {
+  const P = { dividends: [
+    { symbol: 'LIN', status: 'paid', pay_date: '2026-12-17', per_share: '1.60', amount: '6.40' },
+    { symbol: 'NVDA', status: 'owed', pay_date: '2026-12-17', per_share: '0.25', amount: '3.00' },
+    { symbol: 'MSFT', pay_date: '2026-12-18', per_share: '0.91' },
+  ] };
+  assert.deepEqual(upcomingEvents(P, '2026-12-17').map(e => `${e.symbol} ${e.kind}`), ['NVDA pay']);
+});
 test('next up: events from today through the window, owed pay dates included, oldest first', () => {
   const P = { calendar_events: { events: [
     { symbol: 'MU', type: 'earnings', date: '2026-12-17', time: 'after close', confirmed: true },
@@ -1331,7 +1339,7 @@ test('next up: events from today through the window, owed pay dates included, ol
     { symbol: 'LIN', type: 'ex_dividend', date: '2027-01-05', amount: '1.60' },
     { symbol: 'OLD', type: 'earnings', date: '2026-12-16' },
     { symbol: 'X', type: 'split', date: '2026-12-20' },
-  ] }, dividends: [{ symbol: 'NVDA', pay_date: '2026-12-23', per_share: '0.01', amount: '0.12' }, { symbol: 'LIN', pay_date: '2026-12-17', per_share: '1.5' }] };
+  ] }, dividends: [{ symbol: 'NVDA', status: 'owed', pay_date: '2026-12-23', per_share: '0.01', amount: '0.12' }, { symbol: 'LIN', status: 'owed', pay_date: '2026-12-17', per_share: '1.5' }] };
   const ev = upcomingEvents(P, '2026-12-17', 60);
   assert.deepEqual(ev.map(e => `${e.date} ${e.symbol} ${e.kind}`), ['2026-12-17 LIN pay', '2026-12-17 MU earn', '2026-12-23 NVDA pay', '2027-01-05 LIN ex', '2027-01-26 UPS earn']);
   assert.equal(upcomingEvents({}, '2026-12-17').length, 0);
