@@ -59,10 +59,12 @@ test('drawdown: deepest fall from a running peak, and when it was recovered', ()
   assert.equal(drawdown([1, 1.1, 1.2]).max, 0);
 });
 
+// Files fetched the morning after their newest bar: every bar is a finished close (decision D15).
+const FETCHED_JAN6 = '2026-01-06T14:00:00Z';
 test('aligned returns use only dates where every symbol has a close', () => {
   const m = closeMaps({
-    A: { closes: [{ date: '2026-01-01', close: 10 }, { date: '2026-01-02', close: 11 }, { date: '2026-01-05', close: 12.1 }] },
-    B: { closes: [{ date: '2026-01-01', close: 20 }, { date: '2026-01-05', close: 22 }] },
+    A: { retrieved_at_utc: FETCHED_JAN6, closes: [{ date: '2026-01-01', close: 10 }, { date: '2026-01-02', close: 11 }, { date: '2026-01-05', close: 12.1 }] },
+    B: { retrieved_at_utc: FETCHED_JAN6, closes: [{ date: '2026-01-01', close: 20 }, { date: '2026-01-05', close: 22 }] },
   });
   const a = alignedReturns(m, ['A', 'B']);
   assert.deepEqual(a.dates, ['2026-01-05']);
@@ -216,7 +218,8 @@ test('corrOrder: NaN correlations (no variance, too few closes) rank last instea
 });
 
 test('alignedReturns: a window with no close in it is empty, not the whole history', () => {
-  const maps = closeMaps({ A: { closes: [{ date: '2026-01-02', close: 10 }, { date: '2026-01-05', close: 11 }] }, B: { closes: [{ date: '2026-01-02', close: 5 }, { date: '2026-01-05', close: 5.5 }] } });
+  const maps = closeMaps({ A: { retrieved_at_utc: FETCHED_JAN6, closes: [{ date: '2026-01-02', close: 10 }, { date: '2026-01-05', close: 11 }] },
+    B: { retrieved_at_utc: FETCHED_JAN6, closes: [{ date: '2026-01-02', close: 5 }, { date: '2026-01-05', close: 5.5 }] } });
   const r = alignedReturns(maps, ['A', 'B'], '2026-06-01');
   assert.deepEqual(r.dates, []);
   assert.deepEqual(r.rets, { A: [], B: [] });
@@ -374,4 +377,116 @@ test('liveDayOk and withoutLive: the day page keeps today by the rule Performanc
   for (const k of ['t', 'dates', 'twr', 'twrTotal', 'ret', 'value', 'flow', 'spy', 'level', 'levelTotal']) assert.deepEqual(W[k], base[k], k);
   assert.deepEqual(dayRows(W).map(r => r.date), dayRows(base).map(r => r.date));
   assert.equal(withoutLive(base), base);
+});
+
+test('liveDayOk: Dec 1 after a pre-auction 4:00 PM save keeps today once daily.spy is the official close (D15)', () => {
+  // Nov 30: the 4:00 PM save had SPY $731.66; Yahoo's official close (after the closing auction) was
+  // $732.92, and Dec 1's quotes give that as SPY's previous close. 0.172% apart: over the 0.05% check.
+  const payload = spy30 => ({ daily: {
+    dates: ['2026-09-22', '2026-11-27', '2026-11-30'],
+    ts: ['2026-09-22T13:45:00Z', '2026-11-27T18:00:00Z', '2026-11-30T21:00:00Z'],
+    twr: [0, -0.02, -0.01], ret: [0, -0.02, 0.0102], value: ['1000', '980', '990'], flow: ['0', '0', '0'],
+    spy: [null, 728.32, spy30], contrib: {}, weight: {},
+  } });
+  const live = { t: Date.parse('2026-12-01T17:00:00Z'), ymd: '2026-12-01', twr: 0.0085, usd: 18.4, spy: 739.05, spyPrev: 732.92,
+    prevYmd: prevTradingDay('2026-12-01') };
+  const official = dailyFrom(payload(732.92), live), saved = dailyFrom(payload(731.66), live);
+  assert.equal(liveDayOk(official), true, 'official close: today is a day of its own');
+  assert.equal(liveDayOk(saved), false, 'the old 4:00 PM save: today was dropped all day');
+  const row = dayRows(official).find(r => r.live);
+  near(row.spy, 739.05 / 732.92 - 1, 1e-12);       // +0.84%, the S&P 500's published day
+});
+
+// ---------- finished closes only (decision D15; the same rule as tools/risk.py load_closes) ----------
+import { settledCloses, fetchedAt, zonedMs, benchLevelsFrom, SETTLE_MINUTES } from '../web/analytics.js';
+
+const CAL = { weekday_holidays: ['2026-12-25'], early_closes: { '2026-11-27': '13:00' } };
+const ONE_DOLLAR = [{ date: '2026-12-15', close: 700 }, { date: '2026-12-16', close: 710 }, { date: '2026-12-17', close: 1 }];
+const lastDate = f => settledCloses(f, CAL).at(-1)[0];
+
+test('settledCloses: a bar fetched before close + 15 minutes is provisional, after it a close', () => {
+  const at = t => ({ closes: ONE_DOLLAR, as_of_utc: '2026-12-17T21:00:00Z', retrieved_at_utc: t });
+  assert.equal(lastDate(at('2026-12-17T21:05:00Z')), '2026-12-16');        // 4:05 PM ET
+  assert.equal(lastDate(at('2026-12-17T21:14:59Z')), '2026-12-16');
+  assert.equal(lastDate(at('2026-12-17T21:15:00Z')), '2026-12-17');        // 4:15 PM ET
+  assert.equal(lastDate(at('2026-12-18T05:00:00Z')), '2026-12-17');
+  // the fetch time decides, not the last-trade time; without a fetch time, as_of_utc is the bound
+  assert.equal(lastDate({ closes: ONE_DOLLAR, as_of_utc: '2026-12-17T21:20:00Z', retrieved_at_utc: '2026-12-17T21:05:00Z' }), '2026-12-16');
+  assert.equal(lastDate({ closes: ONE_DOLLAR, as_of_utc: '2026-12-17T21:15:00Z' }), '2026-12-17');
+  // the browser and tools/risk.py SETTLE wait the same time
+  assert.match(readFileSync(new URL('../tools/risk.py', import.meta.url), 'utf8'), new RegExp(`SETTLE = datetime\\.timedelta\\(minutes=${SETTLE_MINUTES}\\)`));
+  // an early close settles 15 minutes after 1 PM ET (18:00Z in winter)
+  const early = t => ({ closes: [{ date: '2026-11-25', close: 10 }, { date: '2026-11-27', close: 11 }], retrieved_at_utc: t });
+  assert.equal(lastDate(early('2026-11-27T18:14:00Z')), '2026-11-25');
+  assert.equal(lastDate(early('2026-11-27T18:15:00Z')), '2026-11-27');
+});
+
+test('settledCloses: no usable fetch time never accepts the newest bar, whatever the clock; a naive time is unusable', () => {
+  assert.equal(lastDate({ closes: ONE_DOLLAR }), '2026-12-16');                        // the planted $1 bar
+  // Council round 2 (R1): the old rule kept a timestamp-free newest bar once the clock passed its day. A $1 bar
+  // dated a session long finished (any run after Nov 2026: the "next day" case) is still not a close.
+  const nov = [{ date: '2026-11-18', close: 590 }, { date: '2026-11-19', close: 595 }, { date: '2026-11-20', close: 1 }];
+  assert.deepEqual(settledCloses({ closes: nov }, CAL), [['2026-11-18', 590], ['2026-11-19', 595]]);
+  assert.equal(settledCloses.length, 1);                                               // no clock argument
+  assert.deepEqual(settledCloses({ closes: ONE_DOLLAR.slice(0, 2) }, CAL), [['2026-12-15', 700]]);  // older bars stay
+  assert.equal(fetchedAt({ retrieved_at_utc: '2026-12-17T21:20:00' }), null);
+  assert.equal(fetchedAt({ retrieved_at_utc: '2026-12-17T21:20:00', as_of_utc: '2026-12-17T21:00:00Z' }), Date.parse('2026-12-17T21:00:00Z'));
+  assert.equal(lastDate({ closes: ONE_DOLLAR, retrieved_at_utc: '2026-12-17T21:20:00' }), '2026-12-16');
+  // closeMaps applies the same rule
+  const m = closeMaps({ X: { closes: ONE_DOLLAR, retrieved_at_utc: '2026-12-17T21:05:00Z' }, Y: { closes: nov } }, CAL);
+  assert.deepEqual([...m.get('X').keys()], ['2026-12-15', '2026-12-16']);
+  assert.deepEqual([...m.get('Y').keys()], ['2026-11-18', '2026-11-19']);
+});
+
+test('settledCloses: every row dated an unverified or provisional newest date is dropped (council round 3, S1)', () => {
+  // Astra: two Dec 17 rows ($719 and $1) and no fetch time. Sorting put $1 first and one pop kept it.
+  const two = [{ date: '2026-12-16', close: 710 }, { date: '2026-12-17', close: 719 }, { date: '2026-12-17', close: 1 }];
+  assert.deepEqual(settledCloses({ closes: two }, CAL), [['2026-12-16', 710]]);
+  assert.deepEqual(settledCloses({ closes: two, retrieved_at_utc: '2026-12-17T21:05:00Z' }, CAL), [['2026-12-16', 710]]);   // 4:05 PM ET
+  assert.deepEqual(settledCloses({ closes: two, retrieved_at_utc: 'not a time' }, CAL), [['2026-12-16', 710]]);
+});
+
+test('zonedMs reads fetch times exactly as tools/risk.py does (shared fixture; lowercase z is a zone)', () => {
+  // Council round 2 (R2): the browser rejected "...z" and the build rejected nothing the browser read the same way.
+  // Council round 3 (S2): the browser took "T24:00Z" and rolled Feb 30 into March; the build took a zone minute of 60.
+  const { cases } = JSON.parse(readFileSync(new URL('./fixtures/zoned-times.json', import.meta.url), 'utf8'));
+  assert.ok(cases.length >= 10);
+  for (const c of cases) assert.equal(zonedMs(c.s), c.utc === null ? null : Date.parse(c.utc), c.s);
+  assert.equal(fetchedAt({ retrieved_at_utc: '2026-12-17T21:20:00z' }), Date.parse('2026-12-17T21:20:00Z'));
+});
+
+test('zonedMs rejects year 0000 as tools/risk.py does (shared fixture zoned-times-years.json)', () => {
+  // Council round 4 (Astra): Date.parse reads "0000-01-01T00:00:00Z"; Python's datetime has no year 0.
+  const { cases } = JSON.parse(readFileSync(new URL('./fixtures/zoned-times-years.json', import.meta.url), 'utf8'));
+  assert.ok(cases.some(c => c.s.startsWith('0000') && c.utc === null));
+  for (const c of cases) assert.equal(zonedMs(c.s), c.utc === null ? null : Date.parse(c.utc), c.s);
+  assert.equal(fetchedAt({ retrieved_at_utc: '0000-01-01T00:00:00Z', as_of_utc: '2026-12-17T21:00:00Z' }), Date.parse('2026-12-17T21:00:00Z'));
+});
+
+test('benchLevelsFrom: a 4:05 PM provisional bar never sets a finished day (Astra: report showed December -99.86%)', () => {
+  // A daily series that ends on a finished Dec 17 (a saved closing snapshot stands in: SPY $705).
+  const daily = { dates: ['2026-12-15', '2026-12-16', '2026-12-17'], spy: [null, 710, 705], live: false };
+  const P = { history: [{ spy: '700' }], calendar: CAL, dividends: [], quotes: { items: [] } };
+  const fetched = { as_of_utc: '2026-12-17T21:00:00Z', retrieved_at_utc: '2026-12-17T21:05:00Z' };
+  const files = { SPY: { ...fetched, closes: ONE_DOLLAR }, QQQ: { ...fetched, closes: [
+    { date: '2026-12-15', close: 600 }, { date: '2026-12-16', close: 612 }, { date: '2026-12-17', close: 1 }] } };
+  const lv = benchLevelsFrom(P, daily, files, ['SPY', 'QQQ'], false);
+  near(lv.SPY.at(-1), 705 / 700);           // the daily series' own SPY price, the club's basis
+  near(lv.SPY[1], 710 / 700);
+  near(lv.QQQ.at(-1), 612 / 612);           // Dec 17 not settled: the newest finished close (Dec 16)
+  // once the file is fetched after 4:15 PM, QQQ's Dec 17 close counts; SPY still follows daily.spy
+  const later = { as_of_utc: '2026-12-17T21:00:00Z', retrieved_at_utc: '2026-12-17T21:20:00Z' };
+  const lv2 = benchLevelsFrom(P, daily, { SPY: { ...later, closes: ONE_DOLLAR }, QQQ: { ...later, closes: files.QQQ.closes } }, ['SPY', 'QQQ'], false);
+  near(lv2.SPY.at(-1), 705 / 700);
+  near(lv2.QQQ.at(-1), 1 / 612);
+});
+
+test('benchLevelsFrom: the live point uses the SPY quote and today\'s saved bar for the others', () => {
+  const daily = { dates: ['2026-12-15', '2026-12-16', '2026-12-17'], spy: [null, 710, 720], live: true };
+  const P = { history: [{ spy: '700' }], calendar: CAL, dividends: [], quotes: { items: [{ symbol: 'SPY', price: '720' }] } };
+  const fetched = { as_of_utc: '2026-12-17T18:00:00Z', retrieved_at_utc: '2026-12-17T18:01:00Z' };   // 1 PM ET, trading
+  const files = { QQQ: { ...fetched, closes: [{ date: '2026-12-15', close: 600 }, { date: '2026-12-16', close: 612 }, { date: '2026-12-17', close: 618 }] } };
+  const lv = benchLevelsFrom(P, daily, { ...files, SPY: { ...fetched, closes: ONE_DOLLAR } }, ['SPY', 'QQQ'], false);
+  near(lv.SPY.at(-1), 720 / 700);
+  near(lv.QQQ.at(-1), 618 / 612);
 });

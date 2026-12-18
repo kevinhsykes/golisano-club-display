@@ -1,0 +1,11 @@
+{
+  "why": "Council round 4 (Astra), kept apart from test/fixtures/zoned-times.json so #127 stays as approved: the year range both readers accept. Python's datetime has no year 0, so tools/risk.py _aware rejects it; web/analytics.js zonedMs must too. Year 1 is the first year both read. Both test suites read this file.",
+  "cases": [
+    {"s": "0000-01-01T00:00:00Z", "utc": null},
+    {"s": "0000-12-31T23:30:00-01:00", "utc": null},
+    {"s": "0000-06-15 12:00Z", "utc": null},
+    {"s": "0001-01-01T00:00:00Z", "utc": "0001-01-01T00:00:00Z"},
+    {"s": "0001-01-01T05:00:00+05:00", "utc": "0001-01-01T00:00:00Z"},
+    {"s": "9999-12-31T23:59:59Z", "utc": "9999-12-31T23:59:59Z"}
+  ]
+}

@@ -71,7 +71,7 @@
   <section id="bd-sec"><div class="sec-h"><h2>Best and worst days</h2><span class="aside" id="bd-aside"></span></div>
     <div class="controls" style="margin-bottom:12px"><div id="c-rank"></div></div>
     <div class="card bd" id="bd"></div>
-    <p class="note method" data-label="How days are ranked">Every full trading day since Sept 22 (Sept 22 itself started at 9:45 AM with the statement, so it is left out). Club return: the day's time-weighted return, so money moved by a trade is not gain or loss. Dollars: the change in the holdings' value with the money moved by trades taken out; dollar days lean toward the times the portfolio was larger. Against the S&amp;P 500: the club's return minus SPY's price move that day, in percentage points. Today, while prices are newer than the last saved close, is ranked with the rest from saved prices, not a live feed. Ranked on unrounded figures; a tie goes to the earlier day.</p>
+    <p class="note method" data-label="How days are ranked">Every full trading day since Sept 22 (Sept 22 itself started at 9:45 AM with the statement, so it is left out). Club return: the day's time-weighted return, so money moved by a trade is not gain or loss. Dollars: the change in the holdings' value with the money moved by trades taken out; dollar days lean toward the times the portfolio was larger. Against the S&amp;P 500: the club's return minus SPY's price move that day, in percentage points. A finished day uses Yahoo's official closes (after the closing auction) for the club and SPY alike. Today, while prices are newer than the last saved close, is ranked with the rest from saved prices, not a live feed. Ranked on unrounded figures; a tie goes to the earlier day.</p>
   </section>
 
   <section><div class="sec-h"><h2>Switch check</h2><span class="aside">what we sold against what we bought, since each trade day</span></div>
@@ -81,7 +81,7 @@
 <script type="module">
 import { swapCheck, moveHeadline, kindLabel, fmtPct, fmtPrice, fmtSignedUsd, dir, fmtYmd, fmtShortDate } from './core.js';
 import { esc } from './ui.js';
-import { startIndex, rangeStart, linkedContrib, monthlyReturns, dayRows, rankDays } from './analytics.js';
+import { startIndex, rangeStart, linkedContrib, monthlyReturns, dayRows, rankDays, closeMaps } from './analytics.js';
 import { timeChart, hbars, columns, fillTip, fitHeight } from './charts.js';
 import { $, sortable, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, histories, say, openDay } from './site.js';
 import { summary, BENCH, benchLevels, groupOf, hasSectors, sym, ymdLabel, superOf, secLegend } from './club.js';
@@ -245,6 +245,7 @@ async function drawSwitch() {
   if (!moves.length) { $('sw').innerHTML = '<p class="note">No trade day both sold and bought.</p>'; return; }
   const syms = [...new Set(moves.flatMap(m => m.legs.map(l => l.symbol)))];
   const files = await histories(syms);
+  const settled = closeMaps(files, P.calendar);   // finished closes only (decision D15): never a provisional bar
   $('sw').innerHTML = moves.map((m, k) => {
     const c = swapCheck(m, prices);
     // a symbol with no leg, trade or current price (no longer watched) shows a dash, not NaN or a throw
@@ -258,7 +259,7 @@ async function drawSwitch() {
   }).join('');
   moves.forEach((m, k) => {
     const basket = (w, typ) => {
-      const parts = Object.entries(w).map(([s, x]) => { const tr = m.legs.find(l => l.symbol === s)?.trades.find(t => t.type === typ); return { s, x: Number(x), p0: Number(tr?.price), m: new Map((files[s]?.closes || []).map(c => [c.date, Number(c.close)])) }; }).filter(p => p.p0 > 0);
+      const parts = Object.entries(w).map(([s, x]) => { const tr = m.legs.find(l => l.symbol === s)?.trades.find(t => t.type === typ); return { s, x: Number(x), p0: Number(tr?.price), m: settled.get(s) || new Map() }; }).filter(p => p.p0 > 0);
       const dates = [...(parts[0]?.m.keys() || [])].filter(dd => dd >= m.date && parts.every(p => p.m.has(dd)));
       return dates.map(dd => ({ t: Date.parse(`${dd}T21:00:00Z`), y: parts.reduce((a, p) => a + p.x * (p.m.get(dd) / p.p0 - 1), 0) / parts.reduce((a, p) => a + p.x, 0) }));
     };

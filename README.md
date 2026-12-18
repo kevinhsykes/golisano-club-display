@@ -43,6 +43,9 @@ Real-time prices on a public screen need exchange display licences that cost far
 the club can justify. The feed vendor's own terms must also allow showing its data to other
 people; most free and personal plans do not.
 
+A finished trading day is valued at Yahoo's official daily close (after the closing auction), for
+the holdings and the S&P 500 alike; saved prices stand in only for the day in progress (decision D15).
+
 ## Which feed
 
 The feed's licence decides this, not its price. Checked 2026-10-21:

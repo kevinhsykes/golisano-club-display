@@ -69,7 +69,7 @@ $('hz').value = state.get('hz', '12');
 const held = X.S.rows.map(r => r.symbol);
 const files = await histories(held);
 const yearAgo = new Date(Date.now() - 366 * DAY).toISOString().slice(0, 10);
-const AR = alignedReturns(closeMaps(files), held, yearAgo);
+const AR = alignedReturns(closeMaps(files, P.calendar), held, yearAgo);
 const sigma = annualVol(basketReturns(AR.rets, Object.fromEntries(X.S.rows.map(r => [r.symbol, r.weight]))));
 
 if (!ps) { $('kpis').innerHTML = '<div><p class="note">No projection has been recorded yet.</p></div>'; }
@@ -149,7 +149,7 @@ async function drawBack() {
   const w0 = Object.fromEntries(Object.entries(D.weight).map(([s2, w]) => [s2, w[0]]).filter(([, w]) => w > 0));
   const syms = [...new Set([...Object.keys(w0), 'SPY'])];
   const fl = await histories(syms);
-  const mp = closeMaps(fl);
+  const mp = closeMaps(fl, P.calendar);
   const yearBefore = '2025-09-22';
   const betaAt = s2 => {
     const A = alignedReturns(mp, [s2, 'SPY'], yearBefore);

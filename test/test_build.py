@@ -13,6 +13,131 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import build  # noqa: E402
+sys.path.insert(0, str(ROOT / "tools"))
+import daily as daily_mod  # noqa: E402
+import risk  # noqa: E402
+
+
+def official_closes(hist, cal):
+    """{symbol: {ymd: close}}: the settled Yahoo closes in a history directory (tools/risk.py load_closes)."""
+    return {p.stem.replace("-", "/"): {d.isoformat(): c for d, c in risk.load_closes(hist, p.stem, cal) or []}
+            for p in Path(hist).glob("*.json")}
+
+
+def closing_snapshots(src, cal):
+    """{ymd: {symbol: price}} from the last saved snapshot at or after each session's close (by the clock,
+    as build.py decides it): the documented stand-in while an official close is not published."""
+    snaps = json.loads((src / "historical-quotes.json").read_text()) + [json.loads((src / "quotes-current.json").read_text())]
+    out = {}
+    for snap in sorted((x for x in snaps if x["quotes"]), key=lambda x: max(q["provider_update_at_utc"] for q in x["quotes"])):
+        newest = max(q["provider_update_at_utc"] for q in snap["quotes"])
+        day = datetime.datetime.fromisoformat(newest.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+        if newest >= daily_mod.close_utc(day, cal):
+            out[day] = {q["symbol"]: float(q["price"]) for q in snap["quotes"]}
+    return out
+
+
+def day_of(t):
+    """The New York date of a UTC time string."""
+    return datetime.datetime.fromisoformat(t.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+
+
+def session_before(ymd, cal):
+    """The NYSE session before `ymd` (weekends and the calendar's weekday holidays skipped)."""
+    holidays = set(cal.get("weekday_holidays") or [])
+    x = datetime.date.fromisoformat(ymd) - datetime.timedelta(days=1)
+    while x.weekday() >= 5 or x.isoformat() in holidays:
+        x -= datetime.timedelta(days=1)
+    return x.isoformat()
+
+
+def no_ci_env():
+    """The environment without GitHub Actions' variables: a scratch build with lagging history must not
+    set history_stale=true for the real workflow (build.py report_stale_history)."""
+    return {k: v for k, v in os.environ.items() if k not in ("GITHUB_ACTIONS", "GITHUB_OUTPUT")}
+
+
+# Council round 4 (Astra): tests that replay a named day read that day's saved closing snapshot and its
+# history bars from the live data. A gap the build accepts (that snapshot never saved, a history that lags
+# or has slid past the day) must skip such a test, saying which input is missing, never fail it: the
+# automatic price refresh runs this suite. With every input present, the test always runs.
+REPLAY_DAY, REPLAY_BEFORE = "2026-12-10", "2026-12-09"     # the Dec 10 figures checked by hand ($95,331.29)
+MISSING = "the live data lacks this test's inputs: "        # the prefix of every such skip (RealDataGaps)
+
+
+def newest_quote(snap):
+    return max(q["provider_update_at_utc"] for q in snap["quotes"])
+
+
+def closing_snapshot(src, day, cal):
+    """The last saved snapshot in historical-quotes.json taken at or after `day`'s close, or None."""
+    snaps = [x for x in json.loads((Path(src) / "historical-quotes.json").read_text()) if x["quotes"]]
+    found = [x for x in snaps if day_of(newest_quote(x)) == day and newest_quote(x) >= daily_mod.close_utc(day, cal)]
+    return found[-1] if found else None
+
+
+def history_bar(hist, sym, day):
+    """True when `sym`'s history file has a usable bar dated `day` (settled once the replay re-dates the file)."""
+    p = Path(hist) / f"{sym.replace('/', '-')}.json"
+    return p.exists() and any(c.get("date") == day and (c.get("close") or 0) > 0 for c in json.loads(p.read_text()).get("closes", []))
+
+
+def replay_gaps(src, hist, day, cal, stale=None):
+    """What `BuildGuards.replay(day)` needs that the live data lacks ([] when it can run): `day`'s saved
+    closing snapshot, a quote in it for every holding held at that close, and a history bar that day for every
+    quoted symbol. With `stale` (a symbol), also the session before: its closing snapshot quoting `stale`, and
+    `stale`'s bar that day."""
+    snap = closing_snapshot(src, day, cal)
+    if snap is None:
+        return [f"no saved closing snapshot for {day}"]
+    positions = json.loads((Path(src) / "positions.json").read_text())
+    quoted = {q["symbol"] for q in snap["quotes"]}
+    held = build.holdings_at(positions, daily_mod.close_utc(day, cal))[0]
+    gaps = [f"{s} not quoted in {day}'s closing snapshot" for s in sorted(set(held) - quoted)]
+    gaps += [f"no {s} history bar for {day}" for s in sorted(quoted) if not history_bar(hist, s, day)]
+    if stale:
+        before = session_before(day, cal)
+        prev = closing_snapshot(src, before, cal)
+        if stale not in quoted or stale not in held:
+            gaps.append(f"{stale} not held and quoted at {day}'s close")
+        if prev is None or stale not in {q["symbol"] for q in prev["quotes"]}:
+            gaps.append(f"no saved closing snapshot for {before} quoting {stale}")
+        if not history_bar(hist, stale, before):
+            gaps.append(f"no {stale} history bar for {before}")
+    return gaps
+
+
+def newest_replayable(src, hist, cal, stale=None):
+    """The newest session before the current quotes' day that `replay` can run on, or None."""
+    today = day_of(newest_quote(json.loads((Path(src) / "quotes-current.json").read_text())))
+    days = sorted({day_of(newest_quote(x)) for x in json.loads((Path(src) / "historical-quotes.json").read_text()) if x["quotes"]}, reverse=True)
+    return next((d for d in days if d < today and not replay_gaps(src, hist, d, cal, stale)), None)
+
+
+def data_skips(src, hist):
+    """{test name: skip reason} for the BuildGuards tests (DATA_TESTS) that the live data in `src` and `hist`
+    can not run (rule above). RealDataGaps checks a copy's skips of DATA_TESTS against exactly this."""
+    cal = json.loads((Path(src) / "xnys-calendar.json").read_text())
+    out = {}
+    for name, stale in (("test_overview_quotes_use_the_settled_official_close", None),
+                        ("test_a_stale_quote_takes_the_finished_session_close", "AAPL")):
+        gaps = replay_gaps(src, hist, REPLAY_DAY, cal, stale)
+        if gaps:
+            out[name] = MISSING + "; ".join(gaps)
+    for name, stale in (("test_overview_quotes_on_the_newest_replayable_session", None),
+                        ("test_a_stale_quote_on_the_newest_replayable_session", "AAPL")):
+        if newest_replayable(src, hist, cal, stale) is None:
+            out[name] = MISSING + f"no session before the current quotes can be replayed{' with a stale ' + stale if stale else ''}"
+    spy = official_closes(hist, cal).get("SPY", {})
+    if spy.get(NOV30) is None:
+        out["test_nov_30_is_valued_at_the_official_close"] = MISSING + f"no settled SPY close for {NOV30} in the history"
+    return out
+
+
+NOV30 = "2026-11-30"     # SPY: $731.66 saved at 4:00 PM, $732.92 official (decision D15)
+DATA_TESTS = {"test_overview_quotes_use_the_settled_official_close", "test_a_stale_quote_takes_the_finished_session_close",
+              "test_overview_quotes_on_the_newest_replayable_session", "test_a_stale_quote_on_the_newest_replayable_session",
+              "test_nov_30_is_valued_at_the_official_close"}     # every test data_skips can name
 
 
 class BuildGuards(unittest.TestCase):
@@ -41,23 +166,493 @@ class BuildGuards(unittest.TestCase):
         r = self.build()
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def check_finished_days(self, out, hist):
+        """Every finished day of `daily`, checked independently of build.py (decision D15):
+        - value == sum over every holding held at that close of shares x its price that day, where the price
+          is the official close; or, with none published for that day, the saved closing snapshot's price (the
+          documented stand-in); or, with neither, the price used the day before ("previous close used", listed
+          in daily.filled). Any holding is checked, not only SPY;
+        - daily.spy == SPY's official close, or that same stand-in (the series' dates come from SPY's prices).
+        Every case the build accepts and logs is accepted here, so a lagging or partly broken history never
+        blocks the automatic refresh (pages.yml, tools/fleet_refresh.sh run these tests); a wrong value fails.
+        No floor on the number of official days: a history that stays behind is reported by build.py
+        (report_stale_history opens the "Price history stale" issue) without stopping quote deploys. At least
+        one official SPY close must be checked, so the check is never empty. Returns the stand-in days."""
+        d = out["daily"]
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        positions = json.loads((self.src / "positions.json").read_text())
+        official, saved = official_closes(hist, cal), closing_snapshots(self.src, cal)
+        filled = {tuple(x) for x in d["filled"]}
+        self.assertEqual(len(d["spy"]), len(d["dates"]))
+        self.assertIsNone(d["spy"][0])
+        stand_ins, finished = [], 0
+
+        def price(sym, day):
+            px = official.get(sym, {}).get(day)
+            if px is None and sym in saved.get(day, {}):
+                px = saved[day][sym]
+                stand_ins.append((sym, day))
+            return px
+
+        for i in range(1, len(d["dates"])):
+            day = d["dates"][i]
+            held, _ = build.holdings_at(positions, daily_mod.close_utc(day, cal))
+            total = 0.0
+            for sym, n in held.items():
+                px = price(sym, day)
+                if px is None:
+                    self.assertIn((day, sym), filled, f"{day} {sym}: no official close, no saved closing snapshot, not listed as filled")
+                    # the newest earlier price (official, else the saved stand-in), as the build carries it
+                    prices = {**{k: v[sym] for k, v in saved.items() if sym in v}, **official.get(sym, {})}
+                    before = sorted(k for k in prices if k < day)
+                    self.assertTrue(before, f"{day} {sym}: no earlier price to carry")
+                    px = prices[before[-1]]
+                total += float(n) * px
+            self.assertAlmostEqual(float(d["value"][i]), total, delta=0.006, msg=f"{day}: value vs shares x official closes")
+            spy = official["SPY"].get(day)
+            if spy is None:
+                self.assertIn("SPY", saved.get(day, {}), f"{day}: SPY has neither an official close nor a saved closing snapshot")
+                spy = saved[day]["SPY"]
+            else:
+                finished += 1
+            self.assertEqual(d["spy"][i], spy, f"{day}: daily.spy {d['spy'][i]} is not the official close {spy}")
+        self.assertGreater(finished, 0, "no official SPY close was checked")
+        return stand_ins
+
     def test_daily_spy_is_the_spy_close_on_each_date(self):
-        # web/analytics.js dayRows() sets the club's day beside SPY's from daily.spy: one value per point,
-        # none for the 9:45 AM statement point, and each the SPY close the daily series valued SPY at that
-        # day. Check: SPY's value that day (weight x value) / daily.spy is a whole number of shares. A list
-        # shifted by one day, or a close from another source, gives fractional shares.
-        shutil.copytree(ROOT / "web" / "data" / "history", self.tmp / "web" / "data" / "history")
+        # Decision D15: a finished session is valued at Yahoo's official close. web/analytics.js dayRows()
+        # sets the club's day beside SPY's from daily.spy: one value per point, none for the 9:45 AM
+        # statement point, and on every finished date exactly SPY's official close in web/data/history/SPY.json
+        # (after the closing auction), never a saved 4:00 PM quote (Nov 30: $731.66 saved, $732.92 official).
+        # Every holding is checked the same way (shares x official close), not only SPY.
+        hist = self.tmp / "web" / "data" / "history"
+        shutil.copytree(ROOT / "web" / "data" / "history", hist)
+        r = self.build()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads((self.tmp / "out.json").read_text())
+        self.check_finished_days(out, hist)
+
+    def test_nov_30_is_valued_at_the_official_close(self):
+        # The case checked by hand: Nov 30, $732.92 official, never the $731.66 saved at 4:00 PM. Skipped, naming
+        # the gap, only when the live history has no settled SPY close that day (council round 4).
+        self.require_inputs()
+        hist = self.tmp / "web" / "data" / "history"
+        shutil.copytree(ROOT / "web" / "data" / "history", hist)
         r = self.build()
         self.assertEqual(r.returncode, 0, r.stderr)
         d = json.loads((self.tmp / "out.json").read_text())["daily"]
-        self.assertIsNotNone(d)
-        self.assertEqual(len(d["spy"]), len(d["dates"]))
-        self.assertIsNone(d["spy"][0])
-        for i in range(1, len(d["dates"])):
-            px, w, v = d["spy"][i], d["weight"]["SPY"][i], float(d["value"][i])
-            self.assertIsNotNone(px, d["dates"][i])
-            shares = w * v / px
-            self.assertAlmostEqual(shares, round(shares), delta=0.01, msg=f'{d["dates"][i]}: {shares} SPY shares')
+        self.assertEqual(d["spy"][d["dates"].index(NOV30)], 732.92)
+
+    def test_saved_snapshot_stands_in_until_the_official_close_is_published(self):
+        # SPY's history fetched at 4:05 PM ET on the newest day that has a saved closing snapshot: that bar
+        # is provisional (tools/risk.py), so the saved closing snapshot values that session, the build says
+        # so, and `history` agrees to the cent. Bars after that day are cut, so this always checks a day.
+        hist = self.tmp / "web" / "data" / "history"
+        shutil.copytree(ROOT / "web" / "data" / "history", hist)
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        doc = json.loads((hist / "SPY.json").read_text())
+        have = {c["date"] for c in doc["closes"]}
+        last = max(day for day in closing_snapshots(self.src, cal) if day in have)
+        doc["closes"] = [c for c in doc["closes"] if c["date"] <= last]
+        close = datetime.datetime.fromisoformat(daily_mod.close_utc(last, cal).replace("Z", "+00:00"))
+        doc["as_of_utc"] = close.strftime("%Y-%m-%dT%H:%M:%SZ")
+        doc["retrieved_at_utc"] = (close + datetime.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        doc["closes"][-1]["close"] = 1.0          # a provisional bar must never be used
+        (hist / "SPY.json").write_text(json.dumps(doc))
+        r = self.build()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads((self.tmp / "out.json").read_text())
+        d, h = out["daily"], out["history"]
+        saved = closing_snapshots(self.src, cal)[last]["SPY"]
+        i = d["dates"].index(last)
+        self.assertEqual(d["spy"][i], saved)
+        self.assertNotIn(1.0, d["spy"])
+        self.assertIn(f"daily SPY: no official close for {last} yet; saved snapshot {saved} used", r.stderr)
+        pt = [p for p in h if p["kind"] == "close" and p["date"] == last][-1]
+        self.assertEqual(float(pt["spy"]), saved)
+        self.assertAlmostEqual(float(pt["value"]), float(d["value"][i]), places=2)
+
+    def check_previous_closes(self, out, hist):
+        """web/analytics.js liveDayOk drops today's row when the quotes' SPY previous close (Yahoo's official
+        close) is more than 0.05% from daily.spy on the session before. Checked for every saved snapshot whose
+        previous session (by the exchange calendar) is in the series with an official SPY close. Skipped, as
+        the build allows: a previous session valued at a stand-in (history lagging: a saved price may differ),
+        or one missing from the series (history lagging and that session's closing snapshot never saved: the
+        series steps over it, so the close before it is a different session's). At least one is checked."""
+        d = out["daily"]
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        official = official_closes(hist, cal)["SPY"]
+        spy = dict(zip(d["dates"][2:], d["spy"][2:]))
+        snaps = json.loads((self.src / "historical-quotes.json").read_text()) + [json.loads((self.src / "quotes-current.json").read_text())]
+        checked = []
+        for s in snaps:
+            q = next((q for q in s["quotes"] if q["symbol"] == "SPY" and q.get("previous_close")), None)
+            if not q:
+                continue
+            day = day_of(q["provider_update_at_utc"])
+            prev = session_before(day, cal)
+            if prev not in spy or prev not in official:
+                continue
+            self.assertLessEqual(abs(float(q["previous_close"]) / spy[prev] - 1), 0.0005, f"{day}: previous close {q['previous_close']} vs daily.spy {prev} {spy[prev]}")
+            checked.append(prev)
+        self.assertTrue(checked, "no previous close was checked")
+        return checked
+
+    def test_quote_previous_close_is_the_saved_close_before_it(self):
+        # Before D15, Dec 1 failed: previous close $732.92 against the saved 4:00 PM $731.66 (0.172%), so
+        # today's row vanished all day after a pre-auction snapshot.
+        hist = self.tmp / "web" / "data" / "history"
+        shutil.copytree(ROOT / "web" / "data" / "history", hist)
+        r = self.build()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.check_previous_closes(json.loads((self.tmp / "out.json").read_text()), hist)
+
+    def test_lagging_history_uses_the_documented_stand_in_and_the_checks_accept_it(self):
+        # The automatic refreshes (pages.yml, tools/fleet_refresh.sh) deploy new quotes even when
+        # tools/snapshot_history.py fails, and run these tests first. With every history file two sessions
+        # behind, the build must still succeed with the saved closing snapshots standing in (logged), and
+        # the same checks the real data runs must pass, so a lagging history never blocks a quote deploy.
+        hist = self.tmp / "web" / "data" / "history"
+        shutil.copytree(ROOT / "web" / "data" / "history", hist)
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        # Two sessions before the newest saved closing snapshot (saved_session), not SPY's third-newest bar:
+        # during market hours with that snapshot missing, nothing after spy_days[-3] had a price (council round 4).
+        cut = session_before(self.saved_session()[0], cal)
+        for p in hist.glob("*.json"):
+            doc = json.loads(p.read_text())
+            doc["closes"] = [c for c in doc["closes"] if c["date"] <= cut]
+            when = datetime.datetime.fromisoformat(daily_mod.close_utc(cut, cal).replace("Z", "+00:00"))
+            doc["as_of_utc"] = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+            doc["retrieved_at_utc"] = (when + datetime.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            p.write_text(json.dumps(doc))
+        r = subprocess.run([sys.executable, "build.py", "--out", str(self.tmp / "out.json")], cwd=self.tmp,
+                           capture_output=True, text=True, env=no_ci_env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads((self.tmp / "out.json").read_text())
+        stand_ins = self.check_finished_days(out, hist)
+        self.check_previous_closes(out, hist)
+        lagged = [day for day in out["daily"]["dates"] if day > cut]
+        self.assertTrue(lagged, "the scratch history should lag the saved closing snapshots")
+        self.assertIn(("SPY", lagged[0]), stand_ins)
+        self.assertIn(f"daily SPY: no official close for {lagged[0]} yet; saved snapshot", r.stderr)
+
+    def lag_history(self, hist, cut, symbols=None):
+        """Cut the scratch history files (all, or `symbols`) to closes through `cut`, fetched that evening."""
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        for p in hist.glob("*.json"):
+            if symbols is not None and p.stem.replace("-", "/") not in symbols:
+                continue
+            doc = json.loads(p.read_text())
+            doc["closes"] = [c for c in doc["closes"] if c["date"] <= cut]
+            when = datetime.datetime.fromisoformat(daily_mod.close_utc(cut, cal).replace("Z", "+00:00"))
+            doc["as_of_utc"] = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+            doc["retrieved_at_utc"] = (when + datetime.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            p.write_text(json.dumps(doc))
+
+    def lagging_build(self, cut, symbols=None, drop_snapshot_day=None):
+        """Build with the history files (all, or `symbols`; set() for none) cut to closes through `cut`. Can
+        run again in the same test (the history is copied afresh)."""
+        hist = self.tmp / "web" / "data" / "history"
+        shutil.rmtree(hist, ignore_errors=True)
+        shutil.copytree(ROOT / "web" / "data" / "history", hist)
+        self.lag_history(hist, cut, symbols)
+        if drop_snapshot_day:                      # that session's saved snapshots never ran
+            cal = json.loads((self.src / "xnys-calendar.json").read_text())
+            self.edit("historical-quotes.json", lambda h: h.__setitem__(slice(None), [
+                x for x in h if not x["quotes"] or day_of(max(q["provider_update_at_utc"] for q in x["quotes"])) != drop_snapshot_day]))
+            self.assertNotIn(drop_snapshot_day, closing_snapshots(self.src, cal))
+        r = subprocess.run([sys.executable, "build.py", "--out", str(self.tmp / "out.json")], cwd=self.tmp,
+                           capture_output=True, text=True, env=no_ci_env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads((self.tmp / "out.json").read_text()), hist, r
+
+    def saved_session(self, symbol=None):
+        """(cut, day) for the fixtures below, chosen from what the data actually has (council round 3, S3):
+        `day` is the newest session before the current quotes' day that has a saved closing snapshot in
+        historical-quotes.json with a SPY quote (and a `symbol` quote, held at that close, when given); `cut`
+        is the session before it. A real gap the build accepts (a closing snapshot never saved, a history that
+        lags, a bar fetched before the auction settled) then changes which day is used, never whether the test
+        passes. Skips, saying why, only when no session qualifies."""
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        positions = json.loads((self.src / "positions.json").read_text())
+        cur = json.loads((self.src / "quotes-current.json").read_text())
+        today = day_of(max(q["provider_update_at_utc"] for q in cur["quotes"]))
+        hist = json.loads((self.src / "historical-quotes.json").read_text())
+        snaps = {}
+        for x in hist:
+            if x["quotes"]:
+                newest = max(q["provider_update_at_utc"] for q in x["quotes"])
+                if newest >= daily_mod.close_utc(day_of(newest), cal):
+                    snaps[day_of(newest)] = {q["symbol"] for q in x["quotes"]}
+        for day in sorted(snaps, reverse=True):
+            if day >= today or "SPY" not in snaps[day]:
+                continue
+            if symbol and (symbol not in snaps[day]
+                           or symbol not in build.holdings_at(positions, daily_mod.close_utc(day, cal))[0]):
+                continue
+            return session_before(day, cal), day
+        self.skipTest(f"no saved closing snapshot before {today} has a SPY quote{' and a held ' + symbol + ' quote' if symbol else ''}")
+
+    def test_checks_accept_lagging_history_with_one_closing_snapshot_missing(self):
+        # Council round 2 (R7, Astra): history lagging and one session's closing snapshot never saved. The
+        # build succeeds (that session has no price at all, so the series steps over it); the checks compared
+        # the next quote's previous close (the skipped session's official close) with the close two sessions
+        # back and failed, which would block the automatic refresh.
+        cut, missing = self.saved_session()
+        out, hist, _ = self.lagging_build(cut, drop_snapshot_day=missing)
+        self.assertNotIn(missing, out["daily"]["dates"])
+        self.check_finished_days(out, hist)
+        self.check_previous_closes(out, hist)
+
+    def test_checks_accept_one_symbol_lagging(self):
+        # Council round 2 (R7, Astra): only AAPL's history lags (its fetch failed, the others did not). The
+        # fixture adds AAPL stand-ins; any other stand-in must be one the build of the data as committed already
+        # uses (council round 3, S3: MU lagging alone, or SPY fetched at 4:05 PM, is not the fixture's doing).
+        cut, day = self.saved_session("AAPL")
+        base = set(self.check_finished_days(*self.lagging_build(cut, symbols=set())[:2]))
+        out, hist, r = self.lagging_build(cut, symbols={"AAPL"})
+        stand_ins = self.check_finished_days(out, hist)
+        self.check_previous_closes(out, hist)
+        self.assertIn(("AAPL", day), stand_ins)
+        self.assertLessEqual({x for x in stand_ins if x[0] != "AAPL"}, base, stand_ins)
+        self.assertIn(f"daily AAPL: no official close for {day} yet; saved snapshot", r.stderr)
+
+    def test_checks_accept_a_filled_day(self):
+        # AAPL's history lags and one lagged session's closing snapshot has no AAPL quote: the build carries
+        # AAPL's previous price that day (logged, listed in daily.filled); the checks accept the same. Only that
+        # AAPL's are new in daily.filled (council round 3, S3).
+        cut, day = self.saved_session("AAPL")
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        base = {tuple(x) for x in self.lagging_build(cut, symbols=set())[0]["daily"]["filled"]}
+
+        def drop_aapl(h):
+            for x in h:
+                if x["quotes"] and day_of(max(q["provider_update_at_utc"] for q in x["quotes"])) == day:
+                    x["quotes"] = [q for q in x["quotes"] if q["symbol"] != "AAPL"]
+        self.edit("historical-quotes.json", drop_aapl)
+        self.assertNotIn("AAPL", closing_snapshots(self.src, cal)[day])
+        out, hist, r = self.lagging_build(cut, symbols={"AAPL"})
+        new = {tuple(x) for x in out["daily"]["filled"]} - base
+        self.assertIn((day, "AAPL"), new)
+        # Any other new fill is AAPL's too, after the cut: a session whose closing snapshot was never saved
+        # (the series keeps it through SPY's official close) has no AAPL price once AAPL's history lags.
+        self.assertTrue(all(s == "AAPL" and d > cut for d, s in new), new)
+        self.assertIn(f"daily AAPL: no close on {day}; previous close used", r.stderr)
+        self.check_finished_days(out, hist)
+        self.check_previous_closes(out, hist)
+
+    def test_checks_still_fail_on_a_wrong_value(self):
+        # The relaxed checks must still catch a genuinely wrong figure: a daily value or SPY close off by a cent.
+        hist = self.tmp / "web" / "data" / "history"
+        shutil.copytree(ROOT / "web" / "data" / "history", hist)
+        r = self.build()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads((self.tmp / "out.json").read_text())
+        for key, i, bump in (("value", -2, 0.02), ("spy", -2, 0.01)):
+            bad = json.loads(json.dumps(out))
+            bad["daily"][key][i] = (f"{float(bad['daily'][key][i]) + bump:.2f}" if key == "value" else round(bad["daily"][key][i] + bump, 2))
+            with self.assertRaises(AssertionError, msg=key):
+                self.check_finished_days(bad, hist)
+        bad = json.loads(json.dumps(out))
+        i = bad["daily"]["dates"].index(self.check_previous_closes(out, hist)[-1])   # a day the check reads
+        bad["daily"]["spy"][i] = round(bad["daily"]["spy"][i] * 1.002, 2)   # 0.2% off: liveDayOk would drop the day
+        with self.assertRaises(AssertionError):
+            self.check_previous_closes(bad, hist)
+
+    def require_inputs(self):
+        """Skip, naming what is missing, when the live data lacks this test's inputs (data_skips)."""
+        reason = data_skips(self.src, ROOT / "web" / "data" / "history").get(self._testMethodName)
+        if reason:
+            self.skipTest(reason)
+
+    def replay(self, day, edit_current=None):
+        """Rebuild as if `day` were the newest session, finished and settled: its last closing snapshot is the
+        current quotes (after `edit_current`), history ends that day (fetched 30 minutes after the close).
+        Callers first check replay_gaps (require_inputs, newest_replayable)."""
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        snaps = [x for x in json.loads((self.src / "historical-quotes.json").read_text()) if x["quotes"]]
+        current = closing_snapshot(self.src, day, cal)
+        cut = newest_quote(current)
+        current = json.loads(json.dumps(current))
+        if edit_current:
+            edit_current(current, snaps)
+        (self.src / "quotes-current.json").write_text(json.dumps(current))
+        (self.src / "historical-quotes.json").write_text(json.dumps([x for x in snaps if newest_quote(x) < cut]))
+        hist = self.tmp / "web" / "data" / "history"
+        shutil.copytree(ROOT / "web" / "data" / "history", hist)
+        close = datetime.datetime.fromisoformat(daily_mod.close_utc(day, cal).replace("Z", "+00:00"))
+        for p in hist.glob("*.json"):
+            doc = json.loads(p.read_text())
+            doc["closes"] = [c for c in doc["closes"] if c["date"] <= day]
+            doc["as_of_utc"] = close.strftime("%Y-%m-%dT%H:%M:%SZ")
+            doc["retrieved_at_utc"] = (close + datetime.timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            p.write_text(json.dumps(doc))
+        self.edit("positions.json", lambda d: d.update(transactions=[t for t in d["transactions"] if t["executed_at_utc"] <= cut]))
+        r = subprocess.run([sys.executable, "build.py", "--out", str(self.tmp / "out.json")], cwd=self.tmp,
+                           capture_output=True, text=True, env=no_ci_env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads((self.tmp / "out.json").read_text()), hist, cal, current
+
+    def test_replay_gaps_names_each_missing_input(self):
+        # Council round 4: the rule that decides a data skip, checked both ways on synthetic snapshots and bars
+        # (no live prices): with every input present nothing is missing; each input removed is named.
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        positions = json.loads((self.src / "positions.json").read_text())
+        day, before = REPLAY_DAY, REPLAY_BEFORE
+        syms = sorted(set(build.holdings_at(positions, daily_mod.close_utc(day, cal))[0]) | {"SPY", "AAPL"})
+        hist = self.tmp / "hist"
+
+        def write(snaps, bars):
+            (self.src / "historical-quotes.json").write_text(json.dumps(
+                [{"collected_at_utc": t, "quotes": [{"symbol": x, "price": "1", "provider_update_at_utc": t} for x in q]} for t, q in snaps]))
+            shutil.rmtree(hist, ignore_errors=True)
+            hist.mkdir()
+            for x in syms:
+                (hist / f"{x.replace('/', '-')}.json").write_text(json.dumps({"closes": [{"date": d, "close": 1.0} for d in bars.get(x, (before, day))]}))
+        at = lambda d, m: (datetime.datetime.fromisoformat(daily_mod.close_utc(d, cal).replace("Z", "+00:00"))
+                           + datetime.timedelta(minutes=m)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        both = [(at(before, 2), syms), (at(day, 2), syms)]
+        (self.src / "quotes-current.json").write_text(json.dumps({"quotes": [{"symbol": "SPY", "provider_update_at_utc": at(day, 60 * 24)}]}))
+        write(both, {})
+        self.assertEqual(replay_gaps(self.src, hist, day, cal), [])
+        self.assertEqual(replay_gaps(self.src, hist, day, cal, "AAPL"), [])
+        self.assertEqual(newest_replayable(self.src, hist, cal), day)
+        write(both, {"SPY": (before,)})
+        self.assertEqual(replay_gaps(self.src, hist, day, cal), [f"no SPY history bar for {day}"])
+        self.assertEqual(newest_replayable(self.src, hist, cal), before)
+        write([both[0], (at(day, -2), syms)], {})                        # 3:58 PM: not a closing snapshot
+        self.assertEqual(replay_gaps(self.src, hist, day, cal), [f"no saved closing snapshot for {day}"])
+        held = next(x for x in syms if x not in ("SPY", "AAPL"))
+        write([both[0], (at(day, 2), [x for x in syms if x != held])], {})
+        self.assertEqual(replay_gaps(self.src, hist, day, cal), [f"{held} not quoted in {day}'s closing snapshot"])
+        write([(at(before, 2), [x for x in syms if x != "AAPL"]), both[1]], {"AAPL": (day,)})
+        self.assertEqual(replay_gaps(self.src, hist, day, cal), [])
+        self.assertEqual(replay_gaps(self.src, hist, day, cal, "AAPL"),
+                         [f"no saved closing snapshot for {before} quoting AAPL", f"no AAPL history bar for {before}"])
+
+    def check_settled_quotes(self, day):
+        """Replay `day`: the quotes the overview and the holdings read carry each symbol's official close that
+        day and keep the saved previous_close; the holdings add up to the last `daily` value, dated `day`.
+        Returns (value at official closes, value at the saved 4:00 PM quotes, the SPY quote)."""
+        out, hist, cal, current = self.replay(day)
+        quotes = {q["symbol"]: q for q in out["quotes"]["items"]}
+        official = official_closes(hist, cal)
+        saved = {q["symbol"]: q for q in current["quotes"]}
+        for sym, q in quotes.items():
+            self.assertEqual(float(q["price"]), official[sym][day], sym)
+            self.assertEqual(q["previous_close"], saved[sym]["previous_close"], sym)
+        value = sum(float(h["shares"]) * float(quotes[h["symbol"]]["price"]) for h in out["holdings"])
+        self.assertEqual(out["daily"]["dates"][-1], day)
+        self.assertAlmostEqual(value, float(out["daily"]["value"][-1]), delta=0.006)
+        old = sum(float(h["shares"]) * float(saved[h["symbol"]]["price"]) for h in out["holdings"])
+        return value, old, quotes["SPY"]
+
+    def test_overview_quotes_use_the_settled_official_close(self):
+        # Decision D15 for the overview: replay Dec 10 as the newest session, with its official closes settled
+        # (history fetched 4:30 PM). The saved 4:00 PM quotes put the holdings at $95,343.28 and SPY's day at
+        # -2.90%; the official closes give $95,331.29 and -2.93%, the figures `daily` and `history` show. The
+        # quotes the overview and the holdings read must carry the official close and keep previous_close.
+        # Skipped, naming the gap, only when the live data lacks Dec 10's inputs (council round 4).
+        self.require_inputs()
+        value, old, spy = self.check_settled_quotes(REPLAY_DAY)
+        self.assertAlmostEqual(value, 95331.29, delta=0.006)
+        self.assertEqual(round(100 * (float(spy["price"]) / float(spy["previous_close"]) - 1), 2), -2.93)
+        self.assertAlmostEqual(old, 95343.28, delta=0.006)          # what the overview showed before
+
+    def test_overview_quotes_on_the_newest_replayable_session(self):
+        # The same check on the newest session the live data can replay (council round 4), so it still runs
+        # when Dec 10's inputs are gone.
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        day = newest_replayable(self.src, ROOT / "web" / "data" / "history", cal)
+        if day is None:
+            self.require_inputs()
+        self.check_settled_quotes(day)
+
+    def check_stale_quote(self, day, sym):
+        """Replay `day` with `sym`'s quote stuck on the session before (its fetch failed): it takes `day`'s
+        official close, with the session before's official close as previous_close and `day`'s close time, and
+        the holdings still add up to the last `daily` value. Returns that value."""
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        before = session_before(day, cal)
+
+        def stale(current, snaps):
+            old = next(q for q in closing_snapshot(self.src, before, cal)["quotes"] if q["symbol"] == sym)
+            current["quotes"] = [dict(old) if q["symbol"] == sym else q for q in current["quotes"]]
+        out, hist, cal, current = self.replay(day, stale)
+        official = official_closes(hist, cal)
+        q = next(q for q in out["quotes"]["items"] if q["symbol"] == sym)
+        was = next(q for q in current["quotes"] if q["symbol"] == sym)
+        self.assertLess(was["provider_update_at_utc"], daily_mod.close_utc(day, cal))     # the fixture is stale
+        self.assertEqual(float(q["price"]), official[sym][day])
+        self.assertEqual(float(q["previous_close"]), official[sym][before])
+        self.assertEqual(q["provider_update_at_utc"], daily_mod.close_utc(day, cal))
+        quotes = {q["symbol"]: q for q in out["quotes"]["items"]}
+        value = sum(float(h["shares"]) * float(quotes[h["symbol"]]["price"]) for h in out["holdings"])
+        self.assertAlmostEqual(value, float(out["daily"]["value"][-1]), delta=0.006)
+        return value
+
+    def test_a_stale_quote_takes_the_finished_session_close(self):
+        # Council round 2 (R6, Astra): one symbol's quote stuck on an earlier session (AAPL from Dec 9's close,
+        # its fetch failed) valued AAPL at Dec 9's price while `daily` used Dec 10's official close, so the
+        # overview and the series disagreed. Now it takes Dec 10's official close, with Dec 9's official close
+        # as previous_close and Dec 10's close time, so the day's change is Dec 10's. Skipped, naming the gap,
+        # only when the live data lacks the Dec 9 and Dec 10 inputs (council round 4).
+        self.require_inputs()
+        self.assertEqual(session_before(REPLAY_DAY, json.loads((self.src / "xnys-calendar.json").read_text())), REPLAY_BEFORE)
+        self.assertAlmostEqual(self.check_stale_quote(REPLAY_DAY, "AAPL"), 95331.29, delta=0.006)
+
+    def test_a_stale_quote_on_the_newest_replayable_session(self):
+        # The same check on the newest session the live data can replay with a stale AAPL (council round 4).
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        day = newest_replayable(self.src, ROOT / "web" / "data" / "history", cal, "AAPL")
+        if day is None:
+            self.require_inputs()
+        self.check_stale_quote(day, "AAPL")
+
+    def test_sparklines_and_pitch_prices_skip_a_provisional_bar(self):
+        # Council round 2 (R5, Astra, Opus): spark() and close_on() read raw closes; a planted 4:05 PM $1 bar
+        # became the last sparkline point (the overview's row) and could become a pitch's start price.
+        hist = self.tmp / "hist"
+        hist.mkdir()
+        doc = {"symbol": "X", "as_of_utc": "2026-12-17T21:00:00Z", "retrieved_at_utc": "2026-12-17T21:05:00Z",
+               "closes": [{"date": "2026-12-15", "close": 700.0}, {"date": "2026-12-16", "close": 710.0}, {"date": "2026-12-17", "close": 1.0}]}
+        (hist / "X.json").write_text(json.dumps(doc))
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        saved, build.HISTORY = build.HISTORY, hist
+        try:
+            self.assertEqual(build.spark("X", cal), [700.0, 710.0])
+            self.assertIsNone(build.close_on("X", "2026-12-17", cal))
+            self.assertEqual(build.close_on("X", "2026-12-16", cal), "710.0")
+            doc["retrieved_at_utc"] = "2026-12-17T21:15:00Z"          # settled: the bar is a close
+            (hist / "X.json").write_text(json.dumps(doc))
+            self.assertEqual(build.spark("X", cal), [700.0, 710.0, 1.0])
+            self.assertEqual(build.close_on("X", "2026-12-17", cal), "1.0")
+        finally:
+            build.HISTORY = saved
+
+    def test_official_closes_are_written_with_two_decimals(self):
+        # Council round 2 (R8, Opus): official closes went out as "563.4" beside quotes written "563.40".
+        hist = self.tmp / "web" / "data" / "history"
+        shutil.copytree(ROOT / "web" / "data" / "history", hist)
+        r = subprocess.run([sys.executable, "build.py", "--public", "--out", str(self.tmp / "pub.json")], cwd=self.tmp,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        pub = json.loads((self.tmp / "pub.json").read_text())
+        r = self.build()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        full = json.loads((self.tmp / "out.json").read_text())
+        two = r"^\d+\.\d{2,}$"
+        prices = list(pub["approx"]["ref"]["prices"].values())
+        self.assertTrue(prices)
+        for x in prices:
+            self.assertRegex(x, two)
+        for out in (pub, full):
+            spys = [p["spy"] for p in out["history"] if p.get("spy")]
+            self.assertTrue(spys)
+            for x in spys:
+                self.assertRegex(x, two)
+        self.assertEqual(build.close_price(563.4), build.Decimal("563.40"))
+        self.assertEqual(str(build.close_price(13.0799)), "13.0799")      # padding only, never rounding
 
     def test_saved_snapshot_without_a_held_symbol_is_skipped_not_fatal(self):
         # A snapshot saved after the MU/CAT buy but before they were recorded (no MU/CAT quotes).
@@ -184,6 +779,206 @@ class BuildGuards(unittest.TestCase):
         r = self.build()
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("dividend AAPL 2027-12-10: counted as earned or paid", r.stderr)
+
+
+class RealDataGaps(unittest.TestCase):
+    """Council rounds 3 and 4 (S3, Astra): the automatic price refresh (pages.yml, tools/fleet_refresh.sh) runs
+    the whole Python suite on the data as committed. A gap that build.py accepts must not fail it, or the
+    refresh stops. Each case changes a scratch copy of the repository the way real data can go wrong, checks
+    both builds still succeed, then runs every test file there as the refresh does (CHROME_PATH=none). Every
+    test must pass. Skips: a test whose inputs the copy's data lacks (data_skips) skips exactly when the case
+    says the change removes them, on top of what the data as committed already lacks, so a test never skips
+    while its inputs are there; any other skip (the browser tests, a check that waits for a closing snapshot,
+    the copy's own RealDataGaps) must be one the unchanged copy `as_committed` also makes. The cases run in
+    parallel."""
+    NESTED = "CLUB_DATA_GAP_NESTED"       # set inside the copy, so the copy does not start copies itself
+    DEC10 = {"test_overview_quotes_use_the_settled_official_close", "test_a_stale_quote_takes_the_finished_session_close"}
+    runs = None
+
+    @classmethod
+    def copy_repo(cls):
+        """The repository's files (tracked, or new and not ignored, as they are on disk) in a scratch folder.
+        Without git (a downloaded zip), every folder but .git, node_modules and local worktrees."""
+        tmp = Path(tempfile.mkdtemp(prefix="club-gaps-"))
+        r = subprocess.run(["git", "ls-files", "-z", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True)
+        if r.returncode == 0 and r.stdout:
+            for rel in filter(None, r.stdout.decode().split("\0")):
+                if (ROOT / rel).is_file():
+                    (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(ROOT / rel, tmp / rel)
+            return tmp
+        shutil.rmtree(tmp)
+        shutil.copytree(ROOT, tmp, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__", "worktrees"))
+        return tmp
+
+    @staticmethod
+    def lag(tmp, files, cut, refetch=True):
+        """Cut history files to closes through `cut`; with `refetch`, as if fetched that evening."""
+        cal = json.loads((tmp / "data" / "source" / "xnys-calendar.json").read_text())
+        when = datetime.datetime.fromisoformat(daily_mod.close_utc(cut, cal).replace("Z", "+00:00"))
+        for p in files:
+            doc = json.loads(p.read_text())
+            doc["closes"] = [c for c in doc["closes"] if c["date"] <= cut]
+            if refetch:
+                doc["as_of_utc"] = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+                doc["retrieved_at_utc"] = (when + datetime.timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            p.write_text(json.dumps(doc))
+
+    @staticmethod
+    def drop_closing_snapshot(tmp, day):
+        src = tmp / "data" / "source"
+        cal = json.loads((src / "xnys-calendar.json").read_text())
+        p = src / "historical-quotes.json"
+        snaps = json.loads(p.read_text())
+        p.write_text(json.dumps([x for x in snaps if not (x["quotes"] and day_of(newest_quote(x)) == day
+                                                          and newest_quote(x) >= daily_mod.close_utc(day, cal))]))
+        assert day not in closing_snapshots(src, cal), day
+
+    # Each case changes the copy and returns the data_skips its change must cause, on top of the committed
+    # data's. `spy` is SPY's history dates, oldest first.
+    def gap_as_committed(tmp, spy):
+        return set()
+
+    def gap_one_closing_snapshot_missing(tmp, spy):
+        # Round 3 (Astra): Dec 16's closing snapshot removed; the filled-day fixture raised KeyError: '2026-12-16'.
+        src = tmp / "data" / "source"
+        today = day_of(newest_quote(json.loads((src / "quotes-current.json").read_text())))
+        cal = json.loads((src / "xnys-calendar.json").read_text())
+        RealDataGaps.drop_closing_snapshot(tmp, max(d for d in closing_snapshots(src, cal) if d < today))
+        return set()
+
+    def gap_one_symbol_lagging(tmp, spy):
+        RealDataGaps.lag(tmp, [tmp / "web" / "data" / "history" / "MU.json"], spy[-3])   # MU's fetch failed twice
+        return set()
+
+    def gap_every_history_lagging(tmp, spy):
+        RealDataGaps.lag(tmp, list((tmp / "web" / "data" / "history").glob("*.json")), spy[-3])
+        return set()
+
+    def gap_spy_history_fetched_before_the_auction_settled(tmp, spy):
+        p = tmp / "web" / "data" / "history" / "SPY.json"        # fetched 4:05 PM on its newest bar's day
+        cal = json.loads((tmp / "data" / "source" / "xnys-calendar.json").read_text())
+        doc = json.loads(p.read_text())
+        close = datetime.datetime.fromisoformat(daily_mod.close_utc(spy[-1], cal).replace("Z", "+00:00"))
+        doc["as_of_utc"] = close.strftime("%Y-%m-%dT%H:%M:%SZ")
+        doc["retrieved_at_utc"] = (close + datetime.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        p.write_text(json.dumps(doc))
+        return set()
+
+    def gap_spy_history_cut_after_the_replay_day(tmp, spy):
+        # Round 4 (Astra): only SPY's history cut through Dec 11, the session after the Dec 10 replay. Both builds
+        # pass; in the copy, the fixtures that lag every history two SPY sessions (through Dec 9) left the Dec 10
+        # replays without Dec 10 bars: KeyError '2026-12-10'. Here Dec 10's inputs are all present: nothing skips.
+        after = next((d for d in spy if d > REPLAY_DAY), spy[-1])
+        RealDataGaps.lag(tmp, [tmp / "web" / "data" / "history" / "SPY.json"], after, refetch=False)
+        return set()
+
+    def gap_replay_day_closing_snapshot_missing(tmp, spy):
+        # Round 4 (Astra): Dec 10's closing snapshot removed: the replay raised IndexError. Now both Dec 10
+        # replays skip, saying so; the newest-replayable ones run on another day.
+        RealDataGaps.drop_closing_snapshot(tmp, REPLAY_DAY)
+        return set(RealDataGaps.DEC10)
+
+    def gap_every_history_cut_before_the_replay_day(tmp, spy):
+        # Every history cut through Dec 9 (the state the nested fixtures reached): Dec 10 has no bars.
+        cal = json.loads((tmp / "data" / "source" / "xnys-calendar.json").read_text())
+        RealDataGaps.lag(tmp, list((tmp / "web" / "data" / "history").glob("*.json")), session_before(REPLAY_DAY, cal))
+        return set(RealDataGaps.DEC10)
+
+    CASES = {k[4:]: v for k, v in dict(locals()).items() if k.startswith("gap_")}
+    AROUND_DEC10 = ("spy_history_cut_after_the_replay_day", "replay_day_closing_snapshot_missing",
+                    "every_history_cut_before_the_replay_day")
+
+    @classmethod
+    def run_case(cls, name):
+        tmp = cls.copy_repo()
+        try:
+            hist = tmp / "web" / "data" / "history"
+            spy = sorted(c["date"] for c in json.loads((hist / "SPY.json").read_text())["closes"])
+            base = data_skips(tmp / "data" / "source", hist)
+            if name in cls.AROUND_DEC10 and cls.DEC10 & set(base):
+                return {"skip": base[min(cls.DEC10 & set(base))] + " (a gap around Dec 10 has nothing to break)"}
+            want = set(base) | cls.CASES[name](tmp, spy)
+            env = {**no_ci_env(), cls.NESTED: "1", "CHROME_PATH": "none"}
+            builds = [subprocess.run([sys.executable, "build.py", *args], cwd=tmp, capture_output=True, text=True, env=env)
+                      for args in ([], ["--public", "--out", "web/data/portfolio.public.json"])]
+            if any(b.returncode for b in builds):
+                return {"builds": [(b.returncode, b.stderr[-2000:]) for b in builds]}
+            runner = ("import json, sys, unittest\n"
+                      "r = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.discover('test', pattern='test_*.py'))\n"
+                      "json.dump({'ok': r.wasSuccessful(), 'run': r.testsRun, 'skipped': [[t.id(), m] for t, m in r.skipped]}, open(sys.argv[1], 'w'))\n")
+            r = subprocess.run([sys.executable, "-c", runner, str(tmp / "suite.json")], cwd=tmp, capture_output=True, text=True, env=env)
+            suite = json.loads((tmp / "suite.json").read_text()) if (tmp / "suite.json").exists() else {"ok": False, "skipped": []}
+            return {"builds": [(0, "")] * 2, "suite": suite, "tail": r.stderr[-4000:], "want": want,
+                    "data_skips": data_skips(tmp / "data" / "source", hist)}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    @classmethod
+    def setUpClass(cls):
+        if os.environ.get(cls.NESTED) or RealDataGaps.runs is not None:
+            return
+        import concurrent.futures
+        # Half the CPUs this process may use: the copies' suites include wall-clock checks (test_news deadlines)
+        # that a fully loaded small runner could push past their limits.
+        cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 2)
+        pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(len(cls.CASES), cpus // 2)))
+        RealDataGaps.runs = {name: pool.submit(cls.run_case, name) for name in cls.CASES}
+        pool.shutdown(wait=False)
+
+    def setUp(self):
+        if os.environ.get(self.NESTED):
+            self.skipTest("already running inside a RealDataGaps copy")
+
+    def skips(self, name):
+        """{test id: reason} for the copy's skips other than data_skips."""
+        res = self.runs[name].result()
+        return {t: why for t, why in res.get("suite", {}).get("skipped", []) if t.rsplit(".", 1)[1] not in DATA_TESTS}
+
+    def suite_passes(self, name):
+        res = self.runs[name].result()
+        if "skip" in res:
+            self.skipTest(res["skip"])
+        for code, err in res["builds"]:
+            self.assertEqual(code, 0, err)
+        suite, tail = res["suite"], res["tail"]
+        self.assertTrue(suite["ok"], tail)
+        self.assertGreater(suite["run"], 0, tail)
+        # What the case removes must show as a skip (data_skips may name more: data that already lags, cut
+        # further by the copy's own fixtures). replay_gaps itself is checked both ways on synthetic data
+        # (test_replay_gaps_names_each_missing_input), so a skip here is a real gap.
+        self.assertLessEqual(res["want"], set(res["data_skips"]), res["data_skips"])
+        self.assertLessEqual(set(res["data_skips"]), DATA_TESTS)
+        data = {t.rsplit(".", 1)[1]: why for t, why in suite["skipped"] if t.rsplit(".", 1)[1] in DATA_TESTS}
+        self.assertEqual(data, res["data_skips"], "a test skipped while its inputs were there, or failed to skip")
+        if name != "as_committed":
+            self.assertLessEqual(self.skips(name).items(), self.skips("as_committed").items(),
+                                 "a skip the unchanged copy does not make")
+        return res
+
+    def test_as_committed(self):
+        self.suite_passes("as_committed")
+
+    def test_one_closing_snapshot_missing(self):
+        self.suite_passes("one_closing_snapshot_missing")
+
+    def test_one_symbol_lagging(self):
+        self.suite_passes("one_symbol_lagging")
+
+    def test_every_history_lagging(self):
+        self.suite_passes("every_history_lagging")
+
+    def test_spy_history_fetched_before_the_auction_settled(self):
+        self.suite_passes("spy_history_fetched_before_the_auction_settled")
+
+    def test_spy_history_cut_after_the_replay_day(self):
+        self.suite_passes("spy_history_cut_after_the_replay_day")
+
+    def test_replay_day_closing_snapshot_missing(self):
+        self.suite_passes("replay_day_closing_snapshot_missing")
+
+    def test_every_history_cut_before_the_replay_day(self):
+        self.suite_passes("every_history_cut_before_the_replay_day")
 
 
 class DataChecks(unittest.TestCase):

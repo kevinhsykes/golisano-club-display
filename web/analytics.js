@@ -3,6 +3,8 @@
 // checks each one against numbers worked out by hand. Every method here is also stated in words on
 // methods.html; keep the two in step.
 
+import { etParts } from './core.js';
+
 export const DAY = 86400000;
 export const TRADING_DAYS = 252;
 
@@ -198,13 +200,123 @@ export function drawdown(levels) {
 }
 
 // ---------- closes from web/data/history ----------
-// files: {sym: {closes: [{date, close}]}} -> Map(sym -> Map(date -> close))
-export function closeMaps(files) {
+// Finished closes only (decision D15), the same rule as tools/risk.py load_closes: Yahoo's bar for a session
+// is the official close only once the closing auction has printed, so a bar counts only when the file was
+// fetched (retrieved_at_utc, else as_of_utc, which is never later) at least SETTLE_MINUTES after that
+// session's close (16:00 ET, or the early close in the payload's exchange calendar). A provisional newest
+// bar is dropped. A file with no usable fetch time never has its newest bar accepted, whatever the clock says:
+// nothing was re-fetched, so that bar may still be the intraday or pre-auction price it was when the file was
+// written, and when several rows carry that newest date none of them is a close (which one is real can not be
+// told). Older bars stay. A time without a zone names no moment.
+export const SETTLE_MINUTES = 15;
+const closeMinutes = (ymd, cal) => {
+  const t = cal?.early_closes?.[ymd];
+  return t ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) : 16 * 60;
+};
+// The one time format both readers accept (tools/risk.py ZONED; both tested on test/fixtures/zoned-times.json):
+// a date, a time to the minute or second (optional fraction), and a zone (Z, z, +HH, +HHMM or +HH:MM). Every
+// field is range-checked (Date.parse takes "T24:00" and rolls Feb 30 into March; Python rejects both): month
+// 01-12, a day the month has, hour 00-23, minute and second 00-59, a zone of at most 23:59.
+const ZONED = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?)$/;
+export function zonedMs(s) {
+  const m = typeof s === 'string' ? ZONED.exec(s) : null;
+  // Year 0000 is out of range for Python's datetime (tools/risk.py rejects it); Date.parse reads it.
+  if (!m || m[1] === '0000' || Number(m[3]) > new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate()) return null;
+  const iso = s.replace(' ', 'T').replace(/z$/, 'Z').replace(/([+-]\d\d)$/, '$1:00').replace(/([+-]\d\d)(\d\d)$/, '$1:$2');
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : null;
+}
+export function fetchedAt(file) {
+  for (const k of ['retrieved_at_utc', 'as_of_utc']) {
+    const t = zonedMs(file?.[k]);
+    if (t !== null) return t;
+  }
+  return null;
+}
+export function settledAt(ymd, fetchedMs, cal) {
+  const f = etParts(new Date(fetchedMs));
+  return f.ymd > ymd || (f.ymd === ymd && f.minutes >= closeMinutes(ymd, cal) + SETTLE_MINUTES);
+}
+// [[date, close]] oldest first, finished closes only (see above).
+export function settledCloses(file, cal = null) {
+  const pts = (Array.isArray(file?.closes) ? file.closes : [])
+    .filter(c => c && c.close !== null && c.close !== undefined && Number(c.close) > 0)
+    .map(c => [c.date, Number(c.close)])
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  if (SETTLED.has(file)) return pts;   // settledFile already applied the rule (a second pass must not drop more)
+  const f = fetchedAt(file);
+  if (f !== null) {
+    while (pts.length && !settledAt(pts.at(-1)[0], f, cal)) pts.pop();   // every row of a provisional date
+  } else if (pts.length) {
+    const newest = pts.at(-1)[0];
+    while (pts.length && pts.at(-1)[0] === newest) pts.pop();             // every row dated the newest date
+  }
+  return pts;
+}
+// A history file with its closes cut to the finished ones (settledCloses), for code that reads file.closes
+// directly (price charts, the holding page). The other fields (source, week52_*) are kept. Marked, so that
+// settledCloses on the result returns it as it is: a file with no fetch time must lose its newest bar once only.
+const SETTLED = new WeakSet();
+export function settledFile(file, cal = null) {
+  if (!file || SETTLED.has(file)) return file;
+  const out = { ...file, closes: settledCloses(file, cal).map(([date, close]) => ({ date, close })) };
+  SETTLED.add(out);
+  return out;
+}
+// files: {sym: {closes: [{date, close}]}} -> Map(sym -> Map(date -> close)), finished closes only.
+export function closeMaps(files, cal = null) {
   const m = new Map();
   for (const [s, f] of Object.entries(files)) {
-    if (f && Array.isArray(f.closes)) m.set(s, new Map(f.closes.filter(c => c.close > 0).map(c => [c.date, Number(c.close)])));
+    if (f && Array.isArray(f.closes)) m.set(s, new Map(settledCloses(f, cal)));
   }
   return m;
+}
+
+// Growth levels (1 = start) for each benchmark on the daily series' points. Point 0 is the statement
+// (9:45 AM Sept 22): SPY uses the statement's SPY price; the others have no price for that minute, so they
+// start at the Sept 22 close. SPY on every later point is the daily series' own SPY price (daily.spy: the
+// official close on a finished session, D15, the price the club's SPY shares were valued at; the quote on
+// the live point), so the benchmark and the club are measured at the same closes. QQQ, IWM and RSP use their
+// finished closes (settledCloses): on a date whose close is not settled yet, the newest earlier close. On the
+// live point they may use today's saved bar, which is the day in progress, like the live quotes.
+// SPY with dividends adds each dividend per share (P.dividends) that went ex after `from`.
+export function benchLevelsFrom(P, daily, files, ids, withDiv, from = daily.dates[0]) {
+  const out = {};
+  const dates = daily.dates, last = dates.length - 1, cal = P.calendar || null;
+  for (const id of ids) {
+    const f = files[id];
+    const m = new Map(f ? settledCloses(f, cal) : []);
+    if (!f && id !== 'SPY') continue;
+    const liveBar = daily.live && f ? (f.closes || []).find(c => c.date === dates[last] && Number(c.close) > 0) : null;
+    const before = ymd => {   // newest finished close at or before this date
+      for (let k = 0; k < 6 && ymd; k++) {
+        if (m.has(ymd)) return m.get(ymd);
+        const x = new Date(`${ymd}T12:00:00Z`); x.setUTCDate(x.getUTCDate() - 1); ymd = x.toISOString().slice(0, 10);
+      }
+      return undefined;
+    };
+    const pxAt = i => {
+      if (id === 'SPY') {
+        if (i === 0) return Number(P.history?.[0]?.spy);
+        const s = Number(daily.spy?.[i]);
+        if (s > 0) return s;
+        if (i === last && daily.live) return Number(P.quotes?.items?.find(q => q.symbol === 'SPY')?.price) || before(dates[i]);
+        return before(dates[i]);
+      }
+      if (i === 0) return m.get(dates[1]) ?? m.get(dates[0]);
+      if (i === last && liveBar) return Number(liveBar.close);
+      return before(dates[i]);
+    };
+    const p0 = pxAt(0);
+    const divs = id === 'SPY' && withDiv ? (P.dividends || []).filter(x => x.symbol === 'SPY' && x.ex_date > from && x.ex_date <= dates.at(-1)) : [];
+    out[id] = dates.map((ymd, i) => {
+      const px = pxAt(i);
+      if (!(px > 0) || !(p0 > 0)) return null;
+      const dps = divs.filter(x => x.ex_date <= ymd && i > 0).reduce((a, x) => a + Number(x.per_share), 0);
+      return (px + dps) / p0;
+    });
+  }
+  return out;
 }
 // Daily returns for each symbol on the dates where every listed symbol has a close (and the date
 // before it), from `from` (YYYY-MM-DD) on. Returns { dates, rets: {sym: [...]} }.

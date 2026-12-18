@@ -15,6 +15,10 @@ const full = () => load('portfolio.json');
 // Tests pin the Oct 9 snapshot (now in history) so they don't change with each refresh.
 const OCT9 = JSON.parse(readFileSync(new URL('../data/source/historical-quotes.json', import.meta.url), 'utf8'))
   .find(h => h.collected_at_utc === '2026-10-09T14:44:50Z');
+// Council round 4 (Astra): a test that needs a named day's saved data skips, naming what is missing, only when
+// the live data lacks it (the automatic price refresh runs these tests); with the data there, it always runs.
+const NO_INPUTS = "the live data lacks this test's inputs: ";
+const OCT9_SKIP = OCT9 ? false : NO_INPUTS + 'no snapshot collected 2026-10-09T14:44:50Z in historical-quotes.json';
 // Holdings as of Oct 9: the statement positions, read from positions.json, so trades recorded
 // later (including a position sold in full) do not change these figures.
 const OPENING = JSON.parse(readFileSync(new URL('../data/source/positions.json', import.meta.url), 'utf8'))
@@ -34,7 +38,7 @@ const oct9 = () => {
 };
 const at = iso => new Date(iso);
 
-test('Oct 9 snapshot matches the published Oct 9 figures to the cent', () => {
+test('Oct 9 snapshot matches the published Oct 9 figures to the cent', { skip: OCT9_SKIP }, () => {
   const s = compute(oct9());
   assert.equal(s.total.toFixed(2), '109481.42');
   assert.equal(s.cost.toFixed(2), '100831.99');
@@ -104,7 +108,7 @@ test('market clock: regular hours, weekend, holiday and early close (ET)', () =>
   assert.equal(marketStatus(at('2026-03-09T13:45:00Z'), cal).state, 'open');     // after DST start, 9:45 AM EDT
 });
 
-test('freshness: live, stale during session, mid-session prices after close, closing prices', () => {
+test('freshness: live, stale during session, mid-session prices after close, closing prices', { skip: OCT9_SKIP }, () => {
   const p = oct9(), cal = p.calendar, q = p.quotes.items;
   const f = iso => freshness(q, marketStatus(at(iso), cal), at(iso)).level;
   assert.equal(f('2026-10-09T14:52:00Z'), 'live');    // 13 min after newest quote
@@ -121,7 +125,7 @@ test('freshness: live, stale during session, mid-session prices after close, clo
   assert.match(stuck.reason, new RegExp('^' + fresh[3].symbol + ' has not updated'));
 });
 
-test('the line under the top bar starts with the notice: before data, with no quotes, ok, note and alarm (D7)', () => {
+test('the line under the top bar starts with the notice: before data, with no quotes, ok, note and alarm (D7)', { skip: OCT9_SKIP }, () => {
   const p = oct9(), cal = p.calendar, q = p.quotes.items;
   const n = iso => priceNotice(freshness(q, marketStatus(at(iso), cal), at(iso)), marketStatus(at(iso), cal));
   const ok = n('2026-10-09T14:52:00Z'), note = n('2026-10-09T21:00:00Z'), alarm = n('2026-10-09T15:30:00Z');
@@ -166,7 +170,7 @@ test('after the calendar runs out, a holiday or an early close reads as Market c
   // A normal day with fresh prices stays open and live; no "calendar needs updating" alarm.
   assert.deepEqual(look('2027-01-19T15:00:00Z', '2027-01-19T14:50:00Z'), ['Market open', 'live', 'ok']);
   // Inside the calendar's range nothing changes.
-  const cal = oct9().calendar, inRange = marketStatus(at('2026-10-09T15:30:00Z'), cal);
+  const cal = full().calendar, inRange = marketStatus(at('2026-10-09T15:30:00Z'), cal);
   assert.equal(seenStatus(inRange, qs('2026-10-09T14:00:00Z'), at('2026-10-09T15:30:00Z')), inRange);
 });
 
@@ -186,7 +190,7 @@ test('the NYSE calendar file: sorted weekdays inside its range, starting on Janu
   for (const d of Object.keys(cal.early_closes)) assert.ok(!cal.weekday_holidays.includes(d), `${d} is both a holiday and an early close`);
 });
 
-test('mergeQuotes keeps last good prices on incomplete or older snapshots', () => {
+test('mergeQuotes keeps last good prices on incomplete or older snapshots', { skip: OCT9_SKIP }, () => {
   const p = oct9();
   const before = JSON.stringify(p.quotes);
   // Dated after every saved history point, so the merged prices are the newest observation.
@@ -298,10 +302,11 @@ test('stop-loss distance: ok, near (within 5%), hit', () => {
   assert.equal(isNew({}, Date.parse('2026-11-12T00:00:00Z')), false);
 });
 
-test('comparison chart: the buy does not move earlier points; latest point uses the new cost', () => {
+test('comparison chart: the buy does not move earlier points; latest point uses the new cost', t => {
   const p = full();
   const [port] = comparisonSeries(p, compute(p));
   const nov10 = p.history.findIndex(h => h.date === '2026-11-10');
+  if (nov10 < 0) return t.skip(NO_INPUTS + 'no 2026-11-10 point in the saved history');
   assert.equal(port.points[nov10].y.toFixed(6), (Number(p.history[nov10].value) / 100831.99 - 1).toFixed(6));
 });
 
@@ -877,10 +882,11 @@ test('race: formatting and payloads without history or twr', () => {
   assert.ok(raceData(noTwr, s).pts.length < 2);
 });
 
-test('race: a saved row with no SPY price or no twr is left out, never plotted as -100% or 0%', () => {
+test('race: a saved row with no SPY price or no twr is left out, never plotted as -100% or 0%', t => {
   const p = full(), s = compute(p), when = ms(p.history.at(-1).as_of_utc) + 3600e3;
   const good = raceData(p, s, when);
   const k = p.history.findIndex(h => h.as_of_utc.startsWith('2026-11-11'));
+  if (k < 0) return t.skip(NO_INPUTS + 'no 2026-11-11 point in the saved history');
   assert.ok(k > 0);
   for (const field of ['spy', 'twr']) {
     const bad = { ...p, history: p.history.map((h, i) => (i === k ? { ...h, [field]: null } : h)) };

@@ -80,6 +80,9 @@ class _Handler(screens.QuietHandler):
         p = path.split("?", 1)[0]
         if p.startswith("/__fixtures/") and self.fixtures:
             return str(self.fixtures / Path(p).name)
+        # a test's own copy of a saved history file (Browser.history_fixture) stands in for the real one
+        if p.startswith("/data/history/") and self.fixtures and (self.fixtures / "history" / Path(p).name).is_file():
+            return str(self.fixtures / "history" / Path(p).name)
         return super().translate_path(path)
 
 
@@ -104,6 +107,15 @@ class Browser:
         """Save a payload for pages to load; returns the ?data= value."""
         (self.fixtures / name).write_text(json.dumps(payload), encoding="utf-8")
         return f"__fixtures/{name}"
+
+    def history_fixture(self, symbol: str, doc: dict) -> None:
+        """Serve `doc` as data/history/<symbol>.json until clear_history_fixtures() (the real file is untouched)."""
+        d = self.fixtures / "history"
+        d.mkdir(exist_ok=True)
+        (d / f"{symbol.replace('/', '-')}.json").write_text(json.dumps(doc), encoding="utf-8")
+
+    def clear_history_fixtures(self) -> None:
+        shutil.rmtree(self.fixtures / "history", ignore_errors=True)
 
     def check(self, url_path: str, *, size=(1440, 900), act: str = "", probe: str = "", wait: float = 1.0,
               settle: float = 0.4, taps: list[str] | None = None, tap_probe: str = "") -> Check:

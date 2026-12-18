@@ -212,7 +212,9 @@ class History(unittest.TestCase):
     def test_fetch_time_format_matches_the_browser(self):
         # Council round 2 (R2): web/analytics.js zonedMs reads the same fixture; a time one side reads and
         # the other does not would make the site and the build keep different closes. Lowercase z is a zone.
-        cases = json.loads((ROOT / "test" / "fixtures" / "zoned-times.json").read_text())["cases"]
+        # Council round 4 (Astra): zoned-times-years.json adds year 0, which the browser read and the build did not.
+        cases = [c for f in ("zoned-times.json", "zoned-times-years.json")
+                 for c in json.loads((ROOT / "test" / "fixtures" / f).read_text())["cases"]]
         for c in cases:
             got = risk._aware(c["s"])
             want = c["utc"] and datetime.datetime.fromisoformat(c["utc"].replace("Z", "+00:00"))

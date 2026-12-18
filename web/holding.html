@@ -37,7 +37,7 @@
 <script type="module">
 import { compute, projectionStatus, positionChart, shortName, newestQuote, fetchJson, selectNews, ago, fmtUsd, fmtSignedUsd, fmtPct, fmtWeight, fmtPrice, fmtDollarPrice, fmtPerShare, arrow, dir, fmtShortDate, fmtYmd, el } from './core.js';
 import { esc } from './ui.js';
-import { sinceContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart } from './analytics.js';
+import { sinceContrib, drawdown, annualVol, returnsOf, startIndex, rangeStart, settledFile } from './analytics.js';
 import { timeChart, fitHeight } from './charts.js';
 import { $, sortable, params, topbar, loadPayload, renderStatus, footer, link, state, segmented, chips, applyLearn, term, history, palette } from './site.js';
 import { summary, nextEx, nextEarnings, sectorOf, industryOf, ymdLabel, sym, superOf, secSwatch, priceChart, SINCE_START, pitchedBy, pitchPrices, pitchOutcome } from './club.js';
@@ -52,7 +52,8 @@ const row = S.rows.find(r => r.symbol === SYM);
 const watch = (P.watch || []).find(w => w.symbol === SYM);
 renderStatus(P);
 document.title = `${sym(SYM)} · Investment Club`;
-const [hist, spyHist] = await Promise.all([history(SYM), history('SPY')]);
+// finished closes only (decision D15): a bar fetched before the closing auction settled is not a close
+const [hist, spyHist] = (await Promise.all([history(SYM), history('SPY')])).map(f => settledFile(f, P.calendar));
 let newsDoc = null;
 try { newsDoc = await fetchJson('data/news.json'); } catch { /* section hidden */ }
 let range = state.get('range', 'since'), vsSpy = state.get('vs', '0') === '1', showAvg = state.get('avg', '1') === '1', showTr = state.get('tr', '1') === '1';
@@ -62,6 +63,8 @@ const order = [...S.rows].sort((a, c) => c.weight - a.weight).map(r => r.symbol)
 function chart() {
   const host = $('chart');
   if (!hist) { host.innerHTML = '<p class="note">No saved price history for this symbol.</p>'; return; }
+  // the settle rule (D15) can drop a history's only bar (fetched before the closing auction settled)
+  if (!hist.closes.length) { host.innerHTML = '<p class="note">No settled close yet for this symbol: its saved price history has no finished session.</p>'; return; }
   const holding = row || { symbol: SYM, avg_cost_steps: [] };
   const pc = positionChart(hist.closes, holding, trades);
   const last = pc.pts.at(-1)?.t || Date.now();
