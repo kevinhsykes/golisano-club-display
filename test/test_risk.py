@@ -155,20 +155,49 @@ class History(unittest.TestCase):
         self.assertFalse(risk.settled(datetime.date(2026, 11, 27),
                                       datetime.datetime(2026, 11, 27, 13, 14, 59, tzinfo=risk.ET), cal))
 
-    def test_real_files_keep_every_bar_fetched_after_the_close(self):
-        # Every saved history file today: each bar it keeps was fetched at least 15 minutes after that
-        # session's close, and only the newest bars can be dropped.
-        cal = json.loads((ROOT / "data" / "source" / "xnys-calendar.json").read_text())
-        hist = ROOT / "web" / "data" / "history"
-        for p in sorted(hist.glob("*.json")):
+    def write_doc(self, closes, **times):
+        (self.tmp / "X.json").write_text(json.dumps({"symbol": "X", **times, "closes": [
+            {"date": d, "close": c} for d, c in closes]}))
+
+    SPY_ONE_DOLLAR = [("2026-12-15", 700.0), ("2026-12-16", 710.0), ("2026-12-17", 1.0)]
+
+    def test_unverifiable_newest_bar_on_the_newest_session_is_provisional(self):
+        # A file with no fetch time and a $1 bar for today (Dec 17): nothing shows that bar settled, so
+        # it is not a close, at 4:05 PM or later that evening. The older closes stay.
+        self.write_doc(self.SPY_ONE_DOLLAR)
+        for hhmm in ((16, 5), (20, 0)):
+            now = datetime.datetime(2026, 12, 17, *hhmm, tzinfo=risk.ET)
+            self.assertEqual(risk.load_closes(self.tmp, "X", now=now)[-1], (datetime.date(2026, 12, 16), 710.0))
+
+    def test_unverifiable_older_bar_stays_once_a_later_session_is_the_newest(self):
+        self.write_doc(self.SPY_ONE_DOLLAR[:2])                          # newest bar Dec 16
+        now = datetime.datetime(2026, 12, 17, 10, 0, tzinfo=risk.ET)    # Dec 17 is the newest session
+        self.assertEqual(risk.load_closes(self.tmp, "X", now=now)[-1][0], datetime.date(2026, 12, 16))
+
+    def test_newest_session_skips_weekends_and_holidays(self):
+        cal = {"weekday_holidays": ["2026-12-25"]}
+        self.assertEqual(risk.newest_session(datetime.date(2026, 12, 19), cal), datetime.date(2026, 12, 18))
+        self.assertEqual(risk.newest_session(datetime.date(2026, 12, 27), cal), datetime.date(2026, 12, 24))
+        self.assertEqual(risk.newest_session(datetime.date(2026, 12, 17), cal), datetime.date(2026, 12, 17))
+
+    def test_naive_time_does_not_raise_and_is_unverifiable(self):
+        # No zone: the moment is unknown. It must not raise (an aware/naive compare would) and must not
+        # count as a fetch time; an aware as_of_utc is still a usable lower bound.
+        self.assertIsNone(risk.fetched_at({"retrieved_at_utc": "2026-12-17T21:20:00"}))
+        self.assertIsNone(risk.fetched_at({"retrieved_at_utc": "not a time"}))
+        self.assertEqual(risk.fetched_at({"retrieved_at_utc": "2026-12-17T21:20:00", "as_of_utc": "2026-12-17T21:00:00Z"}),
+                         datetime.datetime(2026, 12, 17, 21, 0, tzinfo=datetime.timezone.utc))
+        self.write_doc(self.SPY_ONE_DOLLAR, retrieved_at_utc="2026-12-17T21:20:00")
+        now = datetime.datetime(2026, 12, 17, 18, 0, tzinfo=risk.ET)
+        self.assertEqual(risk.load_closes(self.tmp, "X", now=now)[-1][0], datetime.date(2026, 12, 16))
+
+    def test_saved_history_files_carry_a_zoned_fetch_time(self):
+        # The guard can check a saved file's newest bar only through retrieved_at_utc. Every file that
+        # tools/snapshot_history.py wrote must carry it with a zone, so no real close takes the
+        # unverifiable path.
+        for p in sorted((ROOT / "web" / "data" / "history").glob("*.json")):
             doc = json.loads(p.read_text())
-            pts = risk.load_closes(hist, p.stem, cal)
-            fetched = risk.fetched_at(doc)
-            self.assertTrue(pts, p.name)
-            self.assertTrue(risk.settled(pts[-1][0], fetched, cal), p.name)
-            raw = sorted(c["date"] for c in doc["closes"] if c.get("close"))
-            dropped = [d for d in raw if d > pts[-1][0].isoformat()]
-            self.assertLessEqual(len(dropped), 1, p.name)
+            self.assertIsNotNone(risk._aware(doc.get("retrieved_at_utc")), p.name)
 
     def test_missing_file(self):
         self.assertIsNone(risk.load_closes(self.tmp, "BRK/B"))

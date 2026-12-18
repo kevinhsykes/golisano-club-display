@@ -53,22 +53,51 @@ def settled(day, fetched, calendar=None):
     return fetched >= close_time(day, calendar) + SETTLE
 
 
+def _aware(t):
+    """An ISO time string as an aware datetime, or None when it is missing, unreadable or naive
+    (no zone: the moment it names is unknown, so it can not bound anything)."""
+    try:
+        v = datetime.datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return v if v.tzinfo else None
+
+
 def fetched_at(doc):
     """When a history file was fetched (aware datetime), or None. retrieved_at_utc is the fetch time;
-    a file without it falls back to as_of_utc (Yahoo's last trade time), which is never later than the
-    fetch, so the guard can only be stricter."""
-    t = doc.get("retrieved_at_utc") or doc.get("as_of_utc")
-    return datetime.datetime.fromisoformat(t.replace("Z", "+00:00")) if t else None
+    a file without a usable one falls back to as_of_utc (Yahoo's last trade time), which is never later
+    than the fetch, so the guard can only be stricter. A time without a zone is not usable."""
+    for key in ("retrieved_at_utc", "as_of_utc"):
+        v = _aware(doc.get(key)) if doc.get(key) else None
+        if v:
+            return v
+    return None
 
 
-def load_closes(history_dir, symbol, calendar=None):
+def newest_session(today, calendar=None):
+    """The newest trading session on or before `today` (a date): a weekday that is not an exchange
+    holiday in the calendar."""
+    holidays = set((calendar or {}).get("weekday_holidays") or [])
+    d = today
+    while d.weekday() >= 5 or d.isoformat() in holidays:
+        d -= datetime.timedelta(days=1)
+    return d
+
+
+def load_closes(history_dir, symbol, calendar=None, now=None):
     """[(date, close)] from a history file, oldest first: finished closes only.
 
     The history snapshot can run during market hours or just after the bell, so the newest bar can be
     an intraday price or a close from before the closing auction. A bar counts only when the file was
     fetched at or after that session's close (16:00 ET, or the early close in the exchange calendar)
     plus SETTLE (15 minutes); a provisional bar is dropped. Closes of zero or below are dropped (a bad
-    bar would divide by zero). A file with no fetch time keeps every bar. Missing file: None."""
+    bar would divide by zero).
+
+    A file with no usable fetch time can not show its newest bar settled. That bar is dropped when its
+    session could still be in progress or before its auction: its date is the newest session on or
+    before today (`now`, default the clock, in ET). Older bars are kept as they were before this guard:
+    they can not be checked either, but files written by tools/snapshot_history.py always carry
+    retrieved_at_utc, so this path is for old or hand-made files. Missing file: None."""
     p = Path(history_dir) / f"{symbol.replace('/', '-')}.json"
     if not p.exists():
         return None
@@ -78,6 +107,10 @@ def load_closes(history_dir, symbol, calendar=None):
     fetched = fetched_at(doc)
     if fetched:
         while pts and not settled(pts[-1][0], fetched, calendar):
+            pts.pop()
+    else:
+        today = (now or datetime.datetime.now(ET)).astimezone(ET).date()
+        while pts and pts[-1][0] >= newest_session(today, calendar):
             pts.pop()
     return pts
 
