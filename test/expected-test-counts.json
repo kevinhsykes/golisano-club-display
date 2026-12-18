@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 131,
-  "python": 390,
-  "why_last_change": "Council round 4 on D15 (#128), stacked on #127. Node +1 over round 3's 130: zonedMs rejects year 0000 as tools/risk.py does (test/fixtures/zoned-times-years.json). Python +8 over round 3's 382: the Nov 30 check split from the daily SPY check; replay_gaps (the rule for a data skip) checked both ways on synthetic data; the Dec 10 overview and stale-quote replays also run on the newest session the live data can replay (2); RealDataGaps (now 8) adds an unchanged copy, SPY's history cut after Dec 10, Dec 10's closing snapshot removed, and every history cut through Dec 9 (4)."
+  "python": 391,
+  "why_last_change": "Overview chart markers (fix-overview-chart-markers-range). Python +1 over 390: test_trade_and_dividend_markers_stay_inside_the_chosen_range checks every range button at 1440 and 390 wide."
 }

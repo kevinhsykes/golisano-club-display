@@ -220,9 +220,11 @@ function render(host, o, state) {
   host.querySelectorAll(':scope > svg, :scope > .zoomreset').forEach(n => n.remove());
   if (!allT.length) { const s = svgEl('svg', { viewBox: `0 0 ${W} 60`, class: 'ichart' }); s.append(svgEl('text', { x: 0, y: 30, class: 'axis' }, 'No data in this range.')); host.prepend(s); return; }
   const t0 = o.xMin && !z ? Math.min(o.xMin, ...allT) : Math.min(...allT), t1 = o.xMax && !z ? Math.max(o.xMax, ...allT) : Math.max(...allT);
+  // a marker shows only inside the plotted dates: one before the range (or after it) would land outside the plot
+  const marks = (o.markers || []).filter(m => inX(m) && m.t >= t0 && m.t <= t1);
   const ys = vis.flatMap(s => s.pts.map(p => p.y)).concat(bands.flatMap(b => b.pts.flatMap(p => [p.lo, p.hi])))
     .concat((o.steps || []).filter(p => p.y !== null && inX(p)).map(p => p.y))
-    .concat((o.markers || []).filter(m => Number.isFinite(m.y) && inX(m)).map(m => m.y));
+    .concat(marks.filter(m => Number.isFinite(m.y)).map(m => m.y));
   if (o.base !== null && o.base !== undefined) ys.push(o.base);
   let lo = Math.min(...ys), hi = Math.max(...ys);
   const span = hi - lo || Math.abs(hi) * 0.02 || 1;
@@ -314,7 +316,7 @@ function render(host, o, state) {
   // markers
   const mk = g('markers');
   const markerPos = [];
-  for (const m of (o.markers || []).filter(inX)) {
+  for (const m of marks) {
     let y = m.y;
     if (!Number.isFinite(y)) {
       const s = vis.find(v => v.id === m.series) || vis[0];
