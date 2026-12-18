@@ -455,6 +455,14 @@ test('zonedMs reads fetch times exactly as tools/risk.py does (shared fixture; l
   assert.equal(fetchedAt({ retrieved_at_utc: '2026-12-17T21:20:00z' }), Date.parse('2026-12-17T21:20:00Z'));
 });
 
+test('zonedMs rejects year 0000 as tools/risk.py does (shared fixture zoned-times-years.json)', () => {
+  // Council round 4 (Astra): Date.parse reads "0000-01-01T00:00:00Z"; Python's datetime has no year 0.
+  const { cases } = JSON.parse(readFileSync(new URL('./fixtures/zoned-times-years.json', import.meta.url), 'utf8'));
+  assert.ok(cases.some(c => c.s.startsWith('0000') && c.utc === null));
+  for (const c of cases) assert.equal(zonedMs(c.s), c.utc === null ? null : Date.parse(c.utc), c.s);
+  assert.equal(fetchedAt({ retrieved_at_utc: '0000-01-01T00:00:00Z', as_of_utc: '2026-12-17T21:00:00Z' }), Date.parse('2026-12-17T21:00:00Z'));
+});
+
 test('benchLevelsFrom: a 4:05 PM provisional bar never sets a finished day (Astra: report showed December -99.86%)', () => {
   // A daily series that ends on a finished Dec 17 (a saved closing snapshot stands in: SPY $705).
   const daily = { dates: ['2026-12-15', '2026-12-16', '2026-12-17'], spy: [null, 710, 705], live: false };

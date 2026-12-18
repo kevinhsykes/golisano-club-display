@@ -220,7 +220,8 @@ const closeMinutes = (ymd, cal) => {
 const ZONED = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?)$/;
 export function zonedMs(s) {
   const m = typeof s === 'string' ? ZONED.exec(s) : null;
-  if (!m || Number(m[3]) > new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate()) return null;
+  // Year 0000 is out of range for Python's datetime (tools/risk.py rejects it); Date.parse reads it.
+  if (!m || m[1] === '0000' || Number(m[3]) > new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate()) return null;
   const iso = s.replace(' ', 'T').replace(/z$/, 'Z').replace(/([+-]\d\d)$/, '$1:00').replace(/([+-]\d\d)(\d\d)$/, '$1:$2');
   const t = Date.parse(iso);
   return Number.isFinite(t) ? t : null;
