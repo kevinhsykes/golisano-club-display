@@ -375,3 +375,21 @@ test('liveDayOk and withoutLive: the day page keeps today by the rule Performanc
   assert.deepEqual(dayRows(W).map(r => r.date), dayRows(base).map(r => r.date));
   assert.equal(withoutLive(base), base);
 });
+
+test('liveDayOk: Dec 1 after a pre-auction 4:00 PM save keeps today once daily.spy is the official close (D15)', () => {
+  // Nov 30: the 4:00 PM save had SPY $731.66; Yahoo's official close (after the closing auction) was
+  // $732.92, and Dec 1's quotes give that as SPY's previous close. 0.172% apart: over the 0.05% check.
+  const payload = spy30 => ({ daily: {
+    dates: ['2026-09-22', '2026-11-27', '2026-11-30'],
+    ts: ['2026-09-22T13:45:00Z', '2026-11-27T18:00:00Z', '2026-11-30T21:00:00Z'],
+    twr: [0, -0.02, -0.01], ret: [0, -0.02, 0.0102], value: ['1000', '980', '990'], flow: ['0', '0', '0'],
+    spy: [null, 728.32, spy30], contrib: {}, weight: {},
+  } });
+  const live = { t: Date.parse('2026-12-01T17:00:00Z'), ymd: '2026-12-01', twr: 0.0085, usd: 18.4, spy: 739.05, spyPrev: 732.92,
+    prevYmd: prevTradingDay('2026-12-01') };
+  const official = dailyFrom(payload(732.92), live), saved = dailyFrom(payload(731.66), live);
+  assert.equal(liveDayOk(official), true, 'official close: today is a day of its own');
+  assert.equal(liveDayOk(saved), false, 'the old 4:00 PM save: today was dropped all day');
+  const row = dayRows(official).find(r => r.live);
+  near(row.spy, 739.05 / 732.92 - 1, 1e-12);       // +0.84%, the S&P 500's published day
+});

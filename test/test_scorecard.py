@@ -255,6 +255,22 @@ class BuiltPayloads(unittest.TestCase):
                 checked += 1
         self.assertGreaterEqual(checked, 30)
 
+    def test_history_closes_are_the_official_spy_close(self):
+        # Decision D15: a closing history point is valued at Yahoo's official close (after the closing
+        # auction), so the TV's race and month charts (history[].spy) give the S&P 500's published figures.
+        sys.path.insert(0, str(ROOT / "tools"))
+        import risk
+        official = {d.isoformat(): c for d, c in risk.load_closes(ROOT / "web" / "data" / "history", "SPY", self.full["calendar"])}
+        checked = 0
+        for pt in self.full["history"]:
+            if pt["kind"] == "close" and pt["date"] in official:
+                self.assertEqual(float(pt["spy"]), official[pt["date"]], pt["as_of_utc"])
+                self.assertIn("official close", pt["note"], pt["as_of_utc"])
+                checked += 1
+        self.assertGreaterEqual(checked, 30)
+        nov30 = [pt for pt in self.full["history"] if pt["kind"] == "close" and pt["date"] == "2026-11-30"]
+        self.assertEqual([pt["spy"] for pt in nov30], ["732.92"])      # the 4:00 PM save said 731.66
+
     def test_scorecard_actual_is_the_history_series(self):
         sc, h = self.full["scorecard"], self.full["history"]
         by = {pt["as_of_utc"]: pt for pt in h}
