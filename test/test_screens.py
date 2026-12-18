@@ -105,7 +105,7 @@ if __name__ == "__main__":
 
 class Layout(unittest.TestCase):
     """layout_problems: the top bar and the notice line, from a LAYOUT_MEASURE result."""
-    GOOD = {"width": 1440, "pageWidth": 1440, "barHeight": 61, "mode": "inline", "links": 9, "clipped": [],
+    GOOD = {"width": 1440, "pageWidth": 1440, "barHeight": 61, "mode": "inline", "links": screens.NAV_LINKS, "clipped": [],
             "menuAria": False, "notice": "Saved prices, not a live feed · Closing prices, Dec 9", "alarm": None}
 
     def problems(self, **kw):
@@ -125,7 +125,7 @@ class Layout(unittest.TestCase):
     def test_sideways_scrolling_a_wrapped_bar_and_missing_links_fail(self):
         self.assertIn("scrolls sideways", self.problems(width=390, pageWidth=718, mode="menu", menuAria=True)[0])
         self.assertIn("wrapped", self.problems(barHeight=120)[0])
-        self.assertIn("8 page links", self.problems(links=8)[0])
+        self.assertIn(f"{screens.NAV_LINKS - 1} page links", self.problems(links=screens.NAV_LINKS - 1)[0])
         self.assertIn("neither", self.problems(mode="none")[0])
         self.assertIn("aria", self.problems(mode="menu", menuAria=False)[0])
 

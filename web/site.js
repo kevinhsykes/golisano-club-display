@@ -96,7 +96,7 @@ export const GLOSSARY = {
   drawdown: ['Drawdown', 'How far the portfolio is below its highest point so far. The maximum drawdown is the worst such fall.'],
   vol: ['Volatility', 'How much returns swing from day to day, scaled to a year (standard deviation × √252). Higher means a bumpier ride.'],
   corr: ['Correlation', 'How closely two stocks move together, from −1 (opposite) through 0 (unrelated) to +1 (in step).'],
-  contrib: ['Contribution', 'A holding\'s part of the portfolio\'s return: its weight × its own return, day by day. The parts add up to the total.'],
+  contrib: ['Contribution', 'A holding\'s part of the portfolio\'s return: its gain or loss that day (shares bought or sold that day included) divided by the portfolio\'s value at the start of the day. With no trade that day, that is its weight × its own return. The parts add up to the total.'],
   weight: ['Weight', 'A holding\'s share of the portfolio\'s market value.'],
   benchmark: ['Benchmark', 'What we compare ourselves with. The club\'s investment policy uses the S&P 500 (SPY).'],
   target: ['Analyst target', 'The price analysts expect in 12 months. The consensus is their average; targets are often wrong.'],
@@ -128,6 +128,7 @@ export const term = (key, text) => `<span data-learn="${key}">${text}</span>`;
 export const PAGES = [
   ['index.html', 'Overview', 'o', 'Value, performance, holdings'],
   ['performance.html', 'Performance', 'p', 'What drove the return; trade switch checks'],
+  ['day.html', 'Days', 'y', 'Any day since Sept 22: the club, the S&P 500, every holding'],
   ['allocation.html', 'Allocation', 'a', 'Treemap, industries, concentration'],
   ['risk.html', 'Risk', 'r', 'Beta, drawdown, volatility, correlation, what-if'],
   ['outlook.html', 'Outlook', 'u', 'Analyst targets, CAPM, scorecard, range of outcomes'],
@@ -138,7 +139,7 @@ export const PAGES = [
 ];
 const MORE = [['moves.html', 'Trade memos', 'Latest trade day in plain words'], ['methods.html', 'Methods and sources', 'How every number is made'], ['tv.html', 'Cafe TV', 'The full-screen display']];
 
-// The top bar: brand, the 9 pages, search, learn mode and theme. Below 1180px wide (COMPACT) the pages
+// The top bar: brand, the 10 pages, search, learn mode and theme. Below 1180px wide (COMPACT) the pages
 // fold into a "Menu" button that opens a panel. The market status and the required notice are not in
 // the bar: they start the line under it (#notice-line), which every page has.
 const COMPACT = '(max-width: 1179.98px)';
@@ -302,7 +303,7 @@ export const palette = {
     const list = $('cmdk-list');
     list.replaceChildren();
     if (q === '?') {
-      list.append(el('div', { class: 'cmdk-help' }, ...[['Ctrl K, ⌘ K or /', 'open this search'], ['G then O, P, A, R, U, T, D, C, M', 'go to a page (see the list)'], ['T', 'change theme: system, light, dark'], ['L', 'learn mode'], ['← →', 'move along a focused chart'], ['Drag on a chart', 'zoom to that range; double-click or Esc resets'], ['?', 'this list']].map(([k, v]) => el('div', {}, el('kbd', {}, k), el('span', {}, v)))));
+      list.append(el('div', { class: 'cmdk-help' }, ...[['Ctrl K, ⌘ K or /', 'open this search'], ['G then O, P, Y, A, R, U, T, D, C, M', 'go to a page (see the list)'], ['T', 'change theme: system, light, dark'], ['L', 'learn mode'], ['← →', 'move along a focused chart'], ['Drag on a chart', 'zoom to that range; double-click or Esc resets'], ['?', 'this list']].map(([k, v]) => el('div', {}, el('kbd', {}, k), el('span', {}, v)))));
       return;
     }
     const score = it => {
