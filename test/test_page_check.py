@@ -472,6 +472,40 @@ class HoldingTradesDividends(BrowserCase):
         self.assertTrue(r.value, "no chip without a link in November")
         self.assertTrue(all(r.value), "a chip without a link cannot take focus")
 
+    def test_calendar_day_figures_name_their_date_and_leave_out_the_live_day(self):
+        # PR #134 council (Astra, Kimi): today's unfinished move is not a day's return, and a screen reader
+        # hears which day each figure is. The live point exists only in the page (analytics.js), so make one.
+        from datetime import date, datetime, timedelta
+        p = full_payload()
+        last = datetime.fromisoformat(p["daily"]["ts"][-1].replace("Z", "+00:00"))
+        closed = set((p.get("calendar") or {}).get("weekday_holidays") or [])
+        t = last + timedelta(days=1, hours=-3)   # 1 PM ET the next trading day
+        while t.weekday() > 4 or t.strftime("%Y-%m-%d") in closed:
+            t += timedelta(days=1)
+        for q in p["quotes"]["items"]:   # the next day's quotes: yesterday's close, then 3% up
+            q["provider_update_at_utc"] = t.strftime("%Y-%m-%dT%H:%M:%SZ")
+            q["previous_close"], q["price"] = q["price"], str(round(float(q["price"]) * 1.03, 2))
+        p["live_quotes_url"] = None   # else the page swaps in the saved quotes (live_feed above)
+        fx = self.browser.fixture("calendar-live.json", p)
+        fx += f"&now={(t + timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M:%SZ')}"   # the clock just after the quotes
+        # Days shows the live day as live: the fixture made one, and it says which date it is
+        r = self.check(f"day.html?data={fx}", wait=1.5, probe="""({ live: document.querySelector('.mg a.c.live')?.dataset.ymd,
+          done: [...document.querySelectorAll('#month .mg a.c.day:not(.live)')].map(a => a.dataset.ymd).sort().at(-1) })""")
+        self.assertClean(r)
+        live, done = r.value["live"], r.value["done"]
+        self.assertTrue(live, "the fixture made no live day on day.html")
+        figs = "[...document.querySelectorAll('#cal .dret')].map(a => [new URL(a.href).searchParams.get('d'), a.getAttribute('aria-label')])"
+        r = self.check(f"calendar.html?m={live[:7]}&data={fx}", wait=1.5, probe=figs)
+        self.assertClean(r)
+        self.assertNotIn(live, [d for d, _ in r.value], "the Calendar prints today's unfinished move as a day's return")
+        if done[:7] != live[:7]:
+            r = self.check(f"calendar.html?m={done[:7]}&data={fx}", wait=1.5, probe=figs)
+            self.assertClean(r)
+        self.assertIn(done, [d for d, _ in r.value], "the newest finished day has no figure on the Calendar")
+        for d, label in r.value:
+            when = date.fromisoformat(d)
+            self.assertTrue(label.startswith(f"{when:%a}, {when:%b} {when.day}: the club "), label)
+
     def test_report_on_a_month_whose_only_point_is_live(self):
         # report 5, finding 3: the first trading day of a month opened the report blank (RangeError)
         p = full_payload()

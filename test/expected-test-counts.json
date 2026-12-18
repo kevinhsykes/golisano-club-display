@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
   "node": 148,
-  "python": 392,
-  "why_last_change": "Days month grid: Node +17 over 131 (test/monthgrid.test.mjs: compound, monthsOf, weekRows, monthModel, and the grid's months checked against Performance's month by month on the built payload). Python +1 over 391 (test_screens: the layout plan runs the new day-grid and Calendar checks)."
+  "python": 393,
+  "why_last_change": "Days month grid: Node +17 over 131 (test/monthgrid.test.mjs: compound, monthsOf, weekRows, monthModel, and the grid's months checked against Performance's month by month on the built payload). Python +2 over 391: test_screens (the layout plan runs the day-grid check) and test_page_check (Calendar day figures name their date and leave out a live day)."
 }

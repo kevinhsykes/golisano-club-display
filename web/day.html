@@ -46,7 +46,7 @@
 .mg .c .n { font: 650 var(--fs-caption)/1 var(--sans); color: var(--muted); display: flex; align-items: center; gap: 3px; }
 .mg .c .r { font: 750 var(--fs-small)/1.1 var(--sans); letter-spacing: -.01em; white-space: nowrap; }
 .mg .c .s { font: 600 var(--fs-tag)/1.15 var(--sans); color: var(--muted); white-space: nowrap; display: none; }
-.mg .c .mk { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; }
+.mg .c .mk { display: flex; gap: 2px; }   /* narrow: a line of its own under the date, so it never covers it */
 .mg .c .mk i { font: 750 var(--fs-tag)/1 var(--sans); font-style: normal; padding: 2px 3px; border-radius: 4px; background: var(--surface); color: var(--text); border: 1px solid var(--line2); }
 .mg .c .av { font: 750 var(--fs-tag)/1 var(--sans); }
 .mg .pc { display: none; }   /* the % sign: room for it only in a wide grid; the legend says the figures are % */
@@ -71,6 +71,7 @@
 .mlegend .sw { display: inline-block; width: 26px; height: 10px; border-radius: 3px; vertical-align: -1px; margin: 0 4px; background: linear-gradient(90deg, var(--hc-dn), var(--surface2), var(--hc-up)); }
 @container (min-width: 520px) {
   .mg .c { min-height: 74px; padding: 6px 8px; }
+  .mg .c .mk { position: absolute; top: 4px; right: 4px; }
   .mg .c .r { font-size: var(--fs-body); }
   .mg .c .s { display: block; }
   .mg .c .av { display: none; }
@@ -236,14 +237,15 @@ function start() {
     }
     render();
   }
-  const step = (k, from = cur) => { const p = DAYS.indexOf(from) + k; if (p >= 0 && p < DAYS.length) go(DAYS[p]); };
+  // The saved day before or after a date (a saved day, or a holiday or a day to come with an earnings mark).
+  const step = (k, ymd = V.dates[cur]) => go(k < 0 ? DAYS.findLast(i => V.dates[i] < ymd) : DAYS.find(i => V.dates[i] > ymd));
   addEventListener('popstate', () => { const i = pickFrom(asked()); if (i !== cur) { cur = i; render(); } });
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || palette.isOpen()) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest?.('svg, .ichart')) return;
     const t = e.target, inGrid = !!t.closest?.('#month .mg'), inMonth = !!t.closest?.('#month');
-    // In the grid the arrows start from the focused cell (a Tab into another month), else from the chosen day.
-    const from = inGrid && t.dataset?.i ? Number(t.dataset.i) : cur;
+    // In the grid the arrows start from the focused cell's date (a Tab into another month), else from the chosen day.
+    const from = (inGrid && t.dataset?.ymd) || V.dates[cur];
     const vert = e.key === 'ArrowUp' || e.key === 'ArrowDown';
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') step(e.key === 'ArrowLeft' ? -1 : 1, from);
     // up and down move a week only from inside the grid, so they still scroll the page everywhere else
@@ -252,13 +254,13 @@ function start() {
     e.preventDefault();
     // The redraw replaced the focused control: keep the keyboard on the same button (the day arrows), or
     // on the chosen cell when it was anywhere in the month card (a cell, a month chip, a best or worst day).
-    if (inGrid || (inMonth && !t.isConnected)) focusCur(); else if (!t.isConnected && t.id) $(t.id)?.focus();
+    if (inGrid || (inMonth && !t.isConnected)) focusCur(); else if (!t.isConnected && t.id) ($(t.id) || $('next'))?.focus();   // Newest goes at the newest day
   });
   // After a pick from the grid, keep the keyboard on the chosen cell (the redraw replaced the old one).
   const focusCur = () => $('month')?.querySelector('.mg [aria-current="date"]')?.focus({ preventScroll: true });
   // A week earlier or later: the same weekday, else the nearest saved day before it (a holiday), never past the ends.
-  function weekStep(k, from = cur) {
-    const t = new Date(`${V.dates[from]}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 7 * k);
+  function weekStep(k, from = V.dates[cur]) {
+    const t = new Date(`${from}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 7 * k);
     const ymd = t.toISOString().slice(0, 10);
     if (ymd > LAST) return go(DAYS.at(-1));
     go(ymd < FIRST ? DAYS[0] : dayIndex(DAYS, V.dates, ymd));
@@ -314,9 +316,11 @@ function start() {
     $('daynav').innerHTML = `${btn('prev', '← Previous', -1, 'Previous trading day (left arrow)')}
       ${btn('next', 'Next →', 1, 'Next trading day (right arrow)')}
       ${p < DAYS.length - 1 ? '<button type="button" class="navb" id="newest">Newest</button>' : ''}`;
-    $('prev').onclick = () => step(-1);
-    $('next').onclick = () => step(1);
-    if ($('newest')) $('newest').onclick = () => go(DAYS.at(-1));
+    // the redraw replaces these buttons: keep the keyboard on the one pressed (Newest goes away, so Next)
+    const keep = (id, f) => { $(id).onclick = () => { f(); ($(id) || $('next'))?.focus({ preventScroll: true }); }; };
+    keep('prev', () => step(-1));
+    keep('next', () => step(1));
+    if ($('newest')) keep('newest', () => go(DAYS.at(-1)));
   }
 
   // ---------- the month card ----------
@@ -354,7 +358,7 @@ function start() {
         const d = c.day, sp = d.spy, mk = `${d.trade ? '<i title="Trade day">T</i>' : ''}${d.div ? '<i title="A dividend went ex">D</i>' : ''}${c.events.length ? '<i title="Earnings">E</i>' : ''}`;
         const av = Number.isFinite(sp) && Math.abs(d.club - sp) >= 0.00005 ? `<span class="av" aria-hidden="true">${d.club > sp ? '▲' : '▼'}</span>` : '';
         const text = cellText(d);
-        return `<a class="c day${d.live ? ' live' : ''}" href="${dayUrl(d.i)}" data-i="${d.i}" style="--hc:${heat(d.club)}"${d.i === cur ? ' aria-current="date"' : ''} aria-label="${esc(text)}" data-tip="${esc(text)}">`
+        return `<a class="c day${d.live ? ' live' : ''}" href="${dayUrl(d.i)}" data-i="${d.i}" data-ymd="${d.ymd}" style="--hc:${heat(d.club)}"${d.i === cur ? ' aria-current="date"' : ''} aria-label="${esc(text)}" data-tip="${esc(text)}">`
           + `<span class="n">${n}${av}</span>${mk ? `<span class="mk" aria-hidden="true">${mk}</span>` : ''}<span><span class="r">${pc(d.club)}</span>`
           + `<span class="s">S&amp;P ${Number.isFinite(sp) ? fmtPct(sp, 2) : '—'}</span></span></a>`;
       }
@@ -362,7 +366,7 @@ function start() {
       const lab = `${wkD(c.ymd)}: ${c.kind === 'closed' ? 'market closed' : c.kind === 'future' ? 'not yet traded' : c.kind === 'before' ? 'before the club\'s first saved day' : 'no saved close'}${c.events.map(x => `; ${x}`).join('')}`;
       const mk = c.events.length ? '<span class="mk" aria-hidden="true"><i>E</i></span>' : '';
       const inner = `<span class="n">${n}</span>${mk}<span class="r">${word}</span>`;
-      return c.events.length ? `<a class="c ${c.kind}" href="${link(`calendar.html?m=${ym}`)}" aria-label="${esc(lab)}" data-tip="${esc(lab)}">${inner}</a>`
+      return c.events.length ? `<a class="c ${c.kind}" href="${link(`calendar.html?m=${ym}`)}" data-ymd="${c.ymd}" aria-label="${esc(lab)}" data-tip="${esc(lab)}">${inner}</a>`
         : `<div class="c ${c.kind}" role="img" aria-label="${esc(lab)}">${inner}</div>`;
     };
     const week = r => (r.n ? `<div class="c wk" role="img" aria-label="${esc(`That week: club ${pct2(r.club)}${Number.isFinite(r.spy) ? `, S&P 500 ${pct2(r.spy)}` : ''}`)}"><span class="r ${dir(r.club)}">${pc(r.club)}</span>`
