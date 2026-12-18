@@ -17,21 +17,72 @@
 .daynav .navb { all: unset; cursor: pointer; display: inline-flex; align-items: center; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--surface); font: 600 var(--fs-small) var(--sans); color: var(--text); white-space: nowrap; }
 .daynav .navb:hover { background: var(--surface2); }
 .daynav .navb[aria-disabled="true"] { opacity: .4; cursor: default; }
-.daynav .navb:focus-visible, .daynav input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.daynav input[type="date"] { font: 600 var(--fs-small) var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--line2); border-radius: 10px; padding: 6px 10px; color-scheme: inherit; }
+.daynav .navb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-/* the strip of every saved day, coloured by the club's return: a picker that also shows the record */
-.strip { margin-top: 18px; display: flex; gap: 3px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; }
-.strip a { flex: none; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; border-radius: 8px; padding: 4px 0 5px; }
-.strip a .m { font: 650 var(--fs-tag) var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); height: 12px; }
-.strip a .c { width: 26px; height: 26px; border-radius: 6px; background: var(--hc); display: grid; place-items: center; font: 650 var(--fs-caption) var(--sans); color: var(--text); }
-.strip a:hover .c { box-shadow: 0 0 0 2px var(--line2); }
-.strip a[aria-current="date"] { background: var(--surface2); }
-.strip a[aria-current="date"] .c { box-shadow: 0 0 0 2.5px var(--text); }
-.strip a.live .c { outline: 1.5px dashed var(--muted); outline-offset: -3px; }
+/* The month: every weekday as a cell coloured by the club's return, with the % printed in it (colour never
+   stands alone), a Week column compounding its days, and a chip per month. It is the page's day picker. */
+.dayhead { display: grid; gap: 14px; margin-top: 18px; align-items: start; }
+@media (min-width: 1100px) { .dayhead { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); } }
+.mcard { container-type: inline-size; }
+.mtop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.mtop h2 { margin: 0; font: 700 var(--fs-lead)/1.2 var(--sans); }
+.mnav { display: flex; align-items: center; gap: 6px; }
+.mnav button { all: unset; cursor: pointer; width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 9px; border: 1px solid var(--line2); font: 650 var(--fs-body)/1 var(--sans); color: var(--text); }
+.mnav button:hover { background: var(--surface2); }
+.mnav button[aria-disabled="true"] { opacity: .35; cursor: default; }
+.mnav button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.msum { margin-top: 6px; font-size: var(--fs-small); color: var(--muted); line-height: 1.5; }
+.msum b { color: var(--text); font-weight: 650; }
+.msum b.up { color: var(--up); } .msum b.down { color: var(--down); }
+.mchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.mchips button { all: unset; cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line2); font: 650 var(--fs-caption) var(--sans); color: var(--muted); white-space: nowrap; }
+.mchips button b { font-weight: 700; } .mchips button b.up { color: var(--up); } .mchips button b.down { color: var(--down); }
+.mchips button[aria-pressed="true"] { background: var(--surface2); color: var(--text); border-color: var(--text); }
+.mchips button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, .92fr); gap: 4px; margin-top: 12px; }
+.mg .dow { font: 650 var(--fs-tag) var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); text-align: center; padding: 2px 0 4px; }
+.mg .dow.wkh { color: var(--muted); }
+.mg .c { position: relative; min-height: 64px; border-radius: 9px; padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; font-variant-numeric: tabular-nums; text-decoration: none; color: var(--text); background: var(--surface2); }
+.mg .c .n { font: 650 var(--fs-caption)/1 var(--sans); color: var(--muted); display: flex; align-items: center; gap: 3px; }
+.mg .c .r { font: 750 var(--fs-small)/1.1 var(--sans); letter-spacing: -.01em; white-space: nowrap; }
+.mg .c .s { font: 600 var(--fs-tag)/1.15 var(--sans); color: var(--muted); white-space: nowrap; display: none; }
+.mg .c .mk { display: flex; gap: 2px; }   /* narrow: a line of its own under the date, so it never covers it */
+.mg .c .mk i { font: 750 var(--fs-tag)/1 var(--sans); font-style: normal; padding: 2px 3px; border-radius: 4px; background: var(--surface); color: var(--text); border: 1px solid var(--line2); }
+.mg .c .av { font: 750 var(--fs-tag)/1 var(--sans); }
+.mg .pc { display: none; }   /* the % sign: room for it only in a wide grid; the legend says the figures are % */
+.mg .c .r { font-size: var(--fs-caption); }
+.mg a.c { background: var(--hc); cursor: pointer; }
+/* On the coloured fill every line is in the text colour: the muted grey drops below 4.5:1 on the strongest fills. */
+.mg a.c.day .n, .mg a.c.day .s { color: var(--text); }
+.mg a.c:hover { box-shadow: 0 0 0 2px var(--line2); }
+.mg a.c:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mg a.c[aria-current="date"] { box-shadow: 0 0 0 2.5px var(--text); }
+.mg a.c.live { outline: 1.5px dashed var(--text); outline-offset: -4px; }
+.mg a.c.live:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mg .c.out { background: transparent; }
+.mg .c.closed { background: repeating-linear-gradient(135deg, var(--surface2) 0 5px, transparent 5px 9px); }
+.mg .c.closed .r, .mg .c.gap .r, .mg .c.before .r { font: 600 var(--fs-tag)/1.15 var(--sans); color: var(--faint); white-space: normal; overflow-wrap: anywhere; }
+.mg .c.future, .mg .c.before { background: transparent; border: 1px dashed var(--line2); }
+.mg a.c.future { background: transparent; }
+.mg .wk { background: transparent; border: 1px solid var(--line); justify-content: center; gap: 3px; }
+.mg .wk .r { font-size: var(--fs-caption); } .mg .wk .r.up { color: var(--up); } .mg .wk .r.down { color: var(--down); }
+.mlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: var(--fs-caption); color: var(--muted); }
+.mlegend i { font: 750 var(--fs-tag)/1 var(--sans); font-style: normal; padding: 2px 3px; border-radius: 4px; background: var(--surface); color: var(--text); border: 1px solid var(--line2); margin-right: 4px; }
+.mlegend .sw { display: inline-block; width: 26px; height: 10px; border-radius: 3px; vertical-align: -1px; margin: 0 4px; background: linear-gradient(90deg, var(--hc-dn), var(--surface2), var(--hc-up)); }
+@container (min-width: 520px) {
+  .mg .c { min-height: 74px; padding: 6px 8px; }
+  .mg .c .mk { position: absolute; top: 4px; right: 4px; }
+  .mg .c .r { font-size: var(--fs-body); }
+  .mg .c .s { display: block; }
+  .mg .c .av { display: none; }
+  .mg .pc { display: inline; }
+}
+.msum .bw a { white-space: nowrap; }
 
 /* the headline: club against the S&P 500 */
+#vs { container-type: inline-size; }
 .vs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container (max-width: 700px) { .vs { grid-template-columns: 1fr; } .vs > div { border-left: 0; border-top: 1px solid var(--line); padding: 16px 20px; } .vs > div:first-child { border-top: 0; } }
 .vs > div { padding: 22px 24px; border-left: 1px solid var(--line); min-width: 0; }
 .vs > div:first-child { border-left: 0; }
 .vs .who { display: flex; align-items: center; gap: 8px; }
@@ -57,9 +108,10 @@
       <p id="lede">How the club did against the S&amp;P 500, and what each holding added or took away.</p></div>
     <div class="daynav" id="daynav"></div>
   </div>
-  <nav class="strip" id="strip" aria-label="Every saved trading day"></nav>
-
-  <section style="margin-top:14px"><div class="card" id="vs"></div></section>
+  <section class="dayhead">
+    <div class="card pad mcard" id="month"></div>
+    <div class="card" id="vs"></div>
+  </section>
 
   <section id="bars-sec"><div class="card pad"><div class="head"><h3 id="bars-title">Who moved the club</h3><span class="chart-hint">click a bar for the holding</span></div><div id="bars" style="margin-top:12px"></div>
     <div class="seclegend" id="bars-legend"></div>
@@ -73,9 +125,10 @@ import { fmtPct, fmtUsd, fmtSignedUsd, dir, fmtTime, shortName } from './core.js
 import { esc } from './ui.js';
 import { dayIndices, dayIndex, dayBreakdown, closeMaps, settledCloses, liveDayOk, withoutLive } from './analytics.js';
 import { hideCard } from './cards.js';
+import { monthModel, monthsOf } from './monthgrid.js';
 import { hbars, fillTip, divColor } from './charts.js';
 import { $, sortable, topbar, loadPayload, renderStatus, footer, link, applyLearn, term, histories, history, say, palette } from './site.js';
-import { summary, sectorOf, superOf, secSwatch, secLegend, sym } from './club.js';
+import { summary, sectorOf, superOf, secSwatch, secLegend, sym, calendarEvents } from './club.js';
 
 topbar('day.html');
 const P = await loadPayload();
@@ -145,7 +198,25 @@ function start() {
   }
   const CLUB = new Map(DAYS.map(i => [i, clubDay(i)]));
   const maxAbs = Math.max(0.005, ...[...CLUB.values()].map(Math.abs));
-  const heat = v => divColor(v, maxAbs * 0.8);
+  // The cell fill: the strip's old scale, at most 45% strength so every line printed on it keeps 4.5:1 contrast.
+  const heat = v => divColor(v, maxAbs * 0.8, { pos: 'color-mix(in oklab, var(--up) 45%, var(--surface2))', neg: 'color-mix(in oklab, var(--down) 45%, var(--surface2))' });
+
+  // ---------- the month grid (web/monthgrid.js) ----------
+  // One entry per saved day: the club's price return (the figure this page leads with), with dividends that
+  // went ex that day, and the S&P 500's day. Compounded, these give Performance's month-by-month figures.
+  const divOn = i => Object.values(V.divContrib || {}).reduce((a, v) => a + (Number(v[i]) || 0), 0);
+  const TRADE_DAYS = new Set([...(P.moves || []).map(m => m.date), ...(P.trades || []).map(t => t.trade_date)]);
+  const GRID_DAYS = DAYS.map(i => {
+    const ymd = V.dates[i], dv = divOn(i), sp = spyDay(i);
+    return { ymd, i, club: CLUB.get(i), total: CLUB.get(i) + dv, spy: Number.isFinite(sp) ? sp : null, live: isLive(i), trade: TRADE_DAYS.has(ymd), div: dv > 0 };
+  });
+  // Earnings ahead (the calendar file starts today): "E" on the cell, and the label in its description.
+  const EVENTS = {};
+  for (const e of calendarEvents(P)) if (e.type === 'earnings') (EVENTS[e.date] ||= []).push(`${sym(e.symbol)} earnings${e.time ? ` (${e.time})` : ''}`);
+  const FIRST = V.dates[DAYS[0]], LAST = V.dates[DAYS.at(-1)];
+  const MONTHS = monthsOf(GRID_DAYS.map(d => d.ymd));
+  const MODEL = new Map(MONTHS.map(ym => [ym, monthModel(ym, GRID_DAYS, { holidays: P.calendar?.weekday_holidays || [], firstYmd: FIRST, lastYmd: LAST, events: EVENTS })]));
+  let shownMonth = null;   // the month on screen; follows the chosen day, and the arrows and chips move it alone
 
   // ---------- which day ----------
   const asked = () => new URLSearchParams(location.search).get('d');
@@ -155,7 +226,9 @@ function start() {
   const pickFrom = ymd => (isDate(ymd) ? dayIndex(DAYS, V.dates, ymd) : DAYS.at(-1));
   let cur = pickFrom(asked());
   function go(i, push = true) {
-    if (i === undefined || i < 0 || i === cur) return;
+    if (i === undefined || i < 0) return;
+    // the chosen day again, from a cell in another month: bring its month back on screen
+    if (i === cur) { if (shownMonth !== V.dates[i].slice(0, 7)) { shownMonth = V.dates[i].slice(0, 7); drawMonth(); } return; }
     cur = i;
     if (push) {
       const p = new URLSearchParams(location.search);
@@ -164,16 +237,39 @@ function start() {
     }
     render();
   }
-  const step = k => { const p = DAYS.indexOf(cur) + k; if (p >= 0 && p < DAYS.length) go(DAYS[p]); };
+  // The saved day before or after a date (a saved day, or a holiday or a day to come with an earnings mark).
+  const step = (k, ymd = V.dates[cur]) => go(k < 0 ? DAYS.findLast(i => V.dates[i] < ymd) : DAYS.find(i => V.dates[i] > ymd));
   addEventListener('popstate', () => { const i = pickFrom(asked()); if (i !== cur) { cur = i; render(); } });
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || palette.isOpen()) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest?.('svg, .ichart')) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    const t = e.target, inGrid = !!t.closest?.('#month .mg'), inMonth = !!t.closest?.('#month');
+    // In the grid the arrows start from the focused cell's date (a Tab into another month), else from the chosen day.
+    const from = (inGrid && t.dataset?.ymd) || V.dates[cur];
+    const vert = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') step(e.key === 'ArrowLeft' ? -1 : 1, from);
+    // up and down move a week only from inside the grid, so they still scroll the page everywhere else
+    else if (vert && inGrid) weekStep(e.key === 'ArrowUp' ? -1 : 1, from);
+    else return;
+    e.preventDefault();
+    // The redraw replaced the focused control: keep the keyboard on the same button (the day arrows), or
+    // on the chosen cell when it was anywhere in the month card (a cell, a month chip, a best or worst day).
+    if (inGrid || (inMonth && !t.isConnected)) focusCur(); else if (!t.isConnected && t.id) ($(t.id) || $('next'))?.focus();   // Newest goes at the newest day
   });
+  // After a pick from the grid, keep the keyboard on the chosen cell (the redraw replaced the old one).
+  const focusCur = () => $('month')?.querySelector('.mg [aria-current="date"]')?.focus({ preventScroll: true });
+  // A week earlier or later: the same weekday, else the nearest saved day before it (a holiday), never past the ends.
+  function weekStep(k, from = V.dates[cur]) {
+    const t = new Date(`${from}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 7 * k);
+    const ymd = t.toISOString().slice(0, 10);
+    if (ymd > LAST) return go(DAYS.at(-1));
+    go(ymd < FIRST ? DAYS[0] : dayIndex(DAYS, V.dates, ymd));
+  }
   palette.extra.push(
     { group: 'This page', label: 'Previous day', kbd: '←', run: () => step(-1) },
     { group: 'This page', label: 'Next day', kbd: '→', run: () => step(1) },
+    { group: 'This page', label: 'A week earlier', sub: '↑ in the month grid', run: () => weekStep(-1) },
+    { group: 'This page', label: 'A week later', sub: '↓ in the month grid', run: () => weekStep(1) },
     { group: 'This page', label: 'Newest day', run: () => go(DAYS.at(-1)) },
   );
 
@@ -209,7 +305,7 @@ function start() {
     const liveTraded = isLive(i) && (P.trades || []).some(t => t.trade_date === ymd);
     $('bars-sec').hidden = $('tbl-sec').hidden = liveTraded;
     if (liveTraded) $('lede').insertAdjacentHTML('beforeend', ' The club traded today, so the split by holding appears once the close is saved.');
-    drawNav(i); drawStrip(i); drawVs(i, B, club, spy, gap, liveTraded);
+    drawNav(i); shownMonth = ymd.slice(0, 7); drawMonth(); drawVs(i, B, club, spy, gap, liveTraded);
     if (!liveTraded) { drawBars(i, B); drawTable(B); }
     applyLearn(document);
   }
@@ -218,32 +314,84 @@ function start() {
     const p = DAYS.indexOf(i);
     const btn = (id, label, k, hint) => `<button type="button" class="navb" id="${id}" aria-disabled="${p + k < 0 || p + k >= DAYS.length}" aria-label="${hint}">${label}</button>`;
     $('daynav').innerHTML = `${btn('prev', '← Previous', -1, 'Previous trading day (left arrow)')}
-      <label class="vh" for="pick">Go to a day</label><input type="date" id="pick" value="${V.dates[i]}" min="${V.dates[DAYS[0]]}" max="${V.dates[DAYS.at(-1)]}">
       ${btn('next', 'Next →', 1, 'Next trading day (right arrow)')}
       ${p < DAYS.length - 1 ? '<button type="button" class="navb" id="newest">Newest</button>' : ''}`;
-    $('prev').onclick = () => step(-1);
-    $('next').onclick = () => step(1);
-    if ($('newest')) $('newest').onclick = () => go(DAYS.at(-1));
-    $('pick').onchange = e => { if (isDate(e.target.value)) go(pickFrom(e.target.value)); };
+    // the redraw replaces these buttons: keep the keyboard on the one pressed (Newest goes away, so Next)
+    const keep = (id, f) => { $(id).onclick = () => { f(); ($(id) || $('next'))?.focus({ preventScroll: true }); }; };
+    keep('prev', () => step(-1));
+    keep('next', () => step(1));
+    if ($('newest')) keep('newest', () => go(DAYS.at(-1)));
   }
 
-  function drawStrip(i) {
-    let lastMonth = '';
-    $('strip').innerHTML = DAYS.map(k => {
-      const ymd = V.dates[k], mo = ymd.slice(0, 7), lab = mo !== lastMonth ? fmtD(ymd, { month: 'short' }) : '';
-      lastMonth = mo;
-      const sp = spyDay(k), text = `${wkD(ymd)}${isLive(k) ? ` (${liveWord()})` : ''}: club ${fmtPct(CLUB.get(k))}${Number.isFinite(sp) ? `, S&P 500 ${fmtPct(sp)}` : ''}`;
-      return `<a href="${dayUrl(k)}" data-i="${k}" class="${isLive(k) ? 'live' : ''}" style="--hc:${heat(CLUB.get(k))}"${k === i ? ' aria-current="date"' : ''} aria-label="${esc(text)}" data-tip="${esc(text)}"><span class="m">${lab}</span><span class="c">${Number(ymd.slice(8))}</span></a>`;
-    }).join('');
-    $('strip').querySelectorAll('a').forEach(el => el.addEventListener('click', e => {
+  // ---------- the month card ----------
+  const monthName = (ym, o = { month: 'long', year: 'numeric' }) => fmtD(`${ym}-15`, o);
+  const pct2 = v => (Number.isFinite(v) ? fmtPct(v, 2) : '—');
+  const pc = v => (Number.isFinite(v) ? fmtPct(v, 2).replace('%', '<span class="pc">%</span>') : '—');
+  function cellText(d) {
+    const sp = d.spy, ahead = Number.isFinite(sp) ? (d.club - sp >= 0.00005 ? 'ahead of' : sp - d.club >= 0.00005 ? 'behind' : 'level with') : null;
+    return `${wkD(d.ymd)}${d.live ? ` (${liveWord()})` : ''}: club ${fmtPct(d.club)}${Number.isFinite(sp) ? `, S&P 500 ${fmtPct(sp)}, ${ahead} the S&P 500` : ''}`
+      + `${d.trade ? '; a trade day' : ''}${d.div ? '; a dividend went ex' : ''}${(EVENTS[d.ymd] || []).map(x => `; ${x}`).join('')}`;
+  }
+  function drawMonth() {
+    const ym = shownMonth, M = MODEL.get(ym), k = MONTHS.indexOf(ym), host = $('month');
+    if (!M) { host.innerHTML = ''; return; }
+    const isLast = k === MONTHS.length - 1;
+    const when = ym === FIRST.slice(0, 7) ? `from the Sept 22 statement${isLast ? ' to date' : ''}` : isLast ? (M.live ? `to date, today ${liveWord()}` : 'to date') : 'the whole month';
+    // the month's best and worst days, each a link to it
+    const inM = GRID_DAYS.filter(d => d.ymd.startsWith(ym) && !d.live);
+    const pick = f => inM.reduce((a, d) => (a === null || f(d.club, a.club) ? d : a), null);
+    const best = pick((x, y) => x > y), worst = pick((x, y) => x < y);
+    const dl = (w, d) => `${w} <a href="${dayUrl(d.i)}" data-i="${d.i}" class="dlink">${esc(shortD(d.ymd))}</a> <b class="${dir(d.club)}">${pct2(d.club)}</b>`;
+    const bw = inM.length > 1 ? [dl('Best day', best), dl('worst', worst)] : [];
+    const sum = `Club <b class="${dir(M.club)}">${pct2(M.club)}</b>${Number.isFinite(M.spy) ? ` · S&amp;P 500 <b class="${dir(M.spy)}">${pct2(M.spy)}</b>` : ''}`
+      + ` · ahead on <b>${M.beat} of ${M.compared}</b> day${M.compared === 1 ? '' : 's'}<br>`
+      + `${esc(when)}, ${M.n} trading day${M.n === 1 ? '' : 's'}; price return as on each day`
+      + `${Math.abs(M.total - M.club) >= 0.000005 ? `, <b class="${dir(M.total)}">${pct2(M.total)}</b> with dividends` : ''}`
+      + ` · <a href="${link('performance.html')}">month by month on Performance</a>`
+      + (bw.length ? `<br><span class="bw">${bw.join(' · ')}</span>` : '');
+    const chip = m => { const X1 = MODEL.get(m); return `<button type="button" data-m="${m}" aria-pressed="${m === ym}" aria-label="${esc(`${monthName(m)}: club ${pct2(X1.club)}`)}">${esc(monthName(m, { month: 'short' }))} <b class="${dir(X1.club)}">${pct2(X1.club)}</b></button>`; };
+    const dows = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(d => `<div class="dow" aria-hidden="true">${d}</div>`).join('') + '<div class="dow wkh" aria-hidden="true">Week</div>';
+    const cell = c => {
+      if (c.kind === 'out') return '<div class="c out" aria-hidden="true"></div>';
+      const n = Number(c.ymd.slice(8));
+      if (c.kind === 'day') {
+        const d = c.day, sp = d.spy, mk = `${d.trade ? '<i title="Trade day">T</i>' : ''}${d.div ? '<i title="A dividend went ex">D</i>' : ''}${c.events.length ? '<i title="Earnings">E</i>' : ''}`;
+        const av = Number.isFinite(sp) && Math.abs(d.club - sp) >= 0.00005 ? `<span class="av" aria-hidden="true">${d.club > sp ? '▲' : '▼'}</span>` : '';
+        const text = cellText(d);
+        return `<a class="c day${d.live ? ' live' : ''}" href="${dayUrl(d.i)}" data-i="${d.i}" data-ymd="${d.ymd}" style="--hc:${heat(d.club)}"${d.i === cur ? ' aria-current="date"' : ''} aria-label="${esc(text)}" data-tip="${esc(text)}">`
+          + `<span class="n">${n}${av}</span>${mk ? `<span class="mk" aria-hidden="true">${mk}</span>` : ''}<span><span class="r">${pc(d.club)}</span>`
+          + `<span class="s">S&amp;P ${Number.isFinite(sp) ? fmtPct(sp, 2) : '—'}</span></span></a>`;
+      }
+      const word = { closed: 'Closed', before: 'Before Sept 22', future: '', gap: 'No close saved' }[c.kind];
+      const lab = `${wkD(c.ymd)}: ${c.kind === 'closed' ? 'market closed' : c.kind === 'future' ? 'not yet traded' : c.kind === 'before' ? 'before the club\'s first saved day' : 'no saved close'}${c.events.map(x => `; ${x}`).join('')}`;
+      const mk = c.events.length ? '<span class="mk" aria-hidden="true"><i>E</i></span>' : '';
+      const inner = `<span class="n">${n}</span>${mk}<span class="r">${word}</span>`;
+      return c.events.length ? `<a class="c ${c.kind}" href="${link(`calendar.html?m=${ym}`)}" data-ymd="${c.ymd}" aria-label="${esc(lab)}" data-tip="${esc(lab)}">${inner}</a>`
+        : `<div class="c ${c.kind}" role="img" aria-label="${esc(lab)}">${inner}</div>`;
+    };
+    const week = r => (r.n ? `<div class="c wk" role="img" aria-label="${esc(`That week: club ${pct2(r.club)}${Number.isFinite(r.spy) ? `, S&P 500 ${pct2(r.spy)}` : ''}`)}"><span class="r ${dir(r.club)}">${pc(r.club)}</span>`
+      + `<span class="s">S&amp;P ${pct2(r.spy)}</span></div>` : '<div class="c out" aria-hidden="true"></div>');
+    const prevOk = k > 0, nextOk = k < MONTHS.length - 1;
+    host.innerHTML = `<div class="mtop"><h2 id="m-title">${esc(monthName(ym))}</h2>
+        <div class="mnav"><button type="button" id="m-prev" aria-label="Previous month" aria-disabled="${!prevOk}">‹</button><button type="button" id="m-next" aria-label="Next month" aria-disabled="${!nextOk}">›</button></div></div>
+      <div class="msum">${sum}</div>
+      <div class="mchips" role="group" aria-label="Months">${MONTHS.map(chip).join('')}</div>
+      <nav class="mg" aria-labelledby="m-title">${dows}${M.rows.map(r => r.cells.map(cell).join('') + week(r)).join('')}</nav>
+      <div class="mlegend"><span>Fill: the club's day, <span class="sw" style="--hc-dn:${heat(-maxAbs)};--hc-up:${heat(maxAbs)}"></span> down to up; the figure is printed in each cell</span>
+        <span><span class="av">▲</span> ahead of the S&amp;P 500 that day, <span class="av">▼</span> behind</span>
+        <span><i>T</i>trade day</span><span><i>D</i>a dividend went ex</span><span><i>E</i>earnings (<a href="${link(`calendar.html?m=${ym}`)}">Calendar</a>)</span>
+        <span>Week: the club's days that week, compounded. Figures are the day's % change.</span></div>`;
+    host.querySelectorAll('a.c.day, a.dlink').forEach(el => el.addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      // A strip day is a picker: a tap goes straight to the day. The redraw below replaces this link, so
-      // the page's hover card must not pin itself to it (it would land at the top left): close it and
-      // keep the click from reaching cards.js.
+      // A cell is a picker: a tap goes straight to the day. The redraw replaces this link, so the hover card
+      // must not pin itself to it: close it and keep the click from reaching cards.js.
       e.preventDefault(); e.stopPropagation(); hideCard(); go(Number(el.dataset.i));
+      focusCur();
     }));
-    const on = $('strip').querySelector('[aria-current]');
-    if (on) $('strip').scrollLeft = on.offsetLeft - $('strip').clientWidth / 2 + on.offsetWidth / 2;
+    host.querySelectorAll('.mchips button').forEach(b => { b.onclick = () => { shownMonth = b.dataset.m; drawMonth(); host.querySelector('.mchips [aria-pressed="true"]')?.focus(); }; });
+    const move = (id, j) => { const b = $(id); b.onclick = () => { if (MONTHS[j]) { shownMonth = MONTHS[j]; drawMonth(); $(id)?.focus(); } }; };
+    move('m-prev', k - 1); move('m-next', k + 1);
+    applyLearn(host);
   }
 
   function drawVs(i, B, club, spy, gap, noSplit) {

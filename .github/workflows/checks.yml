@@ -30,7 +30,7 @@ jobs:
         # Every page and TV panel, with the Chrome already on the runner (tools/screens.py; README,
         # "Checks"). A console error or a failed layout check (top bar links cut off, the page
         # scrolling sideways, the line under the bar not starting with the price notice, the Menu
-        # not opening and closing) fails the checks, in "Screenshot result" below; a picture that
+        # not opening and closing, the Days month grid's contrast, overflow or arrow keys) fails the checks, in "Screenshot result" below; a picture that
         # cannot be taken is a warning. --no-sandbox: Ubuntu 24.04 runners block Chrome's
         # sandbox, and the pages are this repository's own.
         id: screens
@@ -68,7 +68,7 @@ jobs:
         # bash on Actions runs with pipefail, so a failing test run stays red through `| tee`.
         shell: bash
         run: |
-          node --test test/core.test.mjs test/worker.test.mjs test/analytics.test.mjs 2>&1 | tee node-tests.log
+          node --test test/core.test.mjs test/worker.test.mjs test/analytics.test.mjs test/monthgrid.test.mjs 2>&1 | tee node-tests.log
           python3 -m unittest discover -s test -p 'test_*.py' 2>&1 | tee python-tests.log
           # Fewer tests than test/expected-test-counts.json fails the job: a deleted test cannot fail.
           python3 tools/check_test_counts.py node-tests.log python-tests.log

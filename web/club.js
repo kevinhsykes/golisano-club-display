@@ -92,7 +92,9 @@ export const sym = s => s.replace('/', '.');
 // events: [{ date: 'YYYY-MM-DD', kind: 'ex'|'pay'|'earn'|'trade', label, title?, href? }]
 import { monthGrid } from './analytics.js';
 import { etParts as _et } from './core.js';
-export function renderMonth(host, ym, events, cal) {
+// returns (optional): { ymd: { ret, href } }, the club's day on past trading days (calendar.html), printed
+// as a small linked figure so the month also reads as a record; the Days page has the full grid.
+export function renderMonth(host, ym, events, cal, returns = null) {
   const [y, m] = ym.split('-').map(Number);
   const today = _et(now()).ymd;
   const by = new Map();
@@ -105,7 +107,9 @@ export function renderMonth(host, ym, events, cal) {
     const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
     const holiday = cal?.weekday_holidays?.includes(d), early = cal?.early_closes?.[d];
     const evs = by.get(d) || [];
-    h += `<div class="d ${d === today ? 'today' : ''} ${wd % 6 === 0 || holiday ? 'closed' : ''}" role="gridcell"><span class="n">${Number(d.slice(8))}</span>
+    const rr = returns?.[d];
+    const ret = rr && Number.isFinite(rr.ret) ? `<a class="dret ${rr.ret >= 0 ? 'up' : 'down'}" href="${esc2(rr.href)}" aria-label="${esc2(`${new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))}: the club ${rr.ret >= 0 ? 'rose' : 'fell'} ${Math.abs(rr.ret * 100).toFixed(2)}%. Open the day`)}">${rr.ret >= 0 ? '+' : '−'}${Math.abs(rr.ret * 100).toFixed(2)}<span class="pc">%</span></a>` : '';
+    h += `<div class="d ${d === today ? 'today' : ''} ${wd % 6 === 0 || holiday ? 'closed' : ''}" role="gridcell"><span class="n">${Number(d.slice(8))}${ret}</span>
       ${evs.map(e => `<a class="ev ${e.kind}" ${e.href ? `href="${esc2(e.href)}"` : 'tabindex="0" role="note"'} title="${esc2(e.title || e.label)}" aria-label="${esc2(e.title || e.label)}">${esc2(e.label)}</a>`).join('')}</div>`;
   }
   host.innerHTML = h + '</div>';
