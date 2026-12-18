@@ -375,7 +375,7 @@ main { position: absolute; left: 72px; right: 72px; top: 170px; height: 776px; }
     <section class="slide s-new" id="s-new" data-title="New positions" data-dur="20"></section>
     <section class="slide s-cal" id="s-cal" data-title="Screen check" data-dur="30"><div><h2>Screen check</h2>
       <p>Coloured frames are drawn <b>1% to 8%</b> in from each edge of this screen. <b>Please photograph the whole TV.</b> The smallest number you can see on all four sides tells us how much this TV cuts off its edges, so nothing on the display gets cut off.</p>
-      <p style="font-size:26px">Shown for a few days only. Educational display, not investment advice.</p></div></section>
+      <p style="font-size:26px">Educational display, not investment advice.</p></div></section>
     <section class="slide s-next" id="s-next" data-title="Next up" data-dur="22"></section>
     <section class="slide s-days" id="s-days" data-title="Our 10 best and worst days" data-dur="24"></section>
     <section class="slide s-heat" id="s-heat" data-title="Today across the portfolio" data-dur="18"></section>
@@ -437,9 +437,8 @@ function fit() {
 addEventListener('resize', fit); fit();
 // ?calibrate=1: frames 1% to 8% in from each edge of the screen (not the stage), labelled. Photograph the
 // TV: the smallest number still fully visible on every side is the ?safe= value that screen needs.
-// A screen check slide also runs in the normal rotation until CAL_UNTIL (ET date), so a TV whose address
-// cannot be changed (the Institute's Yodeck screen) still shows the frames; after that date it is gone.
-const CAL_UNTIL = '2026-12-19';
+// The Screen check slide is never in the normal rotation: it shows only when pinned (?panel=cal) or with
+// ?calibrate=1. Open either address on the screen to check (a laptop on the TV's HDMI, or briefly in Yodeck).
 const calOn = params.get('calibrate') === '1';
 {
   const box = document.createElement('div'); box.className = 'cal'; box.id = 'cal'; box.hidden = !calOn;
@@ -1101,7 +1100,7 @@ function renderNews() {
 // ---------- rotation ----------
 let SLIDES = [], idx = -1, timer = null;
 function setSlides() {
-  const order = ['s-overview', ...(etParts(now()).ymd <= CAL_UNTIL || CONFIG.panel === 'cal' ? ['s-cal'] : []), 's-next', 's-moves', 's-new', ...holdingPages, 's-heat', 's-news', 's-days', 's-chart', 's-trades', 's-score', 's-outlook', 's-months'];
+  const order = ['s-overview', ...(calOn || CONFIG.panel === 'cal' ? ['s-cal'] : []), 's-next', 's-moves', 's-new', ...holdingPages, 's-heat', 's-news', 's-days', 's-chart', 's-trades', 's-score', 's-outlook', 's-months'];
   const cur = SLIDES[idx];
   SLIDES = order.filter(id => $(id) && !$(id).dataset.skip);
   const pin = CONFIG.panel ? SLIDES.indexOf(`s-${CONFIG.panel}`) : -1;

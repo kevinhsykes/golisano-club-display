@@ -43,7 +43,7 @@ panels that have data.
 | Panel | Shows |
 |---|---|
 | `?panel=overview` | Portfolio value, today, return since Sept 22 with dividends, gain, dividends earned, beta, and what $100 became against the S&P 500 |
-| `?panel=cal` | Screen check: coloured frames 1% to 8% in from each edge, to measure from a photo how much a TV crops. It is in the normal rotation until Dec 19, 2026 (`CAL_UNTIL` in `web/tv.html`) for TVs whose address cannot change, then only when pinned |
+| `?panel=cal` | Screen check: coloured frames 1% to 8% in from each edge, to measure from a photo how much a TV crops. It is not in the normal rotation: it shows only at this address or with `?calibrate=1`. To check a screen, open this address on it (a laptop on the TV's HDMI, or briefly in Yodeck); the Institute TV keeps the main address |
 | `?panel=next` | Next up: the soonest earnings date, ex-dividend date or dividend payday of a holding in a big card (earnings first on the same day), then the next 60 days of them, with sources |
 | `?panel=moves` | The latest trade day: one sentence, what was sold and bought, the money flow, average cost before and after, realized results, and a QR code to the memo page |
 | `?panel=new` | Positions bought in the last 14 days, with any adopted stop-loss. With none, the latest new positions, labelled with their age |

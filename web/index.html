@@ -192,13 +192,14 @@ async function renderPerf() {
   }
   // trade markers on the club line, dividend markers on ex-dates
   const markers = [];
+  // only the days in the chosen range (D.t[i0] onward): an earlier one has no place on this chart
   if (marks) for (const m of P.moves || []) {
-    const t = Date.parse(m.last_utc);
-    markers.push({ t: D.t.find(x => x >= t) ?? t, series: 'club', kind: 'trade', label: moveHeadline(m), sub: '' });
+    const t = Date.parse(m.last_utc), i = D.t.findIndex(x => x >= t);
+    if (i >= i0) markers.push({ t: D.t[i], series: 'club', kind: 'trade', label: moveHeadline(m), sub: '' });
   }
   if (divOn) for (const x of P.dividends || []) {
     const i = D.dates.findIndex(y => y >= x.ex_date);
-    if (i > 0) markers.push({ t: D.t[i], series: 'club', kind: 'div', label: `${sym(x.symbol)} dividend`, sub: `$${Number(x.per_share)} a share, ex ${ymdLabel(x.ex_date)}` });
+    if (i > 0 && i >= i0) markers.push({ t: D.t[i], series: 'club', kind: 'div', label: `${sym(x.symbol)} dividend`, sub: `$${Number(x.per_share)} a share, ex ${ymdLabel(x.ex_date)}` });
   }
   const yFmt = usd ? (d ? (v => fmtUsd(v)) : (v => v.toFixed(1))) : (v => `${v > 0 ? '+' : ''}${(v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0)}%`);
   const tipFmt = usd ? yFmt : (v => fmtPct(v, 2));
@@ -229,7 +230,7 @@ async function renderPerf() {
   $('rangesum').innerHTML = `<span>Since ${esc(fromLbl)}: club <b class="${dir(clubR)}">${fmtPct(clubR, 2)}</b>${usd && d ? ` (${fmtSignedUsd(last - baseVal)} in value, trades included)` : ''}</span>
     ${sp !== null ? `<span>S&amp;P 500 <b class="${dir(sp)}">${fmtPct(sp, 2)}</b> · <b class="${dir(clubR - sp)}">${fmtPct(clubR - sp, 2).replace('%', ' pts')}</b> ${clubR >= sp ? 'ahead' : 'behind'}</span>` : ''}
     ${top.length ? `<span>Biggest lift <b>${sym(top[0][0])}</b> ${fmtPct(top[0][1], 2).replace('%', ' pts')} · biggest drag <b>${sym(top.at(-1)[0])}</b> ${fmtPct(top.at(-1)[1], 2).replace('%', ' pts')} · <a href="${link(`performance.html?range=${range}`)}">attribution →</a></span>` : ''}`;
-  $('perf-legend').innerHTML = `<span><i class="lk s-club"></i>Club, ${term('twr', 'time-weighted')}${divOn ? ', dividends included' : ', price only'}</span>${series.slice(1).map(s => `<span><i class="lk dash ${s.cls}"></i>${esc(s.name)}</span>`).join('')}${marks ? '<span><b>○</b> trade day</span>' : ''}${divOn ? '<span><b style="color:var(--gold)">◆</b> ex-dividend</span>' : ''}`;
+  $('perf-legend').innerHTML = `<span><i class="lk s-club"></i>Club, ${term('twr', 'time-weighted')}${divOn ? ', dividends included' : ', price only'}</span>${series.slice(1).map(s => `<span><i class="lk dash ${s.cls}"></i>${esc(s.name)}</span>`).join('')}${markers.some(m => m.kind === 'trade') ? '<span><b>○</b> trade day</span>' : ''}${markers.some(m => m.kind === 'div') ? '<span><b style="color:var(--gold)">◆</b> ex-dividend</span>' : ''}`;
   applyLearn($('perf-legend').parentElement);
 }
 

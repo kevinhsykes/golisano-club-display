@@ -92,6 +92,30 @@ class Overview(BrowserCase):
         check_label("div=0", "price only")
         check_label("div=1&range=1w", "price only")
 
+    def test_trade_and_dividend_markers_stay_inside_the_chosen_range(self):
+        # Dec 17: with 1W, 1M or 3M chosen, markers for trade days and ex-dates before the range were
+        # drawn left of the plot (outside the card, over "Biggest moves"). Only "Since Sept 22" worked.
+        probe = """(() => {
+          const line = document.querySelector('#perf path.sline.s-club').getBoundingClientRect();
+          return [[...document.querySelectorAll('#perf .mk')].map(n => {
+            const b = n.getBoundingClientRect(), x = b.left + b.width / 2;
+            return [n.getAttribute('class'), Math.round(x - line.left), Math.round(line.right - x)];
+          }), document.querySelector('#perf-legend').textContent];
+        })()"""
+        for size in ((1440, 900), (390, 844)):
+            for rng in ("1w", "1m", "3m", "since"):
+                with self.subTest(size=size, range=rng):
+                    r = self.check(f"index.html?range={rng}&div=1&marks=1", size=size, probe=probe)
+                    self.assertClean(r)
+                    marks, legend = r.value
+                    outside = [m for m in marks if m[1] < -1 or m[2] < -1]
+                    self.assertEqual(outside, [], f"markers outside the plot: {outside}")
+                    # the legend names a marker only when the chart draws one
+                    self.assertEqual("trade day" in legend, any(m[0] == "mk trade" for m in marks), legend)
+                    self.assertEqual("ex-dividend" in legend, any(m[0] == "mk div" for m in marks), legend)
+                    if rng == "since":
+                        self.assertGreater(len(marks), 0, "the full range shows trade and dividend markers")
+
     def test_percent_only_payload_lots_and_moves_have_no_nan(self):
         # report 2, finding 10: lots table "NaN% left $NaN −NaN%"; the moves chip "avg $NaN"
         r = self.check(f"index.html?open=AAPL,GOOGL&{PUBLIC_Q}",
