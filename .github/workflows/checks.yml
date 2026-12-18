@@ -30,7 +30,8 @@ jobs:
         # Every page and TV panel, with the Chrome already on the runner (tools/screens.py; README,
         # "Checks"). A console error or a failed layout check (top bar links cut off, the page
         # scrolling sideways, the line under the bar not starting with the price notice, the Menu
-        # not opening and closing) fails the checks, in "Screenshot result" below; a picture that
+        # not opening and closing, the Days month grid's contrast, overflow or arrow keys, a Calendar
+        # day figure without its date) fails the checks, in "Screenshot result" below; a picture that
         # cannot be taken is a warning. --no-sandbox: Ubuntu 24.04 runners block Chrome's
         # sandbox, and the pages are this repository's own.
         id: screens

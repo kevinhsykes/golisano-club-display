@@ -52,13 +52,16 @@
 .mg .pc { display: none; }   /* the % sign: room for it only in a wide grid; the legend says the figures are % */
 .mg .c .r { font-size: var(--fs-caption); }
 .mg a.c { background: var(--hc); cursor: pointer; }
+/* On the coloured fill every line is in the text colour: the muted grey drops below 4.5:1 on the strongest fills. */
+.mg a.c.day .n, .mg a.c.day .s { color: var(--text); }
 .mg a.c:hover { box-shadow: 0 0 0 2px var(--line2); }
 .mg a.c:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .mg a.c[aria-current="date"] { box-shadow: 0 0 0 2.5px var(--text); }
 .mg a.c.live { outline: 1.5px dashed var(--text); outline-offset: -4px; }
+.mg a.c.live:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .mg .c.out { background: transparent; }
 .mg .c.closed { background: repeating-linear-gradient(135deg, var(--surface2) 0 5px, transparent 5px 9px); }
-.mg .c.closed .r, .mg .c.gap .r, .mg .c.before .r { font: 600 var(--fs-tag)/1.15 var(--sans); color: var(--faint); }
+.mg .c.closed .r, .mg .c.gap .r, .mg .c.before .r { font: 600 var(--fs-tag)/1.15 var(--sans); color: var(--faint); white-space: normal; overflow-wrap: anywhere; }
 .mg .c.future, .mg .c.before { background: transparent; border: 1px dashed var(--line2); }
 .mg a.c.future { background: transparent; }
 .mg .wk { background: transparent; border: 1px solid var(--line); justify-content: center; gap: 3px; }
@@ -194,8 +197,8 @@ function start() {
   }
   const CLUB = new Map(DAYS.map(i => [i, clubDay(i)]));
   const maxAbs = Math.max(0.005, ...[...CLUB.values()].map(Math.abs));
-  // The cell fill: the strip's old scale, at most 62% strength so the % printed on it stays readable.
-  const heat = v => divColor(v, maxAbs * 0.8, { pos: 'color-mix(in oklab, var(--up) 62%, var(--surface2))', neg: 'color-mix(in oklab, var(--down) 62%, var(--surface2))' });
+  // The cell fill: the strip's old scale, at most 45% strength so every line printed on it keeps 4.5:1 contrast.
+  const heat = v => divColor(v, maxAbs * 0.8, { pos: 'color-mix(in oklab, var(--up) 45%, var(--surface2))', neg: 'color-mix(in oklab, var(--down) 45%, var(--surface2))' });
 
   // ---------- the month grid (web/monthgrid.js) ----------
   // One entry per saved day: the club's price return (the figure this page leads with), with dividends that
@@ -222,7 +225,9 @@ function start() {
   const pickFrom = ymd => (isDate(ymd) ? dayIndex(DAYS, V.dates, ymd) : DAYS.at(-1));
   let cur = pickFrom(asked());
   function go(i, push = true) {
-    if (i === undefined || i < 0 || i === cur) return;
+    if (i === undefined || i < 0) return;
+    // the chosen day again, from a cell in another month: bring its month back on screen
+    if (i === cur) { if (shownMonth !== V.dates[i].slice(0, 7)) { shownMonth = V.dates[i].slice(0, 7); drawMonth(); } return; }
     cur = i;
     if (push) {
       const p = new URLSearchParams(location.search);
@@ -231,21 +236,29 @@ function start() {
     }
     render();
   }
-  const step = k => { const p = DAYS.indexOf(cur) + k; if (p >= 0 && p < DAYS.length) go(DAYS[p]); };
+  const step = (k, from = cur) => { const p = DAYS.indexOf(from) + k; if (p >= 0 && p < DAYS.length) go(DAYS[p]); };
   addEventListener('popstate', () => { const i = pickFrom(asked()); if (i !== cur) { cur = i; render(); } });
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || palette.isOpen()) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest?.('svg, .ichart')) return;
-    const inGrid = !!e.target.closest?.('#month .mg');
-    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); if (inGrid) focusCur(); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); if (inGrid) focusCur(); }
+    const t = e.target, inGrid = !!t.closest?.('#month .mg'), inMonth = !!t.closest?.('#month');
+    // In the grid the arrows start from the focused cell (a Tab into another month), else from the chosen day.
+    const from = inGrid && t.dataset?.i ? Number(t.dataset.i) : cur;
+    const vert = e.key === 'ArrowUp' || e.key === 'ArrowDown';
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') step(e.key === 'ArrowLeft' ? -1 : 1, from);
     // up and down move a week only from inside the grid, so they still scroll the page everywhere else
-    else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.closest?.('#month .mg')) { e.preventDefault(); weekStep(e.key === 'ArrowUp' ? -1 : 1); focusCur(); }
+    else if (vert && inGrid) weekStep(e.key === 'ArrowUp' ? -1 : 1, from);
+    else return;
+    e.preventDefault();
+    // The redraw replaced the focused control: keep the keyboard on the same button (the day arrows), or
+    // on the chosen cell when it was anywhere in the month card (a cell, a month chip, a best or worst day).
+    if (inGrid || (inMonth && !t.isConnected)) focusCur(); else if (!t.isConnected && t.id) $(t.id)?.focus();
   });
   // After a pick from the grid, keep the keyboard on the chosen cell (the redraw replaced the old one).
   const focusCur = () => $('month')?.querySelector('.mg [aria-current="date"]')?.focus({ preventScroll: true });
   // A week earlier or later: the same weekday, else the nearest saved day before it (a holiday), never past the ends.
-  function weekStep(k) {
-    const t = new Date(`${V.dates[cur]}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 7 * k);
+  function weekStep(k, from = cur) {
+    const t = new Date(`${V.dates[from]}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 7 * k);
     const ymd = t.toISOString().slice(0, 10);
     if (ymd > LAST) return go(DAYS.at(-1));
     go(ymd < FIRST ? DAYS[0] : dayIndex(DAYS, V.dates, ymd));
@@ -369,7 +382,7 @@ function start() {
       // A cell is a picker: a tap goes straight to the day. The redraw replaces this link, so the hover card
       // must not pin itself to it: close it and keep the click from reaching cards.js.
       e.preventDefault(); e.stopPropagation(); hideCard(); go(Number(el.dataset.i));
-      if (el.classList.contains('c')) focusCur();
+      focusCur();
     }));
     host.querySelectorAll('.mchips button').forEach(b => { b.onclick = () => { shownMonth = b.dataset.m; drawMonth(); host.querySelector('.mchips [aria-pressed="true"]')?.focus(); }; });
     const move = (id, j) => { const b = $(id); b.onclick = () => { if (MONTHS[j]) { shownMonth = MONTHS[j]; drawMonth(); $(id)?.focus(); } }; };

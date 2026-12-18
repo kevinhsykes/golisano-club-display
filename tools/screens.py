@@ -20,7 +20,9 @@ It also measures the top bar of every web page (layout_problems): at every size 
 1180 and 1280 wide, the 10 page links are fully visible or folded into the Menu button, nothing is
 cut off, the page never scrolls sideways, and the line under the bar starts with "Saved prices, not
 a live feed" (README, "Display rules"; decision D7), even before the data loads. At 390 wide it
-opens the Menu by keyboard and closes it with Escape (MENU_CHECK).
+opens the Menu by keyboard and closes it with Escape (MENU_CHECK). On day.html, light and dark at 390
+and 1440, it checks the month grid's contrast, cell overflow and arrow keys (DAYGRID_CHECK); on
+calendar.html, that each day's figure names its date and leaves out today's unfinished move (CALRET_CHECK).
 
 It prints a table: file, page, size, and any console errors or layout problems. Build the payload
 first (`python3 build.py`), because the pages read web/data/portfolio.json.
@@ -214,6 +216,75 @@ MENU_CHECK = r"""(async () => {
 })()"""
 
 
+# day.html's month grid (decision D2 spike, PR #134 council): every line printed on a coloured day keeps
+# 4.5:1 contrast, nothing spills out of a cell or hides under the T/D/E marks, and the arrow keys work
+# from the focused cell, keep the keyboard on the grid and leave the page scrolling alone elsewhere.
+DAYGRID_CHECK = r"""(async () => {
+  const tick = () => new Promise(r => setTimeout(r, 80));
+  const grid = () => document.querySelector('#month .mg');
+  if (!grid()) return 'no month grid on day.html';
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  const rgb = c => { g.clearRect(0, 0, 1, 1); g.fillStyle = '#000'; g.fillStyle = c; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data]; };
+  const lum = c => c.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((a, v, k) => a + v * [.2126, .7152, .0722][k], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  const ink = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  const hit = (a, b) => a.width && b.width && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const name = el => (el.getAttribute('aria-label') || '').split(':')[0];
+  const out = [];
+  const measure = () => { for (const el of grid().querySelectorAll('.c:not(.out)')) {
+    const R = el.getBoundingClientRect(), mk = el.querySelector('.mk')?.getBoundingClientRect();
+    for (const sel of ['.n', '.r', '.s', '.av']) {
+      const t = el.querySelector(sel);
+      if (!t || !t.getClientRects().length) continue;
+      const r = ink(t);
+      if (!r.width) continue;   // an empty label (a day still to come)
+      if (r.left < R.left - .5 || r.right > R.right + .5 || r.top < R.top - .5 || r.bottom > R.bottom + .5) out.push(`${name(el)}: ${sel} spills out of its cell`);
+      if (mk && sel !== '.s' && hit(r, mk)) out.push(`${name(el)}: the T/D/E marks cover ${sel}`);
+      if (el.matches('a.c.day')) {
+        const c = ratio(rgb(getComputedStyle(t).color), rgb(getComputedStyle(el).backgroundColor));
+        if (c < 4.5) out.push(`${name(el)}: ${sel} contrast ${c.toFixed(2)}:1, under 4.5:1`);
+      }
+    }
+  } };
+  const report = () => [...new Set(out)].slice(0, 6).join('; ');
+  measure();   // the newest month, then the first (its days before the statement carry the longest label)
+  document.querySelector('#month .mchips button')?.click(); await tick();
+  measure();
+  if (out.length) return report();
+  document.querySelector('#month .mchips button:last-child')?.click(); await tick();
+  const day = () => new URL(location).searchParams.get('d');
+  const press = (el, key) => el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  const before = day();
+  press(document.body, 'ArrowDown'); await tick();
+  if (day() !== before) return 'the down arrow outside the grid changed the day (it should scroll the page)';
+  const prev = document.getElementById('m-prev');
+  if (prev?.getAttribute('aria-disabled') === 'true') return '';
+  prev.click(); await tick();
+  const cell = grid().querySelector('a.c.day:not([aria-current])');
+  if (!cell) return '';
+  const from = cell.href.match(/d=(\d{4}-\d\d-\d\d)/)[1];
+  const t = new Date(`${from}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 7);
+  const week = t.toISOString().slice(0, 10);
+  cell.focus(); press(cell, 'ArrowDown'); await tick();
+  const now = day();
+  if (!(now > from && now <= week)) return `the down arrow on ${from} chose ${now}, not the week after the focused cell`;
+  const f = document.activeElement;
+  if (!f?.matches('.mg a.c.day[aria-current="date"]') || !f.href.includes(`d=${now}`)) return 'after the down arrow the keyboard focus left the chosen cell';
+  return '';
+})()"""
+
+# calendar.html: each past day's figure names its date, and today's unfinished move is left out.
+CALRET_CHECK = r"""(async () => {
+  const links = [...document.querySelectorAll('.cal .dret')];
+  const X = await (await fetch('data/portfolio.json')).json();
+  const D = X.daily || {}, live = D.live ? D.dates?.at(-1)?.slice(0, 10) : null;
+  if (live && links.some(a => a.href.includes(`d=${live}`))) return `the Calendar prints today's unfinished move (${live}) as a day's return`;
+  const bad = links.find(a => !/^(Mon|Tue|Wed|Thu|Fri), [A-Z][a-z]{2} \d{1,2}: /.test(a.getAttribute('aria-label') || ''));
+  if (bad) return `a day's figure on the Calendar does not name its date: "${bad.getAttribute('aria-label')}"`;
+  return '';
+})()"""
+
 def layout_problems(m: dict | None) -> list[str]:
     """Problems in one LAYOUT_MEASURE result (pure; test/test_screens.py covers it)."""
     if not m:
@@ -244,10 +315,15 @@ def check_layout(cdp: CDP, session: str) -> list[str]:
     return layout_problems(r.get("result", {}).get("value"))
 
 
-def check_menu(cdp: CDP, session: str) -> list[str]:
-    r = cdp.send("Runtime.evaluate", {"expression": MENU_CHECK, "returnByValue": True, "awaitPromise": True}, session)
+def check_menu(cdp: CDP, session: str, script: str = MENU_CHECK) -> list[str]:
+    r = cdp.send("Runtime.evaluate", {"expression": script, "returnByValue": True, "awaitPromise": True}, session)
     v = r.get("result", {}).get("value")
+    if v is None:
+        return [f"the check did not answer: {r.get('exceptionDetails', {}).get('text', 'no value')}"]
     return [v] if v else []
+
+
+PAGE_CHECKS = {"menu": MENU_CHECK, "daygrid": DAYGRID_CHECK, "calret": CALRET_CHECK}
 
 
 def layout_plan(pages: dict[str, str], page: str | None = None) -> list[Shot]:
@@ -260,6 +336,10 @@ def layout_plan(pages: dict[str, str], page: str | None = None) -> list[Shot]:
     if "index.html" in names:
         out.append(Shot("", "index.html", "?data=data/missing.json", 1440, 900, "light", False, "no-data"))
         out.append(Shot("", "index.html", "", 390, 844, "light", False, "menu"))
+    if "day.html" in names:
+        out += [Shot("", "day.html", "", w, h, th, False, "daygrid") for w, h in ((390, 844), (1440, 900)) for th in ("light", "dark")]
+    if "calendar.html" in names:
+        out.append(Shot("", "calendar.html", "", 390, 844, "light", False, "calret"))
     return out
 
 
@@ -548,7 +628,8 @@ def take_check(cdp: CDP, base: str, shot: Shot, wait: float) -> Result:
     ctx = session = None
     try:
         ctx, session = open_page(cdp, base, shot, wait)
-        res.layout = check_menu(cdp, session) if shot.panel == "menu" else check_layout(cdp, session)
+        script = PAGE_CHECKS.get(shot.panel)
+        res.layout = check_menu(cdp, session, script) if script else check_layout(cdp, session)
     except (RuntimeError, TimeoutError, OSError, KeyError) as e:
         res.problem = str(e)
     finally:

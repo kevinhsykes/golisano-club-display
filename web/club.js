@@ -108,7 +108,7 @@ export function renderMonth(host, ym, events, cal, returns = null) {
     const holiday = cal?.weekday_holidays?.includes(d), early = cal?.early_closes?.[d];
     const evs = by.get(d) || [];
     const rr = returns?.[d];
-    const ret = rr && Number.isFinite(rr.ret) ? `<a class="dret ${rr.ret >= 0 ? 'up' : 'down'}" href="${esc2(rr.href)}" aria-label="${esc2(`The club ${rr.ret >= 0 ? 'rose' : 'fell'} ${Math.abs(rr.ret * 100).toFixed(2)}% that day: open the day`)}">${rr.ret >= 0 ? '+' : '−'}${Math.abs(rr.ret * 100).toFixed(2)}<span class="pc">%</span></a>` : '';
+    const ret = rr && Number.isFinite(rr.ret) ? `<a class="dret ${rr.ret >= 0 ? 'up' : 'down'}" href="${esc2(rr.href)}" aria-label="${esc2(`${new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))}: the club ${rr.ret >= 0 ? 'rose' : 'fell'} ${Math.abs(rr.ret * 100).toFixed(2)}%. Open the day`)}">${rr.ret >= 0 ? '+' : '−'}${Math.abs(rr.ret * 100).toFixed(2)}<span class="pc">%</span></a>` : '';
     h += `<div class="d ${d === today ? 'today' : ''} ${wd % 6 === 0 || holiday ? 'closed' : ''}" role="gridcell"><span class="n">${Number(d.slice(8))}${ret}</span>
       ${evs.map(e => `<a class="ev ${e.kind}" ${e.href ? `href="${esc2(e.href)}"` : 'tabindex="0" role="note"'} title="${esc2(e.title || e.label)}" aria-label="${esc2(e.title || e.label)}">${esc2(e.label)}</a>`).join('')}</div>`;
   }
