@@ -187,6 +187,18 @@ class History(unittest.TestCase):
         self.write_doc(self.SPY_ONE_DOLLAR + [("2026-12-18", 0)])
         self.assertEqual(risk.load_closes(self.tmp, "X")[-1][0], datetime.date(2026, 12, 16))
 
+    def test_unverifiable_newest_date_drops_every_row_of_that_date(self):
+        # Council round 3 (S1): two rows dated the newest date ($1 and $719) with no fetch time. Sorting put
+        # $1 first, so dropping one row kept the $1 bar as the Dec 17 close. Neither is verifiable: both go.
+        self.write_doc([("2026-12-16", 710.0), ("2026-12-17", 719.0), ("2026-12-17", 1.0)])
+        self.assertEqual(risk.load_closes(self.tmp, "X"), [(datetime.date(2026, 12, 16), 710.0)])
+
+    def test_provisional_newest_date_drops_every_row_of_that_date(self):
+        # The same two rows in a file fetched at 4:05 PM ET (provisional by time): both rows go too.
+        self.write_doc([("2026-12-16", 710.0), ("2026-12-17", 719.0), ("2026-12-17", 1.0)],
+                       retrieved_at_utc="2026-12-17T21:05:00Z")
+        self.assertEqual(risk.load_closes(self.tmp, "X"), [(datetime.date(2026, 12, 16), 710.0)])
+
     def test_naive_time_does_not_raise_and_is_unverifiable(self):
         # No zone: the moment is unknown. It must not raise (an aware/naive compare would) and must not
         # count as a fetch time; an aware as_of_utc is still a usable lower bound.

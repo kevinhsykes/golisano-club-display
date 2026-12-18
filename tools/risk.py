@@ -56,8 +56,12 @@ def settled(day, fetched, calendar=None):
 
 # The one time format both readers accept (web/analytics.js zonedMs mirrors it; both are tested on
 # test/fixtures/zoned-times.json): a date, a time to the minute or second (optional fraction), and a zone
-# (Z, z, +HH, +HHMM or +HH:MM).
-ZONED = re.compile(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d{1,6})?)?(?:[Zz]|[+-]\d\d(?::?\d\d)?)")
+# (Z, z, +HH, +HHMM or +HH:MM). Every field is range-checked here, so neither reader can accept a time
+# the other rejects: month 01-12, day 01-31 (a day the month does not have, such as Feb 30, is rejected by
+# fromisoformat here and by an explicit check in zonedMs), hour 00-23 (no 24:00), minute and second 00-59,
+# and a zone of at most 23:59 with minutes 00-59.
+ZONED = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])[T ](?:[01]\d|2[0-3]):[0-5]\d"
+                   r"(?::[0-5]\d(?:\.\d{1,6})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?)")
 
 
 def _aware(t):
@@ -94,7 +98,8 @@ def load_closes(history_dir, symbol, calendar=None):
 
     A file with no usable fetch time can not show its newest bar settled, whatever the clock says now:
     nothing was re-fetched, so that bar may still be the intraday or pre-auction price it was when the
-    file was written. Its newest bar is therefore never a close. Older bars are kept as they were before
+    file was written. Its newest bar is therefore never a close, and when several rows carry that newest
+    date, none of them is (which one is real can not be told). Older bars are kept as they were before
     this guard: a later bar exists, so their sessions had ended when the file was written (they can not
     be checked against the auction either, but files written by tools/snapshot_history.py always carry
     retrieved_at_utc, so this path is for old or hand-made files). Missing file: None."""
@@ -107,9 +112,11 @@ def load_closes(history_dir, symbol, calendar=None):
     fetched = fetched_at(doc)
     if fetched:
         while pts and not settled(pts[-1][0], fetched, calendar):
-            pts.pop()
+            pts.pop()                                   # pops every row of a provisional date
     elif pts:
-        pts.pop()
+        newest = pts[-1][0]
+        while pts and pts[-1][0] == newest:             # every row dated the newest date, not only one
+            pts.pop()
     return pts
 
 

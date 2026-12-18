@@ -1,5 +1,5 @@
 {
-  "why": "Fetch times (retrieved_at_utc, as_of_utc) that tools/risk.py _aware and web/analytics.js zonedMs must read the same way: utc is the moment, or null when the string names no moment (no zone, or not a time). Both test suites read this file.",
+  "why": "Fetch times (retrieved_at_utc, as_of_utc) that tools/risk.py _aware and web/analytics.js zonedMs must read the same way: utc is the moment, or null when the string names no moment (no zone, not a time, or a field out of range: hour 24, minute or second 60, a zone minute of 60, a day the month does not have). Both test suites read this file.",
   "cases": [
     {"s": "2026-12-17T21:20:00Z", "utc": "2026-12-17T21:20:00Z"},
     {"s": "2026-12-17T21:20:00z", "utc": "2026-12-17T21:20:00Z"},
@@ -16,6 +16,23 @@
     {"s": "20261217T212000Z", "utc": null},
     {"s": "2026-12-17T21:20:00 Z", "utc": null},
     {"s": "2026-12-17T25:20:00Z", "utc": null},
+    {"s": "2026-12-17T24:00Z", "utc": null},
+    {"s": "2026-12-17T24:00:00+00:00", "utc": null},
+    {"s": "2026-12-17T21:60Z", "utc": null},
+    {"s": "2026-12-17T21:20:60Z", "utc": null},
+    {"s": "2026-12-17T21:20-00:60", "utc": null},
+    {"s": "2026-12-17T21:20:00+0060", "utc": null},
+    {"s": "2026-12-17T21:20+24:00", "utc": null},
+    {"s": "2026-12-17T21:20+23:59", "utc": "2026-12-16T21:21:00Z"},
+    {"s": "2026-02-30T21:20:00Z", "utc": null},
+    {"s": "2026-02-29T21:20Z", "utc": null},
+    {"s": "2028-02-29T21:20Z", "utc": "2028-02-29T21:20:00Z"},
+    {"s": "2026-04-31T21:20Z", "utc": null},
+    {"s": "2026-12-31T21:20Z", "utc": "2026-12-31T21:20:00Z"},
+    {"s": "2026-13-01T21:20Z", "utc": null},
+    {"s": "2026-00-10T21:20Z", "utc": null},
+    {"s": "2026-12-00T21:20Z", "utc": null},
+    {"s": "2026-12-32T21:20Z", "utc": null},
     {"s": "not a time", "utc": null},
     {"s": "", "utc": null}
   ]
