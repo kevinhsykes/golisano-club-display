@@ -482,17 +482,18 @@ class HoldingTradesDividends(BrowserCase):
         t = last + timedelta(days=1, hours=-3)   # 1 PM ET the next trading day
         while t.weekday() > 4 or t.strftime("%Y-%m-%d") in closed:
             t += timedelta(days=1)
-        for q in p["quotes"]["items"]:   # the next day's quotes: yesterday's close, then 3% up
+        for q in p["quotes"]["items"]:   # the next day's quotes: the saved close, then 3% up
             q["provider_update_at_utc"] = t.strftime("%Y-%m-%dT%H:%M:%SZ")
-            q["previous_close"], q["price"] = q["price"], str(round(float(q["price"]) * 1.03, 2))
+            # SPY's previous close must be the saved one (analytics.js liveDayOk); an intraday quote can differ
+            prev = p["daily"]["spy"][-1] if q["symbol"] == "SPY" else q["price"]
+            q["previous_close"], q["price"] = str(prev), str(round(float(prev) * 1.03, 2))
         p["live_quotes_url"] = None   # else the page swaps in the saved quotes (live_feed above)
         fx = self.browser.fixture("calendar-live.json", p)
         fx += f"&now={(t + timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M:%SZ')}"   # the clock just after the quotes
         # Days shows the live day as live: the fixture made one, and it says which date it is
-        r = self.check(f"day.html?data={fx}", wait=1.5, probe="""({ live: document.querySelector('.mg a.c.live')?.dataset.ymd,
-          done: [...document.querySelectorAll('#month .mg a.c.day:not(.live)')].map(a => a.dataset.ymd).sort().at(-1) })""")
+        r = self.check(f"day.html?data={fx}", wait=1.5, probe="document.querySelector('.mg a.c.live')?.dataset.ymd || ''")
         self.assertClean(r)
-        live, done = r.value["live"], r.value["done"]
+        live, done = r.value, p["daily"]["dates"][-1]   # done: the newest saved close (maybe the month before)
         self.assertTrue(live, "the fixture made no live day on day.html")
         figs = "[...document.querySelectorAll('#cal .dret')].map(a => [new URL(a.href).searchParams.get('d'), a.getAttribute('aria-label')])"
         r = self.check(f"calendar.html?m={live[:7]}&data={fx}", wait=1.5, probe=figs)
