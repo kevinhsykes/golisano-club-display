@@ -236,9 +236,13 @@ function start() {
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || palette.isOpen()) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest?.('svg, .ichart')) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); weekStep(-1); } else if (e.key === 'ArrowDown') { e.preventDefault(); weekStep(1); }
+    const inGrid = !!e.target.closest?.('#month .mg');
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); if (inGrid) focusCur(); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); if (inGrid) focusCur(); }
+    // up and down move a week only from inside the grid, so they still scroll the page everywhere else
+    else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.closest?.('#month .mg')) { e.preventDefault(); weekStep(e.key === 'ArrowUp' ? -1 : 1); focusCur(); }
   });
+  // After a pick from the grid, keep the keyboard on the chosen cell (the redraw replaced the old one).
+  const focusCur = () => $('month')?.querySelector('.mg [aria-current="date"]')?.focus({ preventScroll: true });
   // A week earlier or later: the same weekday, else the nearest saved day before it (a holiday), never past the ends.
   function weekStep(k) {
     const t = new Date(`${V.dates[cur]}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 7 * k);
@@ -249,8 +253,8 @@ function start() {
   palette.extra.push(
     { group: 'This page', label: 'Previous day', kbd: '←', run: () => step(-1) },
     { group: 'This page', label: 'Next day', kbd: '→', run: () => step(1) },
-    { group: 'This page', label: 'A week earlier', kbd: '↑', run: () => weekStep(-1) },
-    { group: 'This page', label: 'A week later', kbd: '↓', run: () => weekStep(1) },
+    { group: 'This page', label: 'A week earlier', sub: '↑ in the month grid', run: () => weekStep(-1) },
+    { group: 'This page', label: 'A week later', sub: '↓ in the month grid', run: () => weekStep(1) },
     { group: 'This page', label: 'Newest day', run: () => go(DAYS.at(-1)) },
   );
 
@@ -365,6 +369,7 @@ function start() {
       // A cell is a picker: a tap goes straight to the day. The redraw replaces this link, so the hover card
       // must not pin itself to it: close it and keep the click from reaching cards.js.
       e.preventDefault(); e.stopPropagation(); hideCard(); go(Number(el.dataset.i));
+      if (el.classList.contains('c')) focusCur();
     }));
     host.querySelectorAll('.mchips button').forEach(b => { b.onclick = () => { shownMonth = b.dataset.m; drawMonth(); host.querySelector('.mchips [aria-pressed="true"]')?.focus(); }; });
     const move = (id, j) => { const b = $(id); b.onclick = () => { if (MONTHS[j]) { shownMonth = MONTHS[j]; drawMonth(); $(id)?.focus(); } }; };

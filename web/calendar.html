@@ -40,7 +40,7 @@ import { fmtYmd } from './core.js';
 import { esc } from './ui.js';
 import { $, say, topbar, loadPayload, renderStatus, footer, link, state, chips, now } from './site.js';
 import { summary, sym, renderMonth, shiftMonth, calendarEvents } from './club.js';
-import { dayIndices, liveDayOk, withoutLive } from './analytics.js';
+import { dayIndices, withoutLive } from './analytics.js';
 import { etParts, fmtPerShare } from './core.js';
 
 topbar('calendar.html');
@@ -51,10 +51,10 @@ let ym = state.get('m', etParts(now()).ymd.slice(0, 7));   // New York's month, 
 let kinds = state.list('k', ['earn', 'ex', 'pay', 'trade', 'mkt']);
 const cal = calendarEvents(P);
 const holdings = new Set(X.S.rows.map(r => r.symbol));
-// The club's day on every saved trading day, as the Days page shows it (its price return), each a link to it.
+// The club's day on every finished trading day, as the Days page shows it (its price return), each a link to
+// it. Today's unfinished move is left out: the Days page shows it, labelled "so far".
 const RETURNS = (() => {
-  let V = X.daily;
-  if (V?.live && !liveDayOk(V)) V = withoutLive(V);
+  const V = X.daily?.live ? withoutLive(X.daily) : X.daily;
   if (!V) return null;
   return Object.fromEntries(dayIndices(V.dates).map(i => [V.dates[i], { ret: Number(V.ret[i]), href: link(`day.html?d=${V.dates[i]}`) }]));
 })();
