@@ -217,14 +217,17 @@ def exits_block(positions, names, current, scale, public):
                 if not buy:
                     continue
                 bp = dec(buy["price"])
-                into.append({"symbol": row["to_symbol"], "shares": buy["shares"], "price": buy["price"],
+                into.append({"symbol": row["to_symbol"],
+                             "shares": None if public else buy["shares"],
+                             "shares_units": units(buy["shares"], scale) if public else None,
+                             "price": buy["price"],
                              "since_buy": str(((dec(current[buy["symbol"]]["price"]) / bp - 1).quantize(Decimal("0.0001"), ROUND_HALF_UP)))
                              if buy["symbol"] in current else None,
                              "amount": row["amount"] if not public else None,
                              "amount_units": units(row["amount"], scale) if public else None})
         row = {"symbol": sym, "name": names.get(sym, sym), "sale_id": t.get("id"),
                "exit_date": t["trade_date"], "executed_at_utc": t["executed_at_utc"],
-               "shares_sold": t["shares"], "exit_price": t["price"], "estimated": bool(t.get("estimated")),
+               "exit_price": t["price"], "estimated": bool(t.get("estimated")),
                "price_note": t.get("price_note"),
                "price_now": None if price_now is None else str(price_now),
                "quote_time_utc": q["provider_update_at_utc"] if q else None,
@@ -234,11 +237,13 @@ def exits_block(positions, names, current, scale, public):
                "into": into,
                "source": t.get("source")}
         if public:
-            row |= {"proceeds_units": units(-trade_amount(t), scale),
+            row |= {"shares_sold_units": units(t["shares"], scale),
+                    "proceeds_units": units(-trade_amount(t), scale),
                     "cost_removed_units": units(g["cost"], scale) if g else None,
                     "realized_gain_units": units(g["gain"], scale) if g else None}
         else:
-            row |= {"proceeds": money(-trade_amount(t)), "cost_removed": money(g["cost"]) if g else None,
+            row |= {"shares_sold": t["shares"], "proceeds": money(-trade_amount(t)),
+                    "cost_removed": money(g["cost"]) if g else None,
                     "realized_gain": money(g["gain"]) if g else None}
         out.append(row)
     return out
@@ -380,11 +385,14 @@ def moves_block(positions, names, kinds, scale, public, site_url):
             row["cash_delta_units"] = units(d["cash_delta"], scale)
             row["realized_total_units"] = units(d["realized_total"], scale)
             row["cash_after"] = None
-            row["buys"] = [{**{k: v for k, v in b.items() if k not in ("amount", "before", "after", "source", "price_note")},
+            strip = ("amount", "before", "after", "source", "price_note", "shares")
+            row["buys"] = [{**{k: v for k, v in b.items() if k not in strip},
+                            "shares_units": units(b["shares"], scale),
                             "amount_units": units(b["amount"], scale),
                             "before": _units_pos(b["before"], scale), "after": _units_pos(b["after"], scale)}
                            for b in d["buys"]]
-            row["sells"] = [{**{k: v for k, v in s.items() if k not in ("proceeds", "cost_removed", "realized_gain", "realized_pct", "before", "after", "source", "price_note")},
+            row["sells"] = [{**{k: v for k, v in s.items() if k not in strip + ("proceeds", "cost_removed", "realized_gain")},
+                             "shares_units": units(s["shares"], scale),
                              "proceeds_units": units(s["proceeds"], scale),
                              "cost_removed_units": units(s["cost_removed"], scale) if s["cost_removed"] else None,
                              "realized_gain_units": units(s["realized_gain"], scale) if s["realized_gain"] else None,

@@ -564,3 +564,150 @@ export function compareChart(seriesIn, { width, height, pad = 18, left = 62, rig
   svg.setAttribute('aria-label', series.map(s => `${s.name} ${fmtPct(s.points[s.points.length - 1].y, 1)}`).join(', ') + ' ' + ariaNote);
   return svg;
 }
+
+// ---------- lots, dividends, exits, projections ----------
+
+// One holding's open lots, newest last, each with its own gain at the current price.
+// A statement lot has no purchase date; `date_known` is false and the page says so.
+export function positionLots(payload, symbol, price) {
+  const rows = payload.lots?.[symbol] || [];
+  const dollars = payload.amounts === 'shown';
+  const total = rows.reduce((a, l) => a + Number(dollars ? l.shares : l.units), 0);
+  return rows.map(l => {
+    const size = Number(dollars ? l.shares : l.units);
+    const cost = Number(dollars ? l.cost : l.cost_units);
+    const avg = dollars ? cost / size : Number(l.price);
+    const value = dollars ? size * price : size * price;
+    return { ...l, size, cost, avg, value, share: total > 0 ? size / total : 0,
+      gainPct: avg > 0 ? price / avg - 1 : null, gainValue: dollars ? value - cost : null,
+      dateLabel: l.date_known ? fmtShortDate(Date.parse(l.acquired_at_utc)) : 'Date not on record' };
+  });
+}
+
+// Dividends since the statement, newest first, with the holding's current value for context.
+export function dividendRows(payload) {
+  const d = payload.dividends;
+  if (!d) return null;
+  const dollars = payload.amounts === 'shown';
+  return {
+    ...d,
+    rows: [...d.rows].sort((a, b) => b.ex_date.localeCompare(a.ex_date) || a.symbol.localeCompare(b.symbol)),
+    total: Number(dollars ? d.total : d.total_units),
+    dollars,
+  };
+}
+
+// Total return: gain on what we hold plus gain locked in by sales plus dividends received.
+// The percent is over the net money put in, the same base totalGain uses, so a reallocation
+// does not change it.
+export function totalReturn(payload, summary) {
+  const tg = totalGain(payload, summary);
+  const d = payload.dividends;
+  const dollars = payload.amounts === 'shown';
+  const dividends = d ? Number(dollars ? d.total : d.total_units) : 0;
+  const gain = tg.gain + dividends;
+  return { gain, pct: gain / (summary.cost - tg.realized), dividends, priceGain: tg.gain, realized: tg.realized };
+}
+
+// Sold-out positions with what the stock did after the sale and what the money went into.
+export function exitRows(payload) {
+  const dollars = payload.amounts === 'shown';
+  return (payload.exits || []).map(e => ({
+    ...e,
+    proceedsValue: Number(dollars ? e.proceeds : e.proceeds_units),
+    realizedValue: Number(dollars ? e.realized_gain : e.realized_gain_units),
+    sinceExit: e.since_exit === null ? null : Number(e.since_exit),
+    into: (e.into || []).map(i => ({ ...i, amountValue: Number(dollars ? i.amount : i.amount_units), sinceBuy: i.since_buy === null ? null : Number(i.since_buy) })),
+  }));
+}
+
+// The recorded projection: per holding and for the portfolio, plus how the actual result compares.
+export function projections(payload) {
+  const p = payload.projections;
+  if (!p) return null;
+  const num = v => (v === null || v === undefined ? null : Number(v));
+  return {
+    ...p,
+    latest: {
+      ...p.latest,
+      holdings: p.latest.holdings.map(h => ({ ...h, weight: num(h.weight), implied: num(h.implied_return), capm: num(h.capm_expected), beta: num(h.beta), price: num(h.price), target: num(h.target_mean), low: num(h.target_low), median: num(h.target_median), high: num(h.target_high) })),
+      portfolio: Object.fromEntries(Object.entries(p.latest.portfolio).map(([k, v]) => [k, num(v)])),
+      inputs: { ...p.latest.inputs, riskFree: num(p.latest.inputs.risk_free_rate.value), mrp: num(p.latest.inputs.market_risk_premium.value) },
+    },
+    tracking: p.tracking.map(t => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, typeof v === 'string' && /^-?\d*\.?\d+$/.test(v) ? num(v) : v]))),
+  };
+}
+
+// A trade day for the memo page and the TV announcement slide.
+export function movesDay(payload, date) {
+  const days = payload.moves?.days || [];
+  return date ? days.find(d => d.trade_date === date) || null : days[0] || null;
+}
+
+// ---------- price chart with trade markers ----------
+
+// Daily closes for one symbol with the club's own trades drawn on top: a triangle where the
+// club bought, a triangle where it sold, and a dashed line at the average cost of what it
+// still holds. `closes` is web/data/history/<SYMBOL>.json (one point per session).
+export function tradeChart({ closes, trades = [], avgCost = null, width = 640, height = 260, pad = 14, format = fmtPrice, label = 'close' }) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('role', 'img');
+  const add = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    svg.append(n);
+    return n;
+  };
+  const pts = (closes || []).filter(p => Number.isFinite(p.close) && p.close > 0)
+    .map(p => ({ t: Date.parse(`${p.date}T20:00:00Z`), y: p.close, date: p.date }));
+  if (pts.length < 2) return svg;
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+  const marks = trades.filter(t => Number.isFinite(t.t) && t.t >= t0 && t.t <= t1 && Number.isFinite(t.price));
+  const ys = pts.map(p => p.y).concat(marks.map(m => m.price), avgCost ? [avgCost] : []);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  const span = hi - lo || hi * 0.02;
+  lo -= span * 0.12; hi += span * 0.12;
+  const left = 58, right = 12, top = pad, bottom = 26;
+  const x = t => left + ((t - t0) / (t1 - t0 || 1)) * (width - left - right);
+  const y = v => top + (1 - (v - lo) / (hi - lo)) * (height - top - bottom);
+  for (let i = 0; i <= 3; i++) {
+    const v = lo + ((hi - lo) * i) / 3;
+    add('line', { x1: left, x2: width - right, y1: y(v), y2: y(v), class: 'grid' });
+    add('text', { x: left - 8, y: y(v) + 4, class: 'axis', 'text-anchor': 'end' }, `$${format(v)}`);
+  }
+  if (avgCost && avgCost > 0) {
+    add('line', { x1: left, x2: width - right, y1: y(avgCost), y2: y(avgCost), class: 'costline' });
+    add('text', { x: width - right, y: y(avgCost) - 5, class: 'costlabel', 'text-anchor': 'end' }, `average cost $${format(avgCost)}`);
+  }
+  add('polyline', { points: pts.map(p => `${x(p.t)},${y(p.y)}`).join(' '), class: 'line' });
+  const dates = pts.map(p => x(p.t)), texts = pts.map(p => fmtShortDate(p.t));
+  const keep = pickDateLabels(dates, texts, 6.2, 10);
+  pts.forEach((p, i) => { if (keep.has(i)) add('text', { x: x(p.t), y: height - 8, class: 'axis', 'text-anchor': i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle' }, texts[i]); });
+  for (const m of marks) {
+    const up = m.type === 'buy';
+    const cx = x(m.t), cy = y(m.price);
+    add('path', { d: up ? `M${cx} ${cy - 7}L${cx + 6} ${cy + 5}L${cx - 6} ${cy + 5}Z` : `M${cx} ${cy + 7}L${cx + 6} ${cy - 5}L${cx - 6} ${cy - 5}Z`, class: `mark ${m.type}` });
+    add('title', {}, `${up ? 'Bought' : 'Sold'} ${m.shares} at $${format(m.price)} on ${fmtShortDate(m.t)}`);
+  }
+  svg.setAttribute('aria-label', `${label} over ${pts.length} sessions with ${marks.length} trade marker${marks.length === 1 ? '' : 's'}`);
+  return svg;
+}
+
+// The club's trades for one symbol as chart markers: [{t, price, type, shares}].
+export function tradeMarkers(payload, symbol) {
+  return (payload.trades || []).filter(t => t.symbol === symbol).map(t => ({
+    t: Date.parse(t.executed_at_utc), price: Number(t.price), type: t.type, shares: t.shares || t.shares_units,
+  }));
+}
+
+// A name a screen can show without truncating: company names carry share-class suffixes the
+// club does not say aloud. Mirrors tools/moves.py short_name().
+export const shortName = (symbol, name) => {
+  if (symbol === 'SPY') return 'S&P 500 fund';
+  let out = name || symbol;
+  for (const s of [' Class A', ' Class B', ' Class C', ' Class H']) if (out.endsWith(s)) { out = out.slice(0, -s.length); break; }
+  return out;
+};
