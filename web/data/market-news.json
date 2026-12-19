@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-18T22:28:16Z",
+ "checked_at_utc": "2026-12-19T00:14:04Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,6 +46,15 @@
  ],
  "items": [
   {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "Stock Market Today, Dec. 18: Broadcom Stock Shrugs Off Elon Musk's SpaceX Denial and Micron's Earnings Sell-Off",
+   "link": "https://www.fool.com/coverage/stock-market-today/2026/12/18/stock-market-today-dec-18-broadcom-stock-shrugs-off-elon-musk-s-spacex-denial-and-micron-s-earnings-sell-off/?.tsrc=rss",
+   "published_utc": "2026-12-18T22:23:29Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
    "topic": "yields",
    "label": "Treasury yields",
    "title": "Update: US Equity Indexes Jump as Big-Tech Software Helps Outweigh Higher Treasury Yields, Stronger Dollar",
@@ -55,22 +64,13 @@
    "feed": "yahoo-gspc"
   },
   {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "Jim Cramer: AI Suppliers From Chips to Gas Turbines “More Than Quadrupled Their Earnings.” The Selloff Ignores That",
-   "link": "https://www.tikr.com/blog/jim-cramer-ai-suppliers-from-chips-to-gas-turbines-more-than-quadrupled-their-earnings-the-selloff-ignores-that?ref=yahoofinance&tlnk=yf-261218-grv6qw49&.tsrc=rss",
-   "published_utc": "2026-12-18T21:36:46Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
-   "topic": "yields",
-   "label": "Treasury yields",
+   "topic": "dollar",
+   "label": "U.S. dollar",
    "title": "US Equity Indexes Rise This Week as Santa Rally in Big Tech Defies Higher Treasury Yields, Dollar's 21-Month High",
    "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-week-211621976.html?.tsrc=rss",
    "published_utc": "2026-12-18T21:16:21Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
+   "feed": "yahoo-dollar"
   },
   {
    "topic": "energy",
@@ -114,15 +114,6 @@
    "title": "Where is the U.S. Dollar Index Heading in 2027?",
    "link": "https://www.barchart.com/story/news/9350351/where-is-the-u-s-dollar-index-heading-in-2027?.tsrc=rss",
    "published_utc": "2026-12-18T15:00:04Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Rises Early Friday Ahead of Current Account, Michigan Sentiment",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-rises-early-friday-124031023.html?.tsrc=rss",
-   "published_utc": "2026-12-18T12:40:31Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
