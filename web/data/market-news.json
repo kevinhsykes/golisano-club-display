@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-19T00:14:04Z",
+ "checked_at_utc": "2026-12-21T21:49:02Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,58 +46,103 @@
  ],
  "items": [
   {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "Stock Market Today, Dec. 18: Broadcom Stock Shrugs Off Elon Musk's SpaceX Denial and Micron's Earnings Sell-Off",
-   "link": "https://www.fool.com/coverage/stock-market-today/2026/12/18/stock-market-today-dec-18-broadcom-stock-shrugs-off-elon-musk-s-spacex-denial-and-micron-s-earnings-sell-off/?.tsrc=rss",
-   "published_utc": "2026-12-18T22:23:29Z",
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "Australian Stock Market Today: ASX Futures Edge Up On Hawkish Fed Rate Expectations",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-211008547.html?.tsrc=rss",
+   "published_utc": "2026-12-21T21:10:08Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Anthropic, Inflation And Santa: 3 Things To Watch",
+   "link": "https://www.trefis.com/stock/ant/articles/636985/3-things-to-watch-this-week-anthropic-s-155-inflation-s-0-3-and-santa-s-3-year-miss/2026-12-21?.tsrc=rss",
+   "published_utc": "2026-12-21T20:30:04Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Loonie kicks off the week on a positive note amid dip in the U.S. dollar",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/loonie-kicks-off-week-positive-201547588.html?.tsrc=rss",
+   "published_utc": "2026-12-21T20:15:47Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Saudi Arabia Pumps More Crude Than in January but Exports Less",
+   "link": "https://finance.yahoo.com/energy/articles/saudi-arabia-pumps-more-crude-193000141.html?.tsrc=rss",
+   "published_utc": "2026-12-21T19:30:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "US Dollar Weakens Against Canada's Loonie as Bond Yields, Oil Prices Edge Higher",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-weakens-against-canada-185534073.html?.tsrc=rss",
+   "published_utc": "2026-12-21T18:55:34Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "Stocks Surge Into Year End as Volatility Gauges Tumble and Chipmakers Lead",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/stocks-surge-end-volatility-gauges-171600035.html?.tsrc=rss",
+   "published_utc": "2026-12-21T17:16:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Circular Financing, Oil and Warren Buffett: Here Are Investopedia’s 2026 Terms of the Year",
+   "link": "https://www.investopedia.com/circular-financing-oil-and-warren-buffett-here-are-investopedia-s-2026-terms-of-the-year-12394073?.tsrc=rss",
+   "published_utc": "2026-12-21T17:09:53Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Dollar Slips on Stock Strength",
+   "link": "https://www.barchart.com/story/news/9380925/dollar-slips-on-stock-strength?.tsrc=rss",
+   "published_utc": "2026-12-21T15:34:47Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "VGK's 9.5% Fall Was Mostly The Dollar",
+   "link": "https://www.trefis.com/stock/vgk/articles/636996/vgk-lost-94-900-per-1-million-aug-25-to-dec-11-68-300-was-the-dollar/2026-12-21?.tsrc=rss",
+   "published_utc": "2026-12-21T15:00:06Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Australian Stock Market Today: ASX Futures Gain On Wall Street Rally And Inflation Focus",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-210801093.html?.tsrc=rss",
+   "published_utc": "2026-12-20T21:08:01Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
   },
   {
    "topic": "yields",
    "label": "Treasury yields",
-   "title": "Update: US Equity Indexes Jump as Big-Tech Software Helps Outweigh Higher Treasury Yields, Stronger Dollar",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-jump-big-213652832.html?.tsrc=rss",
-   "published_utc": "2026-12-18T21:36:52Z",
+   "title": "Get Ready for Kevin Warsh to Decide the 10-Year Bond’s Fate in 2027 — and How You Can Succeed No Matter What",
+   "link": "https://www.barchart.com/story/news/9371523/get-ready-for-kevin-warsh-to-decide-the-10-year-bonds-fate-in-2027-and-how-you-can-succeed-no-matter-what?.tsrc=rss",
+   "published_utc": "2026-12-20T15:00:03Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Equity Indexes Rise This Week as Santa Rally in Big Tech Defies Higher Treasury Yields, Dollar's 21-Month High",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-week-211621976.html?.tsrc=rss",
-   "published_utc": "2026-12-18T21:16:21Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "U.S. Oil Drilling Continues to Increase",
-   "link": "https://finance.yahoo.com/energy/articles/u-oil-drilling-continues-increase-190000289.html?.tsrc=rss",
-   "published_utc": "2026-12-18T19:00:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Oil Market Seen Returning to Supply Surplus in 2027 After 2026 Shock",
-   "link": "https://finance.yahoo.com/energy/articles/oil-market-seen-returning-supply-173342990.html?.tsrc=rss",
-   "published_utc": "2026-12-18T17:33:42Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Dollar Firms on Hawkish Fed President Williams",
-   "link": "https://www.barchart.com/story/news/9350947/dollar-firms-on-hawkish-fed-president-williams?.tsrc=rss",
-   "published_utc": "2026-12-18T15:32:51Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
+   "feed": "yahoo-tnx"
   },
   {
    "topic": "volatility",
@@ -105,24 +150,6 @@
    "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors at the Opening Bell",
    "link": "https://247wallst.com/investing/2026/12/18/vix-today-what-wall-streets-fear-gauge-is-telling-investors-at-the-opening-bell-2/?.tsrc=rss",
    "published_utc": "2026-12-18T15:11:28Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-vix"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Where is the U.S. Dollar Index Heading in 2027?",
-   "link": "https://www.barchart.com/story/news/9350351/where-is-the-u-s-dollar-index-heading-in-2027?.tsrc=rss",
-   "published_utc": "2026-12-18T15:00:04Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "Volatility and stagflation ahead for markets, Nvidia pares back all gains from Huang's return",
-   "link": "https://finance.yahoo.com/video/volatility-and-stagflation-ahead-for-markets-nvidia-pares-back-all-gains-from-huangs-return-183915938.html?.tsrc=rss",
-   "published_utc": "2026-12-16T18:39:15Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
   }
