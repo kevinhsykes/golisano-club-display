@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-21T21:48:44Z",
+ "checked_at_utc": "2026-12-21T21:58:27Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -24,6 +24,13 @@
  "symbols_failed": [],
  "symbols_empty": [],
  "items": [
+  {
+   "symbol": "AAPL",
+   "title": "From $1,000 to More Than $12,000 in a Decade: Apple’s Run Continues, With Shares Up More Than 20% in 2026",
+   "link": "https://247wallst.com/investing/2026/12/21/from-1000-to-more-than-12000-in-a-decade-apples-run-continues-with-shares-up-more-than-20-in-2026/?.tsrc=rss",
+   "published_utc": "2026-12-21T21:51:48Z",
+   "teaser": "Apple rewarded patient shareholders handsomely, but the same stock now trades at a premium with memory costs squeezing margins and a new CEO betting on foldables and Siri AI. Can the next decade possibly keep pace?"
+  },
   {
    "symbol": "BRK/B",
    "title": "Why Berkshire is betting on Delta’s premium-airline model",

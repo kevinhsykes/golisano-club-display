@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-21T21:49:02Z",
+ "checked_at_utc": "2026-12-21T21:58:46Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -55,6 +55,15 @@
    "feed": "yahoo-tnx"
   },
   {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Big Oil Resists Spending Spree Despite Record 2026 Windfall",
+   "link": "https://finance.yahoo.com/energy/articles/big-oil-resists-spending-spree-210000527.html?.tsrc=rss",
+   "published_utc": "2026-12-21T21:00:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
    "topic": "inflation",
    "label": "Inflation",
    "title": "Anthropic, Inflation And Santa: 3 Things To Watch",
@@ -98,15 +107,6 @@
    "published_utc": "2026-12-21T17:16:00Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Circular Financing, Oil and Warren Buffett: Here Are Investopedia’s 2026 Terms of the Year",
-   "link": "https://www.investopedia.com/circular-financing-oil-and-warren-buffett-here-are-investopedia-s-2026-terms-of-the-year-12394073?.tsrc=rss",
-   "published_utc": "2026-12-21T17:09:53Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
   },
   {
    "topic": "dollar",
