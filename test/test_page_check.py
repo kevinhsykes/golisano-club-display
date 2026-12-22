@@ -140,11 +140,44 @@ class Overview(BrowserCase):
         r = self.check("index.html", probe="""(() => {
           const foot = [...document.querySelectorAll('#foot td')].map(td => td.textContent.trim());
           const since = [...document.querySelectorAll('#kpis > div')].find(d => /Since Sept 22/.test(d.textContent)).querySelector('.v').textContent;
-          return { sum: foot[8], since };
+          return { sum: foot.at(-1), since };
         })()""")
         self.assertClean(r)
         num = lambda s: float(s.replace("−", "-").replace("+", "").replace("%", ""))  # noqa: E731
         self.assertAlmostEqual(num(r.value["sum"]), num(r.value["since"]), delta=0.06)
+
+    def test_one_row_of_figures_that_does_not_repeat_the_day(self):
+        # the value card and the row under it: each figure once, in every data mode
+        for q in ("", "?amounts=hide", f"?{PUBLIC_Q}"):
+            with self.subTest(query=q):
+                r = self.check(f"index.html{q}", probe="""(() => {
+                  const strips = [...document.querySelectorAll('main *')].filter(b => [...b.children].filter(c => c.querySelector(':scope > .lab') && c.querySelector(':scope > .v')).length > 2);
+                  return { strips: strips.map(s => s.id), pill: document.querySelector('#hero .pill').textContent.trim(), row: document.getElementById('kpis').textContent,
+                    day: document.querySelector('#hero .daychip a')?.getAttribute('href') || '' }; })()""")
+                self.assertClean(r)
+                self.assertEqual(r.value["strips"], ["kpis"])
+                self.assertNotIn(r.value["pill"].split(" ")[1], r.value["row"], "the day's move is repeated")
+
+    def test_the_holdings_table_has_eight_columns_and_the_open_row_has_the_rest(self):
+        r = self.check("index.html?open=GOOGL", probe="""({ head: [...document.querySelectorAll('#head th')].filter(t => t.offsetWidth).length,
+          cells: [...new Set([...document.querySelectorAll('#rows tr.row, #foot tr')].map(t => t.cells.length))],
+          open: document.querySelector('#rows tr.lots').innerText, sorts: [...document.querySelectorAll('#hsort option')].map(o => o.textContent) })""")
+        self.assertClean(r)
+        self.assertEqual(r.value["head"], 8)
+        self.assertEqual(r.value["cells"], [8], "a row or the total has another number of cells than the header")
+        for word in ("Average cost", "Beta", "Analyst target"):
+            self.assertIn(word, r.value["open"])
+        for word in ("Avg cost", "Beta", "Analysts"):   # the phone list still sorts by them
+            self.assertIn(word, r.value["sorts"])
+
+    def test_an_open_holding_on_a_phone_needs_no_sideways_scrolling(self):
+        symbols = [h["symbol"] for h in full_payload()["holdings"]]
+        r = self.check(f"index.html?open={','.join(symbols)}", size=(390, 844), probe="""({ page: document.documentElement.scrollWidth,
+          rows: [...document.querySelectorAll('#hlist details[open]')].map(x => { const t = x.querySelector('.lots-grid > div'); return [x.dataset.s, t.scrollWidth - t.clientWidth]; }) })""")
+        self.assertClean(r)
+        self.assertEqual(len(r.value["rows"]), len(symbols))
+        self.assertEqual([x for x in r.value["rows"] if x[1] > 0], [], "wider than the phone")
+        self.assertLessEqual(r.value["page"], 390)
 
     def test_escape_closes_the_search_from_a_result_and_shortcuts_wait(self):
         # report 2, finding 8: Escape only worked in the input; "t" changed the theme behind the dialog
