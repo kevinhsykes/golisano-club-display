@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-22T02:37:35Z",
+ "checked_at_utc": "2026-12-22T20:00:18Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,49 +46,67 @@
  ],
  "items": [
   {
-   "topic": "recession",
-   "label": "Recession & credit",
-   "title": "History Says This Simple Investing Strategy Is the Best Way to Survive a Bear Market or Recession",
-   "link": "https://www.fool.com/investing/2026/12/21/history-says-this-simple-investing-strategy-best-way-survive-bear-market-recession/?.tsrc=rss",
-   "published_utc": "2026-12-22T02:20:02Z",
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "US Dollar Weakens Against Canada's Loonie as Oil Prices Jump",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-weakens-against-canada-185940260.html?.tsrc=rss",
+   "published_utc": "2026-12-22T18:59:40Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "Update: Equities Fall Intraday as Nvidia, Other Chip Makers Drive Tech Sell-Off",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/equities-fall-intraday-nvidia-other-184247992.html?.tsrc=rss",
+   "published_utc": "2026-12-22T18:42:47Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-gspc"
   },
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "Oil holds gains as Middle East shipping attacks fuel supply concerns",
-   "link": "https://finance.yahoo.com/energy/articles/oil-holds-gains-middle-east-020611161.html?.tsrc=rss",
-   "published_utc": "2026-12-22T02:06:11Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Gold prices hold losses as rising oil prices fuel inflation, Fed rate hike concern",
-   "link": "https://finance.yahoo.com/markets/commodities/articles/gold-prices-hold-losses-rising-013158506.html?.tsrc=rss",
-   "published_utc": "2026-12-22T01:31:58Z",
+   "title": "Goldman Sachs Sees Oil Prices Defying Wall Street",
+   "link": "https://finance.yahoo.com/energy/articles/goldman-sachs-sees-oil-prices-163303775.html?.tsrc=rss",
+   "published_utc": "2026-12-22T16:33:03Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "Saudi Arabia Overtakes Russia as China’s Top Oil Supplier in November",
-   "link": "https://finance.yahoo.com/energy/articles/saudi-arabia-overtakes-russia-china-230000283.html?.tsrc=rss",
-   "published_utc": "2026-12-21T23:00:00Z",
+   "title": "Canadian dollar steadies after three-day rally as oil, U.S. rate outlook weigh",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/canadian-dollar-steadies-three-day-163209494.html?.tsrc=rss",
+   "published_utc": "2026-12-22T16:32:09Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
-   "topic": "yields",
-   "label": "Treasury yields",
-   "title": "Update: US Equity Indexes Advance as Communication Services Offsets Declines in Chipmakers While Treasury Yields Rise",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-advance-communication-220701803.html?.tsrc=rss",
-   "published_utc": "2026-12-21T22:07:01Z",
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Falls Early Tuesday Ahead of Philadelphia Fed Nonmanufacturing, Redbook",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-falls-early-tuesday-123324272.html?.tsrc=rss",
+   "published_utc": "2026-12-22T12:33:24Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Oobit expands bank deposits with US dollar and Mexican peso support",
+   "link": "https://thepaypers.com/crypto-web3-and-cbdc/news/oobit-expands-bank-deposits-with-us-dollar-and-mexican-peso-support?.tsrc=rss",
+   "published_utc": "2026-12-22T07:41:53Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Price Forecast: DXY Holds 106.11, EUR/USD Guards 1.0663, GBP/USD Tests 1.2748",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-price-forecast-dxy-064624942.html?.tsrc=rss",
+   "published_utc": "2026-12-22T06:46:24Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
   },
   {
    "topic": "fed",
@@ -100,33 +118,6 @@
    "feed": "yahoo-tnx"
   },
   {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Big Oil Resists Spending Spree Despite Record 2026 Windfall",
-   "link": "https://finance.yahoo.com/energy/articles/big-oil-resists-spending-spree-210000527.html?.tsrc=rss",
-   "published_utc": "2026-12-21T21:00:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Loonie kicks off the week on a positive note amid dip in the U.S. dollar",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/loonie-kicks-off-week-positive-201547588.html?.tsrc=rss",
-   "published_utc": "2026-12-21T20:15:47Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Weakens Against Canada's Loonie as Bond Yields, Oil Prices Edge Higher",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-weakens-against-canada-185534073.html?.tsrc=rss",
-   "published_utc": "2026-12-21T18:55:34Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
    "topic": "volatility",
    "label": "Volatility",
    "title": "Stocks Surge Into Year End as Volatility Gauges Tumble and Chipmakers Lead",
@@ -134,15 +125,6 @@
    "published_utc": "2026-12-21T17:16:00Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Dollar Slips on Stock Strength",
-   "link": "https://www.barchart.com/story/news/9380925/dollar-slips-on-stock-strength?.tsrc=rss",
-   "published_utc": "2026-12-21T15:34:47Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
   },
   {
    "topic": "inflation",
@@ -161,15 +143,6 @@
    "published_utc": "2026-12-20T15:00:03Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-tnx"
-  },
-  {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors at the Opening Bell",
-   "link": "https://247wallst.com/investing/2026/12/18/vix-today-what-wall-streets-fear-gauge-is-telling-investors-at-the-opening-bell-2/?.tsrc=rss",
-   "published_utc": "2026-12-18T15:11:28Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-vix"
   }
  ]
 }
