@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-21T21:58:46Z",
+ "checked_at_utc": "2026-12-22T02:37:35Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,6 +46,51 @@
  ],
  "items": [
   {
+   "topic": "recession",
+   "label": "Recession & credit",
+   "title": "History Says This Simple Investing Strategy Is the Best Way to Survive a Bear Market or Recession",
+   "link": "https://www.fool.com/investing/2026/12/21/history-says-this-simple-investing-strategy-best-way-survive-bear-market-recession/?.tsrc=rss",
+   "published_utc": "2026-12-22T02:20:02Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Oil holds gains as Middle East shipping attacks fuel supply concerns",
+   "link": "https://finance.yahoo.com/energy/articles/oil-holds-gains-middle-east-020611161.html?.tsrc=rss",
+   "published_utc": "2026-12-22T02:06:11Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Gold prices hold losses as rising oil prices fuel inflation, Fed rate hike concern",
+   "link": "https://finance.yahoo.com/markets/commodities/articles/gold-prices-hold-losses-rising-013158506.html?.tsrc=rss",
+   "published_utc": "2026-12-22T01:31:58Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Saudi Arabia Overtakes Russia as China’s Top Oil Supplier in November",
+   "link": "https://finance.yahoo.com/energy/articles/saudi-arabia-overtakes-russia-china-230000283.html?.tsrc=rss",
+   "published_utc": "2026-12-21T23:00:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "yields",
+   "label": "Treasury yields",
+   "title": "Update: US Equity Indexes Advance as Communication Services Offsets Declines in Chipmakers While Treasury Yields Rise",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-advance-communication-220701803.html?.tsrc=rss",
+   "published_utc": "2026-12-21T22:07:01Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
    "topic": "fed",
    "label": "Fed & rates",
    "title": "Australian Stock Market Today: ASX Futures Edge Up On Hawkish Fed Rate Expectations",
@@ -64,15 +109,6 @@
    "feed": "yahoo-oil"
   },
   {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Anthropic, Inflation And Santa: 3 Things To Watch",
-   "link": "https://www.trefis.com/stock/ant/articles/636985/3-things-to-watch-this-week-anthropic-s-155-inflation-s-0-3-and-santa-s-3-year-miss/2026-12-21?.tsrc=rss",
-   "published_utc": "2026-12-21T20:30:04Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
    "topic": "dollar",
    "label": "U.S. dollar",
    "title": "Loonie kicks off the week on a positive note amid dip in the U.S. dollar",
@@ -82,22 +118,13 @@
    "feed": "yahoo-dollar"
   },
   {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Saudi Arabia Pumps More Crude Than in January but Exports Less",
-   "link": "https://finance.yahoo.com/energy/articles/saudi-arabia-pumps-more-crude-193000141.html?.tsrc=rss",
-   "published_utc": "2026-12-21T19:30:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
+   "topic": "dollar",
+   "label": "U.S. dollar",
    "title": "US Dollar Weakens Against Canada's Loonie as Bond Yields, Oil Prices Edge Higher",
    "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-weakens-against-canada-185534073.html?.tsrc=rss",
    "published_utc": "2026-12-21T18:55:34Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
+   "feed": "yahoo-dollar"
   },
   {
    "topic": "volatility",
@@ -114,15 +141,6 @@
    "title": "Dollar Slips on Stock Strength",
    "link": "https://www.barchart.com/story/news/9380925/dollar-slips-on-stock-strength?.tsrc=rss",
    "published_utc": "2026-12-21T15:34:47Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "VGK's 9.5% Fall Was Mostly The Dollar",
-   "link": "https://www.trefis.com/stock/vgk/articles/636996/vgk-lost-94-900-per-1-million-aug-25-to-dec-11-68-300-was-the-dollar/2026-12-21?.tsrc=rss",
-   "published_utc": "2026-12-21T15:00:06Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
