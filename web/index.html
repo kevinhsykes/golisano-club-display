@@ -23,6 +23,7 @@
 .split i { display: block; height: 100%; } .split .h { background: var(--s-club); } .split .c { background: var(--cash); }
 .splitlab { display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--muted); margin-top: 6px; gap: 10px; }
 .splitlab b { color: var(--text); font-weight: 650; }
+.since { font-size: var(--fs-lead); color: var(--muted); margin-top: 8px; }
 .perf { padding: 18px 20px 14px; min-width: 0; }
 .perf .controls { margin: 12px 0 6px; }
 .rangesum { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-small); margin-top: 8px; }
@@ -33,7 +34,7 @@
 @media (max-width: 1100px) { .lots-grid { grid-template-columns: minmax(0, 1fr); } }
 .lots-grid > div:first-child { min-width: 0; overflow-x: auto; }
 /* phones: the purchases table fits the row, no sideways scrolling */
-@media (max-width: 560px) { .lots-in table { width: 100%; font-size: var(--fs-caption); } .lots-in th, .lots-in td { padding-right: 6px; } .lots-in th { letter-spacing: 0; } .lots-in th:last-child, .lots-in td:last-child { padding-right: 0; } }
+@media (max-width: 560px) { .lots-in table { width: 100%; font-size: var(--fs-caption); } .lots-in th, .lots-in td { padding-right: 8px; } .lots-in th { letter-spacing: 0; } .lots-in th:last-child, .lots-in td:last-child { padding-right: 0; } }
 .hold-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; }
 .ctl-pair { display: flex; align-items: center; gap: 10px; }
 .newsgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 28px; }
@@ -121,19 +122,23 @@ function render() {
 }
 
 function renderHero() {
-  const { S, d, cash } = X;
+  const { S, d, cash, club, spy } = X;
   const live = renderStatus(P).fr.level === 'live', when = live ? 'Today' : fmtShortDate(X.tNow);
   const total = S.total + (cash ?? 0);
   const wholeDay = X.daily ? ` · <a href="${dayHref(X.tNow)}">the whole day</a>` : '';
+  // the return since the start against the benchmark: here only, not again under the chart or in the row of figures
+  const against = spy === null ? '' : `S&amp;P 500 <b class="${dir(spy)}">${fmtPct(spy, 1)}</b> · <b class="nobr ${dir(club - spy)}">${fmtPct(club - spy, 1).replace('%', ' pts')}</b>`;
   $('hero').innerHTML = d ? `
     <div class="lab">Total value</div><div class="big">${fmtUsd(total)}</div>
     <div class="daychip ${dir(S.dayChange)}" style="margin-top:10px"><span class="pill ${dir(S.dayChange)}">${arrow(S.dayChange)} ${fmtSignedUsd(S.dayChange)} · ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b>${wholeDay}</span></div>
+    <div class="since">${term('twr', 'Since Sept 22')} <b class="${dir(club)}">${fmtPct(club, 1)}</b>${against ? ` · ${against}` : ''}</div>
     ${cash === null ? '<div class="sub">Holdings only; cash not reported</div>' : `<div class="split" aria-hidden="true"><i class="h" style="width:${100 * S.total / total}%"></i><i class="c" style="width:${100 * cash / total}%"></i></div>
     <div class="splitlab"><span><b>${fmtUsd(S.total)}</b> holdings · ${fmtWeight(S.total / total)}</span><span><b>${fmtUsd(cash)}</b> cash, reported ${fmtShortDate(Date.parse(P.cash.as_of_utc))}</span></div>`}
     ${movers()}${dayRank()}`
     : `<div class="lab">${term('twr', 'Return since Sept 22')}</div><div class="big ${dir(X.club)}">${fmtPct(X.club, 1)}</div>
     <div class="sub">Dollar amounts are hidden on this page; values are an ${term('index', 'index')} (Sept 22 = 100)</div>
-    <div class="daychip ${dir(S.dayPct)}"><span class="pill ${dir(S.dayPct)}">${arrow(S.dayPct)} ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b>${wholeDay}</span></div>`;
+    <div class="daychip ${dir(S.dayPct)}"><span class="pill ${dir(S.dayPct)}">${arrow(S.dayPct)} ${fmtPct(S.dayPct)}</span><span>${when} · S&amp;P 500 <b class="${dir(S.spyDayPct)}">${fmtPct(S.spyDayPct)}</b>${wholeDay}</span></div>
+    ${against ? `<div class="since">Since Sept 22: ${against}</div>` : ''}`;
 }
 function movers() {
   const rs = [...X.S.rows].sort((a, c) => c.stockDayPct - a.stockDayPct);
@@ -215,28 +220,28 @@ async function renderPerf() {
   for (const [s, v] of Object.entries(contrib.dividends)) contrib.bySymbol[s] = (contrib.bySymbol[s] || 0) + v;
   const top = Object.entries(contrib.bySymbol).sort((a, b) => b[1] - a[1]);
   const fromLbl = i0 === 0 ? 'Sept 22' : ymdLabel(D.dates[i0]);
-  $('rangesum').innerHTML = `<span>Since ${esc(fromLbl)}: club <b class="${dir(clubR)}">${fmtPct(clubR, 2)}</b>${usd && d ? ` (${fmtSignedUsd(last - baseVal)} in value, trades included)` : ''}</span>
-    ${sp !== null ? `<span>S&amp;P 500 <b class="${dir(sp)}">${fmtPct(sp, 2)}</b> · <b class="${dir(clubR - sp)}">${fmtPct(clubR - sp, 2).replace('%', ' pts')}</b> ${clubR >= sp ? 'ahead' : 'behind'}</span>` : ''}
+  const told = i0 === 0 && !usd;   // the value card says it for the whole period
+  $('rangesum').innerHTML = `${told ? '' : `<span>Since ${esc(fromLbl)}: club <b class="${dir(clubR)}">${fmtPct(clubR, 2)}</b>${usd && d ? ` (${fmtSignedUsd(last - baseVal)} in value, trades included)` : ''}</span>`}
+    ${sp !== null && !told ? `<span>S&amp;P 500 <b class="${dir(sp)}">${fmtPct(sp, 2)}</b> · <b class="${dir(clubR - sp)}">${fmtPct(clubR - sp, 2).replace('%', ' pts')}</b> ${clubR >= sp ? 'ahead' : 'behind'}</span>` : ''}
     ${top.length ? `<span>Biggest lift <b>${sym(top[0][0])}</b> ${fmtPct(top[0][1], 2).replace('%', ' pts')} · biggest drag <b>${sym(top.at(-1)[0])}</b> ${fmtPct(top.at(-1)[1], 2).replace('%', ' pts')} · <a href="${link(`performance.html?range=${range}`)}">attribution →</a></span>` : ''}`;
   $('perf-legend').innerHTML = `<span><i class="lk s-club"></i>Club, ${term('twr', 'time-weighted')}${divOn ? ', dividends included' : ', price only'}</span>${series.slice(1).map(s => `<span><i class="lk dash ${s.cls}"></i>${esc(s.name)}</span>`).join('')}${markers.some(m => m.kind === 'trade') ? '<span><b>○</b> trade day</span>' : ''}${markers.some(m => m.kind === 'div') ? '<span><b style="color:var(--gold)">◆</b> ex-dividend</span>' : ''}`;
   applyLearn($('perf-legend').parentElement);
 }
 
 // ---------- the one row of figures ----------
-// The value and the day's move are in the card above, so this row does not repeat them.
+// The value, the day's move and the return are in the card above, so this row does not repeat them.
 function renderKpis() {
-  const { S, d, tg, dv, club, spy, beta } = X;
+  const { S, d, tg, dv, beta } = X;
   const dd = X.daily ? drawdown(X.daily.levelTotal) : null;
-  const top5 = concentration(S.rows.map(r => r.weight)).topN, spyW = S.rows.find(r => r.symbol === 'SPY')?.weight ?? 0;
+  const conc = concentration(S.rows.map(r => r.weight)), spyW = S.rows.find(r => r.symbol === 'SPY')?.weight ?? 0;
   const k = (l, v, cls, s) => `<div><div class="lab">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s}</div></div>`;
   $('kpis').innerHTML = [
-    k(term('twr', 'Since Sept 22'), fmtPct(club, 1), dir(club), spy === null ? 'dividends included' : `S&amp;P 500 ${fmtPct(spy, 1)} · <span class="${dir(club - spy)}">${fmtPct(club - spy, 1).replace('%', ' pts')}</span>`),
     dd ? k(term('drawdown', 'Below peak'), dd.current < 0 ? fmtPct(dd.current, 1) : 'At a high', dd.current < 0 ? 'down' : '', `worst since Sept 22: ${fmtPct(dd.max, 1)}`) : '',
-    d ? k('Gain, all in', fmtSignedUsd(tg.gain + dv.total), dir(tg.gain + dv.total), `<span class="nobr">${fmtSignedUsd(S.gain)}</span> ${term('unrealized', 'unrealized')} · <span class="nobr">${fmtSignedUsd(tg.realized)}</span> ${term('realized', 'realized')} · ${fmtUsd(dv.total)} dividends`)
+    d ? k('Gain, all in', fmtSignedUsd(tg.gain + dv.total), dir(tg.gain + dv.total), `<span class="nobr">${fmtSignedUsd(S.gain)}</span> ${term('unrealized', 'unrealized')} · <span class="nobr">${fmtSignedUsd(tg.realized)}</span> ${term('realized', 'realized')} · <span class="nobr">${fmtUsd(dv.total)} dividends</span>`)
       : k('Gain vs cost', fmtPct(tg.pct, 1), dir(tg.pct), 'unrealized and realized, before dividends'),
     k(term('beta', 'Beta'), beta === null ? '—' : beta.toFixed(2), '', `S&amp;P 500 ±1% has meant about ±${beta ? beta.toFixed(1) : '—'}% for us · <a href="${link('risk.html')}">risk</a>`),
     k(term('dividend', 'Dividends'), d ? fmtUsd(dv.total, true) : String(dv.count), '', `${dv.count} payments since Sept 22${d ? ` · ${fmtUsd(dv.paid, true)} paid per public records` : ''} · <a href="${link('dividends.html')}">dividends</a>`),
-    k('Top 5 holdings', fmtWeight(top5), '', `of holdings value; SPY is ${fmtWeight(spyW)} · <a href="${link('allocation.html')}">allocation</a>`),
+    k('Top 5 holdings', fmtWeight(conc.topN), '', `SPY ${fmtWeight(spyW)}, stock picks ${fmtWeight(1 - spyW)} · ${term('hhi', `about ${conc.effective.toFixed(1)} effective`)} · <a href="${link('allocation.html')}">allocation</a>`),
   ].join('');
 }
 
@@ -269,7 +274,7 @@ function lotsTable(h, d, facts = '') {
     <td class="${since === null ? 'muted' : dir(since)}">${fmtPct(since, 1)}</td></tr>`; }).join('');
   const divs = (P.dividends || []).filter(x => x.symbol === h.symbol);
   const nx = nextEx(P, h.symbol);
-  return `<div class="lots-in"><div class="lots-grid"><div><table><thead><tr><th>${term('lot', 'Lot')} bought</th><th>${d ? 'Shares' : 'Held'}</th><th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>${rows}
+  return `<div class="lots-in"><div class="lots-grid"><div><table><thead><tr><th>${term('lot', 'Lot bought')}</th><th>${d ? 'Shares' : 'Held'}</th><th>Price paid</th>${d ? '<th>Cost</th>' : ''}<th>Since</th></tr></thead><tbody>${rows}
     <tr class="sum"><td>${term('avgcost', 'Average cost')}</td>${d ? `<td>${Number(h.shares)}</td>` : '<td></td>'}<td>$${fmtPrice(Number(h.avg_cost))}</td>${d ? `<td>${fmtUsd(h.cost, true)}</td>` : ''}<td class="${dir(h.costPct)}">${fmtPct(h.costPct, 1)}</td></tr></tbody></table>
     ${facts}<div class="ldiv">${divs.length ? `Dividends: ${divs.map(x => `${fmtPerShare(x.per_share)}/share${d ? ` = ${fmtUsd(Number(x.amount), true)}` : ''}, ${esc(x.status_text || ymdLabel(x.ex_date))}`).join(' · ')}.` : 'No dividends since Sept 22.'}
       ${nx ? ` Next ${term('exdate', 'ex-dividend date')}: <b>${esc(ymdLabel(nx.date))}</b>${nx.amount ? ` (${esc(fmtPerShare(nx.amount))} a share)` : ''}.` : ''}

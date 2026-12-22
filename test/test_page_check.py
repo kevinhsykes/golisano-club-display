@@ -139,24 +139,30 @@ class Overview(BrowserCase):
         # "Since Sept 22" figure, which includes dividends
         r = self.check("index.html", probe="""(() => {
           const foot = [...document.querySelectorAll('#foot td')].map(td => td.textContent.trim());
-          const since = [...document.querySelectorAll('#kpis > div')].find(d => /Since Sept 22/.test(d.textContent)).querySelector('.v').textContent;
+          const since = document.querySelector('#hero .since b').textContent;
           return { sum: foot.at(-1), since };
         })()""")
         self.assertClean(r)
         num = lambda s: float(s.replace("−", "-").replace("+", "").replace("%", ""))  # noqa: E731
         self.assertAlmostEqual(num(r.value["sum"]), num(r.value["since"]), delta=0.06)
 
-    def test_one_row_of_figures_that_does_not_repeat_the_day(self):
+    def test_one_row_of_figures_that_repeats_neither_the_day_nor_the_return(self):
         # the value card and the row under it: each figure once, in every data mode
         for q in ("", "?amounts=hide", f"?{PUBLIC_Q}"):
             with self.subTest(query=q):
                 r = self.check(f"index.html{q}", probe="""(() => {
                   const strips = [...document.querySelectorAll('main *')].filter(b => [...b.children].filter(c => c.querySelector(':scope > .lab') && c.querySelector(':scope > .v')).length > 2);
-                  return { strips: strips.map(s => s.id), pill: document.querySelector('#hero .pill').textContent.trim(), row: document.getElementById('kpis').textContent,
+                  return { strips: strips.map(s => s.id), pill: document.querySelector('#hero .pill').textContent.trim(), row: document.getElementById('kpis').textContent, chart: document.getElementById('rangesum').textContent, since: document.querySelector('#hero .since').textContent,
                     day: document.querySelector('#hero .daychip a')?.getAttribute('href') || '' }; })()""")
                 self.assertClean(r)
                 self.assertEqual(r.value["strips"], ["kpis"])
                 self.assertNotIn(r.value["pill"].split(" ")[1], r.value["row"], "the day's move is repeated")
+                self.assertIn("S&P 500", r.value["since"])
+                self.assertNotIn("Since Sept 22:", r.value["chart"], "the return is said twice")
+                for kept in ("stock picks", "effective"):
+                    self.assertIn(kept, r.value["row"])
+        r = self.check("index.html?range=1m", probe="document.getElementById('rangesum').textContent")
+        self.assertRegex(r.value, r"(?s)Since .+: club .+S&P 500", "another range still has its own sentence")
 
     def test_the_holdings_table_has_eight_columns_and_the_open_row_has_the_rest(self):
         r = self.check("index.html?open=GOOGL", probe="""({ head: [...document.querySelectorAll('#head th')].filter(t => t.offsetWidth).length,
