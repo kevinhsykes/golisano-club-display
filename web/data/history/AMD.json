@@ -3,12 +3,12 @@
  "name": "Advanced Micro Devices, Inc.",
  "exchange": "NasdaqGS",
  "currency": "USD",
- "as_of_utc": "2026-12-21T21:00:00Z",
- "price": 504.94,
+ "as_of_utc": "2026-12-22T14:32:11Z",
+ "price": 469.545,
  "previous_close": 213.43,
- "day_high": 514.3,
- "day_low": 494.18,
- "volume": 19817846,
+ "day_high": 479.75,
+ "day_low": 468.55,
+ "volume": 2017564,
  "week52_high": 658.52,
  "week52_low": 188.22,
  "closes": [
@@ -1015,8 +1015,12 @@
   {
    "date": "2026-12-21",
    "close": 504.94
+  },
+  {
+   "date": "2026-12-22",
+   "close": 469.545
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-22T02:37:04Z"
+ "retrieved_at_utc": "2026-12-22T14:32:11Z"
 }
