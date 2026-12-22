@@ -220,7 +220,7 @@ async function renderPerf() {
   for (const [s, v] of Object.entries(contrib.dividends)) contrib.bySymbol[s] = (contrib.bySymbol[s] || 0) + v;
   const top = Object.entries(contrib.bySymbol).sort((a, b) => b[1] - a[1]);
   const fromLbl = i0 === 0 ? 'Sept 22' : ymdLabel(D.dates[i0]);
-  const told = i0 === 0 && !usd;   // the value card says it for the whole period
+  const told = i0 === 0 && !usd && divOn;   // the value card says it: whole period, dividends included
   $('rangesum').innerHTML = `${told ? '' : `<span>Since ${esc(fromLbl)}: club <b class="${dir(clubR)}">${fmtPct(clubR, 2)}</b>${usd && d ? ` (${fmtSignedUsd(last - baseVal)} in value, trades included)` : ''}</span>`}
     ${sp !== null && !told ? `<span>S&amp;P 500 <b class="${dir(sp)}">${fmtPct(sp, 2)}</b> · <b class="${dir(clubR - sp)}">${fmtPct(clubR - sp, 2).replace('%', ' pts')}</b> ${clubR >= sp ? 'ahead' : 'behind'}</span>` : ''}
     ${top.length ? `<span>Biggest lift <b>${sym(top[0][0])}</b> ${fmtPct(top[0][1], 2).replace('%', ' pts')} · biggest drag <b>${sym(top.at(-1)[0])}</b> ${fmtPct(top.at(-1)[1], 2).replace('%', ' pts')} · <a href="${link(`performance.html?range=${range}`)}">attribution →</a></span>` : ''}`;

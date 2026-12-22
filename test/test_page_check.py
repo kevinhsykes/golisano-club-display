@@ -161,8 +161,9 @@ class Overview(BrowserCase):
                 self.assertNotIn("Since Sept 22:", r.value["chart"], "the return is said twice")
                 for kept in ("stock picks", "effective"):
                     self.assertIn(kept, r.value["row"])
-        r = self.check("index.html?range=1m", probe="document.getElementById('rangesum').textContent")
-        self.assertRegex(r.value, r"(?s)Since .+: club .+S&P 500", "another range still has its own sentence")
+        for q in ("range=1m", "div=0"):   # another range, or prices only: other figures than the card's, so the chart says them
+            r = self.check(f"index.html?{q}", probe="document.getElementById('rangesum').textContent")
+            self.assertRegex(r.value, r"(?s)Since .+: club .+S&P 500", q)
 
     def test_the_holdings_table_has_eight_columns_and_the_open_row_has_the_rest(self):
         r = self.check("index.html?open=GOOGL", probe="""({ head: [...document.querySelectorAll('#head th')].filter(t => t.offsetWidth).length,
