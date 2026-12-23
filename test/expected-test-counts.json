@@ -1,6 +1,6 @@
 {
   "how": "The fewest tests each run may report; tools/check_test_counts.py fails the checks job below these. Add tests freely. To lower a number on purpose, change it in the same pull request that removes the tests and say why in the pull request description.",
-  "node": 149,
+  "node": 150,
   "python": 393,
-  "why_last_change": "Node +1 over 148 (analytics.test.mjs: liveDayOk on SPY's ex-dividend day, when Yahoo's previous close is the close less the dividend)."
+  "why_last_change": "Node +1 over 149 (core.test.mjs: a price with half a cent counts in full, as in the saved history)."
 }
