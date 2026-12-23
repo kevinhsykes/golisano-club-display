@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-23T19:41:15Z",
+ "checked_at_utc": "2026-12-23T19:50:45Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -24,6 +24,13 @@
  "symbols_failed": [],
  "symbols_empty": [],
  "items": [
+  {
+   "symbol": "META",
+   "title": "Morgan Stanley ties Meta stock’s 2027 test to an AT&T bond gap",
+   "link": "https://www.thestreet.com/investing/stocks/morgan-stanley-meta-stock-2027-test-att-bond-gap?.tsrc=rss",
+   "published_utc": "2026-12-23T19:33:00Z",
+   "teaser": "An unusual credit gap highlights one massive test."
+  },
   {
    "symbol": "NVDA",
    "title": "Nvidia CEO sends clear message to stock investors on comeback",
