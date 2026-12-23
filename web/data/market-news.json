@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-23T01:12:25Z",
+ "checked_at_utc": "2026-12-23T19:41:34Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,83 +46,65 @@
  ],
  "items": [
   {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Devon Energy (DVN) Is Doubling Its Buybacks. Can Oil Prices Cooperate?",
-   "link": "https://finance.yahoo.com/energy/articles/devon-energy-dvn-doubling-buybacks-005011469.html?.tsrc=rss",
-   "published_utc": "2026-12-23T00:50:11Z",
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Update: US Equity Indexes Rise as Markets Weigh Cooling November Inflation Against China AI Trade Tensions",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-markets-184442178.html?.tsrc=rss",
+   "published_utc": "2026-12-23T18:44:42Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
    "topic": "inflation",
    "label": "Inflation",
-   "title": "Smurfit Westrock (SW) Is Fighting Unprecedented Cost Inflation. Can Price Hikes Save Margins?",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/smurfit-westrock-sw-fighting-unprecedented-004817140.html?.tsrc=rss",
-   "published_utc": "2026-12-23T00:48:17Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "S&P 500, Nasdaq Drop On Chip Export Jitters, While Futures Gain Ahead Of PCE Data — NVDA, SPCX, BAC, INFQ, COHR In Focus",
-   "link": "https://stocktwits.com/news-articles/markets/equity/s-and-p-500-nasdaq-drop-on-chip-export-jitters-while-futures-gain-ahead-of-pce-data-nvda-spcx-bac-infq-cohr-in-focus/cNdKPEBRaIi?.tsrc=rss",
-   "published_utc": "2026-12-23T00:30:20Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Australian Stock Market Today: ASX Futures Edge Up On Oil Spike And Inflation Focus",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-211250770.html?.tsrc=rss",
-   "published_utc": "2026-12-22T21:12:50Z",
+   "title": "Update: US Equity Indexes Rise Despite AI Trade Volatility as November Inflation Cools",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-despite-172933532.html?.tsrc=rss",
+   "published_utc": "2026-12-23T17:29:33Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "OPEC Loses Its Grip on Oil Markets After Iran War",
-   "link": "https://finance.yahoo.com/energy/articles/opec-loses-grip-oil-markets-210000030.html?.tsrc=rss",
-   "published_utc": "2026-12-22T21:00:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Goldman Sachs sends strong signal to the oil market ahead of 2027",
-   "link": "https://www.thestreet.com/investing/goldman-sachs-sends-strong-signal-to-the-oil-market-ahead-of-2027?.tsrc=rss",
-   "published_utc": "2026-12-22T20:47:00Z",
+   "title": "European Equities Gain as Oil Prices Fall; Shell, Chevron, China Firms Sign Gas Deal With Kazakhstan",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/european-equities-gain-oil-prices-171842034.html?.tsrc=rss",
+   "published_utc": "2026-12-23T17:18:42Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
    "topic": "dollar",
    "label": "U.S. dollar",
-   "title": "Canadian dollar steadies after three-day rally as oil, U.S. rate outlook weigh",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/canadian-dollar-steadies-three-day-163209494.html?.tsrc=rss",
-   "published_utc": "2026-12-22T16:32:09Z",
+   "title": "How Citi sees the U.S. dollar trading next",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/citi-sees-u-dollar-trading-153618143.html?.tsrc=rss",
+   "published_utc": "2026-12-23T15:36:18Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors Today",
+   "link": "https://247wallst.com/investing/2026/12/23/vix-today-what-wall-streets-fear-gauge-is-telling-investors-today/?.tsrc=rss",
+   "published_utc": "2026-12-23T15:07:42Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Rises Early Wednesday Ahead of Busy Release Schedule",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-rises-early-wednesday-121436815.html?.tsrc=rss",
+   "published_utc": "2026-12-23T12:14:36Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
   {
    "topic": "dollar",
    "label": "U.S. dollar",
-   "title": "Dollar Gives Up Early Gains as US Consumer Confidence Tumbles",
-   "link": "https://www.barchart.com/story/news/9396916/dollar-gives-up-early-gains-as-us-consumer-confidence-tumbles?.tsrc=rss",
-   "published_utc": "2026-12-22T15:33:54Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Falls Early Tuesday Ahead of Philadelphia Fed Nonmanufacturing, Redbook",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-falls-early-tuesday-123324272.html?.tsrc=rss",
-   "published_utc": "2026-12-22T12:33:24Z",
+   "title": "Sterling today: Pound slips as dollar firms before U.S. inflation data",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/sterling-today-pound-slips-dollar-103116379.html?.tsrc=rss",
+   "published_utc": "2026-12-23T10:31:16Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
@@ -143,6 +125,15 @@
    "published_utc": "2026-12-21T17:16:00Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Australian Stock Market Today: ASX Futures Gain On Wall Street Rally And Inflation Focus",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-210801093.html?.tsrc=rss",
+   "published_utc": "2026-12-20T21:08:01Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
   },
   {
    "topic": "yields",
