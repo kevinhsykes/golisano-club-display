@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-23T00:34:34Z",
+ "checked_at_utc": "2026-12-23T01:12:25Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,6 +46,33 @@
  ],
  "items": [
   {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Devon Energy (DVN) Is Doubling Its Buybacks. Can Oil Prices Cooperate?",
+   "link": "https://finance.yahoo.com/energy/articles/devon-energy-dvn-doubling-buybacks-005011469.html?.tsrc=rss",
+   "published_utc": "2026-12-23T00:50:11Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Smurfit Westrock (SW) Is Fighting Unprecedented Cost Inflation. Can Price Hikes Save Margins?",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/smurfit-westrock-sw-fighting-unprecedented-004817140.html?.tsrc=rss",
+   "published_utc": "2026-12-23T00:48:17Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "S&P 500, Nasdaq Drop On Chip Export Jitters, While Futures Gain Ahead Of PCE Data — NVDA, SPCX, BAC, INFQ, COHR In Focus",
+   "link": "https://stocktwits.com/news-articles/markets/equity/s-and-p-500-nasdaq-drop-on-chip-export-jitters-while-futures-gain-ahead-of-pce-data-nvda-spcx-bac-infq-cohr-in-focus/cNdKPEBRaIi?.tsrc=rss",
+   "published_utc": "2026-12-23T00:30:20Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
    "topic": "inflation",
    "label": "Inflation",
    "title": "Australian Stock Market Today: ASX Futures Edge Up On Oil Spike And Inflation Focus",
@@ -69,15 +96,6 @@
    "title": "Goldman Sachs sends strong signal to the oil market ahead of 2027",
    "link": "https://www.thestreet.com/investing/goldman-sachs-sends-strong-signal-to-the-oil-market-ahead-of-2027?.tsrc=rss",
    "published_utc": "2026-12-22T20:47:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "US Dollar Weakens Against Canada's Loonie as Oil Prices Jump",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-weakens-against-canada-185940260.html?.tsrc=rss",
-   "published_utc": "2026-12-22T18:59:40Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
@@ -125,15 +143,6 @@
    "published_utc": "2026-12-21T17:16:00Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Australian Stock Market Today: ASX Futures Gain On Wall Street Rally And Inflation Focus",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-210801093.html?.tsrc=rss",
-   "published_utc": "2026-12-20T21:08:01Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-tnx"
   },
   {
    "topic": "yields",
