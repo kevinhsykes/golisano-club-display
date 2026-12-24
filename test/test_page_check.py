@@ -139,12 +139,52 @@ class Overview(BrowserCase):
         # "Since Sept 22" figure, which includes dividends
         r = self.check("index.html", probe="""(() => {
           const foot = [...document.querySelectorAll('#foot td')].map(td => td.textContent.trim());
-          const since = [...document.querySelectorAll('#kpis > div')].find(d => /Since Sept 22/.test(d.textContent)).querySelector('.v').textContent;
-          return { sum: foot[8], since };
+          const since = document.querySelector('#hero .since b').textContent;
+          return { sum: foot.at(-1), since };
         })()""")
         self.assertClean(r)
         num = lambda s: float(s.replace("−", "-").replace("+", "").replace("%", ""))  # noqa: E731
         self.assertAlmostEqual(num(r.value["sum"]), num(r.value["since"]), delta=0.06)
+
+    def test_one_row_of_figures_that_repeats_neither_the_day_nor_the_return(self):
+        # the value card and the row under it: each figure once, in every data mode
+        for q in ("", "?amounts=hide", f"?{PUBLIC_Q}"):
+            with self.subTest(query=q):
+                r = self.check(f"index.html{q}", probe="""(() => {
+                  const strips = [...document.querySelectorAll('main *')].filter(b => [...b.children].filter(c => c.querySelector(':scope > .lab') && c.querySelector(':scope > .v')).length > 2);
+                  return { strips: strips.map(s => s.id), pill: document.querySelector('#hero .pill').textContent.trim(), row: document.getElementById('kpis').textContent, chart: document.getElementById('rangesum').textContent, since: document.querySelector('#hero .since').textContent,
+                    day: document.querySelector('#hero .daychip a')?.getAttribute('href') || '' }; })()""")
+                self.assertClean(r)
+                self.assertEqual(r.value["strips"], ["kpis"])
+                self.assertNotIn(r.value["pill"].split(" ")[1], r.value["row"], "the day's move is repeated")
+                self.assertIn("S&P 500", r.value["since"])
+                self.assertNotIn("Since Sept 22:", r.value["chart"], "the return is said twice")
+                for kept in ("stock picks", "effective"):
+                    self.assertIn(kept, r.value["row"])
+        for q in ("range=1m", "div=0"):   # another range, or prices only: other figures than the card's, so the chart says them
+            r = self.check(f"index.html?{q}", probe="document.getElementById('rangesum').textContent")
+            self.assertRegex(r.value, r"(?s)Since .+: club .+S&P 500", q)
+
+    def test_the_holdings_table_has_eight_columns_and_the_open_row_has_the_rest(self):
+        r = self.check("index.html?open=GOOGL", probe="""({ head: [...document.querySelectorAll('#head th')].filter(t => t.offsetWidth).length,
+          cells: [...new Set([...document.querySelectorAll('#rows tr.row, #foot tr')].map(t => t.cells.length))],
+          open: document.querySelector('#rows tr.lots').innerText, sorts: [...document.querySelectorAll('#hsort option')].map(o => o.textContent) })""")
+        self.assertClean(r)
+        self.assertEqual(r.value["head"], 8)
+        self.assertEqual(r.value["cells"], [8], "a row or the total has another number of cells than the header")
+        for word in ("Average cost", "Beta", "Analyst target"):
+            self.assertIn(word, r.value["open"])
+        for word in ("Avg cost", "Beta", "Analysts"):   # the phone list still sorts by them
+            self.assertIn(word, r.value["sorts"])
+
+    def test_an_open_holding_on_a_phone_needs_no_sideways_scrolling(self):
+        symbols = [h["symbol"] for h in full_payload()["holdings"]]
+        r = self.check(f"index.html?open={','.join(symbols)}", size=(390, 844), probe="""({ page: document.documentElement.scrollWidth,
+          rows: [...document.querySelectorAll('#hlist details[open]')].map(x => { const t = x.querySelector('.lots-grid > div'); return [x.dataset.s, t.scrollWidth - t.clientWidth]; }) })""")
+        self.assertClean(r)
+        self.assertEqual(len(r.value["rows"]), len(symbols))
+        self.assertEqual([x for x in r.value["rows"] if x[1] > 0], [], "wider than the phone")
+        self.assertLessEqual(r.value["page"], 390)
 
     def test_escape_closes_the_search_from_a_result_and_shortcuts_wait(self):
         # report 2, finding 8: Escape only worked in the input; "t" changed the theme behind the dialog
@@ -733,7 +773,7 @@ class WebNewsBar(BrowserCase):
 
     def test_wide_screen_scrolls_with_linked_credited_headlines_and_no_tips(self):
         fx = self.fixture("bar.json")
-        r = self.check(f"index.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), probe=self.PROBE)
+        r = self.check(f"risk.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), probe=self.PROBE)
         self.assertClean(r)
         v = r.value
         self.assertIsNotNone(v, "no headline bar")
@@ -749,7 +789,7 @@ class WebNewsBar(BrowserCase):
     def test_keyboard_focus_stops_it(self):
         fx = self.fixture("bar-key.json")
         act = "(async () => { document.querySelector('#newsbar a').focus(); await new Promise(r => setTimeout(r, 100)); })()"
-        r = self.check(f"index.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), act=act,
+        r = self.check(f"risk.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), act=act,
                        probe="[document.activeElement.closest('#newsbar') !== null, getComputedStyle(document.querySelector('#newsbar .nb-track')).animationPlayState, getComputedStyle(document.querySelector('#newsbar .nb-track')).animationName]")
         self.assertClean(r)
         self.assertTrue(r.value[0])
@@ -757,7 +797,7 @@ class WebNewsBar(BrowserCase):
 
     def test_phone_stands_still_and_fits(self):
         fx = self.fixture("bar-phone.json")
-        r = self.check(f"index.html?marketnews={fx}&now={self.NOW}", size=(390, 844), probe=self.PROBE)
+        r = self.check(f"risk.html?marketnews={fx}&now={self.NOW}", size=(390, 844), probe=self.PROBE)
         self.assertClean(r)
         v = r.value
         self.assertEqual(v["anim"], "none")
@@ -769,8 +809,25 @@ class WebNewsBar(BrowserCase):
         r = self.check(f"trades.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), probe=self.PROBE)
         self.assertClean(r)
         self.assertEqual(len(r.value["links"]), 2)
-        gone = self.check(f"index.html?marketnews=__fixtures/none.json&now={self.NOW}", size=(1440, 900), probe="document.getElementById('newsbar')")
+        gone = self.check(f"trades.html?marketnews=__fixtures/none.json&now={self.NOW}", size=(1440, 900), probe="document.getElementById('newsbar')")
         self.assertIsNone(gone.value)
+
+    def test_the_overview_opens_with_the_value_and_lists_headlines_below(self):
+        # value, the day's move and the S&P 500 come before any headline, and no topic label runs into its headline
+        for size in ((1440, 900), (390, 844)):
+            with self.subTest(size=size):
+                r = self.check("index.html", size=size, probe="""(() => {
+                  const y = n => n.getBoundingClientRect(), hero = document.querySelector('#hero .daychip');
+                  const links = [...document.querySelectorAll('main a[target="_blank"]')].filter(a => a.offsetHeight);
+                  return { bar: !!document.getElementById('newsbar'), day: hero.textContent, dayBottom: y(hero).bottom,
+                    first: links.length ? Math.min(...links.map(a => y(a).top)) : null,
+                    over: [...document.querySelectorAll('.newsgrid .sym')].filter(n => n.scrollWidth > n.clientWidth + 1 && n.offsetHeight).map(n => n.textContent) }; })()""")
+                self.assertClean(r)
+                self.assertFalse(r.value["bar"], "the headline bar stands before the value")
+                self.assertIn("S&P 500", r.value["day"])
+                if r.value["first"] is not None:   # saved headlines older than a few days are not shown
+                    self.assertLess(r.value["dayBottom"], r.value["first"])
+                self.assertEqual(r.value["over"], [], "a label is wider than its column")
 
 
 def center(sel: str, fx: float = 0.5, fy: float = 0.5) -> str:
