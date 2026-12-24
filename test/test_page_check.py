@@ -733,7 +733,7 @@ class WebNewsBar(BrowserCase):
 
     def test_wide_screen_scrolls_with_linked_credited_headlines_and_no_tips(self):
         fx = self.fixture("bar.json")
-        r = self.check(f"index.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), probe=self.PROBE)
+        r = self.check(f"risk.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), probe=self.PROBE)
         self.assertClean(r)
         v = r.value
         self.assertIsNotNone(v, "no headline bar")
@@ -749,7 +749,7 @@ class WebNewsBar(BrowserCase):
     def test_keyboard_focus_stops_it(self):
         fx = self.fixture("bar-key.json")
         act = "(async () => { document.querySelector('#newsbar a').focus(); await new Promise(r => setTimeout(r, 100)); })()"
-        r = self.check(f"index.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), act=act,
+        r = self.check(f"risk.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), act=act,
                        probe="[document.activeElement.closest('#newsbar') !== null, getComputedStyle(document.querySelector('#newsbar .nb-track')).animationPlayState, getComputedStyle(document.querySelector('#newsbar .nb-track')).animationName]")
         self.assertClean(r)
         self.assertTrue(r.value[0])
@@ -757,7 +757,7 @@ class WebNewsBar(BrowserCase):
 
     def test_phone_stands_still_and_fits(self):
         fx = self.fixture("bar-phone.json")
-        r = self.check(f"index.html?marketnews={fx}&now={self.NOW}", size=(390, 844), probe=self.PROBE)
+        r = self.check(f"risk.html?marketnews={fx}&now={self.NOW}", size=(390, 844), probe=self.PROBE)
         self.assertClean(r)
         v = r.value
         self.assertEqual(v["anim"], "none")
@@ -769,8 +769,25 @@ class WebNewsBar(BrowserCase):
         r = self.check(f"trades.html?marketnews={fx}&now={self.NOW}", size=(1440, 900), probe=self.PROBE)
         self.assertClean(r)
         self.assertEqual(len(r.value["links"]), 2)
-        gone = self.check(f"index.html?marketnews=__fixtures/none.json&now={self.NOW}", size=(1440, 900), probe="document.getElementById('newsbar')")
+        gone = self.check(f"trades.html?marketnews=__fixtures/none.json&now={self.NOW}", size=(1440, 900), probe="document.getElementById('newsbar')")
         self.assertIsNone(gone.value)
+
+    def test_the_overview_opens_with_the_value_and_lists_headlines_below(self):
+        # value, the day's move and the S&P 500 come before any headline, and no topic label runs into its headline
+        for size in ((1440, 900), (390, 844)):
+            with self.subTest(size=size):
+                r = self.check("index.html", size=size, probe="""(() => {
+                  const y = n => n.getBoundingClientRect(), hero = document.querySelector('#hero .daychip');
+                  const links = [...document.querySelectorAll('main a[target="_blank"]')].filter(a => a.offsetHeight);
+                  return { bar: !!document.getElementById('newsbar'), day: hero.textContent, dayBottom: y(hero).bottom,
+                    first: links.length ? Math.min(...links.map(a => y(a).top)) : null,
+                    over: [...document.querySelectorAll('.newsgrid .sym')].filter(n => n.scrollWidth > n.clientWidth + 1 && n.offsetHeight).map(n => n.textContent) }; })()""")
+                self.assertClean(r)
+                self.assertFalse(r.value["bar"], "the headline bar stands before the value")
+                self.assertIn("S&P 500", r.value["day"])
+                if r.value["first"] is not None:   # saved headlines older than a few days are not shown
+                    self.assertLess(r.value["dayBottom"], r.value["first"])
+                self.assertEqual(r.value["over"], [], "a label is wider than its column")
 
 
 def center(sel: str, fx: float = 0.5, fy: float = 0.5) -> str:
