@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-24T01:18:02Z",
+ "checked_at_utc": "2026-12-24T19:39:10Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,65 +46,65 @@
  ],
  "items": [
   {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Stocks Rise as Consumer Spending Offsets Hot Inflation; Super Micro, Disney Gain and Hub Group Sinks",
-   "link": "https://investorshub.advfn.com/market-news/article/42321/stocks-rise-consumer-spending-super-micro-disney-hub-group?.tsrc=rss",
-   "published_utc": "2026-12-23T23:40:45Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Stock Market Today, Dec. 23: Dow Tops 50,000, Nasdaq Surges as Falling Oil Prices Fuel a Holiday Market Rebound",
-   "link": "https://www.fool.com/coverage/stock-market-today/2026/12/23/stock-market-today-dec-23-dow-tops-50-000-nasdaq-surges-as-falling-oil-prices-fuel-a-holiday-market-rebound/?.tsrc=rss",
-   "published_utc": "2026-12-23T22:19:38Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "US Equity Indexes End Higher as November Inflation Cools, Oil Prices Decline",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-end-higher-212032503.html?.tsrc=rss",
-   "published_utc": "2026-12-23T21:20:32Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Update: US Equity Indexes Rise as November Inflation Eases, Oil Prices Decline",
-   "link": "https://finance.yahoo.com/economy/articles/us-equity-indexes-rise-november-205458924.html?.tsrc=rss",
-   "published_utc": "2026-12-23T20:54:58Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Mark your calendar for these key 2027 policy deadlines for Canadian oil",
-   "link": "https://financialpost.com/energy/oil-gas/key-2027-policy-deadlines-canadian-oil/?.tsrc=rss",
-   "published_utc": "2026-12-23T20:19:25Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
    "topic": "dollar",
    "label": "U.S. dollar",
-   "title": "How Citi sees the U.S. dollar trading next",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/citi-sees-u-dollar-trading-153618143.html?.tsrc=rss",
-   "published_utc": "2026-12-23T15:36:18Z",
+   "title": "Loonie steady as growth worries and firm US dollar restrain gains on Christmas Eve",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/loonie-steady-growth-worries-firm-165009659.html?.tsrc=rss",
+   "published_utc": "2026-12-24T16:50:09Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
   {
+   "topic": "geopolitics",
+   "label": "Geopolitics & trade",
+   "title": "Update: US Equity Indexes Rise as Trump Admin Seeks to Avoid Further Tariff Escalation With China",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-trump-160728300.html?.tsrc=rss",
+   "published_utc": "2026-12-24T16:07:28Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Canadian Stock Market Today: TSX Futures Edge Higher On Softer US Inflation Signal",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/canadian-stock-market-today-tsx-130941322.html?.tsrc=rss",
+   "published_utc": "2026-12-24T13:09:41Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
+  },
+  {
    "topic": "dollar",
    "label": "U.S. dollar",
-   "title": "Dollar Gains on Stronger-Than-Expected US Economic News",
-   "link": "https://www.barchart.com/story/news/9414089/dollar-gains-on-stronger-than-expected-us-economic-news?.tsrc=rss",
-   "published_utc": "2026-12-23T15:34:56Z",
+   "title": "US Dollar Falls Early Thursday Ahead of Long Holiday Weekend",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-falls-early-thursday-122938064.html?.tsrc=rss",
+   "published_utc": "2026-12-24T12:29:38Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "The VIX Butterfly Playbook for Volatility Spikes",
+   "link": "https://www.barchart.com/story/news/9425758/the-vix-butterfly-playbook-for-volatility-spikes?.tsrc=rss",
+   "published_utc": "2026-12-24T12:00:03Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "UK Stock Market Today: FTSE 100 Futures Advance On Steady US PCE Inflation Data",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/uk-stock-market-today-ftse-071421703.html?.tsrc=rss",
+   "published_utc": "2026-12-24T07:14:21Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Price Forecast: DXY Holds Under 106.66, EUR/USD Guards 1.0656, GBP/USD Stalls",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-price-forecast-dxy-065102839.html?.tsrc=rss",
+   "published_utc": "2026-12-24T06:51:02Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
@@ -116,15 +116,6 @@
    "published_utc": "2026-12-23T15:07:42Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Rises Early Wednesday Ahead of Busy Release Schedule",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-rises-early-wednesday-121436815.html?.tsrc=rss",
-   "published_utc": "2026-12-23T12:14:36Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
   },
   {
    "topic": "fed",
@@ -145,11 +136,11 @@
    "feed": "yahoo-vix"
   },
   {
-   "topic": "yields",
-   "label": "Treasury yields",
-   "title": "Get Ready for Kevin Warsh to Decide the 10-Year Bond’s Fate in 2027 — and How You Can Succeed No Matter What",
-   "link": "https://www.barchart.com/story/news/9371523/get-ready-for-kevin-warsh-to-decide-the-10-year-bonds-fate-in-2027-and-how-you-can-succeed-no-matter-what?.tsrc=rss",
-   "published_utc": "2026-12-20T15:00:03Z",
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Australian Stock Market Today: ASX Futures Gain On Wall Street Rally And Inflation Focus",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-210801093.html?.tsrc=rss",
+   "published_utc": "2026-12-20T21:08:01Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-tnx"
   }
