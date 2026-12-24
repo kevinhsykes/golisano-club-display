@@ -246,6 +246,15 @@ test('a recorded buy adds the position now but leaves earlier history points unc
   for (const s of ['GOOGL', 'NVDA']) assert.equal(p.holdings.find(h => h.symbol === s).opened, undefined);
 });
 
+test('a price with half a cent counts in full, as in the saved history', () => {
+  // Dec 23, 2026: SOFI closed at 13.305. The page took 13.31 for 260 shares, $1.30 more than the closing point.
+  const p = full(), h = p.holdings.find(x => x.symbol === 'SPY');
+  const q = p.quotes.items.find(x => x.symbol === 'SPY');
+  const priced = price => { q.price = price; return compute(p).rows.find(r => r.symbol === 'SPY').value; };
+  assert.equal(priced('13.305').toFixed(4), (Number(h.shares) * 13.305).toFixed(4));
+  assert.equal(priced('1079.5699').toFixed(4), (Number(h.shares) * 1079.5699).toFixed(4));
+});
+
 test('a sale is not a loss: gain vs cost includes realized gain, in both payloads', () => {
   const a = full(), s = compute(a), tg = totalGain(a, s);
   assert.notEqual(tg.realized, 0);

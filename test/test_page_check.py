@@ -450,9 +450,12 @@ class HoldingTradesDividends(BrowserCase):
 
     def test_owed_dividends_say_pays_not_paid(self):
         # report 5, finding 7: with amounts hidden, every pay date said "paid"
+        # On many days every saved dividend is paid (Dec 23, 2026 was one), so the test makes the newest one owed.
         p = full_payload()
-        owed = next(x for x in p["dividends"] if x["status"] != "paid" and x.get("pay_date"))
-        r = self.check(f"dividends.html?amounts=hide&m={owed['pay_date'][:7]}",
+        owed = max((x for x in p["dividends"] if x.get("pay_date")), key=lambda x: x["pay_date"])
+        owed["status"] = "owed"
+        fx = self.browser.fixture("one-owed-dividend.json", p)
+        r = self.check(f"dividends.html?amounts=hide&m={owed['pay_date'][:7]}&data={fx}",
                        probe=f"[...document.querySelectorAll('#cal .ev.pay')].map(e => e.textContent).filter(t => t.startsWith('{owed['symbol'].replace('/', '.')} '))")
         self.assertClean(r)
         self.assertTrue(r.value)

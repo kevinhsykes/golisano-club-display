@@ -197,7 +197,8 @@ export function compute(payload) {
     const price = Number(q.price);
     const prev = Number(q.previous_close);
     const size = dollars ? Number(h.shares) : Number(h.units);
-    const cents = p => Math.round(p * 100);
+    // Whole 1/100 cents: an official close can have more than two decimals (SOFI 13.305 on Dec 23, 2026).
+    const parts = p => Math.round(p * 10000);
     const notes = positionNotes(h, price);
     // Trades in this symbol during the quote's session: shares bought today start at their buy
     // price, and shares sold today count their move from yesterday's close up to the sale.
@@ -206,7 +207,7 @@ export function compute(payload) {
       etParts(new Date(Date.parse(t.executed_at_utc))).ymd === qDay && Number.isFinite(tradeSize(t)));
     const bought = today.filter(t => t.type === 'buy'), sold = today.filter(t => t.type === 'sell');
     const sizeAtOpen = size - bought.reduce((a, t) => a + tradeSize(t), 0) + sold.reduce((a, t) => a + tradeSize(t), 0);
-    const money = (p, n) => (dollars ? (cents(p) * n) / 100 : p * n);
+    const money = (p, n) => (dollars ? (parts(p) * n) / 10000 : p * n);
     const value = money(price, size);
     const openValue = money(prev, sizeAtOpen);
     const boughtValue = bought.reduce((a, t) => a + money(Number(t.price), tradeSize(t)), 0);
