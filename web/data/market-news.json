@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-23T19:51:04Z",
+ "checked_at_utc": "2026-12-24T01:18:02Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -48,27 +48,45 @@
   {
    "topic": "inflation",
    "label": "Inflation",
-   "title": "Update: US Equity Indexes Rise as Markets Weigh Cooling November Inflation Against China AI Trade Tensions",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-markets-184442178.html?.tsrc=rss",
-   "published_utc": "2026-12-23T18:44:42Z",
+   "title": "Stocks Rise as Consumer Spending Offsets Hot Inflation; Super Micro, Disney Gain and Hub Group Sinks",
+   "link": "https://investorshub.advfn.com/market-news/article/42321/stocks-rise-consumer-spending-super-micro-disney-hub-group?.tsrc=rss",
+   "published_utc": "2026-12-23T23:40:45Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Stock Market Today, Dec. 23: Dow Tops 50,000, Nasdaq Surges as Falling Oil Prices Fuel a Holiday Market Rebound",
+   "link": "https://www.fool.com/coverage/stock-market-today/2026/12/23/stock-market-today-dec-23-dow-tops-50-000-nasdaq-surges-as-falling-oil-prices-fuel-a-holiday-market-rebound/?.tsrc=rss",
+   "published_utc": "2026-12-23T22:19:38Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
    "topic": "inflation",
    "label": "Inflation",
-   "title": "Update: US Equity Indexes Rise Despite AI Trade Volatility as November Inflation Cools",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-despite-172933532.html?.tsrc=rss",
-   "published_utc": "2026-12-23T17:29:33Z",
+   "title": "US Equity Indexes End Higher as November Inflation Cools, Oil Prices Decline",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-end-higher-212032503.html?.tsrc=rss",
+   "published_utc": "2026-12-23T21:20:32Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Update: US Equity Indexes Rise as November Inflation Eases, Oil Prices Decline",
+   "link": "https://finance.yahoo.com/economy/articles/us-equity-indexes-rise-november-205458924.html?.tsrc=rss",
+   "published_utc": "2026-12-23T20:54:58Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "European Equities Gain as Oil Prices Fall; Shell, Chevron, China Firms Sign Gas Deal With Kazakhstan",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/european-equities-gain-oil-prices-171842034.html?.tsrc=rss",
-   "published_utc": "2026-12-23T17:18:42Z",
+   "title": "Mark your calendar for these key 2027 policy deadlines for Canadian oil",
+   "link": "https://financialpost.com/energy/oil-gas/key-2027-policy-deadlines-canadian-oil/?.tsrc=rss",
+   "published_utc": "2026-12-23T20:19:25Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
@@ -78,6 +96,15 @@
    "title": "How Citi sees the U.S. dollar trading next",
    "link": "https://finance.yahoo.com/markets/currencies/articles/citi-sees-u-dollar-trading-153618143.html?.tsrc=rss",
    "published_utc": "2026-12-23T15:36:18Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Dollar Gains on Stronger-Than-Expected US Economic News",
+   "link": "https://www.barchart.com/story/news/9414089/dollar-gains-on-stronger-than-expected-us-economic-news?.tsrc=rss",
+   "published_utc": "2026-12-23T15:34:56Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
@@ -100,15 +127,6 @@
    "feed": "yahoo-dollar"
   },
   {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Sterling today: Pound slips as dollar firms before U.S. inflation data",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/sterling-today-pound-slips-dollar-103116379.html?.tsrc=rss",
-   "published_utc": "2026-12-23T10:31:16Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
    "topic": "fed",
    "label": "Fed & rates",
    "title": "Australian Stock Market Today: ASX Futures Edge Up On Hawkish Fed Rate Expectations",
@@ -125,15 +143,6 @@
    "published_utc": "2026-12-21T17:16:00Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Australian Stock Market Today: ASX Futures Gain On Wall Street Rally And Inflation Focus",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-210801093.html?.tsrc=rss",
-   "published_utc": "2026-12-20T21:08:01Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-tnx"
   },
   {
    "topic": "yields",
