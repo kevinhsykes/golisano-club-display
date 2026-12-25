@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-24T23:59:28Z",
+ "checked_at_utc": "2026-12-25T01:12:17Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -24,6 +24,13 @@
  "symbols_failed": [],
  "symbols_empty": [],
  "items": [
+  {
+   "symbol": "AMZN",
+   "title": "Amazon, Walmart, Netflix forced to drop endless AI customer calls",
+   "link": "https://www.thestreet.com/retail/amazon-walmart-netflix-face-15-minute-customer-service-deadline-ai-chatbot?.tsrc=rss",
+   "published_utc": "2026-12-25T00:00:00Z",
+   "teaser": "A new law could end the endless loop of unhelpful AI customer service."
+  },
   {
    "symbol": "NVDA",
    "title": "Stock Market Today, Dec. 24: Nvidia Stock Climbs as SpaceX Reportedly Plans $250 Billion AI Chip Spending Spree",
