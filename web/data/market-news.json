@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-24T19:51:52Z",
+ "checked_at_utc": "2026-12-24T23:59:45Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -55,13 +55,22 @@
    "feed": "yahoo-dollar"
   },
   {
-   "topic": "geopolitics",
-   "label": "Geopolitics & trade",
-   "title": "Update: US Equity Indexes Rise as Trump Admin Seeks to Avoid Further Tariff Escalation With China",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-rise-trump-160728300.html?.tsrc=rss",
-   "published_utc": "2026-12-24T16:07:28Z",
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Crude Oil Prices Pressured as Supplies Flow Through the Middle East",
+   "link": "https://www.barchart.com/story/news/9429680/crude-oil-prices-pressured-as-supplies-flow-through-the-middle-east?.tsrc=rss",
+   "published_utc": "2026-12-24T16:24:46Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Dollar Falls on Stock Strength and Crude Oil Weakness",
+   "link": "https://www.barchart.com/story/news/9428972/dollar-falls-on-stock-strength-and-crude-oil-weakness?.tsrc=rss",
+   "published_utc": "2026-12-24T15:33:07Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
   },
   {
    "topic": "inflation",
@@ -100,15 +109,6 @@
    "feed": "yahoo-tnx"
   },
   {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Price Forecast: DXY Holds Under 106.66, EUR/USD Guards 1.0656, GBP/USD Stalls",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-price-forecast-dxy-065102839.html?.tsrc=rss",
-   "published_utc": "2026-12-24T06:51:02Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
    "topic": "volatility",
    "label": "Volatility",
    "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors Today",
@@ -134,15 +134,6 @@
    "published_utc": "2026-12-21T17:16:00Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Australian Stock Market Today: ASX Futures Gain On Wall Street Rally And Inflation Focus",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-210801093.html?.tsrc=rss",
-   "published_utc": "2026-12-20T21:08:01Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-tnx"
   }
  ]
 }
