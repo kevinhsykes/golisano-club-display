@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-25T19:27:26Z",
+ "checked_at_utc": "2026-12-25T19:39:07Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -45,6 +45,15 @@
   }
  ],
  "items": [
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "Market Volatility Is Accelerating as the Year Nears a Close. 3 Consumer Stocks That Have What It Takes to Weather the Storm.",
+   "link": "https://www.fool.com/investing/2026/12/25/market-volatility-is-accelerating-as-the-year-nears-a-close-3-consumer-stocks-that-have-what-it-takes-to-weather-the-storm/?.tsrc=rss",
+   "published_utc": "2026-12-25T16:50:02Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
   {
    "topic": "dollar",
    "label": "U.S. dollar",
