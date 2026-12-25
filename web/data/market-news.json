@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-25T01:12:35Z",
+ "checked_at_utc": "2026-12-25T19:27:26Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,22 +46,49 @@
  ],
  "items": [
   {
-   "topic": "fed",
-   "label": "Fed & rates",
-   "title": "Lazard's 2027 Outlook Sees Lower Expectations for AI Boom, Higher Interest Rates",
-   "link": "https://www.fool.com/investing/2026/12/24/lazard-s-2027-outlook-sees-lower-expectations-for-ai-boom-higher-interest-rates/?.tsrc=rss",
-   "published_utc": "2026-12-25T00:50:02Z",
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Gold And A Softer Dollar Make These 3 Funds A Stranger Match Than You Think",
+   "link": "https://finance.yahoo.com/markets/commodities/articles/gold-softer-dollar-3-funds-120912193.html?.tsrc=rss",
+   "published_utc": "2026-12-25T12:09:12Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
+   "feed": "yahoo-dollar"
   },
   {
-   "topic": "fed",
-   "label": "Fed & rates",
-   "title": "The Weekly Bond Spread: Sticky Inflation Keeps Treasuries Boxed In This Week As Fed Rate-Hike Bets Hold Firm",
-   "link": "https://stocktwits.com/news-articles/markets/equity/the-weekly-bond-spread-sticky-inflation-keeps-treasuries-boxed-in-this-week-as-fed-rate-hike-bets-hold-firm/cNdN1JlRaJv?.tsrc=rss",
-   "published_utc": "2026-12-25T00:22:28Z",
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Oil Majors Face Growing Investor Interest in New Projects as Combined Cash Holdings Reach $138.6 Billion",
+   "link": "https://investorshub.advfn.com/market-news/article/42228/oil-majors-face-growing-investor-interest-in-new-projects-as-combined-cash-holdings-reach-138-6-billion?.tsrc=rss",
+   "published_utc": "2026-12-25T11:14:00Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "What Happens to Bitcoin After a Long Dollar Index Streak Ends?",
+   "link": "https://beincrypto.com/dollar-index-streak-ends-bitcoin-history/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
+   "published_utc": "2026-12-25T04:24:13Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "How AI Compute Could Become a Commodity That Companies Hedge Like Oil or Rice",
+   "link": "https://unchainedcrypto.com/how-ai-compute-could-become-a-commodity-that-companies-hedge-like-oil-or-rice/?.tsrc=rss",
+   "published_utc": "2026-12-25T02:15:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Dollar Slips as Stocks Rally and Crude Prices Fall",
+   "link": "https://www.barchart.com/story/news/9431616/dollar-slips-as-stocks-rally-and-crude-prices-fall?.tsrc=rss",
+   "published_utc": "2026-12-24T19:57:30Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
   },
   {
    "topic": "dollar",
@@ -73,24 +100,6 @@
    "feed": "yahoo-dollar"
   },
   {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Crude Oil Prices Pressured as Supplies Flow Through the Middle East",
-   "link": "https://www.barchart.com/story/news/9429680/crude-oil-prices-pressured-as-supplies-flow-through-the-middle-east?.tsrc=rss",
-   "published_utc": "2026-12-24T16:24:46Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Dollar Falls on Stock Strength and Crude Oil Weakness",
-   "link": "https://www.barchart.com/story/news/9428972/dollar-falls-on-stock-strength-and-crude-oil-weakness?.tsrc=rss",
-   "published_utc": "2026-12-24T15:33:07Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
    "topic": "inflation",
    "label": "Inflation",
    "title": "Canadian Stock Market Today: TSX Futures Edge Higher On Softer US Inflation Signal",
@@ -98,15 +107,6 @@
    "published_utc": "2026-12-24T13:09:41Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-tnx"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Falls Early Thursday Ahead of Long Holiday Weekend",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-falls-early-thursday-122938064.html?.tsrc=rss",
-   "published_utc": "2026-12-24T12:29:38Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
   },
   {
    "topic": "volatility",
@@ -143,15 +143,6 @@
    "published_utc": "2026-12-21T21:10:08Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-tnx"
-  },
-  {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "Stocks Surge Into Year End as Volatility Gauges Tumble and Chipmakers Lead",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/stocks-surge-end-volatility-gauges-171600035.html?.tsrc=rss",
-   "published_utc": "2026-12-21T17:16:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-vix"
   }
  ]
 }
