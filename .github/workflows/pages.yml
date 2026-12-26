@@ -48,6 +48,8 @@ jobs:
         run: |
           python3 tools/snapshot_quotes.py
           python3 tools/snapshot_history.py || echo "history refresh failed; previous files kept"
+          # Earned dividends feed both total returns. Calendar dates alone do not count as income.
+          timeout 180 python3 tools/snapshot_dividends.py --if-needed || echo "::warning::Dividend refresh incomplete. See FETCH FAILED or timeout above."
           # Yahoo may end its RSS feeds at any time: a failure here never blocks prices or the deploy.
           timeout 300 python3 tools/snapshot_news.py || echo "headlines refresh failed or timed out; previous file kept"
           # Market-wide risk headlines (Fed releases, Yahoo market symbols; topics in data/source/market-topics.json).

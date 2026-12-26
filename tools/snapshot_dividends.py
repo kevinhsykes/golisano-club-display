@@ -102,6 +102,16 @@ def stockanalysis_rows(sym, etf):
 
 
 def main():
+    previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    known = {(e["symbol"], e["ex_date"]): e for e in previous.get("events", [])}
+    if "--if-needed" in sys.argv and previous.get("retrieved_at_utc"):
+        # A pre-market or holiday refresh must not use up the next session's fetch.
+        from extras import et_date, et_open_utc
+        quotes = json.loads((ROOT / "data/source/quotes-current.json").read_text(encoding="utf-8"))
+        session = et_date(max(q["provider_update_at_utc"] for q in quotes["quotes"]))
+        if previous["retrieved_at_utc"] >= et_open_utc(session):
+            print(f"Dividends already fetched for {session}")
+            return
     positions = json.loads((ROOT / "data" / "source" / "positions.json").read_text(encoding="utf-8"))
     profiles = {p["symbol"]: p for p in json.loads((ROOT / "data" / "source" / "instrument-profiles.json").read_text())["instruments"]}
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -113,6 +123,15 @@ def main():
             fetch_failed(f"{sym}: Yahoo dividend events ({type(e).__name__}: {e})")
             failed.append(sym)
             continue
+        # Keep confirmed dates and their sources. Only look up new or incomplete payments.
+        pending = []
+        for d in divs:
+            old = known.get((sym, d["ex_date"]))
+            if old and old.get("pay_date") and old["amount_per_share"] == d["amount"]:
+                events.append(old)
+            else:
+                pending.append(d)
+        divs = pending
         etf = profiles.get(sym, {}).get("type") == "etf"
         extra = nasdaq_rows(sym, etf) if divs else {}
         sa, sa_url = ({}, None)
@@ -138,12 +157,17 @@ def main():
     if failed:
         # Keep the previous file rather than write a history with holes in it.
         sys.exit(f"dividend events unavailable for {failed}; nothing written")
+    missing = known.keys() - {(e["symbol"], e["ex_date"]) for e in events}
+    if missing:
+        sys.exit(f"Yahoo omitted previously saved dividend events {sorted(missing)}; nothing written")
     doc = {"schema": "club-dividends.v1", "retrieved_at_utc": now, "since": STATEMENT_DATE,
            "note": "Public per-share cash dividends for every symbol held since the statement. The Sept 22 statement "
                    "is the only one on record (D12), so there is no brokerage statement to check against; build.py "
                    "multiplies by the shares held at the start of each ex-date.",
            "events": sorted(events, key=lambda e: (e["ex_date"], e["symbol"]))}
-    OUT.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    tmp = OUT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    tmp.replace(OUT)
     print(f"wrote {len(events)} dividend events for {len(symbols_ever(positions))} symbols to {OUT}")
     if FAILED:
         sys.exit(f"{len(FAILED)} fetch(es) failed; rows without a pay date say so:\n  " + "\n  ".join(FAILED))
