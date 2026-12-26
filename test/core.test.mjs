@@ -246,6 +246,27 @@ test('a recorded buy adds the position now but leaves earlier history points unc
   for (const s of ['GOOGL', 'NVDA']) assert.equal(p.holdings.find(h => h.symbol === s).opened, undefined);
 });
 
+test('Dec 9 includes the moves of RDDT and DOCN up to their complete sales', t => {
+  const p = full();
+  // Rebuild the Dec 9 holdings so a later trade cannot change this replay.
+  const sizes = new Map(OPENING.map(h => [h.symbol, Number(h.shares)]));
+  for (const tr of p.trades.filter(tr => tr.trade_date <= '2026-12-09')) {
+    sizes.set(tr.symbol, (sizes.get(tr.symbol) || 0) + (tr.type === 'buy' ? 1 : -1) * Number(tr.shares));
+  }
+  p.holdings = [...sizes].filter(([, shares]) => shares).map(([symbol, shares]) => ({ symbol, shares }));
+  p.daily = { dates: ['2026-12-08'], value: ['97604.99'] };
+  p.quotes.items = p.holdings.map(({ symbol }) => ({ symbol }));
+  for (const q of p.quotes.items) {
+    const bars = load('history/' + q.symbol.replace('/', '-') + '.json').closes;
+    const close = date => bars.find(b => b.date === date)?.close;
+    const price = close('2026-12-09'), prev = close('2026-12-08');
+    if (!price || !prev) return t.skip(NO_INPUTS + q.symbol + ' Dec 8 or 9 close');
+    Object.assign(q, { price, previous_close: prev, provider_update_at_utc: '2026-12-09T21:00:00Z' });
+  }
+  // $98,624.19 at the close, less $97,604.99 at the previous close and $425.48 net purchases.
+  assert.equal(compute(p).dayChange.toFixed(2), '593.72');
+});
+
 test('a price with half a cent counts in full, as in the saved history', () => {
   // Dec 23, 2026: SOFI closed at 13.305. The page took 13.31 for 260 shares, $1.30 more than the closing point.
   const p = full(), h = p.holdings.find(x => x.symbol === 'SPY');

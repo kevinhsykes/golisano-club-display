@@ -2,7 +2,7 @@
 // the command palette (Cmd/Ctrl-K), keyboard shortcuts, URL state and small helpers. No dependencies.
 import { fetchJson, mergeQuotes, marketStatus, freshness, priceNotice, noticeLine, alarmText, STATUS_LABEL, el, sortRows, tickerNews, agoShort, etParts } from './core.js';
 import { installCards } from './cards.js';
-import { seenStatus } from './core.js';
+import { seenStatus, newestQuote } from './core.js';
 
 export const params = new URLSearchParams(location.search);
 const samePath = v => (v && !/^[a-z]+:|^\/\//i.test(v) ? v : null);
@@ -402,6 +402,20 @@ export async function refresh(p) {
   try {
     if (!p.live_quotes_url) return false;
     const snap = await fetchJson(p.live_quotes_url);
+    // On Pages, the API has raw snapshots. A later build can settle an auction at
+    // the same trade time, so take its prices, trades and history together.
+    if (!snap.meta && snap.collected_at_utc) {
+      if (!(Date.parse(snap.collected_at_utc) > Date.parse(p.quotes.collected_at_utc))) return false;
+      const fresh = await fetchJson(CONFIG.data);
+      if (fresh.schema !== p.schema || !fresh.holdings?.length ||
+          !fresh.holdings.every(h => fresh.quotes.items.some(q => q.symbol === h.symbol && q.price > 0 && q.previous_close > 0)) ||
+          !(Date.parse(fresh.quotes.collected_at_utc) > Date.parse(p.quotes.collected_at_utc)) ||
+          !(newestQuote(fresh.quotes.items) >= newestQuote(p.quotes.items))) return false;
+      if (CONFIG.hideAmounts && fresh.amounts === 'shown') fresh.amounts = 'shown-hidden';
+      Object.assign(p, fresh);
+      histCache.clear();
+      return true;
+    }
     if (!mergeQuotes(p, snap)) return false;
     for (const w of p.watch || []) { const q = snap.quotes.find(x => x.symbol === w.symbol); if (q) { w.price = q.price; w.previous_close = q.previous_close; } }
     return true;
