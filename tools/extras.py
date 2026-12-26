@@ -106,15 +106,16 @@ def moves_by_day(positions, names, cash_reports):
             legs.append(leg)
         bought = sum((l["bought"] for l in legs), Decimal(0))
         proceeds = sum((l["proceeds"] for l in legs), Decimal(0))
-        cash = [c for c in (cash_reports or []) if c["as_of_utc"][:10] == day]
+        cash = max((c for c in (cash_reports or []) if c["as_of_utc"][:10] == day),
+                   key=lambda c: c["as_of_utc"], default=None)
         times = sorted({t.get("time_note") for t in todays if t.get("time_note")})
         out.append({"date": day, "first_utc": first, "last_utc": last, "time_note": times[0] if len(times) == 1 else None,
                     "legs": legs, "bought": bought, "proceeds": proceeds,
                     "from_cash": bought - proceeds,          # > 0: money that did not come from today's sales
                     "realized": sum((l["realized"] for l in legs), Decimal(0)),
                     "estimated": any(l["estimated"] for l in legs),
-                    "cash_after": max(cash, key=lambda c: c["as_of_utc"]) if cash else None,
-                    "cash": cash_story(max(cash, key=lambda c: c["as_of_utc"]) if cash else None, bought, sum((l["proceeds"] for l in legs), Decimal(0))),
+                    "cash_after": {"balance": cash["balance"], "as_of_utc": cash["as_of_utc"]} if cash else None,
+                    "cash": cash_story(cash, bought, proceeds),
                     "why": None})    # optional: a one-line reason the club may add later
     return out
 
