@@ -277,6 +277,12 @@ class BuiltPayloads(unittest.TestCase):
         for p in sc["points"][1:]:
             self.assertAlmostEqual(p["actual"], float(by[p["t"]]["twr_total"]), places=6)
 
+    def test_trade_day_cash_does_not_publish_the_source_note(self):
+        reports = [m["cash_after"] for m in self.full["moves"] if m["cash_after"]]
+        self.assertTrue(reports)
+        for report in reports:
+            self.assertEqual(set(report), {"balance", "as_of_utc"})
+
     def test_public_payload_keeps_new_blocks_free_of_sizes_and_exact_ratios(self):
         # Share counts, dollar amounts, average costs, lot fractions and exact weights all give the share
         # counts back with public prices (test_public_privacy.py), so the new blocks carry none of them.
