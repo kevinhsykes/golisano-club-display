@@ -705,6 +705,23 @@ class Tv(BrowserCase):
         lab = float(r.value["lab"].replace("$", ""))
         self.assertAlmostEqual(lab, 100 * (1 + spy), delta=0.15)
 
+    def test_memo_distinguishes_trims_from_exits_without_average_costs(self):
+        public = json.loads((ROOT / "web/data/portfolio.public.json").read_text(encoding="utf-8"))
+        day = next(m["date"] for m in public["moves"] if any(l["kind"] == "trim" for l in m["legs"]))
+        for query in ("", PUBLIC_Q):
+            r = self.check(f"moves.html?d={day}&{query}", probe="""(() => {
+                const leg = document.querySelector('.leg .trim').closest('article');
+                return [leg.querySelector('.ba').innerText, leg.querySelector('.since')?.innerText];
+            })()""")
+            self.assertClean(r)
+            positions, change = r.value
+            self.assertNotIn("not held", positions)
+            self.assertNotIn("sold out", positions)
+            self.assertNotIn("no longer hold", change or "")
+            if query:
+                self.assertEqual(positions.count("held"), 2)
+                self.assertNotIn("avg cost", positions)
+
     def test_memo_on_the_percent_only_payload(self):
         # report 4, finding 4: a lot caption over an empty table; finding 13: "A price is missing"
         r = self.check(f"moves.html?{PUBLIC_Q}", probe="document.getElementById('memo').innerText")
