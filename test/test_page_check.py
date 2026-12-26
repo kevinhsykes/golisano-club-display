@@ -481,6 +481,14 @@ class HoldingTradesDividends(BrowserCase):
         self.assertTrue(r.value)
         self.assertTrue(all(t.endswith("pays") for t in r.value), r.value)
 
+    def test_calendar_intro_keeps_the_day_page_in_the_same_data_mode(self):
+        fx = self.browser.fixture("calendar.json", full_payload())
+        r = self.check(f"calendar.html?m=2026-11&data={fx}&amounts=hide",
+                       probe="""(() => { const url = new URL(document.querySelector('.ph a').href);
+                           return [url.pathname, url.searchParams.get('data'), url.searchParams.get('amounts')]; })()""")
+        self.assertClean(r)
+        self.assertEqual(r.value, ["/day.html", fx, "hide"])
+
     def test_calendars_open_on_new_yorks_month(self):
         # report 5, finding 14: 10 PM ET on Nov 30 is Dec 1 in UTC, and the calendars opened on December
         for page in ("calendar.html", "dividends.html"):
