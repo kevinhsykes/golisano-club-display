@@ -146,7 +146,7 @@
    "description": "AMD designs processors, graphics chips, and related computing platforms for data centers, PCs, gaming, and embedded devices.",
    "ir_url": "https://ir.amd.com/",
    "tv_symbol": "NASDAQ:AMD",
-   "beta": "3.2572",
+   "beta": "3.2571",
    "weight": "0.04",
    "gain_at_ref": "-0.13",
    "lots": [
@@ -326,7 +326,7 @@
    "description": "Berkshire Hathaway owns insurance, railroad, energy, manufacturing, service, and retail businesses.",
    "ir_url": "https://www.berkshirehathaway.com/",
    "tv_symbol": "NYSE:BRK.B",
-   "beta": "0.1219",
+   "beta": "0.1218",
    "weight": "0.03",
    "gain_at_ref": "0.13",
    "lots": [
@@ -416,7 +416,7 @@
    "description": "Constellation generates electricity through nuclear and other power plants and supplies energy to retail customers.",
    "ir_url": "https://investors.constellationenergy.com/",
    "tv_symbol": "NASDAQ:CEG",
-   "beta": "1.2810",
+   "beta": "1.2809",
    "weight": "0.02",
    "gain_at_ref": "-0.13",
    "lots": [
@@ -506,7 +506,7 @@
    "description": "Alphabet operates Google's search, advertising, YouTube, and cloud businesses, alongside ventures such as Waymo.",
    "ir_url": "https://abc.xyz/investor/",
    "tv_symbol": "NASDAQ:GOOGL",
-   "beta": "1.2560",
+   "beta": "1.2559",
    "weight": "0.05",
    "gain_at_ref": "-0.11",
    "lots": [
@@ -694,7 +694,7 @@
    "description": "Meta operates Facebook, Instagram, WhatsApp, and Messenger and develops virtual and augmented reality hardware, software, and content.",
    "ir_url": "https://investor.atmeta.com/home/default.aspx",
    "tv_symbol": "NASDAQ:META",
-   "beta": "1.3329",
+   "beta": "1.3328",
    "weight": "0.06",
    "gain_at_ref": "0.11",
    "lots": [
@@ -964,7 +964,7 @@
    "description": "Netflix provides an entertainment service with television series, films, games, and live programming.",
    "ir_url": "https://ir.netflix.net/ir-overview/profile/default.aspx",
    "tv_symbol": "NASDAQ:NFLX",
-   "beta": "0.4264",
+   "beta": "0.4266",
    "weight": "0.02",
    "gain_at_ref": "-0.20",
    "lots": [
@@ -1054,7 +1054,7 @@
    "description": "NVIDIA develops graphics processors and computing platforms for gaming, professional visualization, data centers, and automotive applications.",
    "ir_url": "https://investor.nvidia.com/home/default.aspx",
    "tv_symbol": "NASDAQ:NVDA",
-   "beta": "2.4971",
+   "beta": "2.4973",
    "weight": "0.03",
    "gain_at_ref": "-0.28",
    "lots": [
@@ -1152,7 +1152,7 @@
    "description": "SoFi provides digital borrowing, saving, spending, and investing services, plus financial technology services for banks and other businesses.",
    "ir_url": "https://investors.sofi.com/overview/default.aspx",
    "tv_symbol": "NASDAQ:SOFI",
-   "beta": "2.0551",
+   "beta": "2.0549",
    "weight": "0.03",
    "gain_at_ref": "-0.14",
    "lots": [
@@ -1332,7 +1332,7 @@
    "description": "Tesla designs and sells electric vehicles, energy storage, and solar generation systems, with related software and services.",
    "ir_url": "https://ir.tesla.com/",
    "tv_symbol": "NASDAQ:TSLA",
-   "beta": "1.9859",
+   "beta": "1.9856",
    "weight": "0.03",
    "gain_at_ref": "0.13",
    "lots": [
@@ -1512,7 +1512,7 @@
    "description": "Micron designs and makes memory and storage chips: DRAM (including high-bandwidth memory for AI servers) and NAND flash, sold to data-center, PC, mobile, automotive and industrial customers.",
    "ir_url": "https://investors.micron.com/",
    "tv_symbol": "NASDAQ:MU",
-   "beta": "3.2307",
+   "beta": "3.2305",
    "weight": "0.05",
    "gain_at_ref": "-0.19",
    "opened": {
@@ -1798,14 +1798,14 @@
   }
  ],
  "quotes": {
-  "collected_at_utc": "2026-12-25T23:34:18Z",
+  "collected_at_utc": "2026-12-26T01:00:39Z",
   "items": [
    {
     "symbol": "AAPL",
     "price": "345.67",
     "previous_close": "342.43",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AAPL/"
@@ -1815,7 +1815,7 @@
     "price": "481.10",
     "previous_close": "487.62",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AMD/"
@@ -1825,7 +1825,7 @@
     "price": "274.21",
     "previous_close": "273.24",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/AMZN/"
@@ -1835,7 +1835,7 @@
     "price": "587.84",
     "previous_close": "585.42",
     "provider_update_at_utc": "2026-12-24T18:01:28Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/BRK-B/"
@@ -1845,7 +1845,7 @@
     "price": "280.655",
     "previous_close": "281.66",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/CEG/"
@@ -1855,7 +1855,7 @@
     "price": "292.91",
     "previous_close": "289.42",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/GOOGL/"
@@ -1865,7 +1865,7 @@
     "price": "508.25",
     "previous_close": "504.70",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/LIN/"
@@ -1875,7 +1875,7 @@
     "price": "736.89",
     "previous_close": "730.22",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/META/"
@@ -1885,7 +1885,7 @@
     "price": "189.89",
     "previous_close": "194.63",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MKSI/"
@@ -1895,7 +1895,7 @@
     "price": "466.63",
     "previous_close": "460.21",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MSFT/"
@@ -1905,7 +1905,7 @@
     "price": "65.59",
     "previous_close": "64.75",
     "provider_update_at_utc": "2026-12-24T18:00:00Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/NFLX/"
@@ -1915,7 +1915,7 @@
     "price": "141.83",
     "previous_close": "140.81",
     "provider_update_at_utc": "2026-12-24T18:00:00Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/NVDA/"
@@ -1925,7 +1925,7 @@
     "price": "13.36",
     "previous_close": "13.30",
     "provider_update_at_utc": "2026-12-24T18:00:00Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/SOFI/"
@@ -1935,7 +1935,7 @@
     "price": "740.23",
     "previous_close": "734.44",
     "provider_update_at_utc": "2026-12-24T18:00:00Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/SPY/"
@@ -1945,7 +1945,7 @@
     "price": "393.52",
     "previous_close": "394.02",
     "provider_update_at_utc": "2026-12-24T18:00:00Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/TSLA/"
@@ -1955,7 +1955,7 @@
     "price": "115.13",
     "previous_close": "113.98",
     "provider_update_at_utc": "2026-12-24T18:01:12Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/UPS/"
@@ -1965,7 +1965,7 @@
     "price": "760.19",
     "previous_close": "771.03",
     "provider_update_at_utc": "2026-12-24T18:00:01Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/MU/"
@@ -1975,7 +1975,7 @@
     "price": "588.78",
     "previous_close": "586.40",
     "provider_update_at_utc": "2026-12-24T18:00:02Z",
-    "retrieved_at_utc": "2026-12-25T23:34:18Z",
+    "retrieved_at_utc": "2026-12-26T01:00:39Z",
     "session": "closed",
     "provider": "Yahoo Finance (snapshot)",
     "source_url": "https://finance.yahoo.com/quote/CAT/"
@@ -2622,12 +2622,23 @@
    "gain": "0.00999615",
    "picks_gain": "-0.00142368",
    "spy_gain": "0.06278536"
+  },
+  {
+   "date": "2026-12-24",
+   "as_of_utc": "2026-12-24T18:01:28Z",
+   "kind": "close",
+   "spy": "740.23",
+   "note": "Shares held then x Yahoo's official close",
+   "twr": "-0.07243122",
+   "gain": "0.00999615",
+   "picks_gain": "-0.00142368",
+   "spy_gain": "0.06278536"
   }
  ],
  "risk": {
   "portfolio_beta": "1.3416",
   "method": "cov(r_i, r_m) / var(r_m) on daily simple returns over the past year, market SPY, dates where both have a close; at least 120 returns. Portfolio: market-value weighted, holdings without a beta excluded and the rest re-weighted.",
-  "window_start": "2025-12-24",
+  "window_start": "2025-12-26",
   "window_end": "2026-12-24",
   "market": "SPY",
   "excluded_weight": "0.0000",
