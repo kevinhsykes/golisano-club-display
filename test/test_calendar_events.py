@@ -169,6 +169,23 @@ class Collect(unittest.TestCase):
         self.assertEqual(divs, [("META", "2026-12-14", "2026-12-01T05:00:00Z")])
         self.assertIn("WARNING Nasdaq dividend calendar 2026-12-14 failed", err)
 
+    def test_nasdaq_timeouts_leave_time_to_save_yahoo_and_previous_dates(self):
+        # The Pages step stops at 300 seconds. Charge each failed batch its full socket timeout.
+        import math
+        calls = []
+        def fetch(req, timeout):
+            if "finance.yahoo.com" in req.full_url:
+                return io.BytesIO(page("MU").encode())
+            calls.append(timeout)
+            raise TimeoutError("Nasdaq did not answer")
+
+        prev = ev("MU", "ex_dividend", "2026-12-29", amount="0.15")
+        with mock.patch.object(sc.urllib.request, "urlopen", fetch), redirect_stderr(io.StringIO()):
+            events = sc.collect(["MU"], set(), [prev], NOW, TODAY, HOLIDAYS, pause=0)
+        self.assertIn(prev, events)
+        self.assertTrue(any(e["type"] == "earnings" and e["date"] == "2026-12-17" for e in events))
+        self.assertLess(math.ceil(len(calls) / sc.DAY_WORKERS) * (max(calls) + sc.PAUSE), 300)
+
     def test_every_source_down_never_raises(self):
         prev = [ev("MU", "earnings", "2026-12-17", confirmed=True)]
         events, err = self.run_collect(["MU", "SPY"], prev, fail=("https://",))
@@ -177,6 +194,15 @@ class Collect(unittest.TestCase):
 
 
 class Freshness(unittest.TestCase):
+    def test_only_retained_rows_do_not_reset_the_age_of_the_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "calendar-events.json"
+            previous = [ev("MU", "earnings", "2027-03-24")]
+            f.write_text(json.dumps({"collected_at_utc": NOW, "events": previous}))
+            with mock.patch.object(sc, "OUT", f), mock.patch.object(sc, "collect", return_value=previous):
+                sc.main([])
+            self.assertEqual(json.loads(f.read_text())["collected_at_utc"], NOW)
+
     def test_once_a_day_gate(self):
         import datetime
         tmp = Path(tempfile.mkdtemp())

@@ -757,7 +757,18 @@ class BuildGuards(unittest.TestCase):
         self.assertIn("history_stale=true", gh_out.splitlines())
         self.assertIn("::warning title=Price history stale::SPY price history ends 2026-01-05", r.stdout)
 
+    def test_old_dividends_and_calendar_set_both_outputs_without_blocking_prices(self):
+        self.write_spy_history(datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat())
+        self.edit("dividends.json", lambda d: d.update(retrieved_at_utc="2026-12-10T00:01:01Z"))
+        self.edit("calendar-events.json", lambda d: d.update(collected_at_utc="2026-12-16T09:29:03Z"))
+        r, gh_out = self.build_in_actions()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertCountEqual(gh_out.splitlines(), ["dividends_stale=true", "calendar_stale=true"])
+
     def test_fresh_price_history_leaves_the_workflow_output_empty(self):
+        now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        self.edit("dividends.json", lambda d: d.update(retrieved_at_utc=now))
+        self.edit("calendar-events.json", lambda d: d.update(collected_at_utc=now))
         self.write_spy_history(datetime.datetime.now(ZoneInfo("America/New_York")).date().isoformat())
         r, gh_out = self.build_in_actions()
         self.assertEqual(r.returncode, 0, r.stderr)
