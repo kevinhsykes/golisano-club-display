@@ -71,7 +71,7 @@ def warn(msg):
 
 def fetch_text(url):
     """The body of `url` as text. Tests replace this function; nothing else touches the network."""
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=5) as r:
         return r.read().decode("utf-8", "replace")
 
 
@@ -221,22 +221,32 @@ def collect(symbols, funds, previous, now, today, holidays, pause=PAUSE):
     """The new file's events. `previous` is the last file's events (kept on a failed fetch)."""
     prev = [e for e in previous if e.get("date", "") >= today and e.get("symbol") in symbols]
     events = []
+    # The workflow stops the whole command at 300 s. Finish Yahoo before calling Nasdaq,
+    # and let skipped requests use the same saved rows as any other failed fetch.
+    start = time.monotonic()
+    def fetch(url, limit):
+        if time.monotonic() - start >= limit:
+            raise TimeoutError("calendar fetch budget exhausted")
+        return fetch_text(url)
+
     yahoo = {}
     for sym in symbols:
         url = YAHOO_PAGE.format(y=yahoo_symbol(sym))
         try:
-            yahoo[sym] = (yahoo_calendar(fetch_text(url)), url)
+            yahoo[sym] = (yahoo_calendar(fetch(url, 110)), url)
         except Exception as e:
             warn(f"{sym}: Yahoo quote page failed ({type(e).__name__}: {e})")
         time.sleep(pause)
+
+    for sym in symbols:
         if sym in funds:
             continue
-        ev = yahoo_earnings(yahoo[sym][0], sym, url, now, today) if sym in yahoo else None
+        ev = yahoo_earnings(yahoo[sym][0], sym, yahoo[sym][1], now, today) if sym in yahoo else None
         nasdaq_failed = False
         if not ev:
             nurl = NASDAQ_EARNINGS.format(n=nasdaq_symbol(sym))
             try:
-                ev = nasdaq_earnings(json.loads(fetch_text(nurl)), sym, nurl, now, today)
+                ev = nasdaq_earnings(json.loads(fetch(nurl, 160)), sym, nurl, now, today)
             except Exception as e:
                 nasdaq_failed = True
                 warn(f"{sym}: Nasdaq earnings date failed ({type(e).__name__}: {e})")
@@ -254,7 +264,7 @@ def collect(symbols, funds, previous, now, today, holidays, pause=PAUSE):
     def one_day(day):
         url = NASDAQ_DIVIDENDS.format(d=day)
         try:
-            return day, nasdaq_ex_dividends(nasdaq_dividend_rows(json.loads(fetch_text(url))), symbols, url, now), None
+            return day, nasdaq_ex_dividends(nasdaq_dividend_rows(json.loads(fetch(url, 235))), symbols, url, now), None
         except Exception as e:
             return day, [], e
         finally:
@@ -315,6 +325,9 @@ def main(argv):
     except (OSError, ValueError):
         previous = []
     events = collect(symbols, funds, previous, now, today, holidays)
+    if not any(e.get("retrieved_at_utc") == now for e in events):
+        warn("No fresh calendar events. Keeping the previous file and its collection time.")
+        return 1
     doc = {"schema": SCHEMA, "collected_at_utc": now,
            "note": "Upcoming earnings and declared ex-dividend dates for the symbols held now (tools/snapshot_calendar.py). "
                    "An earnings date is confirmed only when the company announced it; others are estimates. "

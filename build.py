@@ -446,16 +446,36 @@ def price_history_status(calendar, today=None):
     return {"spy_last_close_date": last}, warning
 
 
-def report_stale_history(warning):
-    """Print the warning. In GitHub Actions, also add a run annotation and set the step output
-    history_stale=true; the pages workflow then opens a "Price history stale" issue."""
+def report_stale_history(warning, output="history_stale", title="Price history stale"):
+    """Warn without blocking prices. The Pages reporting job opens one issue per stale source."""
     print(f"WARNING: {warning}", file=sys.stderr)
     if os.environ.get("GITHUB_ACTIONS") == "true":
-        print(f"::warning title=Price history stale::{warning}")
+        print(f"::warning title={title}::{warning}")
         out = os.environ.get("GITHUB_OUTPUT")
         if out:
             with open(out, "a", encoding="utf-8") as f:
-                f.write("history_stale=true\n")
+                f.write(f"{output}=true\n")
+
+
+def report_stale_records(dividends, events, calendar, now):
+    def timestamp(doc, field):
+        try:
+            t = datetime.datetime.fromisoformat((doc or {})[field].replace("Z", "+00:00"))
+            return t.astimezone(extras.ET) if t.tzinfo else None
+        except (KeyError, AttributeError, ValueError):
+            return None
+
+    last = timestamp(dividends, "retrieved_at_utc")
+    today = now.astimezone(extras.ET).date()
+    # Count completed sessions, including today's after a regular or early close.
+    end = today + datetime.timedelta(days=int(now >= risk.close_time(today, calendar)))
+    if not last or sessions_after(last.date().isoformat(), end.isoformat(), calendar) > 5:
+        report_stale_history("Check dividends.json and the last dividend refresh.",
+                             "dividends_stale", "Dividends stale")
+    collected = timestamp(events, "collected_at_utc")
+    if not collected or now - collected > datetime.timedelta(days=3):
+        report_stale_history("Check calendar-events.json and the last calendar refresh.",
+                             "calendar_stale", "Calendar events stale")
 
 
 def before_et_day_utc(day):
@@ -999,6 +1019,10 @@ def main(public, out):
     if history_warning:
         report_stale_history(history_warning)
 
+    events = load("calendar-events.json") if (SRC / "calendar-events.json").exists() else None
+    if not public:
+        report_stale_records(dividends, events, calendar, datetime.datetime.now(datetime.timezone.utc))
+
     quotes = [{k: q[k] for k in ("symbol", "price", "previous_close", "provider_update_at_utc",
                                  "retrieved_at_utc", "session", "provider", "source_url")}
               for q in current["quotes"] if q["symbol"] in shares or (q["symbol"] == "SPY" and not q.get("watch"))]
@@ -1047,8 +1071,7 @@ def main(public, out):
         "dividends": dividends_out,
         # Upcoming earnings and declared ex-dividend dates in the next 60 days, each with its source
         # (tools/snapshot_calendar.py, issue #42). Public dates only; never counted as earned.
-        "calendar_events": calendar_events_block(load("calendar-events.json") if (SRC / "calendar-events.json").exists() else None,
-                                                 set(shares), extras.et_date(newest_quote)),
+        "calendar_events": calendar_events_block(events, set(shares), extras.et_date(newest_quote)),
         # One block per trade day: what was sold and bought, positions before and after (tools/extras.py).
         "moves": moves,
         # Symbols sold out in the last 90 days, still priced so a sale shows what the stock did next.
