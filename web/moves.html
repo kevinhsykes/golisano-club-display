@@ -130,21 +130,28 @@ function render() {
       return `<div class="tline"><span class="side ${t.type}">${t.type.toUpperCase()}</span> ${d ? `<b>${shares(t.shares)}</b> at ` : 'at '}<b>${tilde(t)}$${fmtPrice(Number(t.price))}</b>${d ? ` = ${fmtUsd(Number(t.amount), true)}` : ''}${t.time_note ? ` <span class="muted">· ${esc(t.time_note)}</span>` : ''}</div>
         ${full.price_note ? `<div class="pn">${esc(full.price_note.replace(/\s*\(Kevin Sykes[^)]*\)/, ''))}</div>` : ''}`;
     }).join('');
-    const exit = l.kind === 'exit' || l.kind === 'trim';
+    const exit = l.kind === 'exit', sale = exit || l.kind === 'trim';
     const tSell = l.trades.find(t => t.type === 'sell'), tBuy = l.trades.find(t => t.type === 'buy');
     const p = prices.get(l.symbol);
     const since = p && (tSell || tBuy) ? p / Number((tSell || tBuy).price) - 1 : null;
-    const ba = `<div class="ba"><div><div class="lab">Before</div><div class="v">${d ? shares(l.shares_before) : ''}</div><div class="s">${l.avg_before ? `avg cost $${fmtPrice(Number(l.avg_before))}` : 'not held'}</div></div>
-      <div class="arrow">→</div><div><div class="lab">After</div><div class="v">${d ? (Number(l.shares_after) ? shares(l.shares_after) : 'none') : ''}</div><div class="s">${l.avg_after ? `avg cost $${fmtPrice(Number(l.avg_after))}` : 'sold out'}</div></div></div>`;
-    const result = exit && l.realized_pct !== null ? `<div class="result ${dir(Number(l.realized_pct))}">${d ? `Realized ${Number(l.realized) < 0 ? 'loss' : 'gain'} ${fmtUsd(Math.abs(Number(l.realized)), true)}` : 'Result'} · ${fmtPct(Number(l.realized_pct), 1)} on what we paid${l.estimated ? ' (estimated price)' : ''}</div>` : '';
+    const position = (avg, before) => {
+      if (avg != null) return `avg cost $${fmtPrice(Number(avg))}`;
+      // The percent-only payload omits costs even when the club held shares.
+      if (avg === undefined && l.kind === 'mixed') return 'not in this data';
+      if (avg === undefined && l.kind !== (before ? 'open' : 'exit')) return 'held';
+      return before ? 'not held' : 'sold out';
+    };
+    const ba = `<div class="ba"><div><div class="lab">Before</div><div class="v">${d ? shares(l.shares_before) : ''}</div><div class="s">${position(l.avg_before, true)}</div></div>
+      <div class="arrow">→</div><div><div class="lab">After</div><div class="v">${d ? (Number(l.shares_after) ? shares(l.shares_after) : 'none') : ''}</div><div class="s">${position(l.avg_after, false)}</div></div></div>`;
+    const result = sale && l.realized_pct !== null ? `<div class="result ${dir(Number(l.realized_pct))}">${d ? `Realized ${Number(l.realized) < 0 ? 'loss' : 'gain'} ${fmtUsd(Math.abs(Number(l.realized)), true)}` : 'Result'} · ${fmtPct(Number(l.realized_pct), 1)} on what we paid${l.estimated ? ' (estimated price)' : ''}</div>` : '';
     return `<article class="card leg"><div class="k ${l.kind}">${kindLabel(l.kind)}</div>
       <h3>${sym(l.symbol)} <span>${esc(shortName(l.symbol, l.name).replace(/^our /, ''))}</span></h3>${tr}${ba}
       ${(lr => lr
         // a real caption and column headers, so a screen reader hears what each cell is (#88)
-        ? `<table class="lotlist"><caption class="lotcap">Purchases ${exit ? 'held before the sale' : 'after this buy'}</caption><thead class="vh"><tr><th scope="col">Bought</th><th scope="col">${d ? 'Shares at price paid' : 'Price paid'}</th></tr></thead><tbody>${lr}</tbody></table>`
-        : `<div class="lotcap">Purchases ${exit ? 'held before the sale' : 'after this buy'}</div><p class="note" style="margin:4px 0 0">Not in this data: the public version leaves out purchase lots so share counts stay private.</p>`)(lotRows(l, exit ? 'lots_before' : 'lots_after'))}
+        ? `<table class="lotlist"><caption class="lotcap">Purchases ${sale ? 'held before the sale' : 'after this buy'}</caption><thead class="vh"><tr><th scope="col">Bought</th><th scope="col">${d ? 'Shares at price paid' : 'Price paid'}</th></tr></thead><tbody>${lr}</tbody></table>`
+        : `<div class="lotcap">Purchases ${sale ? 'held before the sale' : 'after this buy'}</div><p class="note" style="margin:4px 0 0">Not in this data: the public version leaves out purchase lots so share counts stay private.</p>`)(lotRows(l, sale ? 'lots_before' : 'lots_after'))}
       ${result}
-      ${since === null ? '' : `<div class="since">Since then the stock is <b class="${exit ? '' : dir(since)}">${fmtPct(since, 1)}</b>${exit ? ' (we no longer hold it; priced for 90 days after the sale)' : ''}.</div>`}
+      ${since === null ? '' : `<div class="since">Since then the stock is <b class="${exit ? '' : dir(since)}">${fmtPct(since, 1)}</b>${exit && P.watch?.some(w => w.symbol === l.symbol) ? ' (we no longer hold it; priced for 90 days after the sale)' : ''}.</div>`}
       <p class="note" style="margin:10px 0 0"><a href="${link(`holding.html?s=${encodeURIComponent(l.symbol)}`)}">${sym(l.symbol)} chart and details →</a></p></article>`;
   };
   // Only when the payload carries the money weights (the TV's rule): the public payload leaves them out,
