@@ -86,6 +86,12 @@ const closeAt = (ymd, cal) => {
   return t ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3)) : 16 * 60;
 };
 
+function previousSession(day, cal) {
+  let d = shiftDay(day, -1);
+  while (!isSession(d, cal)) d = shiftDay(d, -1);
+  return d;
+}
+
 export function marketStatus(now, cal) {
   const { ymd, minutes } = etParts(now);
   const session = isSession(ymd, cal);
@@ -97,11 +103,7 @@ export function marketStatus(now, cal) {
   else if (session && minutes >= close && minutes < 20 * 60) state = 'after';
 
   // Most recent session whose regular close has already happened.
-  let last = ymd;
-  if (!(session && minutes >= close)) {
-    last = shiftDay(ymd, -1);
-    while (!isSession(last, cal)) last = shiftDay(last, -1);
-  }
+  const last = session && minutes >= close ? ymd : previousSession(ymd, cal);
   return {
     state, ymd,
     holiday: !session && weekday(ymd) % 6 !== 0,
@@ -228,15 +230,30 @@ export function compute(payload) {
   });
   const sum = k => rows.reduce((a, r) => a + r[k], 0);
   const total = sum('value');
-  // Day % base: the holdings at yesterday's close plus only the NEW money a buy needed. Money moved
-  // from a sale into a buy on the same day is a reallocation, so it is not counted twice.
-  const dayBase = sum('openValue') + Math.max(0, sum('boughtValue') - sum('proceeds'));
+  // Without a saved base, a sale funding a purchase must not count as new money.
+  let dayBase = sum('openValue') + Math.max(0, sum('boughtValue') - sum('proceeds'));
+  let dayChange = sum('dayValue');
+  // A complete sale leaves no row above. On trade days start with all of yesterday's
+  // holdings and include every signed flow, just as the Days page does.
+  if (dollars && payload.daily?.value && payload.flows?.length && payload.calendar) {
+    const at = newestQuote(payload.quotes.items);
+    const day = etParts(new Date(at)).ymd;
+    const flows = payload.flows.filter(f => Date.parse(f.effective_utc) <= at && etParts(new Date(f.effective_utc)).ymd === day);
+    const i = payload.daily.dates.lastIndexOf(previousSession(day, payload.calendar));
+    if (flows.length && i >= 0 && Number(payload.daily.value[i]) > 0) {
+      const base = Number(payload.daily.value[i]) + flows.reduce((net, f) => net + Number(f.amount), 0);
+      if (base > 0) {
+        dayBase = base;
+        dayChange = total - base;
+      }
+    }
+  }
   const cost = sum('cost');
   rows.forEach(r => { r.weight = r.value / total; });
   const spy = rows.find(r => r.symbol === 'SPY');
   return {
     rows, dollars, total, cost,
-    dayChange: sum('dayValue'), dayPct: sum('dayValue') / dayBase, dayBase,
+    dayChange, dayPct: dayChange / dayBase, dayBase,
     gain: total - cost, gainPct: total / cost - 1,
     spyDayPct: spy ? spy.stockDayPct : null,
   };

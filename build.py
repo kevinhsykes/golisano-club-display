@@ -237,35 +237,33 @@ def settled_dates(sym, calendar):
 def settle_quotes(quotes, official, calendar):
     """The current quotes with a finished session's official close in place of the saved price (D15).
 
-    When the newest quote is at or after its session's close (by the clock, as for `history`), that session
-    is finished. Each quote whose symbol has a settled official close for it (`official`, from official_closes)
-    takes that close as its price, so the overview, `daily` and `history` agree on a finished day (Dec 10:
-    $95,343.28 at the saved quotes, $95,331.29 at the official closes). A quote dated that session keeps its
-    previous_close, so the day's change runs from the previous official close to this one. A stale quote,
-    dated an earlier session (its fetch failed while the others worked), would otherwise value that holding at
-    an older price than `daily` does: it takes the finished session's close too, with that session's close
-    time and the symbol's official close before it as previous_close, so its day's change is that session's.
-    Without an official close before it, a stale quote is left alone, as is any quote with no settled close.
-    Returns new dicts."""
+    Use the previous trading session's official close even during the day. The provider's
+    previous_close can be rounded or reduced by an ex-dividend payment. Keep it only when
+    that session's close is missing. Advance a stale quote to the finished session only
+    with both official closes, so its price and day change refer to the same session."""
     if not quotes:
         return []
     newest = max(q["provider_update_at_utc"] for q in quotes)
     day = extras.et_date(newest)
-    if newest < daily_mod.close_utc(day, calendar):
-        return [dict(q) for q in quotes]
+    close = daily_mod.close_utc(day, calendar)
+    before = datetime.date.fromisoformat(day) - datetime.timedelta(days=1)
+    while before.weekday() >= 5 or before.isoformat() in calendar["weekday_holidays"]:
+        before -= datetime.timedelta(days=1)
     out = []
-    for q in quotes:
+    for original in quotes:
+        q = dict(original)
         closes = official.get(q["symbol"]) or {}
-        c = closes.get(day)
-        if c is not None:
-            if extras.et_date(q["provider_update_at_utc"]) == day:
-                q = {**q, "price": str(close_price(c))}
-            else:
-                before = [d for d in closes if d < day]
-                if before:
-                    q = {**q, "price": str(close_price(c)), "previous_close": str(close_price(closes[max(before)])),
-                         "provider_update_at_utc": daily_mod.close_utc(day, calendar)}
-        out.append(dict(q))
+        prev = closes.get(before.isoformat())
+        current = closes.get(day) if newest >= close else None
+        if extras.et_date(q["provider_update_at_utc"]) == day:
+            if prev is not None:
+                q["previous_close"] = str(close_price(prev))
+            if current is not None:
+                q["price"] = str(close_price(current))
+        elif current is not None and prev is not None:
+            q.update(price=str(close_price(current)), previous_close=str(close_price(prev)),
+                     provider_update_at_utc=close)
+        out.append(q)
     return out
 
 
