@@ -311,13 +311,22 @@ class BuiltPayloads(unittest.TestCase):
     def test_dividends_match_the_public_records(self):
         # Cross-checked by hand on Dec 9 (recon): 8 payments earned since Sept 22, $79.20 in all, $63.36
         # paid by Dec 9. CAT and MU were bought after their ex-dates, so they earned nothing.
-        divs = self.full["dividends"]
+        divs = [d for d in self.full["dividends"] if d["ex_date"] <= "2026-12-09"]
         self.assertEqual(len(divs), 8)
         self.assertEqual(sum(Decimal(d["amount"]) for d in divs), Decimal("79.20"))
         # "Paid" grows as pay dates pass (MSFT's $4.90 on Dec 10), so check the hand count by date.
         self.assertEqual(sum(Decimal(d["amount"]) for d in divs if d["pay_date"] <= "2026-12-09"), Decimal("63.36"))
         self.assertNotIn("CAT", {d["symbol"] for d in divs})
         self.assertNotIn("MU", {d["symbol"] for d in divs})
+
+    def test_december_dividends_after_the_dec_9_reconciliation(self):
+        # Yahoo ex-dates and per-share amounts, StockAnalysis pay dates. Round each payment to cents.
+        earned = {(d["symbol"], d["ex_date"]): (Decimal(d["amount"]), d["pay_date"])
+                  for d in self.full["dividends"] if "2026-12-09" < d["ex_date"] <= "2026-12-24"}
+        self.assertEqual(earned, {
+            ("META", "2026-12-14"): (Decimal("4.73"), "2026-12-22"),  # 9 x 0.525
+            ("SPY", "2026-12-18"): (Decimal("133.21"), "2027-01-29"),  # 57 x 2.337
+        })
 
     def test_capm_inputs_are_the_recorded_ones(self):
         rec = {r["date"]: r for r in self.full["projections"]}

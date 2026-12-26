@@ -743,6 +743,12 @@ class BuildGuards(unittest.TestCase):
                            capture_output=True, text=True, env=env)
         return r, gh_out.read_text()
 
+    def test_stale_dividends_warn_in_actions_without_stopping_prices(self):
+        self.edit("dividends.json", lambda d: d.update(retrieved_at_utc="2026-12-10T00:01:01Z"))
+        r, _ = self.build_in_actions()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("::warning title=Dividend records stale::", r.stdout)
+
     def test_stale_price_history_sets_the_workflow_output(self):
         # pages.yml opens the "Price history stale" issue from this output.
         self.write_spy_history("2026-01-05")

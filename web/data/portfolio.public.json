@@ -2756,6 +2756,34 @@
     "https://finance.yahoo.com/quote/GOOGL/history/?filter=div",
     "https://www.nasdaq.com/market-activity/stocks/googl/dividend-history"
    ]
+  },
+  {
+   "symbol": "META",
+   "ex_date": "2026-12-14",
+   "pay_date": "2026-12-22",
+   "record_date": "2026-12-14",
+   "per_share": "0.525",
+   "status": "paid",
+   "status_text": "earned Dec 14; paid Dec 22 per public records",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay and record dates: StockAnalysis dividend history (stockanalysis.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/META/history/?filter=div",
+    "https://stockanalysis.com/stocks/meta/dividend/"
+   ]
+  },
+  {
+   "symbol": "SPY",
+   "ex_date": "2026-12-18",
+   "pay_date": "2027-01-29",
+   "record_date": "2026-12-18",
+   "per_share": "2.337",
+   "status": "owed",
+   "status_text": "earned Dec 18; pays Jan 29 per public records",
+   "source": "Ex-date and amount: Yahoo Finance chart API (events=div). Pay and record dates: StockAnalysis dividend history (stockanalysis.com).",
+   "source_urls": [
+    "https://finance.yahoo.com/quote/SPY/history/?filter=div",
+    "https://stockanalysis.com/etf/spy/dividend/"
+   ]
   }
  ],
  "calendar_events": {

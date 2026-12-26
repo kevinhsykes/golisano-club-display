@@ -852,6 +852,11 @@ def main(public, out):
     # and the time-weighted return since the statement (flows count at the start of a period).
     # Dividends the club earned: shares held at the start of each ex-date x the public amount (D12).
     today_et = extras.et_date(newest_quote)
+    if not public and ((dividends or {}).get("retrieved_at_utc") or "") < extras.et_open_utc(today_et):
+        warning = f"Dividends have not been refreshed since the {today_et} open. Run python3 tools/snapshot_dividends.py"
+        print(f"WARNING: {warning}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::warning title=Dividend records stale::{warning}")
     divs = extras.dividends_received(positions, (dividends or {}).get("events") or [], today_et)
     # twr_total adds the dividends earned (ex-date passed) in each period to that period's end value.
     twr, twr_t, prev = Decimal(0), Decimal(0), None
