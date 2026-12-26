@@ -24,7 +24,7 @@
   <div class="notice-line" id="notice-line"></div>
   <div class="alarm" id="alarm" role="alert" hidden></div>
   <div class="ph"><div><div class="kicker">Calendar</div><h1>What is coming up</h1>
-    <p>Earnings and dividend dates for what we hold, our trade days, and the days the market is closed or closes early. Each past trading day shows the club's % change that day; click it for <a href="day.html">that day</a>.</p></div>
+    <p>Earnings and dividend dates for what we hold, our trade days, and the days the market is closed or closes early. Each past trading day shows the club's % change that day; click it for <a id="days-link" href="day.html">that day</a>.</p></div>
     <button class="btn ghost" id="ics" type="button">Add upcoming dates to your calendar (.ics)</button></div>
   <div class="controls"><span class="ctl-lab">Show</span><div id="c-kinds"></div></div>
   <section class="w2" style="margin-top:14px">
@@ -43,6 +43,7 @@ import { summary, sym, renderMonth, shiftMonth, calendarEvents } from './club.js
 import { dayIndices, withoutLive } from './analytics.js';
 import { etParts, fmtPerShare } from './core.js';
 
+$('days-link').href = link('day.html');
 topbar('calendar.html');
 const P = await loadPayload();
 const X = summary(P);
