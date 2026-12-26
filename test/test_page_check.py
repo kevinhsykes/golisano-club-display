@@ -71,6 +71,26 @@ class BrowserCase(unittest.TestCase):
 class Overview(BrowserCase):
     """index.html, site.js, charts.js (reports 1 and 2)."""
 
+    def test_new_saved_build_can_correct_a_close_without_a_new_trade(self):
+        # The closing auction can change a price without advancing the last trade timestamp.
+        probe = """(async () => {
+          const { loadPayload, refresh } = await import('./site.js');
+          const p = await loadPayload(), q = p.quotes, original = q.items[0].price;
+          const snap = { schema: 'portfolio-quotes.v1', collected_at_utc: q.collected_at_utc,
+            quotes: structuredClone(q.items), meta: null };
+          q.collected_at_utc = new Date(Date.parse(snap.collected_at_utc) - 60000).toISOString();
+          q.items[0].price = String(Number(original) + 1);
+          const fetchSaved = window.fetch;
+          window.fetch = (url, opts) => url === p.live_quotes_url ? Promise.resolve(Response.json(snap)) : fetchSaved(url, opts);
+          try {
+            const changed = await refresh(p);
+            return [changed, p.quotes.items[0].price === original, p.amounts, await refresh(p)];
+          } finally { window.fetch = fetchSaved; }
+        })()"""
+        r = self.check("index.html?amounts=hide", probe=probe)
+        self.assertClean(r)
+        self.assertEqual(r.value, [True, True, "shown-hidden", False])
+
     def test_spy_legend_and_hint_follow_the_selected_dates_and_switch(self):
         p = full_payload()
         p["dividends"] = [d for d in p["dividends"] if d["symbol"] != "SPY"]
