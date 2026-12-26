@@ -550,7 +550,7 @@ class BuildGuards(unittest.TestCase):
 
     def check_settled_quotes(self, day):
         """Replay `day`: the quotes the overview and the holdings read carry each symbol's official close that
-        day and keep the saved previous_close; the holdings add up to the last `daily` value, dated `day`.
+        day and the previous official close when available. The holdings add up to the last `daily` value.
         Returns (value at official closes, value at the saved 4:00 PM quotes, the SPY quote)."""
         out, hist, cal, current = self.replay(day)
         quotes = {q["symbol"]: q for q in out["quotes"]["items"]}
@@ -558,7 +558,8 @@ class BuildGuards(unittest.TestCase):
         saved = {q["symbol"]: q for q in current["quotes"]}
         for sym, q in quotes.items():
             self.assertEqual(float(q["price"]), official[sym][day], sym)
-            self.assertEqual(q["previous_close"], saved[sym]["previous_close"], sym)
+            prev = official[sym].get(session_before(day, cal), saved[sym]["previous_close"])
+            self.assertEqual(float(q["previous_close"]), float(prev), sym)
         value = sum(float(h["shares"]) * float(quotes[h["symbol"]]["price"]) for h in out["holdings"])
         self.assertEqual(out["daily"]["dates"][-1], day)
         self.assertAlmostEqual(value, float(out["daily"]["value"][-1]), delta=0.006)
@@ -569,7 +570,7 @@ class BuildGuards(unittest.TestCase):
         # Decision D15 for the overview: replay Dec 10 as the newest session, with its official closes settled
         # (history fetched 4:30 PM). The saved 4:00 PM quotes put the holdings at $95,343.28 and SPY's day at
         # -2.90%; the official closes give $95,331.29 and -2.93%, the figures `daily` and `history` show. The
-        # quotes the overview and the holdings read must carry the official close and keep previous_close.
+        # quotes the overview and the holdings read must carry the official close and the previous official close.
         # Skipped, naming the gap, only when the live data lacks Dec 10's inputs (council round 4).
         self.require_inputs()
         value, old, spy = self.check_settled_quotes(REPLAY_DAY)
@@ -647,6 +648,21 @@ class BuildGuards(unittest.TestCase):
             self.assertEqual(build.close_on("X", "2026-12-17", cal), "1.0")
         finally:
             build.HISTORY = saved
+
+    def test_previous_close_uses_the_last_session_without_rounding_or_dividend_adjustment(self):
+        cal = json.loads((self.src / "xnys-calendar.json").read_text())
+        for sym, day, before, quoted, actual in [
+            ("SPY", "2026-12-18", "2026-12-17", "716.80", "719.14"),
+            ("SOFI", "2026-12-24", "2026-12-23", "13.30", "13.305"),
+            ("MU", "2026-12-09", "2026-12-08", "665.05", "665.15"),
+        ]:
+            with self.subTest(sym=sym):
+                q = {"symbol": sym, "previous_close": quoted, "provider_update_at_utc": day + "T16:00:00Z"}
+                prices = {sym: {before: float(actual)}}
+                self.assertEqual(build.settle_quotes([q], prices, cal)[0]["previous_close"], actual)
+                # A gap must not turn an older session into yesterday's close.
+                prices = {sym: {"2026-12-01": 1.0}}
+                self.assertEqual(build.settle_quotes([q], prices, cal)[0]["previous_close"], quoted)
 
     def test_official_closes_are_written_with_two_decimals(self):
         # Council round 2 (R8, Opus): official closes went out as "563.4" beside quotes written "563.40".
