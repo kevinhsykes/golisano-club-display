@@ -18,7 +18,7 @@ statement's market values, so every later day is a return on something on record
 
 Nothing here is a new fact: shares come from positions.json (statement + recorded trades), prices
 from the saved closes, dividends from dividends.json. A held symbol with no close on a trading day
-keeps its previous close for that day and the day is listed in `filled`.
+keeps its newest earlier close for that day and the day is listed in `filled`.
 """
 import datetime
 from decimal import Decimal
@@ -55,7 +55,6 @@ def daily_series(positions, closes, calendar, statement_values, divs, start="202
     dcontrib = {s: [] for s in syms}
     weight = {s: [] for s in syms}
     filled = []
-    last_px = {}
     prev_pos = {s: Decimal(0) for s in syms}
     chain, chain_t = Decimal(1), Decimal(1)
     for i, (d, t) in enumerate(zip(dates, ts)):
@@ -66,18 +65,16 @@ def daily_series(positions, closes, calendar, statement_values, divs, start="202
             if i == 0:
                 pos[s] = dec(statement_values[s]) if s in held0 else Decimal(0)
                 continue
-            c = (closes.get(s) or {}).get(d)
-            if c is not None:
-                last_px[s] = dec(c)
-            elif n > 0:
-                if s not in last_px:
-                    # fall back to the newest close before d, if the file has one
-                    before = sorted(k for k in (closes.get(s) or {}) if k < d)
-                    if not before:
-                        return None
-                    last_px[s] = dec(closes[s][before[-1]])
-                filled.append((d, s))
-            pos[s] = n * last_px[s] if n > 0 else Decimal(0)
+            pos[s] = Decimal(0)
+            if n > 0:
+                # the close of d, else the newest one before it, also from a day this series skips (no SPY price)
+                px = closes.get(s) or {}
+                day = max((k for k in px if k <= d), default=None)
+                if day is None:
+                    return None
+                if day != d:
+                    filled.append((d, s))
+                pos[s] = n * dec(px[day])
         v = sum(pos.values(), Decimal(0))
         t_prev = ts[i - 1] if i else None
         sym_flow = {s: Decimal(0) for s in syms}

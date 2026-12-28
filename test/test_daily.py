@@ -72,11 +72,14 @@ class DailySeries(unittest.TestCase):
         self.assertEqual(d["div_contrib"]["SPY"][i - 1], 0)
 
     def test_missing_close_keeps_the_previous_and_is_listed(self):
-        closes = {**CLOSES, "X": {k: v for k, v in CLOSES["X"].items() if k != "2026-09-24"}}
-        d = daily_series(positions(), closes, CAL, STATEMENT, [])
-        self.assertIn(("2026-09-24", "X"), d["filled"])
-        i = d["dates"].index("2026-09-24")
-        self.assertEqual(d["value"][i], Decimal(10 * 99 + 100 * 10))
+        # Second case: SPY has no close on Sept 24, so the series skips that day, but X's close then (12) is still its newest.
+        for gaps, day, value in (({"X": "2026-09-24"}, "2026-09-24", 10 * 99 + 100 * 10),
+                                 ({"SPY": "2026-09-24", "X": "2026-09-25"}, "2026-09-25", 10 * 99 + 100 * 12)):
+            with self.subTest(gaps=gaps):
+                closes = {s: {k: v for k, v in c.items() if k != gaps.get(s)} for s, c in CLOSES.items()}
+                d = daily_series(positions(), closes, CAL, STATEMENT, [])
+                self.assertEqual(d["filled"], [(day, "X")])
+                self.assertEqual(d["value"][d["dates"].index(day)], Decimal(value))
 
     def test_no_closes_at_all_for_a_held_symbol_gives_none(self):
         self.assertIsNone(daily_series(positions(), {"SPY": CLOSES["SPY"]}, CAL, STATEMENT, []))
