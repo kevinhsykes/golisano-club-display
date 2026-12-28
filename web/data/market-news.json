@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-26T01:01:13Z",
+ "checked_at_utc": "2026-12-28T23:30:18Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,103 +46,76 @@
  ],
  "items": [
   {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "How A Strong US Dollar Could Shape Philip Morris Stock and Global Earnings",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/strong-us-dollar-could-shape-220541367.html?.tsrc=rss",
+   "published_utc": "2026-12-28T22:05:41Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Natural Gas Liquids to Drive Midstream Energy Growth in 2027, TPH Says",
+   "link": "https://finance.yahoo.com/energy/articles/natural-gas-liquids-drive-midstream-211005952.html?.tsrc=rss",
+   "published_utc": "2026-12-28T21:10:05Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "How Many Shares of Crescent Energy, Murphy Oil or Devon Energy Pay $1,000 a Month in Dividends?",
+   "link": "https://www.tikr.com/blog/how-many-shares-of-crescent-energy-murphy-oil-or-devon-energy-pay-1000-a-month-in-dividends?ref=yahoofinancedividend&tlnk=yf-261228-8g4736q5&.tsrc=rss",
+   "published_utc": "2026-12-28T20:30:43Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "KEO Energy Designated as Offtaker Under Petrourdaneta Crude Oil Swap Arrangement with PDVSA",
+   "link": "https://finance.yahoo.com/energy/articles/keo-energy-designated-offtaker-under-192500876.html?.tsrc=rss",
+   "published_utc": "2026-12-28T19:25:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "yields",
+   "label": "Treasury yields",
+   "title": "Why 10-year yields and gold are ignoring the Cuba strikes",
+   "link": "https://finance.yahoo.com/video/why-10-year-yields-and-gold-are-ignoring-the-cuba-strikes-180141185.html?.tsrc=rss",
+   "published_utc": "2026-12-28T18:01:41Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "NY Cocoa Prices Pressured by a Stronger Dollar",
+   "link": "https://www.barchart.com/story/news/9455552/ny-cocoa-prices-pressured-by-a-stronger-dollar?.tsrc=rss",
+   "published_utc": "2026-12-28T17:08:33Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Dollar Advances as US Strikes Cuba",
+   "link": "https://www.barchart.com/story/news/9454371/dollar-advances-as-us-strikes-cuba?.tsrc=rss",
+   "published_utc": "2026-12-28T15:36:21Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
    "topic": "volatility",
    "label": "Volatility",
    "title": "The VIX Just Fell 59% in Five Weeks, the Biggest Five-Week Drop on Weekly Closes Since 1990",
    "link": "https://247wallst.com/investing/2026/12/25/the-vix-just-fell-59-in-five-weeks-the-biggest-five-week-drop-on-weekly-closes-since-1990/?.tsrc=rss",
    "published_utc": "2026-12-25T20:32:44Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Can Nigeria Become an Oil Powerhouse and a Clean Energy Leader?",
-   "link": "https://finance.yahoo.com/energy/articles/nigeria-become-oil-powerhouse-clean-200000833.html?.tsrc=rss",
-   "published_utc": "2026-12-25T20:00:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "Market Volatility Is Accelerating as the Year Nears a Close. 3 Consumer Stocks That Have What It Takes to Weather the Storm.",
-   "link": "https://www.fool.com/investing/2026/12/25/market-volatility-is-accelerating-as-the-year-nears-a-close-3-consumer-stocks-that-have-what-it-takes-to-weather-the-storm/?.tsrc=rss",
-   "published_utc": "2026-12-25T16:50:02Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Gold And A Softer Dollar Make These 3 Funds A Stranger Match Than You Think",
-   "link": "https://finance.yahoo.com/markets/commodities/articles/gold-softer-dollar-3-funds-120912193.html?.tsrc=rss",
-   "published_utc": "2026-12-25T12:09:12Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Oil Majors Face Growing Investor Interest in New Projects as Combined Cash Holdings Reach $138.6 Billion",
-   "link": "https://investorshub.advfn.com/market-news/article/42228/oil-majors-face-growing-investor-interest-in-new-projects-as-combined-cash-holdings-reach-138-6-billion?.tsrc=rss",
-   "published_utc": "2026-12-25T11:14:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "What Happens to Bitcoin After a Long Dollar Index Streak Ends?",
-   "link": "https://beincrypto.com/dollar-index-streak-ends-bitcoin-history/?utm_source=yahoo&utm_medium=syndication&.tsrc=rss",
-   "published_utc": "2026-12-25T04:24:13Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "How AI Compute Could Become a Commodity That Companies Hedge Like Oil or Rice",
-   "link": "https://unchainedcrypto.com/how-ai-compute-could-become-a-commodity-that-companies-hedge-like-oil-or-rice/?.tsrc=rss",
-   "published_utc": "2026-12-25T02:15:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Dollar Slips as Stocks Rally and Crude Prices Fall",
-   "link": "https://www.barchart.com/story/news/9431616/dollar-slips-as-stocks-rally-and-crude-prices-fall?.tsrc=rss",
-   "published_utc": "2026-12-24T19:57:30Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Canadian Stock Market Today: TSX Futures Edge Higher On Softer US Inflation Signal",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/canadian-stock-market-today-tsx-130941322.html?.tsrc=rss",
-   "published_utc": "2026-12-24T13:09:41Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-tnx"
-  },
-  {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "The VIX Butterfly Playbook for Volatility Spikes",
-   "link": "https://www.barchart.com/story/news/9425758/the-vix-butterfly-playbook-for-volatility-spikes?.tsrc=rss",
-   "published_utc": "2026-12-24T12:00:03Z",
-   "source": "Yahoo Finance",
    "feed": "yahoo-vix"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "UK Stock Market Today: FTSE 100 Futures Advance On Steady US PCE Inflation Data",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/uk-stock-market-today-ftse-071421703.html?.tsrc=rss",
-   "published_utc": "2026-12-24T07:14:21Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-tnx"
   }
  ]
 }
