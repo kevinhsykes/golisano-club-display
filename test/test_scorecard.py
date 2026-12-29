@@ -245,13 +245,23 @@ class BuiltPayloads(unittest.TestCase):
             if pt["kind"] != "after-hours composite" and pt["as_of_utc"] >= close_utc(day, self.full["calendar"]):
                 self.assertEqual(pt["kind"], "close", day)
                 last[day] = pt
+        # With no saved snapshot of an ex-date's close, that dividend joins `history` at the next point, so it misses
+        # the moves in between. `slack` is that known difference: zero while every ex-date's close is saved.
+        slack, total = {}, 0.0
+        for prev, pt in zip(h, h[1:]):
+            earned = float(pt["div"]) - float(prev["div"])
+            lo, hi = prev["as_of_utc"], pt["as_of_utc"]
+            skipped = [d["twr"][i] for i, t in enumerate(d["ts"]) if lo < t < hi]
+            if earned and skipped:
+                total += earned / float(prev["value"]) * max(abs((1 + float(pt["twr"])) / (1 + x) - 1) for x in skipped)
+            slack[hi] = total
         checked = 0
         for day, pt in last.items():
             if day in at:
                 i = at[day]
                 self.assertAlmostEqual(float(pt["value"]), float(d["value"][i]), places=2, msg=day)
                 self.assertAlmostEqual(float(pt["twr"]), d["twr"][i], places=7, msg=day)
-                self.assertAlmostEqual(float(pt["twr_total"]), d["twr_total"][i], places=7, msg=day)
+                self.assertAlmostEqual(float(pt["twr_total"]), d["twr_total"][i], delta=5e-8 + slack[pt["as_of_utc"]], msg=day)
                 checked += 1
         self.assertGreaterEqual(checked, 30)
 
