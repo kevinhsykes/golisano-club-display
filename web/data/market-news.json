@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-29T03:34:01Z",
+ "checked_at_utc": "2026-12-29T20:57:18Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -48,47 +48,110 @@
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "Oil steadies as Hormuz shipping risks persist, Iran talks remain stalled",
-   "link": "https://finance.yahoo.com/energy/articles/oil-steadies-hormuz-shipping-risks-013029162.html?.tsrc=rss",
-   "published_utc": "2026-12-29T01:30:29Z",
+   "title": "Is BP (LSE:BP.) Below Fair Value As Oil Prices Support Shares?",
+   "link": "https://finance.yahoo.com/energy/articles/bp-lse-bp-below-fair-200958013.html?.tsrc=rss",
+   "published_utc": "2026-12-29T20:09:58Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "How A Strong US Dollar Could Shape Philip Morris Stock and Global Earnings",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/strong-us-dollar-could-shape-220541367.html?.tsrc=rss",
-   "published_utc": "2026-12-28T22:05:41Z",
+   "topic": "yields",
+   "label": "Treasury yields",
+   "title": "Update: US Equity Indexes Slip as Big Tech Wobbles Amid Thin Trading Volumes, Higher Treasury Yields",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-slip-big-183240005.html?.tsrc=rss",
+   "published_utc": "2026-12-29T18:32:40Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "geopolitics",
+   "label": "Geopolitics & trade",
+   "title": "The Greenback Strengthens Against the Loonie on Rate Hike Expectations, Higher Geopolitical Risks",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/greenback-strengthens-against-loonie-rate-182200903.html?.tsrc=rss",
+   "published_utc": "2026-12-29T18:22:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "Quantum Computing Stocks Are Rising After a Brutal 2026. Is the Sell-Off Finally Over?",
+   "link": "https://www.fool.com/investing/2026/12/29/quantum-computing-stocks-are-rising-after-a-brutal-2026-is-the-sell-off-finally-over/?.tsrc=rss",
+   "published_utc": "2026-12-29T18:09:07Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
   },
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "Natural Gas Liquids to Drive Midstream Energy Growth in 2027, TPH Says",
-   "link": "https://finance.yahoo.com/energy/articles/natural-gas-liquids-drive-midstream-211005952.html?.tsrc=rss",
-   "published_utc": "2026-12-28T21:10:05Z",
+   "title": "US Airstrike on Cuba Could Affect Stocks, Oil Prices and Retirement Accounts - What Experts Say",
+   "link": "https://moneylion.com/trending/money/us-airstrike-cuba-affect-stocks-oil-retirement-experts-say?.tsrc=rss",
+   "published_utc": "2026-12-29T17:00:40Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Dollar Pushes Higher on Geopolitical Risks",
-   "link": "https://www.barchart.com/story/news/9457471/dollar-pushes-higher-on-geopolitical-risks?.tsrc=rss",
-   "published_utc": "2026-12-28T20:34:44Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
   },
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "How Many Shares of Crescent Energy, Murphy Oil or Devon Energy Pay $1,000 a Month in Dividends?",
-   "link": "https://www.tikr.com/blog/how-many-shares-of-crescent-energy-murphy-oil-or-devon-energy-pay-1000-a-month-in-dividends?ref=yahoofinancedividend&tlnk=yf-261228-8g4736q5&.tsrc=rss",
-   "published_utc": "2026-12-28T20:30:43Z",
+   "title": "Oil Majors 'Best Way' to Gain Upstream Exposure Amid Expectations of Lower Crude Prices, TPH Says",
+   "link": "https://finance.yahoo.com/energy/articles/oil-majors-apos-best-way-155848400.html?.tsrc=rss",
+   "published_utc": "2026-12-29T15:58:48Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
+  },
+  {
+   "topic": "geopolitics",
+   "label": "Geopolitics & trade",
+   "title": "Stock market's geopolitical blind spots, a holiday sanity check, and crypto traders' fears",
+   "link": "https://finance.yahoo.com/video/stock-markets-geopolitical-blind-spots-a-holiday-sanity-check-and-crypto-traders-fears-150431611.html?.tsrc=rss",
+   "published_utc": "2026-12-29T15:04:31Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "geopolitics",
+   "label": "Geopolitics & trade",
+   "title": "The stock market's geopolitical blind spot may cost it a year-end rally",
+   "link": "https://finance.yahoo.com/video/the-stock-markets-geopolitical-blind-spot-may-cost-it-a-year-end-rally-145342596.html?.tsrc=rss",
+   "published_utc": "2026-12-29T14:45:40Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors Before the Opening Bell",
+   "link": "https://247wallst.com/investing/2026/12/29/vix-today-what-wall-streets-fear-gauge-is-telling-investors-before-the-opening-bell/?.tsrc=rss",
+   "published_utc": "2026-12-29T14:25:09Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-vix"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Falls Early Tuesday Before Redbook, Home Prices, Dallas Fed Nonmanufacturing",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-falls-early-tuesday-122832688.html?.tsrc=rss",
+   "published_utc": "2026-12-29T12:28:32Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Price Forecast: DXY Eyes 106.65 as EUR/USD Tests 1.0664, GBP/USD Holds 1.2757",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-price-forecast-dxy-065500637.html?.tsrc=rss",
+   "published_utc": "2026-12-29T06:55:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Dollar holds firm as Cuba strike and chip dispute rattle markets",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/asia-fx-yen-nears-intervention-044254438.html?.tsrc=rss",
+   "published_utc": "2026-12-29T04:42:54Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
   },
   {
    "topic": "yields",
@@ -98,24 +161,6 @@
    "published_utc": "2026-12-28T18:01:41Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-tnx"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "NY Cocoa Prices Pressured by a Stronger Dollar",
-   "link": "https://www.barchart.com/story/news/9455552/ny-cocoa-prices-pressured-by-a-stronger-dollar?.tsrc=rss",
-   "published_utc": "2026-12-28T17:08:33Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "The VIX Just Fell 59% in Five Weeks, the Biggest Five-Week Drop on Weekly Closes Since 1990",
-   "link": "https://247wallst.com/investing/2026/12/25/the-vix-just-fell-59-in-five-weeks-the-biggest-five-week-drop-on-weekly-closes-since-1990/?.tsrc=rss",
-   "published_utc": "2026-12-25T20:32:44Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-vix"
   }
  ]
 }

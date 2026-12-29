@@ -1,6 +1,6 @@
 {
  "schema": "calendar-events.v1",
- "collected_at_utc": "2026-12-28T23:30:24Z",
+ "collected_at_utc": "2026-12-29T20:57:24Z",
  "note": "Upcoming earnings and declared ex-dividend dates for the symbols held now (tools/snapshot_calendar.py). An earnings date is confirmed only when the company announced it; others are estimates. Dates only: dividends the club earned come from data/source/dividends.json after the ex-date.",
  "symbols": [
   "AAPL",
@@ -24,18 +24,6 @@
  ],
  "events": [
   {
-   "symbol": "MU",
-   "type": "ex_dividend",
-   "date": "2026-12-28",
-   "amount": null,
-   "pay_date": "2027-01-13",
-   "record_date": null,
-   "declared_date": null,
-   "source": "Yahoo Finance quote page, calendarEvents.exDividendDate (amount not given)",
-   "source_url": "https://finance.yahoo.com/quote/MU/",
-   "retrieved_at_utc": "2026-12-26T12:52:38Z"
-  },
-  {
    "symbol": "NFLX",
    "type": "earnings",
    "date": "2027-01-21",
@@ -43,7 +31,7 @@
    "confirmed": true,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (not an estimate: the company announced it)",
    "source_url": "https://finance.yahoo.com/quote/NFLX/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "CAT",
@@ -65,7 +53,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/UPS/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "META",
@@ -75,7 +63,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/META/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "MSFT",
@@ -85,7 +73,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/MSFT/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "TSLA",
@@ -95,7 +83,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/TSLA/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "AAPL",
@@ -105,7 +93,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/AAPL/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "SOFI",
@@ -115,7 +103,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/SOFI/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "AMD",
@@ -125,7 +113,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/AMD/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "CAT",
@@ -135,7 +123,7 @@
    "confirmed": true,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (not an estimate: the company announced it)",
    "source_url": "https://finance.yahoo.com/quote/CAT/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "GOOGL",
@@ -145,7 +133,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/GOOGL/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "AMZN",
@@ -155,7 +143,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/AMZN/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "LIN",
@@ -165,7 +153,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/LIN/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "MKSI",
@@ -175,7 +163,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/MKSI/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "MSFT",
@@ -197,7 +185,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/CEG/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "NVDA",
@@ -207,7 +195,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/NVDA/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "BRK/B",
@@ -217,7 +205,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/BRK-B/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   },
   {
    "symbol": "MU",
@@ -227,7 +215,7 @@
    "confirmed": false,
    "source": "Yahoo Finance quote page, calendarEvents.earnings (isEarningsDateEstimate: true)",
    "source_url": "https://finance.yahoo.com/quote/MU/",
-   "retrieved_at_utc": "2026-12-28T23:30:24Z"
+   "retrieved_at_utc": "2026-12-29T20:57:24Z"
   }
  ]
 }
