@@ -899,7 +899,7 @@ class RealDataGaps(unittest.TestCase):
         return set()
 
     def gap_ex_date_closing_snapshot_missing(tmp, spy):
-        # Dec 18 is SPY's ex-date: `history` counts the dividend one session later than `daily`, a known small difference.
+        # Dec 18 is SPY's ex-date: its dividend must still compound from that day's close in `history`, as in `daily`.
         RealDataGaps.drop_closing_snapshot(tmp, "2026-12-18")
         return set()
 
