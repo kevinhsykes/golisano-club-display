@@ -890,7 +890,18 @@ def main(public, out):
         pt["div"] = extras.dividends_through(divs, pt["as_of_utc"])
         if prev:
             twr = (1 + twr) * pt["value"] / (prev["value"] + pt["flow"]) - 1
-            twr_t = (1 + twr_t) * (pt["value"] + pt["div"] - prev["div"]) / (prev["value"] + pt["flow"]) - 1
+            # A dividend compounds from the close of its ex-date, as in `daily`, also when no snapshot of that close is saved.
+            at = prev
+            for day in sorted({d["ex_date"] for d in divs if prev["as_of_utc"][:10] <= d["ex_date"] < extras.et_date(pt["as_of_utc"])}):
+                t = daily_mod.close_utc(day, calendar)
+                then, _ = holdings_at(positions, t)
+                if t > prev["as_of_utc"] and all(day in (official.get(s) or {}) for s in then):
+                    mid = {"as_of_utc": t, "value": sum(n * close_price(official[s][day]) for s, n in then.items()),
+                           "div": extras.dividends_through(divs, t)}
+                    twr_t = (1 + twr_t) * (mid["value"] + mid["div"] - at["div"]) / (at["value"] + flows_between(positions, at["as_of_utc"], t)) - 1
+                    at = mid
+            flow = flows_between(positions, at["as_of_utc"], pt["as_of_utc"])
+            twr_t = (1 + twr_t) * (pt["value"] + pt["div"] - at["div"]) / (at["value"] + flow) - 1
         pt["twr"] = str(twr.quantize(Decimal("1e-8"), ROUND_HALF_UP))
         pt["twr_total"] = str(twr_t.quantize(Decimal("1e-8"), ROUND_HALF_UP))
         prev = pt
