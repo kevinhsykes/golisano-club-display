@@ -898,6 +898,11 @@ class RealDataGaps(unittest.TestCase):
         RealDataGaps.drop_closing_snapshot(tmp, max(d for d in closing_snapshots(src, cal) if d < today))
         return set()
 
+    def gap_ex_date_closing_snapshot_missing(tmp, spy):
+        # Dec 18 is SPY's ex-date: `history` counts the dividend one session later than `daily`, a known small difference.
+        RealDataGaps.drop_closing_snapshot(tmp, "2026-12-18")
+        return set()
+
     def gap_one_symbol_lagging(tmp, spy):
         RealDataGaps.lag(tmp, [tmp / "web" / "data" / "history" / "MU.json"], spy[-3])   # MU's fetch failed twice
         return set()
@@ -1012,6 +1017,9 @@ class RealDataGaps(unittest.TestCase):
 
     def test_one_closing_snapshot_missing(self):
         self.suite_passes("one_closing_snapshot_missing")
+
+    def test_ex_date_closing_snapshot_missing(self):
+        self.suite_passes("ex_date_closing_snapshot_missing")
 
     def test_one_symbol_lagging(self):
         self.suite_passes("one_symbol_lagging")

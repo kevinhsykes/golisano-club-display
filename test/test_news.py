@@ -261,6 +261,14 @@ class Teasers(unittest.TestCase):
 
 
 class FetchDeadline(unittest.TestCase):
+    def test_a_deadline_while_connecting_is_a_timeout_too(self):
+        """urllib wraps what goes wrong before the request is sent; a slow computer reaches the deadline there."""
+        for alarm in (True, False):
+            with self.subTest(alarm=alarm), mock.patch.object(sn, "_alarm_available", return_value=alarm), \
+                    mock.patch("socket.create_connection", side_effect=lambda *a, **k: sn.time.sleep(5)):
+                with self.assertRaises(TimeoutError):
+                    sn.get("http://127.0.0.1:9/feed", deadline=0.2)
+
     def test_a_trickling_server_cannot_hold_the_fetch(self):
         """A real local HTTP server that sends one byte every 50 ms (content-length and chunked)."""
         import socket

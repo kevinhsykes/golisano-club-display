@@ -25,6 +25,7 @@ import signal
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -233,10 +234,13 @@ class _Deadline:
 
 def get(url, deadline=REQUEST_DEADLINE):
     """Read one feed, giving up after `deadline` seconds in total even if the server keeps trickling bytes."""
-    if _alarm_available():
-        with _Deadline(deadline):
-            return _get(url, deadline)
-    return _get_in_thread(url, deadline)
+    try:
+        if _alarm_available():
+            with _Deadline(deadline):
+                return _get(url, deadline)
+        return _get_in_thread(url, deadline)
+    except urllib.error.URLError as e:   # urllib wraps a deadline that passes while it connects
+        raise e.reason if isinstance(e.reason, TimeoutError) else e
 
 
 def _get_in_thread(url, deadline):
