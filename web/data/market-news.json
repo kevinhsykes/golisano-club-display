@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-30T20:25:16Z",
+ "checked_at_utc": "2026-12-30T20:37:31Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -51,6 +51,15 @@
    "title": "Update: US Equity Indexes Slump Following Hawkish Fed Meeting Minutes",
    "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-slump-following-202102835.html?.tsrc=rss",
    "published_utc": "2026-12-30T20:21:02Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "volatility",
+   "label": "Volatility",
+   "title": "The S&P 500 and Dow Are Flirting With a Correction. 3 Blue Chip Stocks Built for Times Like These.",
+   "link": "https://www.fool.com/investing/2026/12/30/the-sp-500-and-dow-are-flirting-with-a-correction-3-blue-chip-stocks-built-for-times-like-these/?.tsrc=rss",
+   "published_utc": "2026-12-30T20:20:02Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-gspc"
   },
