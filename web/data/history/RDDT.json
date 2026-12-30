@@ -3,12 +3,12 @@
  "name": "Reddit, Inc.",
  "exchange": "NYSE",
  "currency": "USD",
- "as_of_utc": "2026-12-29T21:02:49Z",
- "price": 107.67,
- "previous_close": 225.77,
- "day_high": 111.48,
- "day_low": 106.8,
- "volume": 5180228,
+ "as_of_utc": "2026-12-30T15:02:40Z",
+ "price": 107.45,
+ "previous_close": 234.65,
+ "day_high": 108.01,
+ "day_low": 106.25,
+ "volume": 389517,
  "week52_high": 263.5,
  "week52_low": 84.595,
  "closes": [
@@ -1015,8 +1015,16 @@
   {
    "date": "2026-12-28",
    "close": 112.08
+  },
+  {
+   "date": "2026-12-29",
+   "close": 107.67
+  },
+  {
+   "date": "2026-12-30",
+   "close": 107.45
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-30T01:49:57Z"
+ "retrieved_at_utc": "2026-12-30T15:02:46Z"
 }
