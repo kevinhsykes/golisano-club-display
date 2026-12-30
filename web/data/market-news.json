@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-29T20:57:18Z",
+ "checked_at_utc": "2026-12-30T01:50:17Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -48,20 +48,47 @@
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "Is BP (LSE:BP.) Below Fair Value As Oil Prices Support Shares?",
-   "link": "https://finance.yahoo.com/energy/articles/bp-lse-bp-below-fair-200958013.html?.tsrc=rss",
-   "published_utc": "2026-12-29T20:09:58Z",
+   "title": "Oil falls as US stockpile build offsets Hormuz risks, renewed Iran tensions",
+   "link": "https://finance.yahoo.com/energy/articles/oil-falls-us-stockpile-build-012933343.html?.tsrc=rss",
+   "published_utc": "2026-12-30T01:29:33Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "How Many Shares of Murphy Oil, Devon Energy or ConocoPhillips Pay $1,000 a Month in Dividends?",
+   "link": "https://www.tikr.com/blog/how-many-shares-of-murphy-oil-devon-energy-or-conocophillips-pay-1000-a-month-in-dividends?ref=yahoofinancedividend&tlnk=yf-261229-6qfhf885&.tsrc=rss",
+   "published_utc": "2026-12-30T00:02:46Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
    "topic": "yields",
    "label": "Treasury yields",
-   "title": "Update: US Equity Indexes Slip as Big Tech Wobbles Amid Thin Trading Volumes, Higher Treasury Yields",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-slip-big-183240005.html?.tsrc=rss",
-   "published_utc": "2026-12-29T18:32:40Z",
+   "title": "Stock Market Today, Dec. 29: Nasdaq Slides as Micron Leads Tech Sell-Off and Treasury Yields Rise",
+   "link": "https://www.fool.com/coverage/stock-market-today/2026/12/29/stock-market-today-dec-29-nasdaq-slides-as-micron-leads-tech-sell-off-and-treasury-yields-rise/?.tsrc=rss",
+   "published_utc": "2026-12-29T23:40:08Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Why India Just Joined Trump’s Secretive 100-Year Venezuela Oil Power Play",
+   "link": "https://finance.yahoo.com/energy/articles/why-india-just-joined-trump-230000641.html?.tsrc=rss",
+   "published_utc": "2026-12-29T23:00:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Australian Stock Market Today: ASX Futures Nudge Higher On Persistent US Inflation Watch",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-210841281.html?.tsrc=rss",
+   "published_utc": "2026-12-29T21:08:41Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
   },
   {
    "topic": "geopolitics",
@@ -70,34 +97,25 @@
    "link": "https://finance.yahoo.com/markets/currencies/articles/greenback-strengthens-against-loonie-rate-182200903.html?.tsrc=rss",
    "published_utc": "2026-12-29T18:22:00Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
+   "feed": "yahoo-dollar"
   },
   {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "Quantum Computing Stocks Are Rising After a Brutal 2026. Is the Sell-Off Finally Over?",
-   "link": "https://www.fool.com/investing/2026/12/29/quantum-computing-stocks-are-rising-after-a-brutal-2026-is-the-sell-off-finally-over/?.tsrc=rss",
-   "published_utc": "2026-12-29T18:09:07Z",
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Dollar Strength and Robust Middle East Crude Supplies Weigh on Oil Prices",
+   "link": "https://www.barchart.com/story/news/9467497/dollar-strength-and-robust-middle-east-crude-supplies-weigh-on-oil-prices?.tsrc=rss",
+   "published_utc": "2026-12-29T16:30:19Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
+   "feed": "yahoo-dollar"
   },
   {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "US Airstrike on Cuba Could Affect Stocks, Oil Prices and Retirement Accounts - What Experts Say",
-   "link": "https://moneylion.com/trending/money/us-airstrike-cuba-affect-stocks-oil-retirement-experts-say?.tsrc=rss",
-   "published_utc": "2026-12-29T17:00:40Z",
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Dollar Slightly Higher as Stock Weakness Boosts Liquidity Demand",
+   "link": "https://www.barchart.com/story/news/9466704/dollar-slightly-higher-as-stock-weakness-boosts-liquidity-demand?.tsrc=rss",
+   "published_utc": "2026-12-29T15:33:31Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Oil Majors 'Best Way' to Gain Upstream Exposure Amid Expectations of Lower Crude Prices, TPH Says",
-   "link": "https://finance.yahoo.com/energy/articles/oil-majors-apos-best-way-155848400.html?.tsrc=rss",
-   "published_utc": "2026-12-29T15:58:48Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
+   "feed": "yahoo-dollar"
   },
   {
    "topic": "geopolitics",
@@ -132,24 +150,6 @@
    "title": "US Dollar Falls Early Tuesday Before Redbook, Home Prices, Dallas Fed Nonmanufacturing",
    "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-falls-early-tuesday-122832688.html?.tsrc=rss",
    "published_utc": "2026-12-29T12:28:32Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Price Forecast: DXY Eyes 106.65 as EUR/USD Tests 1.0664, GBP/USD Holds 1.2757",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-price-forecast-dxy-065500637.html?.tsrc=rss",
-   "published_utc": "2026-12-29T06:55:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Dollar holds firm as Cuba strike and chip dispute rattle markets",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/asia-fx-yen-nears-intervention-044254438.html?.tsrc=rss",
-   "published_utc": "2026-12-29T04:42:54Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
