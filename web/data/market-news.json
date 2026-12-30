@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-30T01:50:17Z",
+ "checked_at_utc": "2026-12-30T20:25:16Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,40 +46,85 @@
  ],
  "items": [
   {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Oil falls as US stockpile build offsets Hormuz risks, renewed Iran tensions",
-   "link": "https://finance.yahoo.com/energy/articles/oil-falls-us-stockpile-build-012933343.html?.tsrc=rss",
-   "published_utc": "2026-12-30T01:29:33Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "How Many Shares of Murphy Oil, Devon Energy or ConocoPhillips Pay $1,000 a Month in Dividends?",
-   "link": "https://www.tikr.com/blog/how-many-shares-of-murphy-oil-devon-energy-or-conocophillips-pay-1000-a-month-in-dividends?ref=yahoofinancedividend&tlnk=yf-261229-6qfhf885&.tsrc=rss",
-   "published_utc": "2026-12-30T00:02:46Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
-   "topic": "yields",
-   "label": "Treasury yields",
-   "title": "Stock Market Today, Dec. 29: Nasdaq Slides as Micron Leads Tech Sell-Off and Treasury Yields Rise",
-   "link": "https://www.fool.com/coverage/stock-market-today/2026/12/29/stock-market-today-dec-29-nasdaq-slides-as-micron-leads-tech-sell-off-and-treasury-yields-rise/?.tsrc=rss",
-   "published_utc": "2026-12-29T23:40:08Z",
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "Update: US Equity Indexes Slump Following Hawkish Fed Meeting Minutes",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-slump-following-202102835.html?.tsrc=rss",
+   "published_utc": "2026-12-30T20:21:02Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-gspc"
   },
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "Why India Just Joined Trump’s Secretive 100-Year Venezuela Oil Power Play",
-   "link": "https://finance.yahoo.com/energy/articles/why-india-just-joined-trump-230000641.html?.tsrc=rss",
-   "published_utc": "2026-12-29T23:00:00Z",
+   "title": "Oil Refiners Poised for 'Above-Midcycle' Profitability in 2027 Amid Supply Disruptions, TPH Says",
+   "link": "https://finance.yahoo.com/energy/articles/oil-refiners-poised-apos-above-191012873.html?.tsrc=rss",
+   "published_utc": "2026-12-30T19:10:12Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
+  },
+  {
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+   "published_utc": "2026-12-30T19:00:00Z",
+   "source": "Federal Reserve",
+   "feed": "fed-monetary"
+  },
+  {
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "Equities Fall Intraday as Markets Await Fed Minutes",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/equities-fall-intraday-markets-await-182522336.html?.tsrc=rss",
+   "published_utc": "2026-12-30T18:25:22Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-gspc"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Nudges Higher Against Canada's Loonie on Rate Hike Expectations",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-nudges-higher-against-182446896.html?.tsrc=rss",
+   "published_utc": "2026-12-30T18:24:46Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "EIA: U.S. crude stocks rise, gasoline inventories fall",
+   "link": "https://finance.yahoo.com/energy/articles/eia-u-crude-stocks-rise-162819458.html?.tsrc=rss",
+   "published_utc": "2026-12-30T16:28:19Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Gold price today, Wednesday, December 30, 2026: Gold prices dip below $3,600 on strong dollar, Fed expectations",
+   "link": "https://finance.yahoo.com/personal-finance/investing/article/gold-price-today-wednesday-december-30-2026-gold-prices-dip-below-3600-on-strong-dollar-fed-expectations-144026133.html?.tsrc=rss",
+   "published_utc": "2026-12-30T14:40:26Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "Canadian Stock Market Today: TSX Futures Nudge Higher On Hawkish Fed Minutes Watch",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/canadian-stock-market-today-tsx-131003847.html?.tsrc=rss",
+   "published_utc": "2026-12-30T13:10:03Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Dollar Rises Early Wednesday Ahead of Chicago PMI, Oil Stocks, FOMC Minutes",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-rises-early-wednesday-122400343.html?.tsrc=rss",
+   "published_utc": "2026-12-30T12:24:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
   },
   {
    "topic": "inflation",
@@ -91,51 +136,6 @@
    "feed": "yahoo-tnx"
   },
   {
-   "topic": "geopolitics",
-   "label": "Geopolitics & trade",
-   "title": "The Greenback Strengthens Against the Loonie on Rate Hike Expectations, Higher Geopolitical Risks",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/greenback-strengthens-against-loonie-rate-182200903.html?.tsrc=rss",
-   "published_utc": "2026-12-29T18:22:00Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Dollar Strength and Robust Middle East Crude Supplies Weigh on Oil Prices",
-   "link": "https://www.barchart.com/story/news/9467497/dollar-strength-and-robust-middle-east-crude-supplies-weigh-on-oil-prices?.tsrc=rss",
-   "published_utc": "2026-12-29T16:30:19Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Dollar Slightly Higher as Stock Weakness Boosts Liquidity Demand",
-   "link": "https://www.barchart.com/story/news/9466704/dollar-slightly-higher-as-stock-weakness-boosts-liquidity-demand?.tsrc=rss",
-   "published_utc": "2026-12-29T15:33:31Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "geopolitics",
-   "label": "Geopolitics & trade",
-   "title": "Stock market's geopolitical blind spots, a holiday sanity check, and crypto traders' fears",
-   "link": "https://finance.yahoo.com/video/stock-markets-geopolitical-blind-spots-a-holiday-sanity-check-and-crypto-traders-fears-150431611.html?.tsrc=rss",
-   "published_utc": "2026-12-29T15:04:31Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "geopolitics",
-   "label": "Geopolitics & trade",
-   "title": "The stock market's geopolitical blind spot may cost it a year-end rally",
-   "link": "https://finance.yahoo.com/video/the-stock-markets-geopolitical-blind-spot-may-cost-it-a-year-end-rally-145342596.html?.tsrc=rss",
-   "published_utc": "2026-12-29T14:45:40Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
    "topic": "volatility",
    "label": "Volatility",
    "title": "VIX Today: What Wall Street’s Fear Gauge Is Telling Investors Before the Opening Bell",
@@ -143,15 +143,6 @@
    "published_utc": "2026-12-29T14:25:09Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-vix"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Falls Early Tuesday Before Redbook, Home Prices, Dallas Fed Nonmanufacturing",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-falls-early-tuesday-122832688.html?.tsrc=rss",
-   "published_utc": "2026-12-29T12:28:32Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
   },
   {
    "topic": "yields",
