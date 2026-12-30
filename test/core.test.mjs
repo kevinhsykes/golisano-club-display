@@ -1097,7 +1097,9 @@ test('months: a live quote is not a session with saved prices', () => {
   const D = raceData(live, s, now);
   assert.ok(D.pts.at(-1).live, 'the payload got a live point');
   const M = monthData(D, { nowMs: now });
-  assert.equal(M.all.at(-1).savedSessions, saved.all.at(-1).savedSessions);
+  // Over all months: a live quote on the 1st starts a month of its own.
+  const sessions = m => m.all.reduce((n, r) => n + r.savedSessions, 0);
+  assert.equal(sessions(M), sessions(saved));
 });
 
 test('months: the first bar never covers more than its month, and a statement on a month-end close starts a full month', () => {
