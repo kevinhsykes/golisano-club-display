@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2026-12-31T20:40:08Z",
+ "checked_at_utc": "2026-12-31T20:49:28Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -24,6 +24,20 @@
  "symbols_failed": [],
  "symbols_empty": [],
  "items": [
+  {
+   "symbol": "AMD",
+   "title": "OpenAI’s Own Chips Just Got $15.7 Billion of Broadcom Financing. AMD Has a Big Problem",
+   "link": "https://www.tikr.com/blog/openais-own-chips-just-got-15-7-billion-of-broadcom-financing-amd-has-a-big-problem?ref=yahoofinance&tlnk=yf-261231-rhrj9pm3&.tsrc=rss",
+   "published_utc": "2026-12-31T20:37:15Z",
+   "teaser": "Key TakeawaysBroadcom (AVGO) reportedly agreed to lend a customer up to $15. 7 billion to purchase OpenAI’s custom Jalapeño chips."
+  },
+  {
+   "symbol": "TSLA",
+   "title": "Tesla’s Robotaxi Fleet Passes 20 Million Autonomous Miles. So When Do the Miles Show Up in Revenue?",
+   "link": "https://www.tikr.com/blog/teslas-robotaxi-fleet-passes-20-million-autonomous-miles-so-when-do-the-miles-show-up-in-revenue?ref=yahoofinance&tlnk=yf-261231-jhx96934&.tsrc=rss",
+   "published_utc": "2026-12-31T20:26:08Z",
+   "teaser": "Key TakeawaysTesla (TSLA) says its Robotaxi fleet has exceeded 20 million estimated autonomous miles, but the company still doesn’t disclose Robotaxi revenue separately. Alphabet (GOOGL) reports Waymo within its Other Bets segment, which recorded a $2."
+  },
   {
    "symbol": "UPS",
    "title": "UPS Yields Nearly 6% and Its Dividend Eats Up 90% of Projected Adjusted Earnings",
@@ -170,13 +184,6 @@
    "link": "https://finance.yahoo.com/markets/stocks/articles/microsoft-corporation-msft-beats-expectations-175837091.html?.tsrc=rss",
    "published_utc": "2026-12-31T17:58:37Z",
    "teaser": "Loomis Sayles, an investment management company, released its Q3 2026 investor letter for the “Global Growth Fund.” The letter can be downloaded here. The Fund returned 5.62% in the quarter, outperforming the Russell 1000 Growth Index, which gained 0.92%. Year-to-date, the Fund declined 0.42%, compared to a 6.30% return for the index. Microsoft, Meta Platforms, […]"
-  },
-  {
-   "symbol": "NVDA",
-   "title": "Broadcom’s Reported $15.7B Oracle Deal Locks Out Nvidia—Buy the Custom Silicon Breakout",
-   "link": "https://247wallst.com/investing/2026/12/31/broadcoms-reported-15-7b-oracle-deal-locks-out-nvidia-buy-the-custom-silicon-breakout/?.tsrc=rss",
-   "published_utc": "2026-12-31T17:55:08Z",
-   "teaser": "A reported financing facility could hand Broadcom locked-in volume while Nvidia sits on the sidelines. But a $50 billion guarantee exposure and an unconfirmed link lurk beneath the bull case. Can the stock really deliver a 2027 breakout?"
   },
   {
    "symbol": "META",
