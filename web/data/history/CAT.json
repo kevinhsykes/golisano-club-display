@@ -3,12 +3,12 @@
  "name": "Caterpillar Inc.",
  "exchange": "NYSE",
  "currency": "USD",
- "as_of_utc": "2026-12-30T21:00:02Z",
- "price": 574.12,
- "previous_close": 578.61,
- "day_high": 585.06,
- "day_low": 571.29,
- "volume": 1403384,
+ "as_of_utc": "2026-12-31T14:32:14Z",
+ "price": 574.78,
+ "previous_close": 577.39,
+ "day_high": 575.817,
+ "day_low": 573.5,
+ "volume": 41506,
  "week52_high": 1073.46,
  "week52_low": 508.11,
  "closes": [
@@ -1015,8 +1015,16 @@
   {
    "date": "2026-12-29",
    "close": 584.0
+  },
+  {
+   "date": "2026-12-30",
+   "close": 574.12
+  },
+  {
+   "date": "2026-12-31",
+   "close": 574.78
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-31T01:34:55Z"
+ "retrieved_at_utc": "2026-12-31T14:32:23Z"
 }
