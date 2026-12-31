@@ -178,7 +178,8 @@ export function topbar(current) {
   $('cmdk-btn').onclick = () => palette.open();
   pageMenu(bar, menuBtn, bar.querySelector('.nav'));
   noticeLineShell();
-  newsBar();
+  // the overview opens with the portfolio's value; its "Market-wide news" section lists these headlines in full
+  if (current !== 'index.html') newsBar();
   installKeys();
   installCards();
 }
@@ -210,7 +211,7 @@ function noticeLineShell() {
   line.replaceChildren(el('span', { class: 'mkt', id: 'mkt' }), el('span', { class: 'notice-text', id: 'notice-text' }, noticeLine(null, null)));
 }
 
-// ---------- headline bar (issue #55): market-wide news, under the notice line on every page ----------
+// ---------- headline bar (issue #55): market-wide news, under the notice line on every page but the overview ----------
 // The same headlines as the home page's "Market-wide news" list (tickerNews in core.js: Federal Reserve releases and
 // Yahoo Finance market headlines, fresh files only, no buy or sell tips), each linked to its article and credited.
 // It scrolls on wide screens and pauses on hover, keyboard focus or the Pause button. On phones and with reduced
