@@ -4,7 +4,7 @@ This is a SNAPSHOT for internal club review and demos. It is not a licensed live
 public screen; the licensed path is the Cloudflare Worker (worker/index.js) on Twelve Data or
 Tiingo. Run:  python3 tools/snapshot_quotes.py   then   python3 build.py && python3 build.py --public --out web/data/portfolio.public.json
 """
-import json, sys, time, datetime, urllib.request
+import json, sys, time, datetime, urllib.error, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -19,7 +19,13 @@ UA = {"User-Agent": "Mozilla/5.0"}
 def yahoo(sym):
     y = sym.replace("/", "-")
     req = urllib.request.Request(f"https://query1.finance.yahoo.com/v8/finance/chart/{y}?interval=1d&range=1d", headers=UA)
-    return json.load(urllib.request.urlopen(req, timeout=15))["chart"]["result"][0]["meta"]
+    for wait in (5, 20, None):   # the line drops out for up to a minute several times a day
+        try:
+            return json.load(urllib.request.urlopen(req, timeout=15))["chart"]["result"][0]["meta"]
+        except OSError as e:
+            if wait is None or isinstance(e, urllib.error.HTTPError):   # an answer, not a dropout
+                raise
+            time.sleep(wait)
 
 
 def main():
