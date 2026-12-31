@@ -3,19 +3,15 @@
  "name": "United Parcel Service, Inc.",
  "exchange": "NYSE",
  "currency": "USD",
- "as_of_utc": "2026-12-30T20:59:57Z",
- "price": 114.505,
+ "as_of_utc": "2026-12-30T21:02:53Z",
+ "price": 114.45,
  "previous_close": 99.68,
  "day_high": 116.0,
  "day_low": 114.085,
- "volume": 2234974,
+ "volume": 2814064,
  "week52_high": 122.41,
  "week52_low": 91.56,
  "closes": [
-  {
-   "date": "2025-12-29",
-   "close": 99.68
-  },
   {
    "date": "2025-12-30",
    "close": 99.64
@@ -1019,12 +1015,8 @@
   {
    "date": "2026-12-29",
    "close": 115.86
-  },
-  {
-   "date": "2026-12-30",
-   "close": 114.505
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-30T21:02:18Z"
+ "retrieved_at_utc": "2026-12-31T01:20:45Z"
 }

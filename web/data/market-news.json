@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-30T20:37:31Z",
+ "checked_at_utc": "2026-12-31T01:21:06Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -46,22 +46,49 @@
  ],
  "items": [
   {
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Oil royalty company unveils $250 million buyback after major overhaul",
+   "link": "https://www.thestreet.com/investing/stocks/pbt-land-minerals-oil-royalty-company-unveils-250-million-buyback-after-overhaul?.tsrc=rss",
+   "published_utc": "2026-12-31T00:37:00Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
    "topic": "fed",
    "label": "Fed & rates",
-   "title": "Update: US Equity Indexes Slump Following Hawkish Fed Meeting Minutes",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-slump-following-202102835.html?.tsrc=rss",
-   "published_utc": "2026-12-30T20:21:02Z",
+   "title": "S&P 500, Nasdaq Drop For Third Session Amid Broader Tech Weakness, While Fed Minutes Reveal Lingering Inflation —  ANT, UBER, INTC, NVDA, SPCX In Focus",
+   "link": "https://stocktwits.com/news-articles/markets/equity/s-and-p-500-nasdaq-drop-for-third-session-amid-broader-tech-weakness-while-fed-minutes-reveal-lingering-inflation-ant-uber-intc-nvda-spcx-in-focus/cNdzimRRaXP?.tsrc=rss",
+   "published_utc": "2026-12-30T23:51:20Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-gspc"
   },
   {
-   "topic": "volatility",
-   "label": "Volatility",
-   "title": "The S&P 500 and Dow Are Flirting With a Correction. 3 Blue Chip Stocks Built for Times Like These.",
-   "link": "https://www.fool.com/investing/2026/12/30/the-sp-500-and-dow-are-flirting-with-a-correction-3-blue-chip-stocks-built-for-times-like-these/?.tsrc=rss",
-   "published_utc": "2026-12-30T20:20:02Z",
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "Oil prices rise as trouble returns to the Strait of Hormuz",
+   "link": "https://www.thestreet.com/investing/stocks/oil-prices-rise-as-trouble-returns-to-the-strait-of-hormuz?.tsrc=rss",
+   "published_utc": "2026-12-30T22:17:00Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "Loonie weakens slightly amid climb in the U.S. dollar after hawkish Fed minutes",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/loonie-weakens-slightly-amid-climb-221235907.html?.tsrc=rss",
+   "published_utc": "2026-12-30T22:12:35Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "geopolitics",
+   "label": "Geopolitics & trade",
+   "title": "US enacts first law regulating prediction market bets, banning contracts tied to war, terrorism",
+   "link": "https://finance.yahoo.com/markets/article/us-enacts-first-law-regulating-prediction-market-bets-banning-contracts-tied-to-war-terrorism-203922227.html?.tsrc=rss",
+   "published_utc": "2026-12-30T20:39:22Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
   },
   {
    "topic": "energy",
@@ -82,15 +109,6 @@
    "feed": "fed-monetary"
   },
   {
-   "topic": "fed",
-   "label": "Fed & rates",
-   "title": "Equities Fall Intraday as Markets Await Fed Minutes",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/equities-fall-intraday-markets-await-182522336.html?.tsrc=rss",
-   "published_utc": "2026-12-30T18:25:22Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
-  },
-  {
    "topic": "dollar",
    "label": "U.S. dollar",
    "title": "US Dollar Nudges Higher Against Canada's Loonie on Rate Hike Expectations",
@@ -100,20 +118,11 @@
    "feed": "yahoo-dollar"
   },
   {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "EIA: U.S. crude stocks rise, gasoline inventories fall",
-   "link": "https://finance.yahoo.com/energy/articles/eia-u-crude-stocks-rise-162819458.html?.tsrc=rss",
-   "published_utc": "2026-12-30T16:28:19Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
-  },
-  {
    "topic": "dollar",
    "label": "U.S. dollar",
-   "title": "Gold price today, Wednesday, December 30, 2026: Gold prices dip below $3,600 on strong dollar, Fed expectations",
-   "link": "https://finance.yahoo.com/personal-finance/investing/article/gold-price-today-wednesday-december-30-2026-gold-prices-dip-below-3600-on-strong-dollar-fed-expectations-144026133.html?.tsrc=rss",
-   "published_utc": "2026-12-30T14:40:26Z",
+   "title": "Dollar Edges Higher with T-Note Yields",
+   "link": "https://www.barchart.com/story/news/9480784/dollar-edges-higher-with-t-note-yields?.tsrc=rss",
+   "published_utc": "2026-12-30T15:39:19Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
@@ -127,13 +136,13 @@
    "feed": "yahoo-tnx"
   },
   {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Rises Early Wednesday Ahead of Chicago PMI, Oil Stocks, FOMC Minutes",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-rises-early-wednesday-122400343.html?.tsrc=rss",
-   "published_utc": "2026-12-30T12:24:00Z",
+   "topic": "fed",
+   "label": "Fed & rates",
+   "title": "UK Stock Market Today: FTSE 100 Futures Edge Higher As Fed Minutes Loom",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/uk-stock-market-today-ftse-070836847.html?.tsrc=rss",
+   "published_utc": "2026-12-30T07:08:36Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
+   "feed": "yahoo-tnx"
   },
   {
    "topic": "inflation",

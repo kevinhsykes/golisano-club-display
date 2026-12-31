@@ -8,14 +8,10 @@
  "previous_close": 358.33,
  "day_high": 280.5,
  "day_low": 267.75,
- "volume": 2335892,
+ "volume": 2405318,
  "week52_high": 378.5,
  "week52_low": 225.43,
  "closes": [
-  {
-   "date": "2025-12-29",
-   "close": 358.33
-  },
   {
    "date": "2025-12-30",
    "close": 357.12
@@ -1019,12 +1015,8 @@
   {
    "date": "2026-12-29",
    "close": 278.82
-  },
-  {
-   "date": "2026-12-30",
-   "close": 270.99
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-30T21:02:12Z"
+ "retrieved_at_utc": "2026-12-31T01:20:41Z"
 }

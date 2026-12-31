@@ -4,18 +4,14 @@
  "exchange": "NYSEArca",
  "currency": "USD",
  "as_of_utc": "2026-12-30T21:00:00Z",
- "price": 262.43,
+ "price": 262.45,
  "previous_close": 249.88,
  "day_high": 266.83,
  "day_low": 261.495,
- "volume": 17083699,
+ "volume": 18324034,
  "week52_high": 305.18,
  "week52_low": 238.69,
  "closes": [
-  {
-   "date": "2025-12-29",
-   "close": 249.88
-  },
   {
    "date": "2025-12-30",
    "close": 248.03
@@ -1019,12 +1015,8 @@
   {
    "date": "2026-12-29",
    "close": 266.58
-  },
-  {
-   "date": "2026-12-30",
-   "close": 262.43
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-30T21:02:22Z"
+ "retrieved_at_utc": "2026-12-31T01:20:48Z"
 }
