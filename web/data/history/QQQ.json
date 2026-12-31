@@ -3,12 +3,12 @@
  "name": "Invesco QQQ Trust",
  "exchange": "NasdaqGM",
  "currency": "USD",
- "as_of_utc": "2026-12-31T16:02:54Z",
- "price": 661.36,
+ "as_of_utc": "2026-12-31T16:32:23Z",
+ "price": 659.95,
  "previous_close": 619.43,
  "day_high": 669.53,
- "day_low": 661.1,
- "volume": 10102841,
+ "day_low": 659.055,
+ "volume": 12604593,
  "week52_high": 762.86,
  "week52_low": 555.6,
  "closes": [
@@ -1022,9 +1022,9 @@
   },
   {
    "date": "2026-12-31",
-   "close": 661.36
+   "close": 659.95
   }
  ],
  "source": "Yahoo Finance chart API snapshot (daily closes, unadjusted)",
- "retrieved_at_utc": "2026-12-31T16:02:55Z"
+ "retrieved_at_utc": "2026-12-31T16:32:26Z"
 }
