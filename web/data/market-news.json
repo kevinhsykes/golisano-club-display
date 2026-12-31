@@ -1,6 +1,6 @@
 {
  "schema": "market-news.v1",
- "checked_at_utc": "2026-12-31T01:35:17Z",
+ "checked_at_utc": "2026-12-31T20:40:27Z",
  "sources": [
   "Federal Reserve",
   "Yahoo Finance"
@@ -48,56 +48,92 @@
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "Oil royalty company unveils $250 million buyback after major overhaul",
-   "link": "https://www.thestreet.com/investing/stocks/pbt-land-minerals-oil-royalty-company-unveils-250-million-buyback-after-overhaul?.tsrc=rss",
-   "published_utc": "2026-12-31T00:37:00Z",
+   "title": "Update: US Equity Indexes Fall Amid Oil Price Surge, China Trade Tensions Over Vehicle Ban",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-fall-amid-202608376.html?.tsrc=rss",
+   "published_utc": "2026-12-31T20:26:08Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
-   "topic": "fed",
-   "label": "Fed & rates",
-   "title": "S&P 500, Nasdaq Drop For Third Session Amid Broader Tech Weakness, While Fed Minutes Reveal Lingering Inflation —  ANT, UBER, INTC, NVDA, SPCX In Focus",
-   "link": "https://stocktwits.com/news-articles/markets/equity/s-and-p-500-nasdaq-drop-for-third-session-amid-broader-tech-weakness-while-fed-minutes-reveal-lingering-inflation-ant-uber-intc-nvda-spcx-in-focus/cNdzimRRaXP?.tsrc=rss",
-   "published_utc": "2026-12-30T23:51:20Z",
+   "topic": "energy",
+   "label": "Oil & energy",
+   "title": "JetBlue and Frontier plunge over 11% as oil’s surge hits airline and cruise stocks",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/jetblue-frontier-plunge-over-11-192605435.html?.tsrc=rss",
+   "published_utc": "2026-12-31T19:26:05Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-gspc"
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Big investing ideas for 2027 & inflation will be the biggest headache for the new year",
+   "link": "https://finance.yahoo.com/video/big-investing-ideas-for-2027--inflation-will-be-the-biggest-headache-for-the-new-year-183849063.html?.tsrc=rss",
+   "published_utc": "2026-12-31T18:38:49Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
   },
   {
    "topic": "energy",
    "label": "Oil & energy",
-   "title": "Oil prices rise as trouble returns to the Strait of Hormuz",
-   "link": "https://www.thestreet.com/investing/stocks/oil-prices-rise-as-trouble-returns-to-the-strait-of-hormuz?.tsrc=rss",
-   "published_utc": "2026-12-30T22:17:00Z",
+   "title": "Update: Equities Fall Intraday; Oil Jumps Amid Reports Trump Mulls Iran Strikes",
+   "link": "https://finance.yahoo.com/markets/articles/equities-fall-intraday-oil-jumps-183531461.html?.tsrc=rss",
+   "published_utc": "2026-12-31T18:35:31Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-oil"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "Why inflation will still be the Fed's biggest headache in 2027",
+   "link": "https://finance.yahoo.com/video/why-inflation-will-still-be-the-feds-biggest-headache-in-2027-183046149.html?.tsrc=rss",
+   "published_utc": "2026-12-31T18:30:46Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-oil"
   },
   {
    "topic": "dollar",
    "label": "U.S. dollar",
-   "title": "Loonie weakens slightly amid climb in the U.S. dollar after hawkish Fed minutes",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/loonie-weakens-slightly-amid-climb-221235907.html?.tsrc=rss",
-   "published_utc": "2026-12-30T22:12:35Z",
+   "title": "US Dollar Advances Against Canada's Loonie Amid Higher Rate Hike Expectations",
+   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-advances-against-canada-182452617.html?.tsrc=rss",
+   "published_utc": "2026-12-31T18:24:52Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "This Boring Dollar Fund Beat the S&P 500 in 2026",
+   "link": "https://247wallst.com/investing/2026/12/31/this-boring-dollar-fund-beat-the-sp-500-in-2026/?.tsrc=rss",
+   "published_utc": "2026-12-31T18:02:24Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-dollar"
   },
   {
    "topic": "geopolitics",
    "label": "Geopolitics & trade",
-   "title": "US enacts first law regulating prediction market bets, banning contracts tied to war, terrorism",
-   "link": "https://finance.yahoo.com/markets/article/us-enacts-first-law-regulating-prediction-market-bets-banning-contracts-tied-to-war-terrorism-203922227.html?.tsrc=rss",
-   "published_utc": "2026-12-30T20:39:22Z",
+   "title": "Update: US Equity Indexes Fall as Oil Prices Surge on Geopolitical Concerns",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-fall-oil-174904667.html?.tsrc=rss",
+   "published_utc": "2026-12-31T17:49:04Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
+   "feed": "yahoo-gspc"
   },
   {
-   "topic": "energy",
-   "label": "Oil & energy",
-   "title": "Oil Refiners Poised for 'Above-Midcycle' Profitability in 2027 Amid Supply Disruptions, TPH Says",
-   "link": "https://finance.yahoo.com/energy/articles/oil-refiners-poised-apos-above-191012873.html?.tsrc=rss",
-   "published_utc": "2026-12-30T19:10:12Z",
+   "topic": "dollar",
+   "label": "U.S. dollar",
+   "title": "US Weekly Treasury Wrap: Iran Strike Jitters Lift Yields to Six-Week High With Dollar At Multi-Year Peak",
+   "link": "https://stocktwits.com/news-articles/markets/equity/us-weekly-treasury-wrap-iran-strike-jitters-lift-yields-to-six-week-high-with-dollar-at-multi-year-peak/cN3bgBWRagL?.tsrc=rss",
+   "published_utc": "2026-12-31T17:19:00Z",
    "source": "Yahoo Finance",
-   "feed": "yahoo-oil"
+   "feed": "yahoo-dollar"
+  },
+  {
+   "topic": "inflation",
+   "label": "Inflation",
+   "title": "UK Stock Market Today: FTSE 100 Futures Nudge Higher On Oil Driven Inflation Worries",
+   "link": "https://finance.yahoo.com/markets/stocks/articles/uk-stock-market-today-ftse-070821960.html?.tsrc=rss",
+   "published_utc": "2026-12-31T07:08:21Z",
+   "source": "Yahoo Finance",
+   "feed": "yahoo-tnx"
   },
   {
    "topic": "fed",
@@ -107,24 +143,6 @@
    "published_utc": "2026-12-30T19:00:00Z",
    "source": "Federal Reserve",
    "feed": "fed-monetary"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "US Dollar Nudges Higher Against Canada's Loonie on Rate Hike Expectations",
-   "link": "https://finance.yahoo.com/markets/currencies/articles/us-dollar-nudges-higher-against-182446896.html?.tsrc=rss",
-   "published_utc": "2026-12-30T18:24:46Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
-  },
-  {
-   "topic": "dollar",
-   "label": "U.S. dollar",
-   "title": "Dollar Edges Higher with T-Note Yields",
-   "link": "https://www.barchart.com/story/news/9480784/dollar-edges-higher-with-t-note-yields?.tsrc=rss",
-   "published_utc": "2026-12-30T15:39:19Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-dollar"
   },
   {
    "topic": "fed",
@@ -141,15 +159,6 @@
    "title": "UK Stock Market Today: FTSE 100 Futures Edge Higher As Fed Minutes Loom",
    "link": "https://finance.yahoo.com/markets/stocks/articles/uk-stock-market-today-ftse-070836847.html?.tsrc=rss",
    "published_utc": "2026-12-30T07:08:36Z",
-   "source": "Yahoo Finance",
-   "feed": "yahoo-tnx"
-  },
-  {
-   "topic": "inflation",
-   "label": "Inflation",
-   "title": "Australian Stock Market Today: ASX Futures Nudge Higher On Persistent US Inflation Watch",
-   "link": "https://finance.yahoo.com/markets/stocks/articles/australian-stock-market-today-asx-210841281.html?.tsrc=rss",
-   "published_utc": "2026-12-29T21:08:41Z",
    "source": "Yahoo Finance",
    "feed": "yahoo-tnx"
   },

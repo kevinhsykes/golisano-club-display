@@ -1,6 +1,6 @@
 {
  "schema": "club-dividends.v1",
- "retrieved_at_utc": "2026-12-30T20:24:48Z",
+ "retrieved_at_utc": "2026-12-31T20:39:58Z",
  "since": "2026-09-22",
  "note": "Public per-share cash dividends for every symbol held since the statement. The Sept 22 statement is the only one on record (D12), so there is no brokerage statement to check against; build.py multiplies by the shares held at the start of each ex-date.",
  "events": [
