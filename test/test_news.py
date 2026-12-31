@@ -93,7 +93,7 @@ class Merge(unittest.TestCase):
 
 class Main(unittest.TestCase):
     def run_main(self, fetch, previous=None):
-        d = tempfile.mkdtemp()
+        d = self.enterContext(tempfile.TemporaryDirectory())
         out = Path(d) / "news.json"
         if previous is not None:
             out.write_text(json.dumps(previous))
