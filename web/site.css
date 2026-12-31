@@ -76,9 +76,10 @@ a:hover { text-decoration-color: currentColor; }
    focus or the Pause button stop it. Phones and reduced motion: a still strip that scrolls sideways instead. */
 .newsbar { display: flex; align-items: center; gap: 12px; margin-top: 10px; height: 40px; padding: 0 6px 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: var(--fs-small); overflow: hidden; }
 .nb-lbl { flex: none; font: 650 var(--fs-label) var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
-.nb-viewport { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+.nb-viewport { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; display: flex; align-items: center; overflow: hidden; white-space: nowrap;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 28px), transparent); }   /* headlines fade at the edges, never cut mid-letter */
 .nb-track { display: flex; flex: none; width: max-content; animation: nb-scroll var(--nb-dur, 60s) linear infinite; }
-.nb-list { display: flex; align-items: center; flex: none; margin: 0; padding: 0; list-style: none; min-width: 100vw; }   /* a short list still loops without a gap */
+.nb-list { display: flex; align-items: center; flex: none; margin: 0; padding: 0 0 0 20px; list-style: none; min-width: 100vw; }   /* a short list still loops without a gap */
 .nb-list li { flex: none; display: inline-flex; align-items: baseline; gap: 8px; padding-right: 36px; }
 .nb-tag { font: 650 var(--fs-tag) var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 5px; background: var(--surface2); color: var(--muted); }
 .nb-list a { color: var(--text); font-weight: 600; text-decoration: none; }
@@ -157,6 +158,7 @@ section { margin-top: 28px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--fs-small); color: var(--muted); margin-top: 8px; }
 .legend i { display: inline-block; width: 14px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 6px; }
 .spark { display: block; }
+.holdings .row .spark { width: 88px; height: 24px; margin-left: auto; }   /* one size, however wide the column */
 .spark .spark-line { fill: none; stroke-linejoin: round; } .spark.up .spark-line { stroke: var(--up); } .spark.down .spark-line { stroke: var(--down); } .spark.flat .spark-line { stroke: var(--muted); }
 .spark .spark-area { opacity: .1; } .spark.up .spark-area { fill: var(--up); } .spark.down .spark-area { fill: var(--down); } .spark.flat .spark-area { fill: var(--muted); }
 .spark .spark-dot { fill: var(--muted); } .spark.up .spark-dot { fill: var(--up); } .spark.down .spark-dot { fill: var(--down); }
@@ -436,7 +438,10 @@ input[type="range"] { accent-color: var(--gold); width: 100%; }
 .tgroup em { position: absolute; left: 6px; top: -1px; font: 700 10px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #fff; opacity: .85; font-style: normal; }
 
 /* learn mode */
-.term { text-decoration: underline dotted var(--faint); text-underline-offset: 3px; cursor: help; }
+/* a glossary word carries a small question mark; only links are underlined. It is a background, so it never wraps
+   onto a line of its own; its grey reads on both themes. */
+.term { cursor: help; padding-right: 17px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Ccircle cx='6.5' cy='6.5' r='6' fill='none' stroke='%237d8a9a'/%3E%3Cpath d='M4.7 5.1a1.8 1.8 0 1 1 2.7 1.6c-.6.3-.9.6-.9 1.2M6.5 9.5v.4' fill='none' stroke='%237d8a9a' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right center / 13px 13px; }
+@media print { .term { padding-right: 0; background: none; } }
 .learn-line { display: block; font: 500 var(--fs-caption)/1.4 var(--sans); color: var(--gold); text-transform: none; letter-spacing: 0; margin-top: 4px; max-width: 520px; }
 .learn-line::before { content: "Learn: "; font-weight: 700; }
 html:not(.learn) .learn-line { display: none; }
@@ -578,11 +583,13 @@ footer.site .flinks { margin-top: 10px; }
 .news li:first-child { border-top: 0; }
 .news a { overflow-wrap: anywhere; text-wrap: pretty; }
 .news .teaser { color: var(--muted); font-size: var(--fs-small); overflow-wrap: anywhere; -webkit-line-clamp: 2; }
-.newsgrid li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 2px 10px; align-items: baseline; }
+.newsgrid li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 2px 10px; align-items: baseline; }
 .newscols { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 28px; }
 .newsgrid, .newscols { clip-path: inset(1px 0 0 0); } /* hides the top rule of the first row, however many columns fit */
 .newsgrid .sym { grid-row: span 3; }
 .newsgrid .teaser, .newsgrid .meta { grid-column: 2; }
+/* market-wide topics are words, too long for the symbol column: they sit on a line above their headline */
+.newsgrid li:has(> .topic) { grid-template-columns: minmax(0, 1fr); } .newsgrid li > .topic { grid-row: auto; } .newsgrid li:has(> .topic) .meta { grid-column: 1; }
 /* small treemap tiles keep their numbers: smaller type, never dropped (the tooltip has the rest) */
 .tcell.sm span { display: block; font-size: 10px; } .tcell.sm b { font-size: 11px; }
 .tcell.xs { padding: 3px 4px; } .tcell.xs b { display: block; font-size: 9.5px; } .tcell.xs span { display: block; font-size: 9px; }
