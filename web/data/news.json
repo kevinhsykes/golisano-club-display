@@ -1,7 +1,7 @@
 {
  "schema": "company-news.v1",
  "source": "Yahoo Finance",
- "checked_at_utc": "2027-01-01T20:59:02Z",
+ "checked_at_utc": "2027-01-01T21:12:32Z",
  "symbols_checked": [
   "AAPL",
   "AMD",
@@ -24,6 +24,13 @@
  "symbols_failed": [],
  "symbols_empty": [],
  "items": [
+  {
+   "symbol": "AMZN",
+   "title": "1 Reason to Buy Amazon Stock for the New Year",
+   "link": "https://www.fool.com/investing/2027/01/01/1-reason-to-buy-amazon-stock-for-the-new-year/?.tsrc=rss",
+   "published_utc": "2027-01-01T20:50:01Z",
+   "teaser": "Shoppers are starting to let AI agents buy for them, and Amazon is positioning itself to benefit."
+  },
   {
    "symbol": "META",
    "title": "What Could Meta Platforms (META) Discovery In California Scam Ad Lawsuit Reveal?",
