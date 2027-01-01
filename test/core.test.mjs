@@ -9,6 +9,7 @@ import { compute, marketStatus, freshness, mergeQuotes, historySeries, compariso
 
 import { fitHeight } from '../web/charts.js';
 import { seenStatus, STATUS_LABEL } from '../web/core.js';
+import { prevTradingDay } from '../web/analytics.js';
 
 const load = f => JSON.parse(readFileSync(new URL(`../web/data/${f}`, import.meta.url), 'utf8'));
 const full = () => load('portfolio.json');
@@ -947,8 +948,15 @@ const MONTH_ROWS = [['2026-09-22T13:45:00Z', 0, 100], ['2026-09-29T23:59:51Z', -
 
 test('months: chained month returns equal the all-saved-history return exactly, in the real payload and in synthetic data', () => {
   const p = full(), s = compute(p), now = ms(p.history.at(-1).as_of_utc) + 3600e3;
-  for (const D of [raceData(p, s, now), raceData(racePayload(MONTH_ROWS), null, ms('2026-12-02T04:00:00Z'))]) {
-    const M = monthData(D, { nowMs: now, maxMonths: 2 }), W = raceWindow(D, 0);
+  const evening = [...MONTH_ROWS.slice(0, 6), ['2026-11-30T22:30:00Z', -0.098, 94.6]];   // after the month's last close
+  for (const [q, D] of [[p, raceData(p, s, now)], ...[[MONTH_ROWS, '2026-12-02T04:00:00Z'], [evening, '2026-12-01T01:00:00Z']]
+    .map(([rows, at]) => [racePayload(rows), raceData(racePayload(rows), null, ms(at))])]) {
+    const M = monthData(D, { nowMs: now, maxMonths: 2 });
+    // A finished month ends at its last session's close, also when a later after-hours price is saved.
+    const newest = D.pts.at(-1), [y, m] = newest.ymd.split('-').map(Number);
+    const monthEnd = prevTradingDay(new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10), p.calendar.weekday_holidays);
+    const end = (newest.ymd === monthEnd && D.closes.get(monthEnd)) || newest;
+    const W = raceWindow({ ...D, pts: [D.pts[0], end] }, 0);
     assert.ok(M.all.length >= 3);
     assert.ok(M.rows.length <= 2, 'the display cap does not change the total');
     const chain = k => M.all.reduce((a, r) => a * (1 + r[k]), 1) - 1;
@@ -959,12 +967,9 @@ test('months: chained month returns equal the all-saved-history return exactly, 
     // Each month starts at the very point the one before it ends on; the first starts at the statement.
     assert.equal(M.all[0].base, D.pts[0]);
     M.all.slice(1).forEach((r, k) => assert.equal(r.base, M.all[k].end));
-    assert.equal(M.all.at(-1).end, D.pts.at(-1));
-  }
-  // Against the raw history too, so a bug in the per-date dedupe cannot hide in both sides.
-  for (const [hist, M] of [[p.history, monthData(raceData(p, s, now), { nowMs: now })],
-    [racePayload(MONTH_ROWS).history, monthsOf(MONTH_ROWS, '2026-12-02T04:00:00Z')]]) {
-    const h0 = hist[0], h1 = hist.at(-1);
+    assert.equal(M.all.at(-1).end, end);
+    // Against the raw history too, so a bug in the per-date dedupe cannot hide in both sides.
+    const h0 = q.history[0], h1 = q.history.find(h => ms(h.as_of_utc) === end.t) ?? q.history.at(-1);
     assert.ok(Math.abs(M.total.c - ((1 + Number(h1.twr)) / (1 + Number(h0.twr)) - 1)) < 1e-12);
     assert.ok(Math.abs(M.total.s - (Number(h1.spy) / Number(h0.spy) - 1)) < 1e-12);
   }
